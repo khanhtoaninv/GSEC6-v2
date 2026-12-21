@@ -1,0 +1,28 @@
+# API Worker (Kế hoạch v2 bước 0.10). Ba môi trường, mỗi môi trường D1, R2, Durable Objects riêng.
+# Khóa bí mật (DATA_KEY, Claude, Azure, Zalo) chỉ đặt bằng `wrangler secret put … --env <môi trường>`.
+# id của staging và production điền khi có tài khoản Cloudflare (C3).
+name = "gsec-api"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
+
+[env.dev]
+vars = { ENVIRONMENT = "dev" }
+d1_databases = [{ binding = "DB", database_name = "gsec-dev", database_id = "00000000-0000-0000-0000-000000000000", migrations_dir = "src/db/migrations" }]
+r2_buckets = [{ binding = "MEDIA", bucket_name = "gsec-media-dev" }]
+durable_objects = { bindings = [{ name = "LIMITER", class_name = "Limiter" }] }
+
+[env.staging]
+vars = { ENVIRONMENT = "staging" }
+d1_databases = [{ binding = "DB", database_name = "gsec-staging", database_id = "CHUA-CO-C3", migrations_dir = "src/db/migrations" }]
+r2_buckets = [{ binding = "MEDIA", bucket_name = "gsec-media-staging" }]
+durable_objects = { bindings = [{ name = "LIMITER", class_name = "Limiter" }] }
+
+[env.production]
+vars = { ENVIRONMENT = "production" }
+d1_databases = [{ binding = "DB", database_name = "gsec-production", database_id = "CHUA-CO-C3", migrations_dir = "src/db/migrations" }]
+r2_buckets = [{ binding = "MEDIA", bucket_name = "gsec-media-production" }]
+durable_objects = { bindings = [{ name = "LIMITER", class_name = "Limiter" }] }

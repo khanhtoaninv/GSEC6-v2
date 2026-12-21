@@ -1,0 +1,29 @@
+// Dựng app Hono của API: lớp chặn chung và các nhóm route.
+import { Hono } from 'hono';
+import { drizzle } from 'drizzle-orm/d1';
+import { createMiddleware } from 'hono/factory';
+import * as schema from './db/schema';
+import type { AppEnv } from './env';
+import { healthRoutes } from './routes/health';
+import { apiError, logError } from './security/errors';
+import { securityHeaders } from './security/headers';
+import { originCheck } from './security/origin';
+
+const context = createMiddleware<AppEnv>(async (c, next) => {
+  c.set('requestId', crypto.randomUUID());
+  c.set('db', drizzle(c.env.DB, { schema }));
+  await next();
+});
+
+/** Dựng app API: thứ tự lớp chặn cố định, rồi các nhóm route theo thực thể. */
+export function createApp(): Hono<AppEnv> {
+  const app = new Hono<AppEnv>();
+  app.use('*', context, securityHeaders, originCheck);
+  healthRoutes(app);
+  app.notFound((c) => apiError(c, 404, 'not_found'));
+  app.onError((err, c) => {
+    logError(c, err);
+    return apiError(c, 500, 'internal');
+  });
+  return app;
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@gsec/api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "dev": "wrangler dev --env dev --port 8790",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply DB --local --env dev"
+  },
+  "dependencies": {
+    "@gsec/codes": "workspace:*",
+    "@gsec/content": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "drizzle-kit": "0.31.11",
+    "wrangler": "4.176.0"
+  }
+}

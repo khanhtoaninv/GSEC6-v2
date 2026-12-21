@@ -1,0 +1,36 @@
+/* Nút dùng chung (Spec 5.2). Màu lấy từ biến trong tokens.css. */
+.g-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 1px solid var(--g-border);
+  border-radius: 10px;
+  background: var(--g-surface);
+  color: var(--g-text-muted);
+  font: 600 15px/1 var(--g-font);
+  cursor: pointer;
+}
+.g-btn:focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+.g-btn:disabled,
+.g-btn[aria-disabled='true'] {
+  opacity: var(--g-disabled-opacity);
+  cursor: not-allowed;
+}
+.g-btn--phone-main { height: var(--g-h-phone-main); min-width: var(--g-h-phone-main); }
+.g-btn--phone-secondary { height: var(--g-h-phone-secondary); min-width: var(--g-h-phone-secondary); padding: 0 12px; font-size: 14px; }
+.g-btn--phone-record { height: var(--g-h-phone-record); width: var(--g-h-phone-record); padding: 0; }
+.g-btn--desktop-main { height: var(--g-h-desktop-main); padding: 0 14px; font-size: 14px; }
+.g-btn--desktop-sm { height: var(--g-h-desktop-sm); padding: 0 10px; font-size: 13px; }
+.g-btn--round { border-radius: 999px; padding: 0; width: var(--g-btn-size); }
+.g-btn--phone-secondary.g-btn--round { --g-btn-size: var(--g-h-phone-secondary); }
+.g-btn--phone-main.g-btn--round { --g-btn-size: var(--g-h-phone-main); }
+.g-btn--phone-record.g-btn--round { --g-btn-size: var(--g-h-phone-record); }
+.g-btn--pri { background: var(--g-brand); border-color: var(--g-brand); color: var(--g-surface); }
+.g-btn--ghost { border-color: transparent; background: transparent; }
+.g-btn--danger { color: var(--g-err-text); }

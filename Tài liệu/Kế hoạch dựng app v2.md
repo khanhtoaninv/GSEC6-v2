@@ -1,0 +1,389 @@
+# GSEC6 — Kế hoạch dựng app v2
+
+**Ngày lập:** 2026-12-21 · **Căn cứ:** `docs/Spec v2.md`, `docs/Tiêu chuẩn tương tác và giao diện.md`, `docs/adr/0001–0005`, `docs/security/mo-hinh-moi-de-doa.md`, và kinh nghiệm từ bản v1 (`Kế hoạch dựng app.md`, dựng tới v0.10.3 ở thư mục `GSEC6\`).
+**Nhãn:** **[Chốt ngày]** chủ dự án đã đồng ý · **[Đề xuất]** Claude đề xuất, cần duyệt · **[Mở]** còn chờ thông tin.
+
+---
+
+## 0. Quan hệ với các tài liệu khác
+
+- Đây là **kế hoạch hiện hành** để dựng GSEC6 trong thư mục `GSEC6-v2\` **[Chốt 2026-12-21]**. Bản v1 là bản tham chiếu, không phải điểm xuất phát của mã.
+- `Kế hoạch dựng app.md` (v1) giữ làm **lịch sử và tham chiếu chi tiết**: mục 2.1 (công nghệ), 2.3–2.7 (module, chấm, nội dung, audio/AI, quyền), 3 (vận hành), 5 (rủi ro), 6 (Q1–Q6) **vẫn áp dụng** trừ chỗ tài liệu này ghi khác. Mục 8–9 của v1 là nhật ký dựng v1, chỉ đọc để hiểu vì sao Spec chốt như hiện nay.
+- Thứ tự ưu tiên khi các nguồn khác nhau: **Kế hoạch v2 > Spec v2 > Bộ tiêu chuẩn > Kế hoạch v1**. Riêng hành vi sản phẩm (học sinh, giáo viên, Admin thấy gì) thì **Spec v2 là chuẩn**; kế hoạch chỉ quyết định cách dựng.
+
+---
+
+## 1. Sáu điều làm khác bản v1
+
+| # | Điều | Vì sao (rút từ v1) | Trạng thái |
+|---|---|---|---|
+| K1 | **Mô hình dữ liệu đúng hình cuối từ GĐ0**: khối 6–9, bảng `unit`, Task Form 3 lớp (Cấu hình → Task Form → bài), chữ và tham số lấy từ Task Form, lượt làm ghim `task_version` và `form_version`, `archived_at` | v1 dựng theo "lớp 6, Unit 1, chữ viết trong mã", rồi phải sửa lại ở B1–B8, 0.9 và 0.10 | [Chốt 2026-12-21] |
+| K2 | **Task có ID nội bộ cố định; mã 5 số chỉ là thuộc tính** (ADR 0005) | v1 đổi Task ID phải dời lượt làm, phiên bản, liên kết, audio, nhật ký AI; báo cáo đã sinh còn giữ mã cũ | [Chốt 2026-12-21] |
+| K3 | **Ngưỡng chất lượng chặn ở CI ngay từ GĐ0** (mục 6) | v1 để lại tệp > 450 dòng, 21 cảnh báo lint, độ phủ nhánh 75,3% | [Chốt 2026-12-21]; con số ở mục 6 là [Đề xuất] |
+| K4 | **Bảo mật nền có từ GĐ0**, không để tới đợt audit cuối (mục 8) | v1 làm bảo mật thành một đợt riêng sau GĐ5 | [Chốt 2026-12-21] |
+| K5 | **Commit cục bộ từ ngày đầu; có kho riêng tư và staging sớm** | v1 chốt "chỉ cục bộ, chưa commit": không sao lưu, không ai duyệt được trên điện thoại thật | [Đề xuất]: commit/push chỉ khi chủ dự án ra lệnh (CLAUDE.md); đề xuất mở kho GitHub riêng tư và staging khi đóng GĐ0 |
+| K6 | **Danh sách kiểm thử tay viết lại theo Spec hiện hành** trước khi dùng cho nghiệm thu | Phần 2–7 của bản cũ còn theo phác thảo (Show answer, Tap, điểm bài mở) | Đã sửa các chỗ trái Spec ngày 2026-12-21; viết lại đầy đủ ở GĐ4 |
+
+---
+
+## 2. Kiến trúc
+
+### 2.1. Các khối và ranh giới
+
+```
+ Điện thoại                    Máy tính
+ ┌──────────────┐              ┌──────────────────────────┐
+ │ apps/student │              │ apps/console             │
+ │ chat, keypad │              │ Giáo viên + Admin        │
+ │ card bài tập │              │ (menu và gói theo vai trò)│
+ └──────┬───────┘              └────────────┬─────────────┘
+        │  HTTPS, cookie phiên, cùng hostname (ADR 0001)
+        ▼                                   ▼
+ ┌──────────────────────────────────────────────────────┐
+ │ apps/api (Worker, Hono + Zod)                        │
+ │ routes/ (mỏng) → policy/ (quyền) → domain/ → db/     │
+ │ chấm bài ở máy chủ (packages/grading, ADR 0002)      │
+ └──┬──────────┬───────────┬───────────┬────────────────┘
+    ▼          ▼           ▼           ▼
+   D1         R2     Durable Objects  adapters/ ──► Claude (AI Gateway), Azure Speech, Zalo
+ (Drizzle)  (audio)   (bộ đếm, khóa)   (mặc định Giả lập)
+                                    apps/jobs (Queues + Cron): Zalo, xóa ghi âm, sao lưu
+```
+
+### 2.2. Nguyên tắc để mở rộng lâu dài
+
+1. **Thêm dạng bài không sửa lõi.** Mỗi Task Form là một bộ ba khai báo ở một chỗ: lược đồ Zod (`packages/content/forms/<id>/`), khai báo chữ và tham số (`formDef`), module giao diện (`packages/task-ui/forms/<id>/`) đăng ký trong `registry.ts` theo id (`choose.matrix`, …). Hàm chấm của dạng nằm ở `packages/grading/<id>.ts`. Lõi (khung chat, khuôn luồng, bậc thang) không có nhánh `if (form === …)`.
+2. **Thêm khối, Unit, Lesson là dữ liệu, không phải mã.** Không có hằng số "6", "Unit 1" hay "47" trong mã sản phẩm (trừ dữ liệu nạp ban đầu và test).
+3. **Mọi dịch vụ ngoài sau adapter** (`packages/adapters`): một giao diện, bản Giả lập mặc định, bản thật chọn bằng Cấu hình. Đổi nhà cung cấp chỉ thay adapter.
+4. **Hợp đồng API có kiểu chung.** Lược đồ Zod của yêu cầu/trả lời đặt ở `packages/content` (phần công khai) hoặc cạnh route; giao diện và API dùng cùng một kiểu. Đổi hợp đồng phá vỡ thì thêm trường mới, không đổi nghĩa trường cũ.
+5. **Quyền chỉ ở `policy/`, truy vấn chỉ ở `domain/`.** Route không gọi thẳng `db/`.
+6. **Nội dung có phiên bản, kết quả gắn phiên bản.** Xuất bản không bao giờ sửa kết quả cũ (Spec 14.3).
+7. **Quyết định kiến trúc ghi ADR** ở `docs/adr/` (bối cảnh, quyết định, hệ quả). Đổi quyết định thì viết ADR mới thay ADR cũ, không sửa lịch sử.
+
+### 2.3. Luật phụ thuộc (CI chặn, dependency-cruiser)
+
+Giữ nguyên năm luật của Kế hoạch v1 mục 2.2a và thêm hai luật:
+
+1. `apps/student` không import `apps/console`, `packages/grading`, `packages/content/private`.
+2. `packages/*` không import `apps/*`.
+3. `apps/*` không import lẫn nhau.
+4. Kiểm tra quyền chỉ trong `apps/api/src/policy/` (luật tự động: `routes/` không import `db/`; mọi route có lớp `policy` — kiểm bằng test liệt kê route).
+5. Xem trước của Admin chấm qua API chế độ nháp.
+6. **Mới:** `packages/task-ui` không gọi mạng trực tiếp; mọi gọi đi qua `ctx` do app truyền vào.
+7. **Mới:** chỉ `packages/adapters` được gọi dịch vụ ngoài (`fetch` tới miền ngoài).
+
+---
+
+## 3. Cây thư mục
+
+Mã dựng ở gốc `GSEC6-v2\`, cùng cấp với `Tài liệu\`. **Chỉ tạo thư mục khi có mã đầu tiên**; tên tính năng giống nhau ở giao diện và API.
+
+```
+GSEC6-v2/
+  CLAUDE.md                  (chuyển từ Tài liệu/ ra gốc ở GĐ0 để tự nạp)
+  package.json  pnpm-workspace.yaml  tsconfig.base.json  .dependency-cruiser.cjs
+  Tài liệu/                  nguồn sự thật: Kế hoạch v2, Spec, Tiêu chuẩn, ADR, runbook, mô hình đe dọa
+    Bài mẫu HTML/            45 trang mẫu đời đầu + GSEC6-U1.pdf — CHỈ THAM KHẢO, nằm ngoài git (.gitignore), mã sản phẩm không import hay đọc
+  apps/
+    student/src/
+      app/                   khung, định tuyến, nạp Task Form
+      features/              login · chat · keypad · task-runner · join-class · menu · report · bug-report
+    console/src/
+      app/                   khung, menu theo vai trò, tách gói Admin
+      features/
+        shared/              login · change-password · layout
+        teacher/             classes · progress · wrong-answers · student-detail · reports
+        admin/               task-bank · task-create · task-editor · task-forms · audio · accounts · settings · monitoring
+    api/src/
+      routes/                auth · tasks · attempts · join-class · classes · progress · reports · admin/*
+      policy/                ai được xem/sửa gì (một chỗ)
+      domain/                accounts · sessions · classes · units · tasks · task-forms · attempts · reports · notifications · media · ai
+      db/                    schema.ts · migrations/
+      test/                  test cần D1 giả
+    jobs/src/                zalo-queue · purge-recordings · backup
+  packages/
+    codes/                   parseCode · formatCode · mã báo cáo · resolveShortCode
+    content/                 lược đồ public/ và private/ · forms/<id>/ (lược đồ + formDef + chữ) · check/ (13.3) · blank/
+    grading/                 hàm chấm thuần theo Task Form
+    task-ui/                 registry.ts · forms/<id>/ · flows/ (batch, sequence) · shared/ (card, ladder, recorder, scriptPlayer, nudgeSubmit, scrollAnchor…)
+    ui/                      token · nút điện thoại 44/32/64 · nút máy tính 36/28 · icon
+    adapters/                ai · stt · pronunciation · zalo · audio (mỗi cái: interface + simulated + real)
+  content/gsec6-u1/          dữ liệu nạp ban đầu (47 tệp soạn từ sách theo đợt, mục 9.2; cờ provisional)
+  e2e/                       student/ · console/ · measure/ (phép đo giao diện)
+  tools/                     content-seed · codemap · texts-doc · coverage-doc · check-file-size · check-bundle-secrets
+```
+
+Quy ước kiểm thử giữ như v1: hàm thuần đặt `*.test.ts` cạnh mã; test cần D1 ở `apps/api/test/`; luồng thật ở `e2e/`, đặt tên theo tính năng.
+
+---
+
+## 4. Các giai đoạn
+
+Mỗi giai đoạn kết thúc bằng bản chạy để chủ dự án duyệt tay (cục bộ, hoặc staging khi đã có). Cỡ: S nhỏ, M vừa, L lớn.
+
+| GĐ | Nội dung | Xong khi | Cỡ |
+|---|---|---|---|
+| **C. Chuẩn bị** | Dọn mâu thuẫn tài liệu (đã làm 2026-12-21); chốt nguồn dữ liệu 47 mã (mục 9; C1a đã chốt 2026-12-21: soạn mới từ sách); bắt đầu song song: tài khoản Cloudflare, Claude, Azure, Zalo OA (cần pháp nhân), tư vấn pháp lý | Không còn hai nơi nói ngược nhau; có nguồn dữ liệu hoặc quyết định thay thế | S |
+| **0. Nền móng** | pnpm workspace; `CLAUDE.md` ra gốc; `.gitignore` gồm `Tài liệu/Bài mẫu HTML/`, `.dev.vars`; soạn và nạp **đợt 1: 14 bài chuẩn**, mỗi Task Form một bài (mục 9.2); luật phụ thuộc + ngưỡng chất lượng (mục 6) trong `pnpm run check`; lược đồ D1 hình cuối (mục 5, ADR 0005); `packages/codes`; `packages/content` với lược đồ 14 Task Form, `formDef`, danh mục chữ, `toPublic()`, `checkTask()`; `packages/ui` token và nút; bảo mật nền (mục 8.1); ba môi trường trong `wrangler.toml`; CI | `pnpm run check` xanh với mọi ngưỡng; 14 bài chuẩn qua lược đồ và `checkTask()`; test chứng minh bản công khai không có đáp án | M |
+| **1. Khung học sinh + Chọn** | Đăng nhập, đổi mật khẩu; chat, keypad, mã 3 số theo Unit hiện tại; bộ neo cuộn; card, bậc thang, khuôn Cả bài; chấm ở máy chủ; 3 Task Form Chọn; card kết thúc, Reset, đổi mã; chữ lấy từ Task Form (lớp 1–3); Admin tối thiểu (đăng nhập + TOTP, tạo tài khoản, xuất bản); soạn **đợt 2**: 20 mã Chọn còn lại (mục 9.2) | 23 mã Chọn chạy trọn trên điện thoại thật; phép đo nút và mép card đạt; không có đáp án trong dữ liệu tải về | L |
+| **2. Sắp xếp, Trả lời ngắn, audio** | `order.label`, `order.pieces`, `short.blanks`, `short.sentence`; khuôn Từng đơn vị, dải ô, xem lại; thanh phát audio 2 lượt + Script; bộ chuyển Speak/Type (giả lập); soạn **đợt 3**: 60133, 60134, 60144 | 30 mã; mép card đứng yên ở mọi bước | M |
+| **3. Nói và Mở** | Ghi âm WAV, adapter STT + phát âm (Giả lập, rồi Azure), `repeat`; 7 Task Form Mở; Rubric AI qua AI Gateway; Khóa mềm 60145/60146; cặp liên kết + "Demo notes"; giới hạn lượt AI; thử Azure với giọng học sinh thật; soạn **đợt 4**: 10 mã còn lại (mục 9.2) | 47 mã; bài Mở chỉ hiện nhãn; dịch vụ ngoài lỗi thì báo rõ, không chấm sai | L |
+| **4. Admin, Giáo viên, Vào lớp** | Kho Task, "+ Task" (trang riêng, xem trước 400 ms), trình soạn 14 dạng, ghi đè theo bài, Task Form (nháp/xuất bản), đổi Task ID, lưu trữ/xóa, lời sửa AI nháp → duyệt, audio + chia đoạn, kiểm tra 13.3, Cấu hình, Giám sát, Tài khoản và lớp; Giáo viên 5 màn + CSV; vào lớp + menu ☰; mã báo cáo; Zalo (Giả lập); viết lại Danh sách kiểm thử tay | Bản thử một lớp; ma trận phủ trường đủ (trừ ngoại lệ đã duyệt) | L |
+| **5. Dữ liệu thật và pilot** | Thay dữ liệu `provisional`; gợi ý 3 bậc còn thiếu; audio thật; bật adapter thật; pháp lý và đồng ý phụ huynh; pen-test; diễn tập khôi phục và xoay khóa (mục 8.3); nghiệm thu Spec 17.3 | Production mở cho lớp pilot | M |
+
+Ghi chú: thứ tự GĐ1–5 giữ như v1 vì nó cho bản chạy được sớm; khác ở chỗ dữ liệu, chữ Task Form và bảo mật nền đã có từ GĐ0 nên GĐ4 chỉ thêm màn, không đổi lược đồ.
+
+---
+
+## 5. Mô hình dữ liệu khởi đầu (GĐ0)
+
+Theo Spec 14.2, với các điểm chốt cho v2:
+
+- Mọi bảng có `id` nội bộ (chuỗi ngẫu nhiên, không lộ thứ tự). Bảng nối và khóa ngoại trỏ `id`, **không trỏ mã 5 số**.
+- **task**: `id`, `code` (5 số, duy nhất kể cả bài lưu trữ), `grade`, `unit`, `lesson`, `task_no` (tách từ `code`, cập nhật cùng lúc), `title`, `form_id`, `optional`, `status`, `archived_at`.
+- **task_version** (`task_id`, `version`, `content` JSON, `published_at`, `provisional`); liên kết `saveFor`/`from` trong `content` lưu `task_id`, giao diện Admin hiện mã.
+- **task_form_version** (`form_id`, `version`, chữ, tham số, trạng thái); **settings** (lớp 1: giới hạn AI, nguồn dịch vụ, mẫu Zalo, 43 câu `chat.*`).
+- **unit** (`grade`, `unit_no`, tên, ghi chú cho AI), **lesson_title** (`grade`, `unit_no`, `lesson`, tiêu đề).
+- **attempt** (`student_id`, `task_version_id`, `form_version`, trạng thái…), **attempt_unit**, **recording**, **transcript**, **stored_content** (`student_id`, `source_task_id`), **report**, **notification**, **ai_log**, **audit_log**, **session**, **user**, **student_profile**, **class**, **invite**, **enrollment**.
+- Đổi Task ID = một giao dịch cập nhật `code` + 4 cột tách + ghi `audit_log` (mã cũ → mã mới). Các chỗ khác tự đúng vì trỏ `id`.
+
+---
+
+## 6. Ngưỡng chất lượng (CI chặn) **[Đề xuất: con số]**
+
+| Kiểm tra | Công cụ | Chặn khi |
+|---|---|---|
+| Kiểu | `tsc --noEmit` (strict) | Có lỗi |
+| Lint | ESLint (`react-hooks`, `max-lines`) | **Có bất kỳ cảnh báo nào** (`--max-warnings 0`) |
+| Độ dài tệp | `tools/check-file-size` | Tệp mã > 450 dòng (trừ dữ liệu nạp, test sinh tự động) |
+| Luật phụ thuộc | dependency-cruiser | Vi phạm mục 2.3 |
+| Kiểm thử đơn vị | Vitest | Lỗi; độ phủ `packages/codes`, `content`, `grading`: dòng ≥ 90%, nhánh ≥ 85%; toàn kho: dòng ≥ 80%, nhánh ≥ 75% |
+| Nội dung | `pnpm content:check` | Tệp nội dung không qua lược đồ |
+| Lộ đáp án | `tools/check-bundle-secrets` | Bản build `student` chứa trường `key`, `accept`, `fullLines`, đáp án mẫu |
+| Bảo mật thư viện | `pnpm audit --prod` | Lỗ hổng mức cao trở lên |
+| Lộ khóa | quét bí mật (gitleaks hoặc tương đương) | Phát hiện khóa trong mã/commit |
+| Bản đồ mã, danh mục chữ, ma trận phủ | `pnpm codemap`, `texts:doc`, `coverage:doc` | Tệp sinh ra khác bản trong kho |
+| Luồng thật | Playwright (`pnpm e2e`) | Lỗi (chạy trước khi bàn giao mỗi tính năng; CI chạy khi có staging) |
+
+**Mức test** (dùng khi ghi `Lịch sử phiên bản`): **Mức 1** = kiểu + test đơn vị của gói vừa sửa; **Mức 2** = `pnpm run check` đầy đủ; **Mức 3** = Mức 2 + `pnpm e2e` đầy đủ. Chỉ chạy test khi chủ dự án ra lệnh (CLAUDE.md).
+
+---
+
+## 7. Giao diện và trải nghiệm
+
+1. **Một nguồn token** ở `packages/ui`: bảng màu (Bộ tiêu chuẩn A7), cỡ nút 44/32/64 (điện thoại), 36/28 (máy tính), nút chính #8B0450, khoảng cách, cỡ chữ. Mã giao diện không ghi số màu hay cỡ cứng (lint chặn màu hex ngoài `packages/ui`).
+2. **Thư viện thành phần dùng chung** dựng trước màn: Button, IconButton, Card, StatusLine, Strip (dải ô), Ladder, Recorder, AudioBar, ScriptPlayer, ConfirmDialog, Table, Form field. Màn chỉ ghép thành phần.
+3. **Chữ không viết trong mã**: chữ học sinh thấy lấy từ Task Form/Cấu hình (`{var}`, chỉ cho `<b>`); chữ giao diện cố định (nút console…) gom theo tính năng.
+4. **Phép đo tự động (Playwright, `e2e/measure/`)**: cỡ nút đúng bậc; mép dưới card cách ô nhập 26 px ở mọi bước (ghi bằng ResizeObserver); dòng trạng thái giữ chỗ (card không đổi chiều cao); nhắc "chưa điền đủ" trên nút Submit 2,6 giây; không có nút Show answer; bài Mở không có số điểm; khổ 375×812 và máy tính.
+5. **Thiết bị thật** từ GĐ1: ít nhất một iPhone (Safari) và một Android cũ (Chrome) — micro, bàn phím ảo, cuộn chat.
+6. **Trợ năng WCAG 2.1 AA** (Spec 15): bàn phím, `aria-label` cho nút icon, trạng thái có chữ/icon ngoài màu, `prefers-reduced-motion`, độ tương phản; kiểm bằng axe trong e2e.
+7. **Duyệt tay mỗi tính năng** theo Danh sách kiểm thử tay trước khi ghi "xong".
+
+---
+
+## 8. Bảo mật trong vận hành
+
+### 8.1. Có từ GĐ0
+- Mật khẩu PBKDF2-SHA256 100.000 vòng (ADR 0003); khóa 5 lần sai/15 phút theo tên, 100 lần/15 phút theo IP; bộ đếm ở Durable Objects.
+- Phiên: token 256 bit, lưu băm SHA-256; cookie `HttpOnly`, `SameSite=Lax`, `Secure`; hết hạn khi rảnh (nhân viên 8 giờ); kiểm tra Origin cho mọi yêu cầu ghi; CSP chặt; cùng hostname ở production (ADR 0001).
+- Mã hóa trường nhạy cảm `enc:v1:` bằng `DATA_KEY` (ADR 0004); thiếu khóa ngoài `dev` là lỗi.
+- Khóa bí mật chỉ qua `wrangler secret put`; `.dev.vars` trong `.gitignore`; quét bí mật ở CI.
+- `audit_log` cho mọi thao tác Admin và mọi lần nghe ghi âm; AI chỉ nhận mã ẩn danh; Zod kiểm mọi dữ liệu vào; giới hạn và kiểm loại tệp tải lên.
+
+### 8.2. Mỗi tính năng
+- Đối chiếu mô hình đe dọa T1–T15; mối đe dọa mới thì thêm dòng và biện pháp.
+- Mọi route mới có quy tắc trong `policy/` và test "không có quyền thì 403".
+- Không ghi dữ liệu cá nhân vào log; không đưa tên, email người dùng vào dịch vụ ngoài.
+
+### 8.3. Trước pilot
+- TOTP bắt buộc cho Admin ở production; pen-test staging; rà quyền theo vai trò.
+- **Diễn tập khôi phục D1** (runbook `khoi-phuc-d1.md`) và **diễn tập xoay khóa** (`xoay-khoa-bi-mat.md`) ít nhất một lần, ghi kết quả.
+- Pháp lý (O9): đồng ý phụ huynh cho ghi âm và Zalo; chưa đủ điều kiện thì tắt lưu ghi âm.
+
+### 8.4. Khi đang chạy
+- Sao lưu: D1 Time Travel + xuất R2 hằng đêm giữ 30 ngày; R2 ghi âm vòng đời 365 ngày; **kiểm tra bản sao lưu hằng tháng**.
+- Giám sát và cảnh báo: tỉ lệ lỗi API, độ trễ chấm (> 300 ms), lỗi adapter, chi phí AI so với hạn mức, đăng nhập thất bại bất thường, hàng đợi Zalo tồn.
+- Cập nhật thư viện có lỗ hổng trong 7 ngày (mức cao) và theo đợt hằng tháng (còn lại).
+- Rà `audit_log` định kỳ; xử lý sự cố theo runbook (`su-co-zalo.md`, `trien-khai-production.md`).
+
+---
+
+## 9. Việc chuẩn bị trước GĐ0
+
+| # | Việc | Trạng thái |
+|---|---|---|
+| C1 | **Nguồn dữ liệu 47 mã.** Ngày 2026-12-21 đã có `Tài liệu/Bài mẫu HTML/` (45 trang mẫu đời đầu, chỉ tham khảo) và `GSEC6-U1.pdf` (đủ chữ của 47 mã; chưa xem được tranh và biểu đồ). Kết quả đối chiếu ghi ở Spec 16.2 và mục 9.1 dưới đây. Trang mẫu không đủ để nạp thẳng (thiếu 60126, 60136; 11 trang chỉ có khung; gợi ý chỉ 2 bậc), nên chọn soạn mới từ sách (C1a). | **Chốt 2026-12-21**: soạn mới từ sách theo 4 đợt (mục 9.2) |
+| C2 | Dọn mâu thuẫn tài liệu: Bộ tiêu chuẩn, Spec 13.3 và 14.1, Kế hoạch v1, Danh sách kiểm thử tay, `BẮT ĐẦU TỪ ĐÂY.md`, `CLAUDE.md` | Xong 2026-12-21 |
+| C3 | Tài khoản dịch vụ (Cloudflare gói trả phí, Claude, Azure, Zalo OA cần pháp nhân) và tư vấn pháp lý | [Mở] chủ dự án, chạy song song |
+| C4 | Màn chưa phác thảo (đăng nhập, đổi mật khẩu, Admin Tài khoản và lớp, Cấu hình, Giám sát): thiết kế trong phiên dựng theo Spec 13, 15 | Làm ở GĐ1 và GĐ4 |
+
+### 9.1. Kết quả đọc `Bài mẫu HTML` và sách (2026-12-21)
+
+**Quy ước:** thư mục chỉ để tham khảo cách làm. Không chép mã; không import hay đọc từ mã sản phẩm; đưa vào `.gitignore` ở GĐ0. Khi trang mẫu khác Spec v2 thì theo Spec v2.
+
+| Nhóm | Mã | Dùng thế nào |
+|---|---|---|
+| Đáp án khớp chữ trong sách | 60113, 60114, 60121, 60122, 60131, 60132, 60142, 60151, 60152, 60153, 60163, 60164, 60171, 60173, 60174 | Nạp làm dữ liệu `provisional`; gợi ý 2 bậc dùng làm bậc 1–2, viết thêm bậc 3 |
+| Nội dung mẫu cho bài mở, bài nói | 60135, 60145, 60155, 60166 (chỉ đoạn mẫu), 60175, 60176, 60184, 60185 | Làm dữ liệu demo (Demo notes, câu mẫu); bỏ điểm số, theo nhãn |
+| Dữ liệu một phần, tham khảo luồng | 60115, 60116, 60154, 60165 (khung câu, checklist khớp sách; số từ ở 60165 chỉ nhắc, theo Spec); 60123–60125 (từ và câu khớp sách; thứ tự từ nghe ở 60123 là giả định); 60141 (đáp án giả định, Spec 16.2); 60146 (hồ sơ bạn là chỗ giữ tạm); 60186 (3 lựa chọn khớp sách) | Soạn theo sách và Spec; lấy câu, khung từ trang mẫu khi khớp sách |
+| Script nghe tự viết | 60161, 60162 | Giữ cờ giả định (Spec 16.2) đến khi có audio thật |
+| Lệch sách hoặc lệch Spec | 60111, 60112, 60133, 60134, 60166 (luồng), 60184 (luồng) | Không dùng; soạn lại theo sách và Spec |
+| Chưa có dữ liệu | 60126, 60136; khung rỗng 60143, 60144, 60172, 60181, 60182, 60183 | Soạn theo sách (60143, 60182 suy được đáp án từ chữ; 60172, 60181 cần tranh; 60183 cần audio) |
+
+Phát hiện ghi vào Spec 16.2: nhãn 60123 a = /ɑː/, b = /ʌ/; 60144 hội thoại A 4 câu, B 5 câu; đề 60146 trong sách khác quyết định đã chốt (giữ Spec).
+
+**C1a [Chốt 2026-12-21]:** soạn mới 47 tệp nội dung từ sách (`GSEC6-U1.pdf`) theo bảng trên; không chờ `Phác thảo ban đầu/` hay JSON của v1. Soạn theo đợt, kèm các giai đoạn dựng app (mục 9.2), không soạn hết trước.
+
+### 9.2. Thứ tự soạn nội dung (chốt 2026-12-21)
+
+**Vì sao soạn theo đợt:** lược đồ 14 Task Form và lệnh `content:check` có từ GĐ0, nên soạn hết 47 tệp trước thì phải sửa lại khi lược đồ chốt. Nếu để nội dung tới cuối, GĐ1 không nghiệm thu được, và lỗi lược đồ không được dữ liệu thật thử sớm.
+
+| Đợt | Lúc | Mã | Số tệp |
+|---|---|---|---|
+| 1 | GĐ0 | **Bài chuẩn, mỗi Task Form một bài:** 60113 (Chọn·ma trận), 60121 (Chọn·ngân hàng), 60186 (Chọn không khóa), 60164 (Sắp xếp·nhãn), 60163 (Sắp xếp·mảnh từ), 60131 (Trả lời ngắn·điền chỗ trống), 60174 (Trả lời ngắn·viết câu), 60125 (Nói theo mẫu), 60115 (Viết theo khung), 60116 (Nói với AI), 60154 (Biểu mẫu thẻ), 60165 (Đoạn văn checklist), 60145 (Hỏi–đáp theo thẻ), 60146 (Học sinh hỏi AI) | 14 |
+| 2 | Trước GĐ1 | Phần còn lại của dạng Chọn: 60111, 60112, 60114, 60122, 60123, 60132, 60141, 60142, 60143, 60151, 60152, 60153, 60161, 60162, 60171, 60172, 60173, 60181, 60182, 60183 | 20 |
+| 3 | Trước GĐ2 | 60133, 60134, 60144 | 3 |
+| 4 | Trước GĐ3 | 60124, 60126, 60135, 60136, 60155, 60166, 60175, 60176, 60184, 60185 | 10 |
+
+Cộng 47 mã. Đợt 1 có sẵn cặp liên kết 60115→60116 để thử phần liên kết từ GĐ0. Đợt 1 có cả bài Nói và Mở dù app chạy chúng ở GĐ3: ở GĐ0 chúng chỉ dùng để thử lược đồ.
+
+**Cách soạn:**
+- Nguồn chính là chữ trong sách. Từ trang mẫu chỉ lấy phần đã khớp sách (mục 9.1); phần lệch sách hoặc lệch Spec thì soạn lại.
+- Mọi tệp gắn cờ `provisional` (Spec 13.3).
+- Gợi ý bậc 3 và lời sửa do Claude viết ở trạng thái **nháp**; chủ dự án chưa duyệt thì không xuất bản (Spec 13.3).
+- Chỗ cần dữ liệu chưa có thì soạn phần chữ, ghi rõ giả định, chưa xuất bản thật: audio các bài nghe; tranh 60112, 60172, 60181; biểu đồ của Minh ở 60134.
+
+**Cách duyệt:** chủ dự án duyệt theo từng đợt, xếp theo Lesson. Đợt 1 duyệt bằng bảng tóm tắt (đề, đáp án, gợi ý) vì app chưa chạy; từ đợt 2 duyệt bằng cách mở bài trên app cục bộ.
+
+---
+
+## 10. Vòng làm một tính năng
+
+1. Đọc mục Spec và Bộ tiêu chuẩn liên quan.
+2. Viết kế hoạch con vào tài liệu này (mục 12): mục tiêu, các bước, khi nào xong, kiểm thử, rủi ro và giải pháp.
+3. Chủ dự án duyệt kế hoạch con.
+4. Viết mã (chỉ khi được lệnh).
+5. Chạy test theo mức được yêu cầu.
+6. Chủ dự án duyệt tay (cục bộ hoặc staging).
+7. Ghi quyết định mới vào Spec v2 với nhãn **[Chốt ngày]**; ghi một dòng vào `docs/Lịch sử phiên bản.md`; cập nhật bảng tiến độ (mục 11) khi chủ dự án nói "đóng phiên".
+
+Số phiên bản v2 bắt đầu lại từ **0.1.0** theo quy tắc `a.x.y` của `Lịch sử phiên bản.md` (bảng "Các đợt" của v1 giữ làm lịch sử).
+
+---
+
+## 11. Tiến độ
+
+| GĐ | Trạng thái | Ghi chú |
+|---|---|---|
+| C | Xong phần chặn GĐ0 | C1 (C1a: soạn mới từ sách) và C2 xong 2026-12-21; C3 chạy song song |
+| 0–5 | Chưa bắt đầu | |
+
+---
+
+## 12. Kế hoạch con
+
+(Thêm mỗi tính năng một mục khi bắt đầu, theo mẫu ở mục 10 bước 2.)
+
+### 12.0. GĐ0 — Nền móng **[Chốt 2026-12-21: chủ dự án duyệt kế hoạch và cả 5 đề xuất Q1–Q5]**
+
+**Căn cứ:** mục 2–9 của tài liệu này; Spec 3.1, 3.2a, 3.4, 7, 8, 13.1b, 13.1c, 13.3, 14; ADR 0001–0005; `docs/Danh mục chữ Task Form.md` (219 khóa chữ dạng bài, 43 câu Coach chung: dùng làm danh sách chữ mặc định, nhập lại vào mã); ghi chú GĐ0 của v1 (Kế hoạch v1 mục 8).
+
+**Máy hiện có (kiểm 2026-12-21):** Node 24.22, pnpm 12.29, git 2.56, wrangler 4.176. Chưa có gitleaks. Chưa có tài khoản Cloudflare (C3).
+
+#### 12.0.1. Mục tiêu
+
+Dựng xong phần nền để các giai đoạn sau chỉ thêm tính năng, không phải sửa lại lược đồ, ranh giới hay quy tắc:
+1. Kho mã chạy được, có cổng chất lượng (mục 6) chặn ngay từ tệp đầu tiên.
+2. Hình cuối của dữ liệu: lược đồ D1 (mục 5, ADR 0005) và lược đồ nội dung của đủ 14 Task Form, có 14 bài chuẩn thật để thử.
+3. Các khối bảo mật nền (mục 8.1) có sẵn và có test. Màn đăng nhập thật để GĐ1 làm.
+4. Chạy cục bộ trọn vẹn khi chưa có tài khoản Cloudflare.
+
+**Không làm ở GĐ0** (để không tràn phạm vi): màn đăng nhập, TOTP, `packages/task-ui`, `packages/grading`, thành phần giao diện ngoài token và nút, `apps/jobs`, adapter thật, khung bài rỗng (`blank/`, làm ở GĐ4), ma trận phủ trường (`coverage:doc`, làm ở GĐ4 khi có trình soạn), staging (chờ C3).
+
+#### 12.0.2. Các bước
+
+| Bước | Việc | Sản phẩm |
+|---|---|---|
+| **0.1 Kho và công cụ** | `git init` (xem câu hỏi Q1); `pnpm-workspace.yaml`, `package.json` gốc (ghim phiên bản Node và pnpm); `tsconfig.base.json` strict; ESLint dạng flat (`--max-warnings 0`, `react-hooks`, `max-lines` 450, chặn màu hex ngoài `packages/ui`); Prettier; `.editorconfig`; `.gitignore` (`node_modules`, `dist`, `.wrangler`, `.dev.vars`, `coverage`, `Tài liệu/Bài mẫu HTML/`); chuyển `CLAUDE.md` ra gốc và để lại một dòng trỏ ở `Tài liệu/CLAUDE.md` | `pnpm install` và `pnpm run check` (rỗng) chạy được |
+| **0.2 Cổng chất lượng** | `pnpm run check` chạy lần lượt: kiểu → lint → độ dài tệp → luật phụ thuộc (7 luật mục 2.3) → Vitest có ngưỡng độ phủ → `content:check` → build → `check-bundle-secrets` → `codemap` và `texts:doc` (so với bản trong kho). Lệnh riêng: `pnpm audit --prod`, quét bí mật (Q4). Viết `tools/check-file-size`, `tools/check-bundle-secrets`. Tệp CI `.github/workflows/ci.yml` viết sẵn, chạy khi có kho GitHub | Mỗi kiểm tra có **một lần thử vi phạm cố ý** chứng minh nó chặn thật, rồi gỡ |
+| **0.3 `packages/codes`** | `parseCode`, `formatCode`, mã báo cáo (`G UU L 0`, `G UU 0 0`), `resolveShortCode` (3 số cuối theo Unit hiện tại), kiểm giới hạn Khối 6–9, Unit 1–99, Lesson 1–9, Task 1–9. Phân tích mã chỉ ở đây (Spec 3.1) | Test phủ mọi nhánh |
+| **0.4 `packages/content`** | (a) Lược đồ Zod 14 Task Form, mỗi form tách `public/` và `private/` theo Spec 8 và 13.1b. (b) `formDef` mỗi form: nhóm chữ, tham số và mặc định, theo Danh mục chữ. (c) Danh mục chữ và 43 câu Coach, kèm hàm ghép 3 lớp (Cấu hình → Task Form → bài) có kiểm biến `{…}` và chỉ cho `<b>`. (d) `toPublic()` lọc đáp án **bằng lược đồ công khai** (cho phép liệt kê, không phải liệt kê để loại). (e) `checkTask()` trả 2 loại kết quả: lỗi cấu trúc và việc chặn xuất bản theo 13.3 (đủ khóa, gợi ý 3 bậc, audio có đoạn, mã liên kết tồn tại, không còn "…", không còn lời sửa AI nháp, `provisional` khi Admin bật cờ). (f) Liên kết `saveFor`/`from` trong tệp nội dung ghi bằng mã cho dễ đọc; khi nạp vào D1 thì đổi sang `task_id` (ADR 0005) | Mỗi form có test "bản công khai không còn trường đáp án" |
+| **0.5 Nội dung đợt 1** | Soạn 14 bài chuẩn (mục 9.2) vào `content/gsec6-u1/` từ sách, gắn `provisional`; gợi ý bậc 3 và lời sửa Claude viết để trạng thái AI nháp. Xuất **bảng tóm tắt đợt 1** (mã, đề rút gọn, đáp án, gợi ý 3 bậc, chỗ giả định) vào `docs/Nội dung đợt 1.md` để chủ dự án duyệt | 14 tệp qua lược đồ; `content:check` liệt kê đúng các việc chặn xuất bản |
+| **0.6 `packages/ui`** | Token (Bộ tiêu chuẩn A7: màu, khoảng cách, cỡ chữ); nút điện thoại 44/32/64 và nút nghe tròn 32; nút máy tính 36/28, nút chính #8B0450, nút nguy hiểm chữ đỏ; icon Lucide qua một chỗ | Test cỡ nút theo bậc |
+| **0.7 `apps/api`** | Hono, chia `routes/ → policy/ → domain/ → db/`; lược đồ Drizzle đủ bảng mục 5 và Spec 14.2 (gồm `audio_asset`); migration `0000`; `tools/content-seed` nạp tệp nội dung vào D1 cục bộ (sinh `id`, đổi liên kết sang `task_id`, nạp chữ Task Form làm phiên bản 1); `GET /api/health` | Migration chạy trên D1 cục bộ; nạp 14 bài; health trả OK |
+| **0.8 Bảo mật nền** (mục 8.1) | Băm mật khẩu PBKDF2-SHA256 100.000 vòng (ADR 0003); tạo và băm token phiên 256 bit; cookie `HttpOnly`, `SameSite=Lax`, `Secure`; middleware kiểm Origin cho yêu cầu ghi; tiêu đề bảo mật và CSP chặt; middleware Zod cho dữ liệu vào; mã hóa trường `enc:v1:` với `DATA_KEY`, thiếu khóa ngoài `dev` thì dừng (ADR 0004); Durable Object bộ đếm (khóa 5 lần sai/15 phút theo tên, 100 lần/15 phút theo IP); ghi `audit_log`; xử lý lỗi không ghi dữ liệu cá nhân vào log; test liệt kê route: mọi route có lớp `policy` | Mỗi khối có test; chưa có route đăng nhập (GĐ1 dùng lại các khối này) |
+| **0.9 Hai app giao diện** | `apps/student` và `apps/console`: Vite + React, khung trống dùng token và nút của `packages/ui`, gọi `/api/health`. Mục đích: có bản build thật để `check-bundle-secrets` và luật phụ thuộc kiểm | Chạy `pnpm dev`, mở được cả hai trên trình duyệt |
+| **0.10 Môi trường** | `wrangler.toml` 3 môi trường (`dev` chạy cục bộ; `staging`, `production` để chỗ trống cho id tới khi có tài khoản C3); `.dev.vars.example` (chỉ tên biến, không giá trị) | `wrangler dev` chạy cục bộ với D1, R2, Durable Objects giả lập |
+| **0.11 Tài liệu** | `README.md` v2 (cách chạy); cập nhật `SECURITY.md`; sinh lại `docs/Bản đồ mã nguồn.md` và `docs/Danh mục chữ Task Form.md` từ mã; ghi 0.1.0 vào `Lịch sử phiên bản.md` khi đóng GĐ0 | Tài liệu khớp mã |
+
+**Thứ tự:** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 (bắt đầu soạn song song từ khi lược đồ của form tương ứng xong) → 0.6 → 0.7 → 0.8 → 0.9 → 0.10 → 0.11. Cổng chất lượng (0.2) dựng trước mã, để mọi tệp sau đều qua cổng ngay từ đầu.
+
+#### 12.0.3. Xong khi
+
+1. `pnpm run check` xanh với mọi ngưỡng của mục 6. Mỗi kiểm tra đã được thử vi phạm cố ý và chặn đúng.
+2. 14 bài chuẩn qua lược đồ. `content:check` không có lỗi cấu trúc, chỉ còn các việc chặn xuất bản đã biết (AI nháp, `provisional`, thiếu audio).
+3. Có test chứng minh bản công khai của cả 14 form không có trường đáp án. `check-bundle-secrets` chặn được một đáp án cài thử vào bản build `student`.
+4. Migration `0000` chạy được trên D1 cục bộ. Nạp 14 bài xong thì liên kết 60115→60116 trỏ `task_id`, và đổi `code` của 60115 không làm gãy liên kết (test theo ADR 0005).
+5. Các khối bảo mật ở bước 0.8 có test đạt.
+6. Chủ dự án duyệt bảng tóm tắt đợt 1, và chạy thử `pnpm dev` thấy hai app mở được.
+
+#### 12.0.4. Kiểm thử
+
+- **Đơn vị (Vitest):**
+  - `codes`: mọi mã hợp lệ và không hợp lệ ở biên (Khối 5 và 10, Unit 0 và 100, Task 0), mã báo cáo, 3 số cuối khớp 0, 1 hoặc nhiều bài.
+  - `content`: mỗi form có một bài đúng và các bài thiếu trường; `toPublic()` cho cả 14 form; `checkTask()` cho từng điều kiện 13.3; ghép chữ 3 lớp (thiếu biến, thẻ lạ).
+  - Bảo mật: băm và so mật khẩu, token, Origin, mã hóa và giải mã `enc:v1`, thiếu `DATA_KEY`, bộ đếm khóa theo tên và theo IP.
+- **Cần D1 (`apps/api/test/`):** migration; nạp nội dung; đổi `code` giữ liên kết; ghi `audit_log`.
+- **Mức test khi đóng GĐ0:** Mức 2 (`pnpm run check` đầy đủ). Chưa có e2e vì chưa có màn hình nào.
+- **Duyệt tay:** chủ dự án đọc `docs/Nội dung đợt 1.md`; mở hai app qua `pnpm dev`.
+
+#### 12.0.5. Rủi ro và giải pháp (cao xuống thấp)
+
+| # | Rủi ro | Giải pháp |
+|---|---|---|
+| R1 | Lược đồ nội dung thiếu trường mà bài sau mới lộ ra | Đợt 1 phủ đủ 14 form. Lược đồ được phép thêm trường ở GĐ1–3: thêm trường tùy chọn, không đổi nghĩa trường cũ; nếu phải đổi thì viết lệnh chuyển dữ liệu cho mọi tệp đã soạn |
+| R2 | Đường dẫn có dấu tiếng Việt và dấu cách (`Claude Code`, `Tài liệu`) làm hỏng công cụ trên Windows | Mã đặt ở gốc, không nằm trong `Tài liệu/`; thử `pnpm run check` ngay ở bước 0.1; script luôn đặt đường dẫn trong ngoặc kép; tên tệp mã chỉ dùng chữ không dấu |
+| R3 | Công cụ không hợp phiên bản (v1 phải lùi TypeScript vì dependency-cruiser) | Chọn bản ổn định mà mọi công cụ hỗ trợ, ghim trong `package.json`, ghi lý do vào Lịch sử phiên bản |
+| R4 | Ngưỡng độ phủ chặn quá sớm khi gói còn ít mã | Ngưỡng áp ngay cho `codes` và `content`; ngưỡng toàn kho áp từ khi có app đầu tiên chạy (bước 0.9) |
+| R5 | Chưa có tài khoản Cloudflare: chưa kiểm được giới hạn CPU khi băm 100.000 vòng, chưa có staging | Chạy hết bằng `wrangler dev` cục bộ; đo thời gian băm cục bộ và ghi lại; kiểm trên Cloudflare thật khi có tài khoản (C3). Lưu ý: Durable Objects và CPU cho PBKDF2 cần gói trả phí |
+| R6 | Nội dung đợt 1 hiểu sai sách (tranh, biểu đồ không đọc được) | Mọi tệp `provisional`; chỗ giả định ghi rõ trong bảng tóm tắt để chủ dự án sửa |
+| R7 | Danh mục chữ v1 có chữ đã lỗi thời so với Spec v2 (Show answer, Tap, điểm bài mở) | Khi nhập lại, rà từng nhóm với Spec v2 và Bộ tiêu chuẩn; bỏ khóa trái Spec và ghi danh sách khóa đã bỏ |
+
+#### 12.0.6. Câu hỏi trước khi viết mã (đã chốt 2026-12-21 theo cột Đề xuất)
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| Q1 | Git: `git init` ngay ở `GSEC6-v2\` không? Làm trên nhánh nào? | `git init` ở bước 0.1, nhánh `main`. Chỉ commit khi chủ dự án ra lệnh (CLAUDE.md) |
+| Q2 | Ngưỡng độ phủ (mục 6) | Duyệt như đề xuất: `codes`, `content`, `grading` dòng ≥ 90%, nhánh ≥ 85%; toàn kho dòng ≥ 80%, nhánh ≥ 75% |
+| Q3 | Vị trí `CLAUDE.md` | Chuyển ra gốc để tự nạp; để một dòng trỏ ở `Tài liệu/CLAUDE.md` |
+| Q4 | Quét bí mật: cài gitleaks (tải tệp chạy từ GitHub của gitleaks) hay chỉ chạy ở CI | Chỉ chạy ở CI khi có kho GitHub; cục bộ dùng `check-bundle-secrets` và `.gitignore`. Cài gitleaks cục bộ thì chủ dự án tự cài |
+| Q5 | Bảng tóm tắt đợt 1 để ở đâu | `docs/Nội dung đợt 1.md`, giữ làm hồ sơ duyệt |
+
+#### 12.0.7. Kết quả (2026-12-21, v0.1.0 — chờ chủ dự án duyệt tay)
+
+**Tiêu chí xong (12.0.3):**
+
+| # | Tiêu chí | Kết quả |
+|---|---|---|
+| 1 | `pnpm run check` xanh, mỗi kiểm tra đã thử vi phạm cố ý | Đạt: 11 bước, 34 giây; 12 lần thử vi phạm (kiểu, màu hex trong mã, `fetch` ngoài adapters, tệp 451 dòng, màu hex trong CSS, student import đáp án, app import lẫn nhau, độ phủ, trường sai tên, đáp án trong bản build, sửa tay hai tệp sinh) đều bị chặn |
+| 2 | 14 bài chuẩn qua lược đồ | Đạt: 0 lỗi cấu trúc; việc chặn xuất bản đúng dự kiến (lời sửa AI nháp ở 60115, 60154, 60165; mã nhận 60155, 60166 thuộc đợt 4) |
+| 3 | Bản công khai không có đáp án; bắt được đáp án cài thử | Đạt: test cho cả 14 form (giá trị "SECRET", tên trường riêng, trường lạ chèn thêm); `check-bundle-secrets` dò 307 chuỗi riêng |
+| 4 | Migration chạy trên D1; đổi mã 60115 không gãy liên kết | Đạt: 22 bảng; đổi 60115 → 60117 → 72315, 60116 vẫn trỏ đúng, có `audit_log` |
+| 5 | Khối bảo mật có test | Đạt: 225 test toàn kho, độ phủ dòng 94%, nhánh 94% |
+| 6 | Chủ dự án duyệt bảng đợt 1 và chạy `pnpm dev` | **Chờ** |
+
+**Điểm lệch và phát hiện khi làm:**
+- Công cụ: TypeScript 6.0.3 (typescript-eslint chưa hỗ trợ TypeScript 7); pnpm 12 phải khai báo `allowBuilds` cho `esbuild`, `workerd`; test D1 dùng `getPlatformProxy` của wrangler (API của Miniflare 5 đã đổi).
+- R1 xảy ra đúng như dự kiến: dữ liệu thật 60164 cần **gợi ý theo từng vị trí** (Spec 8.2) nên lược đồ `order.label` thêm trường `placeHints`.
+- R2 xảy ra: đường dẫn có dấu cách làm hỏng tham số khi gọi wrangler qua shell Windows; lệnh nạp gọi thẳng wrangler bằng Node với đường dẫn tương đối.
+- Cổng 8787 và 5173 trên máy bị ứng dụng khác chiếm; GSEC dùng 8790 (API), 5180 (học sinh), 5181 (console).
+- R5: băm PBKDF2 100.000 vòng mất khoảng 50 ms CPU ở máy, vượt 10 ms của gói Workers miễn phí: **bắt buộc gói trả phí** (C3).
+- R7: danh mục chữ v1 đã rà, không còn chữ trái Spec v2; đổi một câu: `chat.reportNotFoundVi` bỏ mã cố định "601x0 / 60100" (thành "mã Lesson tận cùng bằng 0, mã Unit tận cùng bằng 00") để không gắn Unit 1.
+- Nội dung lưu trong D1 không chứa `code`; liên kết `saveFor`/`from` lưu `task.id`. Liên kết tới mã chưa có (60155, 60166) bị bỏ khỏi bản nạp và được báo; nạp lại khi có đợt 4.
+- Bài còn việc chặn xuất bản được nạp ở trạng thái nháp (11 xuất bản, 3 nháp).
+- Bản build học sinh 227 KB (72 KB gzip), phần lớn là React.
+
+**Đề xuất chờ duyệt (đã cài làm mặc định, đổi được):**
+- Mật khẩu học sinh tối thiểu 8 ký tự (ADR 0003 chỉ quy định Giáo viên/Admin ≥ 12).
+- Phiên học sinh hết hạn sau 30 ngày không dùng (nhân viên 8 giờ theo mục 8.1); mọi phiên tối đa 30 ngày.
+- Gợi ý (3 bậc) thuộc phần riêng: máy chủ trả từng bậc khi học sinh sửa lỗi, không gửi trước.

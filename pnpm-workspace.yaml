@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+minimumReleaseAgeExclude:
+  - hono@5.0.4
+
+
+# Chỉ cho phép các gói cần bước build cài đặt (esbuild cho Vite/tsx, workerd cho wrangler dev).
+allowBuilds:
+  esbuild: true
+  workerd: true

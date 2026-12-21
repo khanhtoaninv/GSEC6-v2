@@ -1,0 +1,32 @@
+# CI (Kế hoạch v2 mục 6). Chạy khi có kho GitHub riêng tư (đề xuất mở khi đóng GĐ0, K5).
+name: ci
+on:
+  push:
+    branches: [main, khanhtoan]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Mức 2 — pnpm run check
+        run: pnpm run check
+      - name: Lỗ hổng thư viện (mức cao trở lên)
+        run: pnpm audit --prod --audit-level high
+      - name: Quét bí mật
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

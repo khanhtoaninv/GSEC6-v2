@@ -1,0 +1,108 @@
+{
+  "code": "60121",
+  "title": "Lan's notes: play, do, have, study",
+  "form": "choose.bank",
+  "intro": {
+    "heading": "Task 1 · Complete the notes",
+    "body": "Do Task 1 in your book first. Then choose the verb for each gap. Each verb is used <b>twice</b>."
+  },
+  "introVi": "Làm Task 1 trong sách trước, rồi chọn động từ cho từng chỗ trống. Mỗi động từ dùng hai lần.",
+  "tag": "Vocabulary",
+  "sourceRef": {
+    "page": 12,
+    "task": "1",
+    "itemCount": 8
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc: bậc 1–2 lấy từ trang mẫu khi khớp sách, còn lại và bậc 3 do Claude viết, chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "bank": [
+      "play",
+      "do",
+      "have",
+      "study"
+    ],
+    "reuse": 2,
+    "items": [
+      {
+        "key": "study",
+        "h": [
+          "English and science are school subjects.",
+          "Use the verb for learning school subjects.",
+          "Với môn học, ta dùng động từ \"học\"."
+        ]
+      },
+      {
+        "key": "have",
+        "h": [
+          "School lunch is a meal.",
+          "Use the verb we normally use with meals.",
+          "Với bữa ăn, ta dùng động từ nào?"
+        ]
+      },
+      {
+        "key": "play",
+        "h": [
+          "Football is a sport.",
+          "Use the verb we normally use with sports and games.",
+          "Với môn thể thao có bóng, ta dùng động từ nào?"
+        ]
+      },
+      {
+        "key": "study",
+        "h": [
+          "History is a school subject.",
+          "Use the verb for learning school subjects.",
+          "Lịch sử là một môn học."
+        ]
+      },
+      {
+        "key": "do",
+        "h": [
+          "Exercise is an activity.",
+          "Use the verb we use with exercise and homework.",
+          "Với \"exercise\" và \"homework\", ta dùng động từ nào?"
+        ]
+      },
+      {
+        "key": "play",
+        "h": [
+          "Think about performing music.",
+          "Use the verb we use with music here.",
+          "Chơi nhạc dùng động từ nào?"
+        ]
+      },
+      {
+        "key": "have",
+        "h": [
+          "The two lessons are part of the school day.",
+          "Use the verb we normally use with lessons and classes.",
+          "Với \"lessons\", ta dùng động từ nào?"
+        ]
+      },
+      {
+        "key": "do",
+        "h": [
+          "Homework is a task.",
+          "Use the verb we use with homework.",
+          "Làm bài tập về nhà dùng động từ nào?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "On Monday, I study English and science.",
+      "I have school lunch with my friends.",
+      "After school, we play football.",
+      "On Tuesday, I study history.",
+      "In PE, we do exercise.",
+      "In the Music Club, we play music.",
+      "In the afternoon, we have two lessons.",
+      "At home, I do my homework."
+    ]
+  }
+}

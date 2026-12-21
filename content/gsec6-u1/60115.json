@@ -1,0 +1,100 @@
+{
+  "code": "60115",
+  "title": "Sentences about you",
+  "form": "open.write",
+  "intro": {
+    "heading": "Task 5 · Read your sentences",
+    "body": "Do Task 5 in your book first. Then read or type each sentence you wrote."
+  },
+  "introVi": "Làm Task 5 trong sách trước, rồi đọc hoặc gõ từng câu em đã viết.",
+  "tag": "Writing",
+  "sourceRef": {
+    "page": 11,
+    "task": "5",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Quy tắc kiểm tra và lời sửa do Claude viết (AI nháp), chờ duyệt."
+    ]
+  },
+  "link": {
+    "saveFor": "60116"
+  },
+  "body": {
+    "frames": [
+      {
+        "stem": "My school is ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "my school is"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Start with \"My school is\", then say something about your school.",
+          "vi": "Bắt đầu bằng \"My school is\", rồi nói một điều về trường em.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "In my school bag, I have ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "in my school bag",
+              "i have"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say what is in your school bag: \"In my school bag, I have ...\".",
+          "vi": "Nói em có gì trong cặp: \"In my school bag, I have ...\".",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "I also have ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "i also have"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Add one more thing: \"I also have ...\".",
+          "vi": "Thêm một đồ vật nữa: \"I also have ...\".",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "I feel ___ at school.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "i feel"
+            ]
+          },
+          {
+            "label": "Ends with \"at school\"",
+            "phrases": [
+              "at school"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say how you feel: \"I feel happy at school.\"",
+          "vi": "Nói cảm xúc của em: \"I feel happy at school.\"",
+          "status": "ai_draft"
+        }
+      }
+    ]
+  }
+}

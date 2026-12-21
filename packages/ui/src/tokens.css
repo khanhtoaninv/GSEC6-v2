@@ -1,0 +1,38 @@
+/* Token giao diện. Giá trị khớp tokens.ts (test kiểm). Mã app dùng biến, không ghi màu cứng. */
+:root {
+  --g-brand: #8B0450;
+  --g-brand-soft: #C982A7;
+  --g-text: #1f2937;
+  --g-text-muted: #6b7280;
+  --g-hint-text: #4b5563;
+  --g-hint-bg: #F4F5F7;
+  --g-border: #D5D9E0;
+  --g-divider: #E2E5EA;
+  --g-surface: #FFFFFF;
+  --g-chip-selected: #EEF0F3;
+  --g-locked-bg: #FAFAFA;
+  --g-locked-text: #c4c9d2;
+  --g-ok-text: #15803d;
+  --g-ok-border: #cfe9d7;
+  --g-ok-bg: #f0fbf4;
+  --g-warn-text: #b45309;
+  --g-warn-border: #f3d9b8;
+  --g-warn-bg: #fff7ed;
+  --g-err-text: #b91c1c;
+  --g-err-border: #f6d0d0;
+  --g-err-bg: #fef2f2;
+  --g-link: #1d4ed8;
+  --g-focus: #8B0450;
+  --g-h-phone-main: 44px;
+  --g-h-phone-secondary: 32px;
+  --g-h-phone-record: 64px;
+  --g-h-desktop-main: 36px;
+  --g-h-desktop-sm: 28px;
+  --g-frame-max: 480px;
+  --g-card-radius: 18px;
+  --g-card-gap: 26px;
+  --g-chip-chat: 34px;
+  --g-chip-lesson: 30px;
+  --g-disabled-opacity: 0.45;
+  --g-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}

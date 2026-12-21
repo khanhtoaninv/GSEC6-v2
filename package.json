@@ -1,0 +1,48 @@
+{
+  "name": "gsec6",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "check": "node tools/run-check.mjs",
+    "typecheck": "pnpm -r --workspace-concurrency=1 run typecheck && tsc -p tools",
+    "lint": "eslint . --max-warnings 0",
+    "filesize": "node tools/check-file-size.mjs",
+    "deps": "depcruise apps packages tools --config .dependency-cruiser.cjs",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "content:check": "tsx tools/content-check.ts",
+    "build": "pnpm -r run build",
+    "secrets:bundle": "tsx tools/check-bundle-secrets.ts",
+    "codemap": "tsx tools/codemap.ts",
+    "texts:doc": "tsx tools/texts-doc.ts",
+    "content:summary": "tsx tools/content-summary.ts",
+    "db:migrate": "pnpm --filter @gsec/api run db:migrate",
+    "seed": "tsx tools/content-seed.ts",
+    "dev": "pnpm -r --parallel run dev",
+    "format": "prettier --write .",
+    "colors": "node tools/check-css-colors.mjs",
+    "audit": "pnpm audit --prod --audit-level high"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@gsec/codes": "workspace:*",
+    "@gsec/content": "workspace:*",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "dependency-cruiser": "18.9.1",
+    "drizzle-orm": "0.45.4",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

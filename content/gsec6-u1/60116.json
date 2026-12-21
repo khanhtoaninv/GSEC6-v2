@@ -1,0 +1,52 @@
+{
+  "code": "60116",
+  "title": "Talk about your school",
+  "form": "open.talk",
+  "intro": {
+    "heading": "Task 6 · Talk about your school",
+    "body": "Use your sentences from Task 5. Talk about your school."
+  },
+  "introVi": "Dùng các câu ở Task 5, nói về trường của em.",
+  "tag": "Study with AI",
+  "sourceRef": {
+    "page": 11,
+    "task": "6",
+    "itemCount": 2
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Câu hỏi thêm (Question 2), Demo notes và tiêu chí do Claude viết, chờ duyệt."
+    ]
+  },
+  "link": {
+    "from": "60115"
+  },
+  "body": {
+    "time": "30–45 seconds",
+    "prompt": "Use your answers in Task 5. Talk about your school.",
+    "followUp": "What do you like most about your school?",
+    "sourceStyle": "list",
+    "demoNotes": [
+      "My school is big and beautiful.",
+      "In my school bag, I have three notebooks and a pencil case.",
+      "I also have a ruler and a calculator.",
+      "I feel happy at school."
+    ],
+    "rubric": [
+      {
+        "criterion": "Main ideas: uses the ideas from Task 5"
+      },
+      {
+        "criterion": "Language: full sentences, correct verb forms"
+      },
+      {
+        "criterion": "Pronunciation: clear words"
+      },
+      {
+        "criterion": "Answers the follow-up question"
+      }
+    ],
+    "aiInstructions": "The student is in grade 6 (A1–A2). Praise one thing. Give at most one or two short tips."
+  }
+}

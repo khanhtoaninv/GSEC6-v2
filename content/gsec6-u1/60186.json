@@ -1,0 +1,30 @@
+{
+  "code": "60186",
+  "title": "Think & Act: one good thing at school",
+  "form": "choose.noKey",
+  "intro": {
+    "heading": "Task 6 · Choose ONE good thing",
+    "body": "Choose one good thing to do at school. There is no right or wrong answer."
+  },
+  "introVi": "Chọn một việc tốt em sẽ làm ở trường. Không có đúng hay sai.",
+  "tag": "Think & Act",
+  "sourceRef": {
+    "page": 25,
+    "task": "6",
+    "itemCount": 1
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Lựa chọn lấy nguyên văn sách."
+    ]
+  },
+  "body": {
+    "options": [
+      "Keep my desk and classroom tidy.",
+      "Help a classmate.",
+      "Take care of our school things."
+    ],
+    "allowOther": true
+  }
+}

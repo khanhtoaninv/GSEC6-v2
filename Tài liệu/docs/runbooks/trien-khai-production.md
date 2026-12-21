@@ -1,0 +1,11 @@
+# Runbook — Triển khai production (danh sách kiểm)
+
+- [ ] D1/R2 production đã tạo; `database_id` thật trong `apps/api/wrangler.toml`.
+- [ ] Secret đã đặt: `DATA_KEY`, `ANTHROPIC_API_KEY`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `ZALO_ACCESS_TOKEN`, `ZALO_TEMPLATE_ID`.
+- [ ] Hai hostname Pages (`hs.`, `gv.`) và **hai route Worker** `hs.<miền>/api/*`, `gv.<miền>/api/*` (ADR 0001); `ALLOWED_ORIGINS` để trống.
+- [ ] `ENV=production`, `ALLOW_PROVISIONAL=false`, `REQUIRE_ADMIN_TOTP=true` (đã mặc định trong `wrangler.toml`).
+- [ ] Admin đầu tiên tạo bằng công cụ dòng lệnh cục bộ rồi bật TOTP ở lần đăng nhập đầu.
+- [ ] `pnpm content:check` không còn mã `provisional` bị chặn.
+- [ ] Rate limit/WAF của Cloudflare bật cho `/api/auth/login` (lớp ngoài, bổ sung cho giới hạn trong mã).
+- [ ] Đánh giá pháp lý dữ liệu trẻ em và biểu mẫu đồng ý của phụ huynh đã duyệt.
+- [ ] Sau triển khai: `GET /api/health`, kiểm header (`curl -I https://hs.<miền>/` có CSP), đăng nhập thử cả ba vai trò.

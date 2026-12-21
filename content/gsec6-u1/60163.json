@@ -1,0 +1,120 @@
+{
+  "code": "60163",
+  "title": "Word order: sentences about school",
+  "form": "order.pieces",
+  "intro": {
+    "heading": "Task 3 · Read your sentences",
+    "body": "Do Task 3 in your book first. Then read or type each sentence you wrote."
+  },
+  "introVi": "Làm Task 3 trong sách trước, rồi đọc hoặc gõ từng câu em đã viết.",
+  "tag": "Writing",
+  "sourceRef": {
+    "page": 20,
+    "task": "3",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc: bậc 1–2 lấy từ trang mẫu khi khớp sách, còn lại và bậc 3 do Claude viết, chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "unit": "Sentence",
+    "items": [
+      {
+        "key": "Our school has a large playground.",
+        "pieces": [
+          "Our",
+          "school",
+          "a",
+          "has",
+          "large playground"
+        ],
+        "why": "A statement: subject → verb → object.",
+        "h": [
+          "Start with the subject: Our school.",
+          "Subject, then the verb \"has\", then what the school has.",
+          "Bắt đầu bằng chủ ngữ \"Our school\", rồi đến động từ."
+        ]
+      },
+      {
+        "key": "We do not have classes on Sunday.",
+        "pieces": [
+          "We",
+          "do",
+          "classes",
+          "on",
+          "not",
+          "Sunday",
+          "have"
+        ],
+        "why": "For a negative with \"we\", use <b>do not + base verb</b>.",
+        "h": [
+          "This is a negative sentence.",
+          "Use: We + do not + have + ...",
+          "Câu phủ định: We + do not + động từ nguyên mẫu."
+        ],
+        "accept": [
+          "We don't have classes on Sunday."
+        ]
+      },
+      {
+        "key": "Does your school have a computer room?",
+        "pieces": [
+          "Does",
+          "your",
+          "have",
+          "a computer",
+          "school",
+          "room"
+        ],
+        "why": "A yes/no question starts with <b>Does</b>, then the subject, then the base verb.",
+        "h": [
+          "This is a question. Which word comes first?",
+          "Does + your school + have + ...?",
+          "Câu hỏi bắt đầu bằng \"Does\", rồi chủ ngữ, rồi động từ."
+        ]
+      },
+      {
+        "key": "I usually do my homework after school.",
+        "pieces": [
+          "I",
+          "my",
+          "do",
+          "after",
+          "homework",
+          "school",
+          "usually"
+        ],
+        "why": "<b>usually</b> goes before the main verb.",
+        "h": [
+          "Where does \"usually\" go?",
+          "Put \"usually\" before the main verb \"do\".",
+          "\"usually\" đứng trước động từ chính."
+        ],
+        "accept": [
+          "After school, I usually do my homework."
+        ]
+      },
+      {
+        "key": "What do students do at break time?",
+        "pieces": [
+          "What",
+          "at",
+          "students",
+          "do",
+          "break time",
+          "do"
+        ],
+        "why": "Question word → do → subject → base verb.",
+        "h": [
+          "Start with the question word.",
+          "What + do + students + do + ...?",
+          "Bắt đầu bằng từ để hỏi \"What\", rồi \"do\", rồi chủ ngữ."
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "code": "60131",
+  "title": "Present simple: verb forms",
+  "form": "short.blanks",
+  "intro": {
+    "heading": "Task 1 · Enter your verb forms",
+    "body": "Do Task 1 in your book first. Then type the verb form you wrote in each gap."
+  },
+  "introVi": "Làm Task 1 trong sách trước, rồi gõ dạng động từ em đã viết vào từng chỗ trống.",
+  "tag": "Grammar",
+  "sourceRef": {
+    "page": 14,
+    "task": "1",
+    "itemCount": 8
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc: bậc 1–2 lấy từ trang mẫu khi khớp sách, còn lại và bậc 3 do Claude viết, chờ chủ dự án duyệt.",
+      "Sách yêu cầu dạng viết tắt cho câu phủ định; App vẫn nhận dạng đầy đủ (Spec 8.3)."
+    ]
+  },
+  "body": {
+    "items": [
+      {
+        "blanks": 1,
+        "accept": [
+          [
+            "live"
+          ]
+        ],
+        "h": [
+          "Look at the subject: I.",
+          "With I / you / we / they, use the base verb.",
+          "Với I/you/we/they, dùng động từ nguyên mẫu."
+        ]
+      },
+      {
+        "blanks": 1,
+        "accept": [
+          [
+            "goes"
+          ]
+        ],
+        "h": [
+          "\"My brother\" means he.",
+          "With he / she / it, the verb takes -s or -es.",
+          "Với he/she/it, động từ thêm -s hoặc -es."
+        ]
+      },
+      {
+        "blanks": 1,
+        "accept": [
+          [
+            "have"
+          ]
+        ],
+        "h": [
+          "Look at the subject: We.",
+          "With I / you / we / they, use the base verb.",
+          "Với we, dùng động từ nguyên mẫu."
+        ]
+      },
+      {
+        "blanks": 1,
+        "accept": [
+          [
+            "starts"
+          ]
+        ],
+        "h": [
+          "\"Our first lesson\" means it.",
+          "With he / she / it, add -s or -es.",
+          "\"Our first lesson\" là số ít, động từ thêm -s."
+        ]
+      },
+      {
+        "blanks": 1,
+        "accept": [
+          [
+            "don't study",
+            "do not study"
+          ]
+        ],
+        "h": [
+          "This is a negative sentence with I.",
+          "Use don't + the base verb.",
+          "Câu phủ định với I: don't + động từ nguyên mẫu."
+        ]
+      },
+      {
+        "blanks": 1,
+        "accept": [
+          [
+            "doesn't play",
+            "does not play"
+          ]
+        ],
+        "h": [
+          "\"Nam\" means he.",
+          "Use doesn't, and keep the next verb in the base form.",
+          "Câu phủ định với he: doesn't + động từ nguyên mẫu."
+        ]
+      },
+      {
+        "blanks": 2,
+        "accept": [
+          [
+            "Do"
+          ],
+          [
+            "wear"
+          ]
+        ],
+        "h": [
+          "The subject is you.",
+          "Questions with you use Do + subject + base verb.",
+          "Câu hỏi với you: Do + you + động từ nguyên mẫu."
+        ]
+      },
+      {
+        "blanks": 2,
+        "accept": [
+          [
+            "Does"
+          ],
+          [
+            "like"
+          ]
+        ],
+        "h": [
+          "\"Mai\" means she.",
+          "Use Does, then keep \"like\" in the base form.",
+          "Câu hỏi với she: Does + Mai + động từ nguyên mẫu."
+        ]
+      }
+    ],
+    "fullLines": [
+      "I live near Minh Khai Secondary School.",
+      "My brother goes to school by bus.",
+      "We have science on Monday.",
+      "Our first lesson starts at 7 a.m.",
+      "I don't study art on Tuesday.",
+      "Nam doesn't play football at break time.",
+      "Do you wear a uniform every day?",
+      "Does Mai like her new classroom?"
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "code": "60113",
+  "title": "School things",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 3 · Choose the best answer",
+    "body": "Do Task 3 in your book first. Then tap your answer for each item."
+  },
+  "introVi": "Làm Task 3 trong sách trước, rồi chọn đáp án cho từng câu.",
+  "tag": "Vocabulary",
+  "sourceRef": {
+    "page": 10,
+    "task": "3",
+    "itemCount": 6
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc: bậc 1–2 lấy từ trang mẫu khi khớp sách, còn lại và bậc 3 do Claude viết, chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "a",
+        "h": [
+          "What do we use to draw a straight line?",
+          "A ruler helps us draw a straight line.",
+          "Dụng cụ nào giúp kẻ đường thẳng?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "What removes a pencil mark?",
+          "A rubber removes pencil marks.",
+          "Dụng cụ nào xóa được vết bút chì?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Where do we keep pens and pencils?",
+          "A pencil case keeps pens and pencils together.",
+          "Em cất bút vào đâu?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Mai wants to add two large numbers quickly. What tool helps with numbers?",
+          "A calculator helps with calculations.",
+          "Dụng cụ nào giúp tính nhanh?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "What is the problem with Nam's pencil?",
+          "Which school thing makes a pencil sharp?",
+          "Bút chì của Nam bị cùn. Dụng cụ nào làm bút nhọn lại?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "What does Mai already have for the straight line?",
+          "A ruler is for the straight line. What does she still need for the circle?",
+          "Mai đã có thước để kẻ đường thẳng. Em cần thêm gì để vẽ hình tròn?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "I use a ruler to draw a straight line.",
+      "Lan: Oh no! This pencil mark is wrong. Mai: Use your rubber.",
+      "I put my pens and pencils in my pencil case.",
+      "Mai wants to add 256 and 389 quickly. A calculator helps her.",
+      "Nam needs a pencil sharpener.",
+      "Mai also needs a compass."
+    ],
+    "sim": {
+      "answers": [
+        "a",
+        "b",
+        "b",
+        "b",
+        "b",
+        "c"
+      ]
+    }
+  }
+}

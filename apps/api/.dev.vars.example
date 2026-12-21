@@ -1,0 +1,3 @@
+# Chép thành .dev.vars (đã nằm trong .gitignore) khi cần thử mã hóa trường ở máy.
+# Tạo khóa: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+DATA_KEY=

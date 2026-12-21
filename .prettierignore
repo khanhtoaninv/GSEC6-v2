@@ -1,0 +1,7 @@
+Tài liệu/
+content/
+pnpm-lock.yaml
+dist/
+coverage/
+.wrangler/
+apps/api/src/db/migrations/

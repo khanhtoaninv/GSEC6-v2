@@ -1,0 +1,18 @@
+{
+  "name": "@gsec/content",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public/index.ts",
+    "./private": "./src/private/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@gsec/codes": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

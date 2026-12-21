@@ -1,0 +1,80 @@
+{
+  "code": "60145",
+  "title": "Answer questions about Nam",
+  "form": "open.dialog",
+  "intro": {
+    "heading": "Task 5 · Answer the AI Coach",
+    "body": "Look at Nam's card in your book. I ask about Nam. Answer in a full sentence."
+  },
+  "introVi": "Xem thẻ của Nam trong sách. Coach hỏi về Nam, em trả lời bằng câu đầy đủ.",
+  "tag": "Speaking",
+  "sourceRef": {
+    "page": 17,
+    "task": "5",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Sách không in câu hỏi của AI Coach; câu hỏi và câu mẫu do Claude viết, chờ duyệt.",
+      "Gợi ý 3 bậc: bậc 1–2 lấy từ trang mẫu khi khớp sách, còn lại và bậc 3 do Claude viết, chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "how": "The AI Coach asks four questions about Nam. Answer with the information on Nam's card.",
+    "questions": [
+      {
+        "q": "What's his name?",
+        "field": "Name",
+        "keywords": [
+          "nam"
+        ],
+        "model": "His name is Nam.",
+        "h": [
+          "Look at the first line of the card.",
+          "Say: His name is ...",
+          "Nhìn dòng Name trên thẻ, trả lời \"His name is ...\"."
+        ]
+      },
+      {
+        "q": "What class is he in?",
+        "field": "Class",
+        "keywords": [
+          "6a"
+        ],
+        "model": "He is in class 6A.",
+        "h": [
+          "Look at the Class line.",
+          "Say: He is in class ...",
+          "Nhìn dòng Class, trả lời \"He is in class ...\"."
+        ]
+      },
+      {
+        "q": "What is his favourite subject?",
+        "field": "Favourite subject",
+        "keywords": [
+          "english"
+        ],
+        "model": "His favourite subject is English.",
+        "h": [
+          "Look at the Favourite subject line.",
+          "Say: His favourite subject is ...",
+          "Nhìn dòng Favourite subject, trả lời \"His favourite subject is ...\"."
+        ]
+      },
+      {
+        "q": "What does he do after school?",
+        "field": "After-school activity",
+        "keywords": [
+          "football"
+        ],
+        "model": "He plays football after school.",
+        "h": [
+          "Look at the After-school activity line.",
+          "Say: He plays ... after school.",
+          "Nhìn dòng After-school activity, trả lời \"He plays ... after school.\""
+        ]
+      }
+    ]
+  }
+}

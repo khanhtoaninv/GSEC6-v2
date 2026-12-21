@@ -1,0 +1,194 @@
+{
+  "code": "60154",
+  "title": "Speaking plan: choose a school",
+  "form": "open.form",
+  "intro": {
+    "heading": "Task 4 · Your speaking plan",
+    "body": "Do Task 4 in your book first. Then enter your short notes."
+  },
+  "introVi": "Làm Task 4 trong sách trước, rồi nhập ghi chú ngắn của em.",
+  "tag": "Reading",
+  "sourceRef": {
+    "page": 19,
+    "task": "4",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Kho chi tiết theo trường lấy từ bài đọc 60151; lời sửa do Claude viết (AI nháp), chờ duyệt."
+    ]
+  },
+  "link": {
+    "saveFor": "60155"
+  },
+  "body": {
+    "cardTitle": "My speaking plan",
+    "help": "Language help: I'd like to go to ... because ... · It has ... / Students can ...",
+    "checkNote": "Dòng 2 phải là chi tiết có trong bài đọc về đúng trường đã chọn; dòng 4 chỉ nhắc nhẹ.",
+    "fields": [
+      {
+        "label": "The school I choose",
+        "kind": "choice",
+        "choices": [
+          "Pine Hill School",
+          "Kim Dong Secondary School",
+          "Green World School"
+        ],
+        "role": "school"
+      },
+      {
+        "label": "Reason 1: one fact from the text",
+        "kind": "text",
+        "role": "fact",
+        "correction": {
+          "en": "Choose one fact about this school from Task 1.",
+          "vi": "Chọn một chi tiết về trường này trong bài đọc Task 1.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "label": "Reason 2: why it is good for me",
+        "kind": "text",
+        "correction": {
+          "en": "Say why this school is good for you: \"I like ... because ...\".",
+          "vi": "Nói vì sao trường này hợp với em: \"I like ... because ...\".",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "label": "One activity I would like to do",
+        "kind": "text",
+        "role": "activity",
+        "correction": {
+          "en": "Choose an activity students can do at this school.",
+          "vi": "Chọn một hoạt động học sinh làm được ở trường này.",
+          "status": "ai_draft"
+        }
+      }
+    ],
+    "schools": [
+      {
+        "name": "Pine Hill School",
+        "facts": [
+          [
+            "boarding school"
+          ],
+          [
+            "lao cai"
+          ],
+          [
+            "live at school"
+          ],
+          [
+            "go home at weekends"
+          ],
+          [
+            "ten classes",
+            "10 classes"
+          ],
+          [
+            "small library"
+          ],
+          [
+            "7:30",
+            "7.30",
+            "seven thirty"
+          ],
+          [
+            "study together in the evening"
+          ]
+        ],
+        "activities": [
+          [
+            "school garden",
+            "garden"
+          ],
+          [
+            "basketball"
+          ]
+        ]
+      },
+      {
+        "name": "Kim Dong Secondary School",
+        "facts": [
+          [
+            "nghe an"
+          ],
+          [
+            "18 classes",
+            "eighteen classes"
+          ],
+          [
+            "720 students"
+          ],
+          [
+            "walk or cycle",
+            "cycle to school",
+            "walk to school"
+          ],
+          [
+            "computer room"
+          ],
+          [
+            "science room"
+          ],
+          [
+            "large playground"
+          ],
+          [
+            "go home after lessons"
+          ]
+        ],
+        "activities": [
+          [
+            "music club",
+            "music"
+          ],
+          [
+            "playground"
+          ]
+        ]
+      },
+      {
+        "name": "Green World School",
+        "facts": [
+          [
+            "international school"
+          ],
+          [
+            "ha noi",
+            "hanoi"
+          ],
+          [
+            "in english"
+          ],
+          [
+            "other countries"
+          ],
+          [
+            "smart board"
+          ],
+          [
+            "4 p.m.",
+            "4 pm",
+            "four o'clock"
+          ]
+        ],
+        "activities": [
+          [
+            "art club",
+            "art"
+          ],
+          [
+            "music club",
+            "music"
+          ],
+          [
+            "swimming"
+          ]
+        ]
+      }
+    ]
+  }
+}

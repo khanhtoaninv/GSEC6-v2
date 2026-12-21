@@ -1,0 +1,110 @@
+{
+  "code": "60125",
+  "title": "Pronunciation: /ɑː/ and /ʌ/ in sentences",
+  "form": "repeat",
+  "intro": {
+    "heading": "Task 5 · Read each sentence aloud",
+    "body": "Listen to the model. Then read each sentence from your book aloud."
+  },
+  "introVi": "Nghe mẫu, rồi đọc to từng câu trong sách.",
+  "tag": "Pronunciation",
+  "sourceRef": {
+    "page": 13,
+    "task": "5",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Chưa có audio mẫu thật (Spec 16.2); App dùng audio giả lập.",
+      "Điểm giả lập (sim) do Claude đặt.",
+      "Mẹo âm và dòng tiếng Việt do Claude viết, chờ duyệt."
+    ]
+  },
+  "body": {
+    "unitName": "Sentence",
+    "focusLabel": "/ɑː/ and /ʌ/",
+    "units": [
+      {
+        "text": "Our art class starts at nine.",
+        "focus": [
+          "art",
+          "class",
+          "starts"
+        ],
+        "vi": "Kéo dài âm /ɑː/ trong art, class, starts.",
+        "sim": {
+          "score": 84,
+          "weak": [
+            "starts"
+          ]
+        }
+      },
+      {
+        "text": "I study science on Monday.",
+        "focus": [
+          "study",
+          "Monday"
+        ],
+        "vi": "Âm /ʌ/ ngắn trong study, Monday.",
+        "sim": {
+          "score": 66,
+          "weak": [
+            "study"
+          ],
+          "tip": "Say /ʌ/ short and open: st-u-dy."
+        }
+      },
+      {
+        "text": "We have lunch after class.",
+        "focus": [
+          "lunch",
+          "after",
+          "class"
+        ],
+        "vi": "/ʌ/ trong lunch; /ɑː/ trong after, class.",
+        "sim": {
+          "score": 78,
+          "weak": [
+            "after"
+          ]
+        }
+      },
+      {
+        "text": "My favourite subject is art.",
+        "focus": [
+          "subject",
+          "art"
+        ],
+        "vi": "/ʌ/ trong subject; /ɑː/ trong art.",
+        "sim": {
+          "score": 90
+        }
+      }
+    ],
+    "sounds": {
+      "/ɑː/": [
+        "art",
+        "class",
+        "starts",
+        "after"
+      ],
+      "/ʌ/": [
+        "study",
+        "Monday",
+        "lunch",
+        "subject"
+      ]
+    },
+    "tips": {
+      "art": "Open your mouth wide and make the /ɑː/ long: aaart.",
+      "class": "Long /ɑː/: claaass.",
+      "starts": "Long /ɑː/, then a clear \"ts\" at the end.",
+      "after": "Long /ɑː/ at the start: aaafter.",
+      "study": "Short, relaxed /ʌ/: st-u-dy.",
+      "Monday": "Short /ʌ/ in the first part: MUN-day.",
+      "lunch": "Short /ʌ/: l-u-nch.",
+      "subject": "Short /ʌ/ in the first part: SUB-ject."
+    }
+  }
+}

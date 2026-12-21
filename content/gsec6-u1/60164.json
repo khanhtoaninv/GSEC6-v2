@@ -1,0 +1,74 @@
+{
+  "code": "60164",
+  "title": "Nam's paragraph",
+  "form": "order.label",
+  "intro": {
+    "heading": "Task 4 · Put the sentences in order",
+    "body": "Do Task 4 in your book first. Sentence 4 is first. Then enter your order."
+  },
+  "introVi": "Làm Task 4 trong sách trước. Câu 4 đứng đầu. Rồi nhập thứ tự của em.",
+  "tag": "Writing",
+  "sourceRef": {
+    "page": 21,
+    "task": "4",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc: bậc 1–2 lấy từ trang mẫu khi khớp sách, còn lại và bậc 3 do Claude viết, chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "groups": [
+      {
+        "labels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "fixedFirst": true,
+        "key": [
+          "4",
+          "2",
+          "5",
+          "1",
+          "3"
+        ],
+        "sentences": {
+          "1": "I often play badminton there after lessons.",
+          "2": "It has a large playground behind the library.",
+          "3": "This activity is fun, so I like it very much.",
+          "4": "My name is Nam, and I study at Nguyen Du Secondary School in Ha Noi.",
+          "5": "The playground is my favourite place at school."
+        },
+        "placeHints": [
+          [],
+          [
+            "Sentence 4 introduces the school. Which sentence can refer back to the school with \"It\"?",
+            "Look for the sentence that gives a school facility.",
+            "Câu nào dùng \"It\" để nói tiếp về ngôi trường?"
+          ],
+          [
+            "Now follow the new noun in that sentence.",
+            "The sentence before talks about the playground. Which sentence is about that place?",
+            "Câu nào nói tiếp về sân chơi vừa nhắc tới?"
+          ],
+          [
+            "Look for the sentence that uses \"there\".",
+            "\"There\" refers to the playground that you have just read about.",
+            "Câu nào có từ \"there\" chỉ sân chơi?"
+          ],
+          [
+            "The last sentence connects to the activity just mentioned.",
+            "Look for \"This activity\". It refers back to playing badminton.",
+            "Câu nào có \"This activity\" nói về việc chơi cầu lông?"
+          ]
+        ]
+      }
+    ]
+  }
+}

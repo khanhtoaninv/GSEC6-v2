@@ -1,0 +1,15 @@
+/* Khung app học sinh: mobile-first, tối đa 480px (Spec 5.1). Màu chỉ dùng biến token. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--g-hint-bg); color: var(--g-text); font-family: var(--g-font); }
+.frame { max-width: var(--g-frame-max); min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; background: var(--g-surface); }
+.top { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--g-divider); }
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--g-brand-soft); color: var(--g-surface); font-weight: 700; }
+.meta { flex: 1; min-width: 0; }
+.meta h1 { margin: 0; font-size: 16px; color: var(--g-brand); }
+.meta p { margin: 2px 0 0; font-size: 13px; color: var(--g-text-muted); }
+.chat { flex: 1; padding: 16px 12px; }
+.bubble { max-width: 85%; padding: 12px 14px; border-radius: var(--g-card-radius); background: var(--g-hint-bg); }
+.bubble p { margin: 0 0 6px; line-height: 1.45; }
+.bubble .vi { margin: 0; font-size: 13px; color: var(--g-text-muted); }
+.composer { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--g-divider); }
+.ask { width: 100%; height: var(--g-h-phone-main); padding: 0 14px; border: 1px solid var(--g-border); border-radius: 999px; font: inherit; }

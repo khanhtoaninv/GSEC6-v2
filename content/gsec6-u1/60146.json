@@ -1,0 +1,81 @@
+{
+  "code": "60146",
+  "title": "Ask about a friend",
+  "form": "open.ask",
+  "intro": {
+    "heading": "Task 6 · Ask the AI Coach",
+    "body": "Ask me four full questions about my friend. Write the answers in your book."
+  },
+  "introVi": "Hỏi Coach bốn câu hỏi đầy đủ về bạn của Coach, rồi ghi câu trả lời vào sách.",
+  "tag": "Study with AI",
+  "sourceRef": {
+    "page": 17,
+    "task": "6",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Hồ sơ người bạn (câu trả lời của AI) do Claude đặt, chờ duyệt.",
+      "Sách ghi \"Listen to the answers\"; Spec v2 chốt trả lời bằng chữ.",
+      "Gợi ý 3 bậc: bậc 1–2 lấy từ trang mẫu khi khớp sách, còn lại và bậc 3 do Claude viết, chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "fields": [
+      {
+        "field": "Name",
+        "questionKeywords": [
+          "name"
+        ],
+        "model": "What's your friend's name?",
+        "answer": "My friend's name is Mai.",
+        "h": [
+          "Ask about the name.",
+          "Start with \"What\". Use the word \"name\".",
+          "Dùng \"What\" và từ \"name\" để hỏi tên."
+        ]
+      },
+      {
+        "field": "Class",
+        "questionKeywords": [
+          "class"
+        ],
+        "model": "What class is she in?",
+        "answer": "She is in class 6B.",
+        "h": [
+          "Ask about the class.",
+          "Start with \"What class\".",
+          "Hỏi lớp: bắt đầu bằng \"What class\"."
+        ]
+      },
+      {
+        "field": "Favourite subject",
+        "questionKeywords": [
+          "favourite subject",
+          "favorite subject"
+        ],
+        "model": "What is her favourite subject?",
+        "answer": "Her favourite subject is maths.",
+        "h": [
+          "Ask about her favourite subject.",
+          "Use \"What\" and \"favourite subject\".",
+          "Hỏi môn học yêu thích: dùng \"What\" và \"favourite subject\"."
+        ]
+      },
+      {
+        "field": "After-school activity",
+        "questionKeywords": [
+          "after school"
+        ],
+        "model": "What does she do after school?",
+        "answer": "She plays badminton after school.",
+        "h": [
+          "Ask about after school.",
+          "Start with \"What does she do\".",
+          "Hỏi bạn ấy làm gì sau giờ học: \"What does she do after school?\""
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "code": "60174",
+  "title": "Find and fix the mistake",
+  "form": "short.sentence",
+  "intro": {
+    "heading": "Task 4 · Read your correct sentences",
+    "body": "Do Task 4 in your book first. Then read or type each correct sentence."
+  },
+  "introVi": "Làm Task 4 trong sách trước, rồi đọc hoặc gõ từng câu đã sửa.",
+  "tag": "Language Review",
+  "sourceRef": {
+    "page": 23,
+    "task": "4",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc: bậc 1–2 lấy từ trang mẫu khi khớp sách, còn lại và bậc 3 do Claude viết, chờ chủ dự án duyệt.",
+      "Spec 13.1b ghi mã này thiếu gợi ý 3 bậc; đợt 1 do Claude viết."
+    ]
+  },
+  "body": {
+    "unit": "Sentence",
+    "items": [
+      {
+        "accept": [
+          "Our lessons start at 7.15.",
+          "Our lessons start at seven fifteen."
+        ],
+        "why": "The subject \"lessons\" is plural. Use the base verb.",
+        "h": [
+          "Look at the subject: lessons.",
+          "\"Lessons\" is plural, so the verb has no -s.",
+          "Chủ ngữ số nhiều, động từ không thêm -s."
+        ]
+      },
+      {
+        "accept": [
+          "Linh doesn't go to school by bus.",
+          "Linh does not go to school by bus."
+        ],
+        "why": "Linh is one person. Use <b>doesn't + base verb</b>.",
+        "h": [
+          "Linh is one person.",
+          "Use doesn't, not don't.",
+          "Với một người (he/she), dùng doesn't."
+        ]
+      },
+      {
+        "accept": [
+          "Does Tom join the art club on Friday?"
+        ],
+        "why": "After <b>Does</b>, use the base verb.",
+        "h": [
+          "Look at the verb after Does.",
+          "After Does, the verb has no -s.",
+          "Sau \"Does\", động từ ở dạng nguyên mẫu."
+        ]
+      },
+      {
+        "accept": [
+          "Students usually have lunch at school."
+        ],
+        "why": "<b>usually</b> goes before the main verb.",
+        "h": [
+          "Where does \"usually\" go?",
+          "Put \"usually\" before the main verb.",
+          "\"usually\" đứng trước động từ chính."
+        ]
+      },
+      {
+        "accept": [
+          "The first lesson finishes at 8.15.",
+          "The first lesson finishes at eight fifteen."
+        ],
+        "why": "\"The first lesson\" is singular. Add -es to the verb.",
+        "h": [
+          "Look at the subject: the first lesson.",
+          "It is singular, so add -es to \"finish\".",
+          "Chủ ngữ số ít, \"finish\" thêm -es."
+        ]
+      }
+    ]
+  }
+}

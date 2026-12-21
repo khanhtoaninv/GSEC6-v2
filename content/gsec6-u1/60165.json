@@ -1,0 +1,100 @@
+{
+  "code": "60165",
+  "title": "Write about your school",
+  "form": "open.para",
+  "intro": {
+    "heading": "Task 5 · Read your paragraph",
+    "body": "Do Task 5 in your book first. Then read or type your paragraph."
+  },
+  "introVi": "Làm Task 5 trong sách trước, rồi đọc hoặc gõ đoạn văn của em.",
+  "tag": "Writing",
+  "sourceRef": {
+    "page": 21,
+    "task": "5",
+    "itemCount": 1
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Từ khóa tiêu chí và lời sửa do Claude viết (AI nháp), chờ duyệt."
+    ]
+  },
+  "link": {
+    "saveFor": "60166"
+  },
+  "body": {
+    "cardTitle": "MY SCHOOL",
+    "help": "Use Task 4 as a model. Write 40–50 words about your school.",
+    "words": {
+      "min": 40,
+      "max": 50
+    },
+    "criteria": [
+      {
+        "short": "Name & place",
+        "label": "School name and place",
+        "keywords": [
+          [
+            "school"
+          ],
+          [
+            "is in",
+            "it is in",
+            "located in"
+          ]
+        ],
+        "example": "I study at Le Loi Secondary School. It is in Da Nang.",
+        "message": "Say the name of your school and where it is.",
+        "correction": {
+          "en": "Add the school name and where it is: \"It is in ...\".",
+          "vi": "Thêm tên trường và nơi trường ở: \"It is in ...\".",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "short": "Facility & activity",
+        "label": "A facility and an activity",
+        "keywords": [
+          [
+            "it has",
+            "there is",
+            "there are"
+          ],
+          [
+            "students can",
+            "i often",
+            "we often",
+            "students often",
+            "i play",
+            "we play"
+          ]
+        ],
+        "example": "It has a big library. Students can read books there.",
+        "message": "Say one thing your school has and one activity.",
+        "correction": {
+          "en": "Add a facility (\"It has ...\") and an activity (\"Students can ...\").",
+          "vi": "Thêm một cơ sở vật chất (\"It has ...\") và một hoạt động (\"Students can ...\").",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "short": "I like",
+        "label": "One thing I like",
+        "keywords": [
+          [
+            "i like",
+            "my favourite",
+            "i love"
+          ]
+        ],
+        "example": "I like my school because the teachers are friendly.",
+        "message": "Say one thing you like and why.",
+        "correction": {
+          "en": "Add one thing you like: \"I like ... because ...\".",
+          "vi": "Thêm một điều em thích: \"I like ... because ...\".",
+          "status": "ai_draft"
+        }
+      }
+    ]
+  }
+}
