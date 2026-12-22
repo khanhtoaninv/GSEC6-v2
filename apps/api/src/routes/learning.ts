@@ -88,7 +88,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
         if (body.answer.length > (g.flow === 'rubric' ? g.maxChars : AttemptApi.TEXT_MAX.line)) throw new GradingError('Câu trả lời quá dài.');
         const args = [l.doc.body, l.attempt.state, body.item, body.answer] as const;
         const r = g.flow === 'rubric' ? g.apply(...args, body.mode, await askJudge(c, l, g.plan(...args))) : g.unit(...args, body.mode, l);
-        const { state, ok, done, label } = r;
+        const { state, ok, done } = r;
         const step = ok ? null : g.step(l.doc.body, state, l);
         const finish = done ? await finishWith(c, l, g.finish(l.doc.body, state)) : null;
         if (!done) await saveState(c.get('db'), l.attempt, state);

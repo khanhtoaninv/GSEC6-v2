@@ -43,6 +43,13 @@ async function say(card: Locator, text: string) {
   await card.getByRole('textbox', { name: 'You said' }).fill(text);
   await card.getByRole('button', { name: "That's right" }).click();
 }
+/** Nộp lần lượt từng câu; chờ card sang đúng câu rồi mới gõ, kẻo chữ mất khi ô được làm trống. */
+async function submitEach(card: Locator, answers: string[]) {
+  for (const [i, a] of answers.entries()) {
+    await expect(card.locator('.g-card__title')).toHaveText(`Sentence ${i + 1}`);
+    await submit(card, a);
+  }
+}
 const assertPrivate = (bodies: { url: string; text: string }[]) => {
   for (const b of bodies) expect(b.text, b.url).not.toMatch(PRIVATE);
 };
@@ -118,7 +125,10 @@ for (const code of FORM_CODES) {
     const task = lastTask(page);
     const work = task.getByTestId('work-card');
     await expect(work).toBeVisible();
-    await settled(page, work);
+    // Card cao hơn khung chat thì không neo đáy, hiện từ đỉnh (Spec 4.2): biểu mẫu 7 dòng của 60175.
+    const frame = await page.locator('.composer').boundingBox();
+    if (((await work.boundingBox())?.height ?? 0) < (frame?.y ?? 0) - 100) await settled(page, work);
+    else await expect(work.locator('.g-card__title')).toBeInViewport();
     const height = async () => (await work.boundingBox())?.height;
     const before = await height();
     await work.getByRole('button', { name: 'Submit' }).click();
@@ -186,7 +196,7 @@ test('dữ liệu liên kết: 60115 → 60116 thấy câu vừa lưu; Reset 601
   await login(page, E2E.student.username, E2E.student.password);
   const { task, card } = await openTask(page, '60115');
   await card.getByRole('button', { name: 'Type' }).click();
-  for (const a of [own, ...(WRITE['60115'] as string[]).slice(1)]) await submit(card, a);
+  await submitEach(card, [own, ...(WRITE['60115'] as string[]).slice(1)]);
   await expect(task.getByTestId('finish-card')).toBeVisible();
   await send(page, '60116');
   await expect(page.getByTestId('source-card')).toContainText('Saved by you');
@@ -195,7 +205,7 @@ test('dữ liệu liên kết: 60115 → 60116 thấy câu vừa lưu; Reset 601
   await page.getByRole('button', { name: 'Switch' }).last().click();
   const again = lastTask(page);
   await again.getByRole('button', { name: 'Type' }).click();
-  for (const a of WRITE['60115'] as string[]) await submit(again.getByTestId('unit-card'), a);
+  await submitEach(again.getByTestId('unit-card'), WRITE['60115'] as string[]);
   await again.getByTestId('finish-card').getByRole('button', { name: 'Reset' }).click();
   await expect(again.getByTestId('finish-card')).toHaveCount(0);
   await send(page, '60116');
