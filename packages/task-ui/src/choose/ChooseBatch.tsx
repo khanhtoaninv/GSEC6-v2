@@ -42,7 +42,7 @@ export function ChooseBatch({ task, ctx }: TaskProps<ChooseTask>) {
   const submit = () => {
     const miss = missingOf(answers);
     setMissing(miss);
-    if (miss.length) b.remind(tx(texts, 'choose.nudge', { n: view.n }));
+    if (miss.length) b.remind(view.n === 1 ? tx(texts, 'choose.nudgeOne') : tx(texts, 'choose.nudge', { n: view.n }));
     else void b.submit(answers as string[]);
   };
 

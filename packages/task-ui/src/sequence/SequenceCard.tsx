@@ -66,7 +66,7 @@ export function SequenceCard({
   return (
     <Card
       title={single || shown < total ? title(Math.min(shown, total - 1) + 1) : tx(texts, 'common.yourAnswers')}
-      aside={single ? undefined : shown < total ? `${shown + 1}/${total}` : tx(texts, 'common.items', { n: total })}
+      aside={single ? undefined : shown < total ? `${shown + 1}/${total}` : total === 1 ? tx(texts, 'common.oneItem') : tx(texts, 'common.items', { n: total })}
       data-testid="unit-card"
     >
       {strip ?? <ResultStrip cells={unitCells(total, done, at, viewing, scored)} columns={columns} onPick={view.pick} />}

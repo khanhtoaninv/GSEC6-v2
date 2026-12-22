@@ -1,5 +1,5 @@
 // Mảnh khung chat (Bộ tiêu chuẩn A2): bong bóng Coach và học sinh, chip 34px.
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Rich } from './Rich';
 
 export function Avatar({ who }: { who: 'coach' | 'me' }) {
@@ -38,6 +38,8 @@ export interface Chip {
   label: ReactNode;
   /** Tên đọc màn hình khi nhãn chỉ có icon. */
   aria?: string;
+  /** Bắt đầu một hàng mới, để các chip đi cùng nhau không bị tách. */
+  newRow?: boolean | undefined;
 }
 
 /**
@@ -48,17 +50,19 @@ export function ChipRow({ chips, chosen, onPick }: { chips: Chip[]; chosen?: str
   return (
     <div className="g-chips" role="group">
       {chips.map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          className={['g-chip', chosen === c.id ? 'g-chip--on' : ''].filter(Boolean).join(' ')}
-          disabled={chosen !== undefined && chosen !== null}
-          aria-label={c.aria}
-          aria-pressed={chosen === c.id}
-          onClick={() => onPick(c.id)}
-        >
-          {c.label}
-        </button>
+        <Fragment key={c.id}>
+          {c.newRow && <span className="g-chips__break" aria-hidden="true" />}
+          <button
+            type="button"
+            className={['g-chip', chosen === c.id ? 'g-chip--on' : ''].filter(Boolean).join(' ')}
+            disabled={chosen !== undefined && chosen !== null}
+            aria-label={c.aria}
+            aria-pressed={chosen === c.id}
+            onClick={() => onPick(c.id)}
+          >
+            {c.label}
+          </button>
+        </Fragment>
       ))}
     </div>
   );

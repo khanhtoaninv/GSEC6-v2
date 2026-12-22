@@ -72,7 +72,7 @@ export function BlanksBatch({ task, ctx }: TaskProps<BlanksTask>) {
   return (
     <div className="t-stack" data-form={task.form}>
       {!results && (
-        <Card title={tx(texts, 'common.yourAnswers')} aside={tx(texts, 'common.items', { n: answers.length })} data-testid="work-card">
+        <Card title={tx(texts, 'common.yourAnswers')} aside={answers.length === 1 ? tx(texts, 'common.oneItem') : tx(texts, 'common.items', { n: answers.length })} data-testid="work-card">
           <ol className="t-rows">
             {answers.map((a, i) => (
               <li key={i} className="t-row">

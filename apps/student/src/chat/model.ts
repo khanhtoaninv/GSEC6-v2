@@ -15,6 +15,7 @@ export interface ChipSpec {
   label: string;
   icon?: 'keyboard' | 'arrow';
   aria?: string;
+  newRow?: boolean;
   action: ChipAction;
 }
 

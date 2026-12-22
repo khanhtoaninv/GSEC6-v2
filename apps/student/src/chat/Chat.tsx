@@ -230,7 +230,8 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     if (f.lessonDone) chips.push({ id: 'report', label: t('chat.seeReport', { rc: f.lessonDone.report }), action: { kind: 'report', code: f.lessonDone.report } });
     if (next) {
       chips.push(
-        { id: 'keypad', label: t('chat.enterCode'), icon: 'keyboard', action: { kind: 'keypad' } },
+        // Có chip báo cáo ở trước thì xuống hàng, giữ Enter code đi cùng mũi tên.
+        { id: 'keypad', label: t('chat.enterCode'), icon: 'keyboard', newRow: f.lessonDone !== undefined && f.lessonDone !== null, action: { kind: 'keypad' } },
         { id: 'next', label: '', icon: 'arrow', aria: next.code, action: { kind: 'open', code: next.code } },
       );
     }
@@ -304,6 +305,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
                     chips={it.chips.map((c) => ({
                       id: c.id,
                       aria: c.aria,
+                      newRow: c.newRow,
                       label: (
                         <>
                           {c.icon === 'keyboard' && <Icons.Keyboard size={16} aria-hidden="true" />}
