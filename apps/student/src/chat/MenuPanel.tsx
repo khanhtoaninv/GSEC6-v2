@@ -1,4 +1,4 @@
-// Menu ☰ (Spec 10.4a mục 7): Lớp học, Đăng xuất. "Báo lỗi" làm cùng màn Giám sát ở phần 4D, khi đã có nơi đọc.
+// Menu ☰ (Spec 10.4a mục 7): Lớp học, Báo lỗi, Đăng xuất.
 import { Icons } from '@gsec/ui';
 import { useEffect, useRef } from 'react';
 import { version } from '../../package.json';
@@ -7,11 +7,12 @@ import { UI, fill } from '../app/ui';
 export interface MenuPanelProps {
   invites: number;
   onClasses: () => void;
+  onProblem: () => void;
   onSignOut: () => void;
   onClose: () => void;
 }
 
-export function MenuPanel({ invites, onClasses, onSignOut, onClose }: MenuPanelProps) {
+export function MenuPanel({ invites, onClasses, onProblem, onSignOut, onClose }: MenuPanelProps) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   useEffect(() => {
@@ -28,6 +29,9 @@ export function MenuPanel({ invites, onClasses, onSignOut, onClose }: MenuPanelP
         <button ref={first} type="button" className="menu__item" onClick={onClasses}>
           <span>{UI.menu.classes}</span>
           {invites > 0 && <span className="menu__count">{invites}</span>}
+        </button>
+        <button type="button" className="menu__item" onClick={onProblem}>
+          <span>{UI.menu.problem}</span>
         </button>
         <button type="button" className="menu__item" onClick={onSignOut}>
           <Icons.LogOut size={18} aria-hidden="true" />

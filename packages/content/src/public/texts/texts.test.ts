@@ -24,8 +24,8 @@ describe('danh mục chữ', () => {
       expect(validateText(key, text)).toEqual([]);
     }
   });
-  it('mọi chữ dạng bài có ghi chú nơi hiện', () => {
-    for (const [, [, note]] of Object.entries(FORM_TEXTS)) expect(note.length).toBeGreaterThan(0);
+  it('mọi chữ có ghi chú nơi hiện', () => {
+    for (const [, [, note]] of [...Object.entries(FORM_TEXTS), ...Object.entries(CHAT_TEXTS)]) expect(note.length).toBeGreaterThan(0);
   });
   it('mọi khóa thuộc một nhóm đã khai báo', () => {
     for (const key of Object.keys(FORM_TEXTS)) expect(Object.keys(TEXT_GROUPS)).toContain(groupOf(key));

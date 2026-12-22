@@ -1,6 +1,7 @@
 // Tin Zalo cho phụ huynh (Spec 10.5; Q7 của GĐ4): xếp hàng khi học sinh xong Lesson, việc chạy theo giờ gửi và thử lại.
 import { SentSchema, adapterFor, runService, type ParentMessage } from '@gsec/adapters';
-import { SKILL_NAMES, type Report } from '@gsec/content';
+import { SKILL_NAMES, fillText, type Report } from '@gsec/content';
+import { resolveParentTexts } from '@gsec/content/private';
 import { and, asc, eq, lte } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import { z } from 'zod';
@@ -8,11 +9,11 @@ import * as schema from '../db/schema';
 import { decryptField } from '../security/fieldCrypto';
 import type { Db } from './db';
 import { buildReport } from './reports';
-import { serviceConfig } from './settings';
+import { parentTexts, serviceConfig } from './settings';
 
 const KIND = 'lessonDone';
 /** Lesson vừa xong; các con số trong tin tính lúc gửi. */
-const Payload = z.object({ grade: z.number(), unit: z.number(), lesson: z.number() });
+export const Payload = z.object({ grade: z.number(), unit: z.number(), lesson: z.number() });
 
 export const MAX_ATTEMPTS = 5;
 const HOUR = 3_600_000;
@@ -43,24 +44,23 @@ export async function lessonNotice(db: Db, studentId: string, t: { grade: number
   ];
 }
 
-/** Các ô của mẫu tin. Không có số điểm: chỉ số bài đã làm và điểm nổi bật bằng chữ (B7). */
-export function messageParams(student: string, r: Report, unit: Report): ParentMessage['params'] {
+/** Các ô của mẫu tin, chữ theo Cấu hình. Không có số điểm: chỉ số bài đã làm và điểm nổi bật bằng chữ (B7). */
+export function messageParams(student: string, r: Report, unit: Report, texts = resolveParentTexts()): ParentMessage['params'] {
   const good = r.strengths.map((s) => SKILL_NAMES[s].vi.toLowerCase());
-  const title = r.lessonTitle ? `: ${r.lessonTitle}` : '';
   return {
     student,
-    lesson: `Lesson ${r.lesson} (Unit ${r.unit}, Tiếng Anh ${r.grade})${title}`,
-    progress: `Đã xong ${unit.lessons.filter((l) => l.complete).length}/${unit.lessons.length} Lesson của Unit ${r.unit}`,
-    highlight: good.length ? `Làm tốt: ${good.join('; ')}` : 'Đã làm hết các bài của Lesson',
+    lesson: fillText(texts['parent.lesson'], { lesson: r.lesson ?? '', unit: r.unit, grade: r.grade, title: r.lessonTitle ? `: ${r.lessonTitle}` : '' }),
+    progress: fillText(texts['parent.progress'], { done: unit.lessons.filter((l) => l.complete).length, total: unit.lessons.length, unit: r.unit }),
+    highlight: good.length ? fillText(texts['parent.good'], { skills: good.join('; ') }) : texts['parent.none'],
   };
 }
 
-async function paramsFor(db: Db, studentId: string, student: string, payload: unknown): Promise<ParentMessage['params'] | null> {
+async function paramsFor(db: Db, studentId: string, student: string, payload: unknown, texts: ReturnType<typeof resolveParentTexts>): Promise<ParentMessage['params'] | null> {
   const p = Payload.safeParse(payload);
   if (!p.success) return null;
   const { grade, unit, lesson } = p.data;
   const [r, u] = await Promise.all([buildReport(db, studentId, { grade, unit, lesson }), buildReport(db, studentId, { grade, unit })]);
-  return r && u ? messageParams(student, r, u) : null;
+  return r && u ? messageParams(student, r, u, texts) : null;
 }
 
 export interface SendCounts {
@@ -77,6 +77,7 @@ export async function sendNotifications(db: Db, dataKey: string | null, now = Da
   const counts: SendCounts = { sent: 0, failed: 0, cancelled: 0 };
   const { sources } = await serviceConfig(db);
   if (sources.zalo === 'off') return counts;
+  const texts = resolveParentTexts(await parentTexts(db));
   const n = schema.notification;
   const due = await db.query.notification.findMany({ where: and(eq(n.status, 'queued'), lte(n.nextAt, now)), orderBy: asc(n.createdAt), limit: PER_RUN });
   for (const row of due) {
@@ -97,7 +98,7 @@ export async function sendNotifications(db: Db, dataKey: string | null, now = Da
       counts.cancelled++;
       continue;
     }
-    const params = await paramsFor(db, row.studentId, profile.fullName, row.payload);
+    const params = await paramsFor(db, row.studentId, profile.fullName, row.payload, texts);
     if (!params) {
       await close({ status: 'cancelled', error: 'content' });
       counts.cancelled++;

@@ -1,4 +1,4 @@
-// Chọn nguồn của từng dịch vụ (Spec 11.1): đọc từ `settings`, đổi bằng `pnpm services` (màn Cấu hình ở GĐ4).
+// Chọn nguồn của từng dịch vụ (Spec 11.1): đọc từ `settings`, đổi ở màn Cấu hình của Admin hoặc bằng `pnpm services` ở máy dev.
 import { z } from 'zod';
 import { ServiceError } from './errors';
 import { simulated } from './simulated';

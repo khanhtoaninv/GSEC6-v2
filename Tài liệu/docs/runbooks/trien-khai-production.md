@@ -9,4 +9,7 @@
 - [ ] Rate limit/WAF của Cloudflare bật cho `/api/auth/login` (lớp ngoài, bổ sung cho giới hạn trong mã).
 - [ ] Đánh giá pháp lý dữ liệu trẻ em và biểu mẫu đồng ý của phụ huynh đã duyệt.
 - [ ] Triển khai `apps/api` trước, rồi `apps/jobs` (việc nền theo giờ, ADR 0006); xem nhật ký Worker `gsec-jobs-production` có dòng `hourly` sau phút 7.
+- [ ] Chạy migration trước khi triển khai mã: `wrangler d1 migrations apply DB --remote --env production` (sao lưu D1 trước, xem `khoi-phuc-d1.md`).
+- [ ] Console → Cấu hình: nguồn dịch vụ và hạn mức đúng như dự định (mặc định là Giả lập, App chạy được nhưng không chấm thật).
+- [ ] Console → Giám sát sau 1 giờ: không có dòng đỏ "Việc chạy theo giờ có thể đang dừng".
 - [ ] Sau triển khai: `GET /api/health`, kiểm header (`curl -I https://hs.<miền>/` có CSP), đăng nhập thử cả ba vai trò.

@@ -1,4 +1,4 @@
-// Bảng vận hành: thông báo Zalo, nhật ký AI, nhật ký thao tác.
+// Bảng vận hành: thông báo Zalo, nhật ký AI, nhật ký thao tác, báo lỗi của học sinh.
 import { index, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { user } from './accounts';
 import { id, int, json, ms } from './common';
@@ -64,4 +64,22 @@ export const auditLog = sqliteTable(
     createdAt: ms('created_at').notNull(),
   },
   (t) => [index('audit_target_idx').on(t.targetType, t.targetId), index('audit_created_idx').on(t.createdAt)],
+);
+
+/** "Báo lỗi" trong menu ☰ (Q6 của GĐ4). Chữ tự do của học sinh nên chỉ Admin đọc, xóa theo tài khoản. */
+export const problemReport = sqliteTable(
+  'problem_report',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    /** Mã bài đang mở lúc báo; giữ nguyên chữ số vì bài có thể đổi mã hay bị xóa. */
+    code: text('code'),
+    appVersion: text('app_version').notNull(),
+    createdAt: ms('created_at').notNull(),
+    doneAt: ms('done_at'),
+  },
+  (t) => [index('problem_created_idx').on(t.createdAt)],
 );

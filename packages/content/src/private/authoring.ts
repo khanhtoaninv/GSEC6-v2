@@ -1,6 +1,7 @@
 // Hợp đồng API soạn bài của Admin (Spec 13.1b, 13.1c): dùng chung cho API và console, có đáp án nên thuộc phần riêng.
 import { z } from 'zod';
 import { FirstRequest, KeepRequest, RepairRequest, SaveRequest, UnitRequest } from '../public/api/attempt';
+import { FormLayer } from './formLayer';
 import type { Issue } from './report';
 import type { TaskDoc } from './task';
 
@@ -43,7 +44,8 @@ export const PreviewStep = z.discriminatedUnion('do', [
   z.object({ do: z.literal('read'), item: z.number().int().min(0).max(59) }),
 ]);
 export type PreviewStep = z.input<typeof PreviewStep>;
-export const PreviewRequest = z.object({ doc, state: z.unknown(), step: PreviewStep });
+/** `layer`: chữ và tham số Task Form đang soạn, để xem trước khi xuất bản; bỏ trống thì dùng bản đang chạy. */
+export const PreviewRequest = z.object({ doc, state: z.unknown(), step: PreviewStep, layer: FormLayer.optional() });
 export interface PreviewResponse {
   state: unknown;
   /** `open`: `OpenTask`; bước khác: đúng phản hồi của route lượt làm cùng tên. */

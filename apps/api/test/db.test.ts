@@ -32,8 +32,8 @@ beforeAll(async () => {
 });
 afterAll(async () => t.dispose());
 
-describe('migration 0000', () => {
-  it('tạo đủ 22 bảng theo Kế hoạch v2 mục 5 và Spec 14.2', async () => {
+describe('migration', () => {
+  it('tạo đủ 23 bảng theo Kế hoạch v2 mục 5 và Spec 14.2', async () => {
     const r = await t.d1
       .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name")
       .all<{ name: string }>();
@@ -48,6 +48,7 @@ describe('migration 0000', () => {
       'invite',
       'lesson_title',
       'notification',
+      'problem_report',
       'recording',
       'report',
       'session',

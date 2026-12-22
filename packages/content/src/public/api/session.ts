@@ -12,6 +12,8 @@ export const Me = z.object({
   mustChangePassword: z.boolean(),
   /** Admin ở staging/production cần bật TOTP trước khi dùng công cụ quản trị. */
   totpRequired: z.boolean(),
+  /** Câu Coach chung Admin đã sửa ở Cấu hình (chỉ các câu khác mặc định). */
+  chatTexts: z.record(z.string(), z.string()).optional(),
 });
 export type Me = z.infer<typeof Me>;
 

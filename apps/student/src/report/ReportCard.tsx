@@ -1,7 +1,8 @@
 // Card báo cáo Lesson hoặc Unit trong chat (Spec 10.3, 12): tiến độ, điểm mạnh, mã nên làm lại, huy hiệu, chuỗi ngày học.
 import { SKILL_NAMES, type Report } from '@gsec/content';
 import { Card, Disclosure, Icons } from '@gsec/ui';
-import { badges, cheer, reportTitle, t, taskResult } from './model';
+import { t } from '../app/chatTexts';
+import { badges, cheer, reportTitle, taskResult } from './model';
 
 function Lines({ rows }: { rows: { key: string | number; name: string; value: string; done: boolean }[] }) {
   return (

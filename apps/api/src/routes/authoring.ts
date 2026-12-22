@@ -177,7 +177,7 @@ export function authoringRoutes(app: Hono<AppEnv>): void {
     maxBytes: MAX_TASK_BYTES,
     handler: async (c, body) => {
       try {
-        const r = await previewStep(c.get('db'), body.doc, body.state, body.step);
+        const r = await previewStep(c.get('db'), body.doc, body.state, body.step, body.layer);
         return r.ok ? c.json({ state: r.state, reply: r.reply }) : apiError(c, 400, 'invalid', { issues: r.issues });
       } catch (e) {
         if (e instanceof GradingError) return apiError(c, 400, 'invalid');

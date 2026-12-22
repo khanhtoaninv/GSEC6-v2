@@ -39,6 +39,10 @@ Phạm vi: Worker API (Hono + D1 + R2), hai app giao diện (Pages), dịch vụ
 | T25 | Bản nháp hoặc audio chưa xuất bản lộ cho học sinh; đáp án lộ qua route soạn bài | Mọi route `/api/admin/*` chỉ Admin; học sinh chỉ nhận phiên bản đã xuất bản, đã lọc bằng lược đồ công khai; `GET /api/audio/:file` chỉ mở tệp có dòng ở một phiên bản đã xuất bản, không nhận đường dẫn tới tệp khác trên R2 | `authoring.test.ts`, `audio.test.ts` |
 | T26 | Hai Admin ghi đè bài của nhau, hoặc xóa nhầm bài đã có kết quả | Lưu nháp kèm mốc sửa của bản đang mở, lệch thì 409 và không ghi; bản đã xuất bản không bao giờ bị sửa; có lượt làm của học sinh hoặc đang được liên kết thì không xóa được, khóa ngoại chặn thêm ở cơ sở dữ liệu; mọi thao tác có `audit_log` | `authoring.test.ts` |
 | T27 | Xem trước bị dùng để gọi AI tốn tiền hoặc ghi kết quả giả | Xem trước luôn dùng nguồn Giả lập, không ghi lượt làm; "Sinh lời sửa" tính vào hạn mức AI mỗi ngày của Admin | `preview.test.ts` |
+| T28 | Phiên Admin bị chiếm, hoặc Admin nhầm tay, đổi chữ hay tham số ở Task Form và Cấu hình làm hỏng App của mọi học sinh | Chỉ Admin (TOTP bắt buộc ngoài dev); chữ phải giữ đủ biến, chỉ có thẻ `<b>`, App dựng bằng React nên không chèn được mã; tham số chỉ trong giới hạn Spec; Task Form phải qua nháp rồi mới xuất bản, lượt đang làm giữ bản đã ghim, luôn "Về mặc định" được; hạn mức có trần; lưu kèm mốc của bản đang mở, lệch thì 409; nhật ký `form.*`, `settings.update` | `taskForms.test.ts`, `settings.test.ts` |
+| T29 | Khóa dịch vụ lộ qua màn Cấu hình | Màn chỉ chọn nguồn, không có ô nhập khóa và API không trả khóa; khóa chỉ đặt bằng `wrangler secret put` | `settings.test.ts` (chỉ nhận đúng các mục đã khai báo) |
+| T30 | "Báo lỗi" bị dùng để gửi rác, chèn mã, hoặc chứa dữ liệu riêng tư | 5 lần mỗi ngày theo tài khoản, 500 ký tự; hiện bằng React nên không chạy mã; chỉ Admin đọc; màn gửi nhắc không ghi mật khẩu hay số điện thoại; xóa tài khoản thì xóa theo; không gửi ra dịch vụ ngoài | `monitor.test.ts` |
+| T31 | Màn Giám sát gom quá nhiều dữ liệu học sinh vào một chỗ | Chỉ Admin; chỉ hiện tên đăng nhập, không có họ tên, số điện thoại, nội dung tin hay đầu ra thô của AI; ghi âm chỉ nghe được ở trang lớp, nơi có nhật ký nghe | `monitor.test.ts` |
 | T13 | Lỗ hổng phụ thuộc | Audit + Dependabot + lockfile đóng băng + chính sách chuỗi cung ứng của pnpm | CI |
 
 ## Rủi ro dư (đã chấp nhận, có theo dõi)
@@ -47,7 +51,8 @@ Phạm vi: Worker API (Hono + D1 + R2), hai app giao diện (Pages), dịch vụ
 - **Mất `DATA_KEY`** thì không giải mã được SĐT/TOTP: giữ bản sao ngoài Cloudflare; xem runbook xoay khóa.
 - **IP sau NAT trường học**: giới hạn theo IP đặt cao (100) để một lớp không khóa nhau; kẻ tấn công vẫn bị giới hạn theo tên.
 - **Chưa có pen-test độc lập** và chưa đánh giá pháp lý về dữ liệu trẻ em (cần làm trước pilot).
-- **Chưa có cảnh báo tự động** (Sentry/Logpush): log JSON có cấu trúc đã sẵn sàng để nối vào.
+- **Báo lỗi và `audit_log` chưa có thời hạn xóa**: chốt cùng thời hạn của `ai_log` trước khi thử với lớp thật.
+- **Chưa có cảnh báo tự động** (Sentry/Logpush): log JSON có cấu trúc đã sẵn sàng để nối vào. Từ 0.5.3 Admin xem tay ở màn Giám sát (`runbooks/giam-sat-hang-ngay.md`).
 - **Giọng nói không che được tên**: học sinh đọc to tên mình thì bản ghi gửi đi có tên. Chỉ giảm được bằng giấy đồng ý của phụ huynh và chỉ lưu bản cuối trong thời hạn (T17, T22).
 - **Che tên trong bài viết không trọn vẹn**: tên người khác ("His name is Nam") và tên trường vẫn được gửi; tên trường là tiêu chí của 60165. Tên gọi trùng một từ tiếng Anh ("An") chỉ bị che khi học sinh tự giới thiệu hoặc viết cùng họ.
 - **`ai_log` giữ lời khen và góp ý thô của AI**, có thể nhắc lại một phần bài làm. Chưa có thời hạn xóa; chốt trước khi bật AI thật (3.17).

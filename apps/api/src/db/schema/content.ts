@@ -81,6 +81,8 @@ export const taskFormVersion = sqliteTable(
     texts: json('texts').notNull(),
     params: json('params').notNull(),
     status: text('status', { enum: ['draft', 'published'] }).notNull(),
+    /** Tăng một mỗi lần ghi bản nháp: người lưu sau trên bản cũ thì bị từ chối (409). */
+    rev: int('rev').notNull().default(0),
     publishedAt: ms('published_at'),
     createdAt: ms('created_at').notNull(),
   },

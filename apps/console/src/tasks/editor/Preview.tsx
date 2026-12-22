@@ -1,5 +1,5 @@
 // Panel xem trước: đúng module và khổ điện thoại của học sinh, chạy thử được từ đầu tới card kết thúc.
-import type { TaskDoc } from '@gsec/content/private';
+import type { FormLayer, TaskDoc } from '@gsec/content/private';
 import { TaskView, type TaskCtx } from '@gsec/task-ui';
 import { Bubble, Button, browserVoice, simulatedRecorder } from '@gsec/ui';
 import { useMemo, useState } from 'react';
@@ -35,8 +35,8 @@ function Running({ session, api, fast, onRestart }: { session: Session; api: Api
   );
 }
 
-export function Preview({ api, doc, ready }: { api: Api; doc: TaskDoc; ready: boolean }) {
-  const { session, error, restart } = usePreview(api, doc, ready);
+export function Preview({ api, doc, ready, layer }: { api: Api; doc: TaskDoc; ready: boolean; layer?: FormLayer | undefined }) {
+  const { session, error, restart } = usePreview(api, doc, ready, layer);
   const [fast, setFast] = useState(true);
   // Hàm mở lại phải cố định: đổi mỗi lần vẽ thì bộ phát audio trong bài bị dựng lại.
   const [onRestart] = useState(() => () => restart());

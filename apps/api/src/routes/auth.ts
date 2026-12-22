@@ -16,6 +16,7 @@ import {
 } from '../domain/accounts';
 import { auditInsert } from '../domain/audit';
 import { createSession, deleteOtherSessions, deleteSession, markMfa } from '../domain/sessions';
+import { editedChatTexts } from '../domain/settings';
 import type { AppEnv } from '../env';
 import { adminMfaMissing, adminSetupPolicy, publicPolicy, signedInPolicy } from '../policy';
 import { apiError } from '../security/errors';
@@ -31,6 +32,7 @@ let dummyHash: Promise<string> | undefined;
 const dummy = () => (dummyHash ??= hashPassword('gsec-dummy-password'));
 
 async function meOf(c: Context<AppEnv>, u: UserRow, mfaOk: boolean) {
+  const chatTexts = await editedChatTexts(c.get('db'));
   return SessionApi.Me.parse({
     id: u.id,
     username: u.username,
@@ -38,6 +40,7 @@ async function meOf(c: Context<AppEnv>, u: UserRow, mfaOk: boolean) {
     displayName: await displayName(c.get('db'), u),
     mustChangePassword: u.mustChangePassword,
     totpRequired: adminMfaMissing(c, { id: u.id, role: u.role, totpEnabled: u.totpSecret !== null, mfaOk }),
+    ...(Object.keys(chatTexts).length ? { chatTexts } : {}),
   });
 }
 

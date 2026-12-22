@@ -6,7 +6,7 @@ export const UI = {
   subtitle: 'Giáo viên và Admin',
   loading: 'Đang tải…',
   signOut: 'Đăng xuất',
-  nav: { accounts: 'Tài khoản', classes: 'Lớp học', tasks: 'Kho Task' },
+  nav: { accounts: 'Tài khoản', classes: 'Lớp học', tasks: 'Kho Task', forms: 'Task Form', extras: 'Nội dung phụ', settings: 'Cấu hình', monitor: 'Giám sát' },
   login: {
     title: 'Đăng nhập',
     user: 'Tên đăng nhập hoặc email',

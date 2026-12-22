@@ -5,17 +5,24 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
 import { Accounts } from '../accounts/Accounts';
 import { ClassesPage } from '../classes/ClassesPage';
+import { ExtrasPage } from '../extras/ExtrasPage';
+import { FormsPage } from '../forms/FormsPage';
+import { MonitorPage } from '../monitor/MonitorPage';
 import { ChangePassword, Login, TotpSetup } from '../session/Auth';
+import { SettingsPage } from '../settings/SettingsPage';
 import { Tasks } from '../tasks/Tasks';
 import { api as realApi, type Api } from './apiClient';
 import { UI, fill } from './ui';
 
 type Session = { kind: 'loading' } | { kind: 'out' } | { kind: 'in'; me: Me };
-type Page = 'accounts' | 'classes' | 'tasks';
+const PAGES = ['accounts', 'classes', 'tasks', 'forms', 'extras', 'settings', 'monitor'] as const;
+type Page = (typeof PAGES)[number];
 
 export function App({ api = realApi }: { api?: Api }) {
   const [session, setSession] = useState<Session>({ kind: 'loading' });
   const [page, setPage] = useState<Page>('accounts');
+  /** Bài mở sẵn khi sang Kho Task từ trang khác. */
+  const [taskId, setTaskId] = useState<string | null>(null);
   useEffect(() => {
     api
       .me()
@@ -39,6 +46,12 @@ export function App({ api = realApi }: { api?: Api }) {
   if (me.mustChangePassword) return <ChangePassword api={api} onDone={(m) => setSession({ kind: 'in', me: m })} />;
   if (me.totpRequired) return <TotpSetup api={api} onDone={() => setSession({ kind: 'in', me: { ...me, totpRequired: false } })} />;
 
+  const go = (p: Page, task: string | null = null) => {
+    setTaskId(task);
+    setPage(p);
+  };
+  const openTask = (id: string) => mayLeave() && go('tasks', id);
+
   return (
     <div className="page">
       <header className="bar">
@@ -50,8 +63,8 @@ export function App({ api = realApi }: { api?: Api }) {
         </div>
         {me.role === 'admin' && (
           <nav className="tabs" aria-label="Công cụ">
-            {(['accounts', 'classes', 'tasks'] as Page[]).map((p) => (
-              <button key={p} type="button" className={page === p ? 'tab tab--on' : 'tab'} aria-current={page === p ? 'page' : undefined} onClick={() => p !== page && mayLeave() && setPage(p)}>
+            {PAGES.map((p) => (
+              <button key={p} type="button" className={page === p ? 'tab tab--on' : 'tab'} aria-current={page === p ? 'page' : undefined} onClick={() => p !== page && mayLeave() && go(p)}>
                 {UI.nav[p]}
               </button>
             ))}
@@ -62,7 +75,11 @@ export function App({ api = realApi }: { api?: Api }) {
         </Button>
       </header>
       {me.role === 'admin' && page === 'accounts' && <Accounts api={api} meId={me.id} />}
-      {me.role === 'admin' && page === 'tasks' && <Tasks api={api} guard={guard} />}
+      {me.role === 'admin' && page === 'tasks' && <Tasks api={api} guard={guard} start={taskId} />}
+      {me.role === 'admin' && page === 'forms' && <FormsPage api={api} guard={guard} onOpenTask={openTask} />}
+      {me.role === 'admin' && page === 'extras' && <ExtrasPage api={api} onOpenTask={openTask} />}
+      {me.role === 'admin' && page === 'settings' && <SettingsPage api={api} guard={guard} />}
+      {me.role === 'admin' && page === 'monitor' && <MonitorPage api={api} />}
       {(me.role === 'teacher' || page === 'classes') && <ClassesPage api={api} admin={me.role === 'admin'} />}
     </div>
   );

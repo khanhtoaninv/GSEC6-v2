@@ -1,4 +1,4 @@
-// Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (đăng nhập, đổi mật khẩu, menu, lớp học).
+// Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (đăng nhập, đổi mật khẩu, menu, lớp học, báo lỗi).
 // Menu và màn Lớp học dùng tiếng Việt theo Spec 10.4a.
 export const UI = {
   appName: 'GSEC Coach',
@@ -34,12 +34,26 @@ export const UI = {
     mismatch: 'The two new passwords are not the same.',
     wrong: 'The temporary password is not right.',
   },
+  back: 'Về Coach',
   error: 'Something went wrong. Try again.',
   offline: 'Could not connect. Check your internet and try again.',
-  menu: { title: 'Menu', withInvite: 'Menu, có lời mời vào lớp', classes: 'Lớp học', logout: 'Đăng xuất', close: 'Đóng menu', version: 'Bản {v}', send: 'Send' },
+  menu: { title: 'Menu', withInvite: 'Menu, có lời mời vào lớp', classes: 'Lớp học', problem: 'Báo lỗi', logout: 'Đăng xuất', close: 'Đóng menu', version: 'Bản {v}', send: 'Send' },
+  problem: {
+    title: 'Báo lỗi',
+    lead: 'App bị lỗi, câu hỏi khó hiểu hay đáp án có vẻ sai? Em viết lại để thầy cô sửa.',
+    code: 'Bài đang mở: {code}',
+    noCode: 'Em chưa mở bài nào.',
+    label: 'Em thấy lỗi gì?',
+    placeholder: 'Ví dụ: bấm Submit mà không thấy gì.',
+    privacy: 'Đừng ghi mật khẩu hay số điện thoại vào đây.',
+    count: '{n}/{max}',
+    send: 'Gửi',
+    sending: 'Đang gửi…',
+    thanks: 'Đã gửi, cảm ơn em! Hôm nay em còn gửi được {n} lần.',
+    limit: 'Hôm nay em đã gửi đủ {max} lần. Mai em gửi tiếp nhé.',
+  },
   classes: {
     title: 'Lớp học',
-    back: 'Về Coach',
     loading: 'Đang tải…',
     invites: 'Lời mời đang chờ',
     accept: 'Chấp nhận',

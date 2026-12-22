@@ -1,9 +1,8 @@
 // Chữ và chip của báo cáo Lesson, Unit (Spec 10.3): bản học sinh khích lệ, không so sánh.
-import { defaultText, fillText, resolveChatTexts, type Report } from '@gsec/content';
+import { defaultText, fillText, type Report } from '@gsec/content';
+import { t } from '../app/chatTexts';
 import type { ChipSpec } from '../chat/model';
 
-const T = resolveChatTexts();
-export const t = (key: string, vars: Record<string, string | number> = {}) => fillText(T[key] ?? key, vars);
 /** Chữ của card kết thúc, để kết quả ở báo cáo nói giống See details. */
 const form = (key: string, vars: Record<string, string | number> = {}) => fillText(defaultText(key) ?? key, vars);
 

@@ -5,10 +5,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, type Api } from '../../app/apiClient';
 import { Message, type Msg } from '../../app/Message';
 import { UI, errorText } from '../../app/ui';
+import { useUnsaved, type LeaveGuard } from '../../app/useUnsaved';
 import { EditorForm, IssueList } from './EditorForm';
 import { Manage } from './Manage';
 import { Preview } from './Preview';
-import { useUnsaved, type LeaveGuard } from './useUnsaved';
 
 export interface TaskEditorProps {
   api: Api;

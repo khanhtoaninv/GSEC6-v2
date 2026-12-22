@@ -43,6 +43,13 @@
       "when": 1797952463317,
       "tag": "0005_gd4_authoring",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797957668138,
+      "tag": "0006_gd4_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -54,7 +54,7 @@ body { overscroll-behavior: none; }
 .menu__count { margin-left: auto; min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--g-brand); color: var(--g-surface); font-size: 13px; line-height: 22px; text-align: center; }
 .menu__version { margin: 4px 12px 6px; font-size: 13px; color: var(--g-text-muted); }
 
-/* Màn Lớp học: phủ lên khung chat, bài đang làm vẫn giữ nguyên bên dưới. */
+/* Màn Lớp học, Báo lỗi: phủ lên khung chat, bài đang làm vẫn giữ nguyên bên dưới. */
 .sheet { position: fixed; inset: 0; z-index: 4; max-width: var(--g-frame-max); margin: 0 auto; display: flex; flex-direction: column; background: var(--g-surface); }
 .sheet__top { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--g-divider); }
 .sheet__top h2 { margin: 0; font-size: 18px; color: var(--g-text); }
@@ -66,6 +66,10 @@ body { overscroll-behavior: none; }
 .sheet__label { margin: 20px 0 10px; font-size: 15px; color: var(--g-text); }
 .sheet__help { margin: 8px 0 12px; font-size: 14px; color: var(--g-text-muted); }
 .sheet form .g-btn { width: 100%; }
+.sheet__area { display: block; width: 100%; min-height: 140px; padding: 12px 14px; border: 1px solid var(--g-border); border-radius: 10px; font: inherit; font-size: 16px; line-height: 1.5; background: var(--g-surface); color: var(--g-text); resize: vertical; }
+.sheet__area:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
+.sheet__count { margin: 6px 0 12px; font-size: 13px; text-align: right; color: var(--g-text-muted); }
+.sheet__lead { margin: 16px 0 0; font-size: 15px; line-height: 1.5; color: var(--g-text); }
 .codebox { position: relative; display: flex; gap: 8px; }
 .codebox__cell { flex: 1; height: var(--g-h-phone-main); display: grid; place-items: center; border: 2px solid var(--g-brand-soft); border-radius: 10px; font-size: 20px; font-weight: 700; color: var(--g-text); }
 .codebox__cell--cur { border-color: var(--g-brand); }

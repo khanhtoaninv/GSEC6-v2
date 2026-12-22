@@ -18,3 +18,14 @@ export { approveAll, correctionSlots, emptySlots, phraseTests, putCorrections } 
 export type { CorrectionSlot, PhraseTest } from './editor/authored';
 export { coverageOf, hasData } from './editor/coverage';
 export type { CoverageRow } from './editor/coverage';
+export { FormLayer, changedTexts, checkFormLayer, checkTexts, sameLayer, trimLayer } from './formLayer';
+export * as FormApi from './formApi';
+export type { FormDetail, FormRow, FormTask } from './formApi';
+export { EXTRA_KINDS, extrasOf } from './extras';
+export type { Extra, ExtraKind, ExtraTask } from './extras';
+export { PARENT_TEXTS, PARENT_TEXT_MAX, resolveParentTexts } from './parentTexts';
+export type { ParentTextKey } from './parentTexts';
+export * as SettingsApi from './settingsApi';
+export type { SettingKey, SettingsView } from './settingsApi';
+export * as MonitorApi from './monitorApi';
+export type { AiRow, AuditRow, DueRecordings, MonitorPage, MonitorSummary, ProblemRow, ZaloRow } from './monitorApi';

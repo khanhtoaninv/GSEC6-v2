@@ -42,13 +42,14 @@ export type TextProblem =
   | { kind: 'badTag'; key: string; tag: string }
   | { kind: 'empty'; key: string };
 
-/**
- * Kiểm một chữ Admin sửa: giữ đủ biến của chữ mặc định, không thêm biến lạ,
- * chỉ dùng thẻ `<b>`, không để trống.
- */
+/** Kiểm một chữ Admin sửa theo khóa trong danh mục. */
 export function validateText(key: string, value: string): TextProblem[] {
   const base = defaultText(key);
-  if (base === undefined) return [{ kind: 'unknownKey', key }];
+  return base === undefined ? [{ kind: 'unknownKey', key }] : textProblems(key, base, value);
+}
+
+/** So với chữ mặc định `base`: giữ đủ biến, không thêm biến lạ, chỉ dùng thẻ `<b>`, không để trống. */
+export function textProblems(key: string, base: string, value: string): TextProblem[] {
   const problems: TextProblem[] = [];
   if (value.trim() === '') problems.push({ kind: 'empty', key });
   const want = varsOf(base);

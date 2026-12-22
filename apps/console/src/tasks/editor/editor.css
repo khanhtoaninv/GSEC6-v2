@@ -45,6 +45,8 @@
 .tries__ok { color: var(--g-ok-text); }
 .player--wide { width: 100%; margin: 8px 0; }
 .preview { position: sticky; top: 16px; }
+.preview-side { position: sticky; top: 16px; }
+.preview-side .preview { position: static; margin-top: 12px; }
 .preview__head { display: flex; align-items: center; gap: 12px; }
 .preview__head h3 { flex: 1; margin: 0; font-size: 15px; }
 /* 375px như điện thoại nhỏ nhất, cuộn bên trong để biểu mẫu không bị kéo dài theo. */
@@ -54,5 +56,5 @@
 .grid__group th { padding-top: 16px; font-size: 13px; color: var(--g-text); }
 @media (max-width: 1000px) {
   .editor { grid-template-columns: minmax(0, 1fr); }
-  .preview { position: static; }
+  .preview, .preview-side { position: static; }
 }

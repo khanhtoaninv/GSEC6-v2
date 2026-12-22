@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; color: var(--g-text); font: 14px/1.5 var(--g-font); background: var(--g-hint-bg); }
 .page { max-width: 1240px; margin: 0 auto; padding: 24px; }
-.bar { display: flex; align-items: center; gap: 24px; margin-bottom: 16px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-bottom: 16px; }
 .bar > div:first-child { flex: 1; }
 .bar .g-btn--ghost { color: var(--g-hint-text); }
 h1 { margin: 0; font-size: 20px; color: var(--g-brand); }
@@ -58,3 +58,11 @@ section { background: var(--g-surface); border: 1px solid var(--g-divider); bord
 .facts > div { display: flex; gap: 12px; padding: 4px 0; }
 .facts dt { flex: 0 0 130px; font-weight: 600; color: var(--g-hint-text); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
+.stats li { padding: 10px 14px; border: 1px solid var(--g-divider); border-radius: 10px; }
+.stats b { display: block; font-size: 20px; }
+.stats .stats__bad b { color: var(--g-err-text); }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.values { margin: 0; padding-left: 18px; }
+.sample { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--g-divider); border-radius: 10px; background: var(--g-hint-bg); }
+.sample p { margin: 2px 0; }

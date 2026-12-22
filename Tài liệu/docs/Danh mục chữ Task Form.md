@@ -373,69 +373,69 @@ Tổng: 238 khóa chữ dạng bài, 64 câu Coach chung.
 
 ## Câu Coach chung (lớp 1, Cấu hình)
 
-| Khóa | Chữ mặc định | Biến |
-|---|---|---|
-| `chat.ready` | Ready · enter a code | — |
-| `chat.hello` | Hi {name}! I'm your Coach. | `{name}` |
-| `chat.helloNoName` | Hi! I'm your Coach. | — |
-| `chat.intro` | Do the task in your book. Then enter its 5-digit code. | — |
-| `chat.introVi` | Làm bài trong sách, rồi nhập mã 5 số của bài. | — |
-| `chat.enterCode` | Enter code | — |
-| `chat.offline` | I can't reach the server right now. Try again in a moment. | — |
-| `chat.offlineVi` | Chưa kết nối được máy chủ. Em thử lại sau ít phút nhé. | — |
-| `chat.notFound` | I can't find <b>{code}</b>. | `{code}` |
-| `chat.notFoundVi` | Kiểm tra lại mã 5 số cạnh bài tập trong sách. | — |
-| `chat.reportNotFoundVi` | Kiểm tra lại mã báo cáo: mã Lesson tận cùng bằng 0, mã Unit tận cùng bằng 00. | — |
-| `chat.later` | This task opens in a later version of the App. | — |
-| `chat.laterVi` | Dạng bài này sẽ có ở bản sau của App. | — |
-| `chat.sourceMissing` | You haven't done <b>{code}</b> yet, so I'm showing demo notes. Do {code} first to use your own ideas. | `{code}` |
-| `chat.sourceMissingVi` | Em chưa làm {code} nên Coach hiện ghi chú mẫu. Làm {code} trước để dùng ý của em. | `{code}` |
-| `chat.restart` | Start <b>{code}</b> again? Your progress on this task will be lost. | `{code}` |
-| `chat.switch` | Leave <b>{cur}</b> and open <b>{code}</b>? Your progress on {cur} will be lost. | `{code}`, `{cur}` |
-| `chat.keepGoing` | Keep going | — |
-| `chat.startAgain` | Start again | — |
-| `chat.switchBtn` | Switch | — |
-| `chat.lessonDone` | Lesson {lesson} complete! | `{lesson}` |
-| `chat.wellDone` | Well done. | — |
-| `chat.lessonDoneVi` | Em đã hoàn thành Lesson {lesson}. Xem báo cáo bằng mã {rc}. | `{lesson}`, `{rc}` |
-| `chat.seeReport` | See report {rc} | `{rc}` |
-| `chat.reportLesson` | Lesson {lesson} report | `{lesson}` |
-| `chat.reportUnit` | Unit {unit} report | `{unit}` |
-| `chat.reportProgress` | {done} of {total} tasks done | `{done}`, `{total}` |
-| `chat.reportComplete` | All done. Great work! | — |
-| `chat.reportCompleteVi` | Em đã làm hết các bài. Giỏi lắm! | — |
-| `chat.reportGoing` | You're on your way. Keep going! | — |
-| `chat.reportGoingVi` | Em đang tiến bộ. Làm tiếp nhé! | — |
-| `chat.reportNone` | Nothing here yet. Do a task in your book and enter its code. | — |
-| `chat.reportNoneVi` | Chưa có bài nào. Em làm bài trong sách rồi nhập mã nhé. | — |
-| `chat.reportGood` | You do well at | — |
-| `chat.reportReview` | Good to do again | — |
-| `chat.reportResults` | See results | — |
-| `chat.reportNotDone` | Not done yet | — |
-| `chat.reportAgain` | Do {code} again | `{code}` |
-| `chat.reportBadges` | Badges | — |
-| `chat.badgeLesson` | Lesson {lesson} | `{lesson}` |
-| `chat.badgeFirst` | First task | — |
-| `chat.badgeTasks` | {n} tasks | `{n}` |
-| `chat.streak` | Days in a row: {n} | `{n}` |
-| `chat.next` | Ready for the next one? <b>{code}</b> | `{code}` |
-| `chat.unitDone` | You finished Unit {unit}! | `{unit}` |
-| `chat.invited` | Your teacher invited you to a class. | — |
-| `chat.invitedVi` | Giáo viên đã mời em vào lớp {class}. | `{class}` |
-| `chat.seeInvite` | Xem lời mời | — |
-| `chat.classNudge` | Got a class code from your teacher? Open ☰ → Lớp học. | — |
-| `chat.classNudgeVi` | Nếu giáo viên đã gửi mã lớp, em mở ☰ → Lớp học để vào lớp. Không có mã thì em vẫn học bình thường. | — |
-| `chat.which` | {n} tasks end in <b>{digits}</b>. Which one? | `{digits}`, `{n}` |
-| `chat.whichChip` | {code} · Unit {unit} | `{code}`, `{unit}` |
-| `chat.noEnd` | No task ends in <b>{digits}</b>. | `{digits}` |
-| `chat.noEndVi` | Không có bài nào có 3 số cuối này. Kiểm tra lại mã trong sách. | — |
-| `chat.digits` | Task codes have 5 digits. You can also type just the last 3. | — |
-| `chat.digitsVi` | Mã bài có 5 số. Em cũng có thể gõ 3 số cuối. | — |
-| `chat.fixed` | Right now I can open tasks by their code. Type the 5-digit code next to the task in your book. | — |
-| `chat.fixedVi` | Hiện Coach mở bài theo mã. Em gõ mã 5 số cạnh bài tập trong sách. | — |
-| `chat.limit` | You have asked a lot of questions today. Let's keep going with your book, and ask me again tomorrow. | — |
-| `chat.limitVi` | Hôm nay em đã hỏi nhiều rồi. Mình tiếp tục làm bài trong sách nhé, mai em hỏi tiếp. | — |
-| `chat.doneLine` | ✓ {code} complete | `{code}` |
-| `chat.notFinished` | {code} · not finished | `{code}` |
-| `chat.again` | Do this task again | — |
-| `chat.placeholder` | Ask your Coach… | — |
+| Khóa | Chữ mặc định | Biến | Hiện ở đâu |
+|---|---|---|---|
+| `chat.ready` | Ready · enter a code | — | Dòng trạng thái dưới tên Coach ở đầu màn chat. |
+| `chat.hello` | Hi {name}! I'm your Coach. | `{name}` | Lời chào khi mở App ({name} = tên học sinh). |
+| `chat.helloNoName` | Hi! I'm your Coach. | — | Lời chào khi hồ sơ chưa có tên. |
+| `chat.intro` | Do the task in your book. Then enter its 5-digit code. | — | Lời hướng dẫn ngay sau lời chào. |
+| `chat.introVi` | Làm bài trong sách, rồi nhập mã 5 số của bài. | — | Dòng tiếng Việt của lời hướng dẫn. |
+| `chat.enterCode` | Enter code | — | Nút và chip mở keypad. |
+| `chat.offline` | I can't reach the server right now. Try again in a moment. | — | Báo không kết nối được máy chủ. |
+| `chat.offlineVi` | Chưa kết nối được máy chủ. Em thử lại sau ít phút nhé. | — | Dòng tiếng Việt của báo mất kết nối. |
+| `chat.notFound` | I can't find <b>{code}</b>. | `{code}` | Báo không có mã vừa nhập ({code}). |
+| `chat.notFoundVi` | Kiểm tra lại mã 5 số cạnh bài tập trong sách. | — | Dòng tiếng Việt khi không có mã bài. |
+| `chat.reportNotFoundVi` | Kiểm tra lại mã báo cáo: mã Lesson tận cùng bằng 0, mã Unit tận cùng bằng 00. | — | Dòng tiếng Việt khi không có mã báo cáo. |
+| `chat.later` | This task opens in a later version of the App. | — | Báo dạng bài chưa mở được ở bản App này. |
+| `chat.laterVi` | Dạng bài này sẽ có ở bản sau của App. | — | Dòng tiếng Việt của báo dạng bài chưa mở được. |
+| `chat.sourceMissing` | You haven't done <b>{code}</b> yet, so I'm showing demo notes. Do {code} first to use your own ideas. | `{code}` | Nhắc khi mở Study with AI mà chưa làm mã nguồn ({code}). |
+| `chat.sourceMissingVi` | Em chưa làm {code} nên Coach hiện ghi chú mẫu. Làm {code} trước để dùng ý của em. | `{code}` | Dòng tiếng Việt của lời nhắc chưa làm mã nguồn. |
+| `chat.restart` | Start <b>{code}</b> again? Your progress on this task will be lost. | `{code}` | Hỏi trước khi làm lại chính mã đang làm dở ({code}). |
+| `chat.switch` | Leave <b>{cur}</b> and open <b>{code}</b>? Your progress on {cur} will be lost. | `{code}`, `{cur}` | Hỏi trước khi bỏ mã đang làm ({cur}) để mở mã khác ({code}). |
+| `chat.keepGoing` | Keep going | — | Chip ở lại bài đang làm. |
+| `chat.startAgain` | Start again | — | Chip làm lại từ đầu. |
+| `chat.switchBtn` | Switch | — | Chip chuyển sang mã khác. |
+| `chat.lessonDone` | Lesson {lesson} complete! | `{lesson}` | Lời mừng xong Lesson ({lesson}). |
+| `chat.wellDone` | Well done. | — | Câu khen ngay sau lời mừng xong Lesson. |
+| `chat.lessonDoneVi` | Em đã hoàn thành Lesson {lesson}. Xem báo cáo bằng mã {rc}. | `{lesson}`, `{rc}` | Dòng tiếng Việt của lời mừng ({lesson}, {rc} = mã báo cáo). |
+| `chat.seeReport` | See report {rc} | `{rc}` | Chip mở báo cáo sau khi xong Lesson ({rc}). |
+| `chat.reportLesson` | Lesson {lesson} report | `{lesson}` | Tiêu đề card báo cáo Lesson ({lesson}). |
+| `chat.reportUnit` | Unit {unit} report | `{unit}` | Tiêu đề card báo cáo Unit ({unit}). |
+| `chat.reportProgress` | {done} of {total} tasks done | `{done}`, `{total}` | Số mã đã xong ở báo cáo ({done}/{total}). |
+| `chat.reportComplete` | All done. Great work! | — | Lời khen ở báo cáo khi đã làm hết. |
+| `chat.reportCompleteVi` | Em đã làm hết các bài. Giỏi lắm! | — | Dòng tiếng Việt của lời khen làm hết. |
+| `chat.reportGoing` | You're on your way. Keep going! | — | Lời động viên ở báo cáo khi đang làm. |
+| `chat.reportGoingVi` | Em đang tiến bộ. Làm tiếp nhé! | — | Dòng tiếng Việt của lời động viên. |
+| `chat.reportNone` | Nothing here yet. Do a task in your book and enter its code. | — | Lời nhắc ở báo cáo khi chưa làm mã nào. |
+| `chat.reportNoneVi` | Chưa có bài nào. Em làm bài trong sách rồi nhập mã nhé. | — | Dòng tiếng Việt khi chưa làm mã nào. |
+| `chat.reportGood` | You do well at | — | Tiêu đề phần làm tốt ở báo cáo. |
+| `chat.reportReview` | Good to do again | — | Tiêu đề phần mã nên làm lại. |
+| `chat.reportResults` | See results | — | Nút mở kết quả từng mã ở báo cáo. |
+| `chat.reportNotDone` | Not done yet | — | Chữ cạnh mã chưa làm ở báo cáo. |
+| `chat.reportAgain` | Do {code} again | `{code}` | Chip làm lại một mã dưới báo cáo ({code}). |
+| `chat.reportBadges` | Badges | — | Tiêu đề phần huy hiệu. |
+| `chat.badgeLesson` | Lesson {lesson} | `{lesson}` | Huy hiệu xong một Lesson ({lesson}). |
+| `chat.badgeFirst` | First task | — | Huy hiệu mã đầu tiên. |
+| `chat.badgeTasks` | {n} tasks | `{n}` | Huy hiệu mốc số mã đã xong ({n}). |
+| `chat.streak` | Days in a row: {n} | `{n}` | Chuỗi ngày học liên tiếp ({n}). |
+| `chat.next` | Ready for the next one? <b>{code}</b> | `{code}` | Lời mời mã kế tiếp sau khi xong bài ({code}). |
+| `chat.unitDone` | You finished Unit {unit}! | `{unit}` | Câu khi đã hết mã của Unit ({unit}). |
+| `chat.invited` | Your teacher invited you to a class. | — | Báo có lời mời vào lớp. |
+| `chat.invitedVi` | Giáo viên đã mời em vào lớp {class}. | `{class}` | Dòng tiếng Việt của báo lời mời ({class} = tên lớp). |
+| `chat.seeInvite` | Xem lời mời | — | Chip mở màn Lớp học khi có lời mời. |
+| `chat.classNudge` | Got a class code from your teacher? Open ☰ → Lớp học. | — | Lời nhắc nhập mã lớp khi chưa ở lớp nào. |
+| `chat.classNudgeVi` | Nếu giáo viên đã gửi mã lớp, em mở ☰ → Lớp học để vào lớp. Không có mã thì em vẫn học bình thường. | — | Dòng tiếng Việt của lời nhắc nhập mã lớp. |
+| `chat.which` | {n} tasks end in <b>{digits}</b>. Which one? | `{digits}`, `{n}` | Hỏi khi 3 số cuối khớp nhiều mã ({n}, {digits}). |
+| `chat.whichChip` | {code} · Unit {unit} | `{code}`, `{unit}` | Chip chọn một trong các mã khớp ({code}, {unit}). |
+| `chat.noEnd` | No task ends in <b>{digits}</b>. | `{digits}` | Báo không có mã nào có 3 số cuối này ({digits}). |
+| `chat.noEndVi` | Không có bài nào có 3 số cuối này. Kiểm tra lại mã trong sách. | — | Dòng tiếng Việt khi 3 số cuối không khớp. |
+| `chat.digits` | Task codes have 5 digits. You can also type just the last 3. | — | Nhắc khi gõ số không đủ dạng mã. |
+| `chat.digitsVi` | Mã bài có 5 số. Em cũng có thể gõ 3 số cuối. | — | Dòng tiếng Việt nhắc dạng mã. |
+| `chat.fixed` | Right now I can open tasks by their code. Type the 5-digit code next to the task in your book. | — | Câu trả lời khi học sinh gõ chữ, không phải mã. |
+| `chat.fixedVi` | Hiện Coach mở bài theo mã. Em gõ mã 5 số cạnh bài tập trong sách. | — | Dòng tiếng Việt của câu trả lời khi gõ chữ. |
+| `chat.limit` | You have asked a lot of questions today. Let's keep going with your book, and ask me again tomorrow. | — | Báo hết lượt hỏi Coach trong ngày (chưa dùng ở bản này). |
+| `chat.limitVi` | Hôm nay em đã hỏi nhiều rồi. Mình tiếp tục làm bài trong sách nhé, mai em hỏi tiếp. | — | Dòng tiếng Việt báo hết lượt hỏi (chưa dùng ở bản này). |
+| `chat.doneLine` | ✓ {code} complete | `{code}` | Dòng thu gọn của bài đã xong ({code}). |
+| `chat.notFinished` | {code} · not finished | `{code}` | Dòng thu gọn của bài làm dở ({code}). |
+| `chat.again` | Do this task again | — | Câu mời làm lại mã này (chưa dùng ở bản này). |
+| `chat.placeholder` | Ask your Coach… | — | Chữ mờ trong ô nhập cuối màn chat. |

@@ -41,7 +41,7 @@ for (const [group, label] of Object.entries(TEXT_GROUPS)) {
   }
   lines.push('');
 }
-lines.push('## Câu Coach chung (lớp 1, Cấu hình)', '', '| Khóa | Chữ mặc định | Biến |', '|---|---|---|');
-for (const [key, [text]] of Object.entries(CHAT_TEXTS)) lines.push(`| \`${key}\` | ${esc(text)} | ${vars(text)} |`);
+lines.push('## Câu Coach chung (lớp 1, Cấu hình)', '', '| Khóa | Chữ mặc định | Biến | Hiện ở đâu |', '|---|---|---|---|');
+for (const [key, [text, note]] of Object.entries(CHAT_TEXTS)) lines.push(`| \`${key}\` | ${esc(text)} | ${vars(text)} | ${esc(note)} |`);
 lines.push('');
 writeOrCheck('Tài liệu/docs/Danh mục chữ Task Form.md', lines.join('\n'));

@@ -1,13 +1,14 @@
 // Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
-import { resolveChatTexts, type Finish, type Me, type MyClasses, type Source, type TaskList } from '@gsec/content';
+import type { Finish, Me, MyClasses, Source, TaskList } from '@gsec/content';
 import { TaskView, isSupported, type TaskCtx } from '@gsec/task-ui';
 import { Bubble, ChipRow, DoneLine, Icons, browserVoice, useChatAnchor } from '@gsec/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, type Api } from '../app/apiClient';
+import { t } from '../app/chatTexts';
 import { prefs } from '../app/prefs';
 import { appRecorder } from '../app/recorder';
-import { fill } from '../app/ui';
 import { ClassesScreen } from '../classes/ClassesScreen';
+import { ProblemScreen } from '../problem/ProblemScreen';
 import { LessonDone, ReportCard } from '../report/ReportCard';
 import { reportChips } from '../report/model';
 import { Composer } from './Composer';
@@ -16,9 +17,6 @@ import { KeypadPanel } from './KeypadPanel';
 import { MenuPanel } from './MenuPanel';
 import { activeTask, closeOldChips, collapseTasks, newId, type ChipAction, type ChipSpec, type Item, type TaskItem } from './model';
 import { resolveInput } from './resolve';
-
-const T = resolveChatTexts();
-const t = (key: string, vars: Record<string, string | number> = {}) => fill(T[key] ?? key, vars);
 
 /** Chưa có bài lưu ở mã nguồn: Coach nhắc mã đó, App vẫn cho làm với ghi chú mẫu (D6). */
 function missingSource(source: Source | undefined): Item[] {
@@ -56,7 +54,8 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
   const [mine, setMine] = useState<MyClasses | null>(null);
   const [keypad, setKeypad] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [classes, setClasses] = useState(false);
+  /** Màn phủ lên khung chat. */
+  const [sheet, setSheet] = useState<'classes' | 'problem' | null>(null);
   const [lastLesson, setLastLesson] = useState(1);
   const scroller = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -101,8 +100,17 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
   }, []);
   const openClasses = () => {
     setMenu(false);
-    setClasses(true);
+    setSheet('classes');
     void loadClasses();
+  };
+  const openProblem = () => {
+    setMenu(false);
+    setSheet('problem');
+  };
+  const closeSheet = () => {
+    setSheet(null);
+    // Khung chat còn `inert` tới lần vẽ sau nên chờ rồi mới trả tiêu điểm.
+    requestAnimationFrame(() => menuButton.current?.focus());
   };
 
   const add = (...more: Item[]) => setItems((xs) => [...closeOldChips(xs), ...more]);
@@ -270,7 +278,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
 
   return (
     <>
-      <div className="frame" inert={classes}>
+      <div className="frame" inert={sheet !== null}>
         <Header
           status={t('chat.ready')}
           keypadLabel={t('chat.enterCode')}
@@ -283,7 +291,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
             setMenu(!menu);
           }}
         />
-        {menu && <MenuPanel invites={mine?.invites.length ?? 0} onClasses={openClasses} onSignOut={onSignOut} onClose={closeMenu} />}
+        {menu && <MenuPanel invites={mine?.invites.length ?? 0} onClasses={openClasses} onProblem={openProblem} onSignOut={onSignOut} onClose={closeMenu} />}
         <main className="chat" ref={scroller}>
           <div className={items.some((x) => x.kind === 'task' || x.kind === 'line' || x.kind === 'report') ? 'chat__inner chat__inner--task' : 'chat__inner'} ref={content}>
             {items.map((it) => {
@@ -348,7 +356,8 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
         )}
         <Composer placeholder={placeholder} onSend={send} />
       </div>
-      {classes && (
+      {sheet === 'problem' && <ProblemScreen api={api} code={items.findLast((x) => x.kind === 'task')?.code ?? null} onClose={closeSheet} onExpired={onExpired} />}
+      {sheet === 'classes' && (
         <ClassesScreen
           api={api}
           data={mine}
@@ -356,11 +365,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
             void loadClasses();
             loadList();
           }}
-          onClose={() => {
-            setClasses(false);
-            // Khung chat còn `inert` tới lần vẽ sau nên chờ rồi mới trả tiêu điểm.
-            requestAnimationFrame(() => menuButton.current?.focus());
-          }}
+          onClose={closeSheet}
           onExpired={onExpired}
         />
       )}

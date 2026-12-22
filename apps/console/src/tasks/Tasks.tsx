@@ -3,17 +3,18 @@ import { useCallback, useState } from 'react';
 import type { Api } from '../app/apiClient';
 import type { Msg } from '../app/Message';
 import { useLoad } from '../app/useLoad';
+import type { LeaveGuard } from '../app/useUnsaved';
 import { NewTask } from './editor/NewTask';
 import { TaskEditor } from './editor/TaskEditor';
-import type { LeaveGuard } from './editor/useUnsaved';
 import { NO_FILTER, TaskList, type Filter } from './TaskList';
 
 type View = { kind: 'list' } | { kind: 'new' } | { kind: 'edit'; id: string; msg: Msg | null };
 
-export function Tasks({ api, guard }: { api: Api; guard: LeaveGuard }) {
+/** `start`: bài mở sẵn khi đi từ trang Task Form hoặc Nội dung phụ. */
+export function Tasks({ api, guard, start = null }: { api: Api; guard: LeaveGuard; start?: string | null }) {
   const { data: lib, error, reload } = useLoad(useCallback(() => api.tasks(), [api]));
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
-  const [view, setView] = useState<View>({ kind: 'list' });
+  const [view, setView] = useState<View>(start === null ? { kind: 'list' } : { kind: 'edit', id: start, msg: null });
   const rows = lib?.tasks ?? [];
   const back = () => setView({ kind: 'list' });
   const edit = (id: string, msg: Msg | null = null) => setView({ kind: 'edit', id, msg });

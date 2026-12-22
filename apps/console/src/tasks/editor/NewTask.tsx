@@ -8,10 +8,10 @@ import { useMemo, useState } from 'react';
 import { ApiError, type Api } from '../../app/apiClient';
 import { Message, type Msg } from '../../app/Message';
 import { errorText } from '../../app/ui';
+import { useUnsaved, type LeaveGuard } from '../../app/useUnsaved';
 import { NumberBox, SelectBox } from './fields/basic';
 import { EditorForm, IssueList } from './EditorForm';
 import { Preview } from './Preview';
-import { useUnsaved, type LeaveGuard } from './useUnsaved';
 
 const DEFAULT_FORM: FormId = 'choose.matrix';
 const forms = FORM_DEFS.map((d) => [d.id, d.name] as const);

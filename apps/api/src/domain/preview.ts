@@ -2,7 +2,7 @@
 // ở console. AI và chấm phát âm luôn dùng bản Giả lập để không tốn tiền và không trừ hạn mức.
 import { simulated } from '@gsec/adapters';
 import { AttemptApi, SessionApi, formDef, resolveFormTexts, resolveParams } from '@gsec/content';
-import { checkTask, toPublic, type Authoring, type Issue, type PreviewResponse, type TaskDoc } from '@gsec/content/private';
+import { checkFormLayer, checkTask, toPublic, type Authoring, type FormLayer, type Issue, type PreviewResponse, type TaskDoc } from '@gsec/content/private';
 import { graderFor, type Grader } from '@gsec/grading';
 import type { z } from 'zod';
 import type { Db } from './db';
@@ -60,12 +60,15 @@ async function run(p: Play, step: Exclude<Step, { do: 'open' | 'save' }>): Promi
 
 export type PreviewResult = ({ ok: true } & PreviewResponse) | { ok: false; issues: Issue[] };
 
-export async function previewStep(db: Db, raw: Record<string, unknown>, state: unknown, step: Step): Promise<PreviewResult> {
+/** `draft`: chữ và tham số Task Form đang soạn; bỏ trống thì dùng bản đang chạy. */
+export async function previewStep(db: Db, raw: Record<string, unknown>, state: unknown, step: Step, draft?: FormLayer): Promise<PreviewResult> {
   const check = checkTask(raw);
   const doc = check.task;
   if (!check.valid || !doc) return { ok: false, issues: check.issues.filter((i) => i.level === 'error') };
   const def = formDef(doc.form);
-  const layer = await formLayer(db, doc.form);
+  const wrong = draft ? checkFormLayer(doc.form, draft) : [];
+  if (wrong.length) return { ok: false, issues: wrong };
+  const layer = draft ?? (await formLayer(db, doc.form));
   const texts = resolveFormTexts(def, layer, doc.overrides);
   const params = resolveParams(def, layer, doc.overrides) as Record<string, unknown>;
   const after = { next: null, unitDone: false };

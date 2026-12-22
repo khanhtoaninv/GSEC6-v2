@@ -57,6 +57,8 @@ export const api = {
   joinClass: (code: string) => call<{ ok: true }>('POST', '/api/my/classes/join', { code }),
   leaveClass: (id: string) => call<{ ok: true }>('POST', `/api/my/classes/${id}/leave`),
   answerInvite: (id: string, answer: 'accept' | 'decline') => call<{ ok: true }>('POST', `/api/my/invites/${id}/${answer}`),
+  /** "Báo lỗi": trả số lần còn gửi được trong ngày. */
+  reportProblem: (p: { text: string; code: string | null; version: string }) => call<{ left: number }>('POST', '/api/problems', p),
   abandon: (id: string) => call<{ ok: true }>('POST', `/api/attempts/${id}/abandon`),
 };
 

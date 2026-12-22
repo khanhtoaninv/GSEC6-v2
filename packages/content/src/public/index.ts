@@ -11,6 +11,7 @@ export {
   defaultText,
   fillText,
   formTextKeys,
+  textProblems,
   validateText,
   varsOf,
 } from './texts/catalog';
@@ -25,6 +26,7 @@ export * as ClassApi from './api/classes';
 export type { AttemptWork, ClassCard, ClassDetail, ClassMistakes, ClassPreview, ClassProgress, ClassSummary, MyClasses, ProgressCell, ResultSummary, StudentWork } from './api/classes';
 export * as ReportApi from './api/reports';
 export type { Report } from './api/reports';
+export * as ProblemApi from './api/problems';
 export { SKILLS, SKILL_NAMES } from './skills';
 export * as SessionApi from './api/session';
 export type { Me, OpenTask, Source, TaskList } from './api/session';

@@ -1,5 +1,5 @@
-// Xem và đổi nguồn dịch vụ, hạn mức mỗi học sinh mỗi ngày, trong D1 CỤC BỘ (môi trường dev) cho tới khi có
-// màn Cấu hình (GĐ4). Không chạm staging/production.
+// Xem và đổi nguồn dịch vụ, hạn mức mỗi học sinh mỗi ngày, trong D1 CỤC BỘ (môi trường dev), khi thử mà không muốn mở màn
+// Cấu hình của Admin. Không chạm staging/production.
 // Dùng: pnpm services                         xem cấu hình
 //       pnpm services stt=off aiPerDay=50     đổi (nguồn: simulated, off)
 import { SERVICE_SOURCES, ServiceSources } from '@gsec/adapters';

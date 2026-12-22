@@ -1,6 +1,6 @@
 // Nơi duy nhất của console gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
 import type { AttemptWork, ClassDetail, ClassMistakes, ClassProgress, ClassSummary, Me, Report, StudentWork } from '@gsec/content';
-import type { Library, PreviewResponse, PreviewStep, TaskDetail, TaskDoc } from '@gsec/content/private';
+import type { AiRow, AuditRow, DueRecordings, ExtraTask, FormDetail, FormLayer, FormRow, Library, MonitorPage, MonitorSummary, PreviewResponse, PreviewStep, ProblemRow, SettingKey, SettingsView, TaskDetail, TaskDoc, ZaloRow } from '@gsec/content/private';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -61,6 +61,11 @@ export interface Profile {
   recordingConsent: boolean;
 }
 
+/** Chuỗi truy vấn, bỏ ô trống. */
+const query = (q: Record<string, string | null | undefined>) => {
+  const s = new URLSearchParams(Object.entries(q).filter((x): x is [string, string] => Boolean(x[1]))).toString();
+  return s && `?${s}`;
+};
 const unitQuery = (unit: number | null) => (unit === null ? '' : `?unit=${unit}`);
 
 export const api = {
@@ -105,11 +110,27 @@ export const api = {
   setLesson: (l: { grade: number; unit: number; lesson: number; title: string }) => call<{ ok: true }>('POST', '/api/admin/lessons', l),
   uploadAudio: (id: string, file: Blob) => call<{ file: string }>('POST', `/api/admin/tasks/${id}/audio`, file),
   audio: async (file: string) => (await send('GET', `/api/audio/${encodeURIComponent(file)}`)).blob(),
-  preview: (doc: TaskDoc, state: unknown, step: PreviewStep) => call<PreviewResponse>('POST', '/api/admin/preview', { doc, state, step }),
+  /** `layer`: chữ và tham số Task Form đang soạn. */
+  preview: (doc: TaskDoc, state: unknown, step: PreviewStep, layer?: FormLayer) => call<PreviewResponse>('POST', '/api/admin/preview', { doc, state, step, layer }),
   tryPhrases: (text: string, groups: string[][]) => call<{ hits: (string | null)[] }>('POST', '/api/admin/try-phrases', { text, groups }),
   suggestCorrections: (items: { prompt: string; expect: { label: string; phrases: string[] }[] }[]) => call<{ corrections: { en: string; vi: string }[] }>('POST', '/api/admin/corrections', { items }),
   publish: (id: string) => call<{ ok: true }>('POST', `/api/admin/tasks/${id}/publish`),
   unpublish: (id: string) => call<{ ok: true }>('POST', `/api/admin/tasks/${id}/unpublish`),
+  forms: () => call<{ forms: FormRow[] }>('GET', '/api/admin/forms'),
+  form: (id: string) => call<FormDetail>('GET', `/api/admin/forms/${id}`),
+  /** `version`, `rev` của bản đang mở; đã đổi ở nơi khác thì lỗi 409. */
+  saveForm: (id: string, base: { version: number; rev: number }, layer: FormLayer) => call<{ ok: true }>('POST', `/api/admin/forms/${id}/draft`, { version: base.version, rev: base.rev, texts: layer.texts, params: layer.params }),
+  publishForm: (id: string, base: { version: number; rev: number }) => call<{ ok: true }>('POST', `/api/admin/forms/${id}/publish`, { version: base.version, rev: base.rev }),
+  extras: () => call<{ tasks: ExtraTask[] }>('GET', '/api/admin/extras'),
+  settings: () => call<SettingsView>('GET', '/api/admin/settings'),
+  saveSetting: (key: SettingKey, base: number | null, value: Record<string, unknown>) => call<{ ok: true }>('POST', '/api/admin/settings', { key, base, value }),
+  monitor: () => call<MonitorSummary>('GET', '/api/admin/monitor/summary'),
+  problems: (all: boolean, before: string | null) => call<MonitorPage<ProblemRow>>('GET', `/api/admin/monitor/problems${query({ all: all ? '1' : null, before })}`),
+  setProblemDone: (id: string, done: boolean) => call<{ ok: true }>('POST', `/api/admin/monitor/problems/${id}`, { done }),
+  zaloLog: (status: string, before: string | null) => call<MonitorPage<ZaloRow>>('GET', `/api/admin/monitor/zalo${query({ status, before })}`),
+  aiLog: (all: boolean, before: string | null) => call<MonitorPage<AiRow>>('GET', `/api/admin/monitor/ai${query({ all: all ? '1' : null, before })}`),
+  dueRecordings: () => call<DueRecordings>('GET', '/api/admin/monitor/recordings'),
+  auditLog: (group: string, before: string | null) => call<MonitorPage<AuditRow>>('GET', `/api/admin/monitor/audit${query({ group, before })}`),
 };
 
 export type Api = typeof api;
