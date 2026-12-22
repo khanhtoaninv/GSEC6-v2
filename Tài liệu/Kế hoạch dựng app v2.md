@@ -592,7 +592,7 @@ Việc sửa nằm ở bước 2.0 (câu hỏi Q1).
 | Q5 | 60133 có nhận trạng từ đứng đầu câu ("Usually, I do my homework…") không? | **Có**, trừ `often` ở câu 2 và câu hỏi 4. Đúng ngữ pháp, và 60163 đã nhận kiểu đảo tương tự. Muốn chặt theo bài học thì chỉ nhận vị trí trước động từ chính |
 | Q6 | Làm trên nhánh nào? | **`khanhtoan`** như CLAUDE.md. Phiên cloud này được cấu hình ở nhánh khác, nên cần chủ dự án xác nhận trước khi đẩy lên |
 
-### 12.3. GĐ3 — Nói và Mở **[Đề xuất 2026-12-22, chờ chủ dự án duyệt kế hoạch và Q1–Q9]**
+### 12.3. GĐ3 — Nói và Mở **[Chốt 2026-12-22: chủ dự án duyệt kế hoạch và cả 9 đề xuất Q1–Q9]**
 
 **Căn cứ:** Spec 3.3–3.4, 4.2–4.4, 5.2–5.5, 6, 7, 8.4–8.5, 9, 10.1, 11, 13.1a, 13.3, 14.4, 15, 16; Bộ tiêu chuẩn Phần C, D4, D5 và các mục "Cập nhật" về 60145, 60146, 60154, 60155, 60175, 60176; Kế hoạch v1 mục 2.6, 3.5–3.6; ADR 0002, 0005; mô hình đe dọa T7, T8, T10; kết quả GĐ2; sách trang 11, 13, 15, 17, 19, 21, 23, 25; tài liệu Azure Speech, Cloudflare AI Gateway và hướng dẫn của Anthropic cho sản phẩm có trẻ vị thành niên (tra 2026-12-22). Mốc phiên bản: **0.4.x**. Cỡ: L.
 
