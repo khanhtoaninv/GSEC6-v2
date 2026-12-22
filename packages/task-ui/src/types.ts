@@ -1,10 +1,16 @@
 // Hợp đồng giữa App và module dạng bài (Kế hoạch v2 bước 1.6): mount(task, ctx) → onDone(kết thúc).
 // task-ui không gọi mạng (luật 6): mọi lần gửi đi qua ctx.api do App cung cấp.
-import type { Answer, Finish, FirstResponse, KeepResponse, PublicTask, ReadResponse, RepairResponse, TranscribeResponse, UnitResponse } from '@gsec/content';
+import type { Answer, Finish, FirstResponse, KeepResponse, PublicTask, ReadResponse, RepairResponse, Source, TranscribeResponse, UnitResponse } from '@gsec/content';
 import type { Clock, EntryMode, Recorder, Voice } from '@gsec/ui';
 
+export interface Work {
+  answer: string;
+  mode: EntryMode;
+}
+
 export interface TaskApi {
-  first(answers: Answer[]): Promise<FirstResponse>;
+  /** `unchecked` (biểu mẫu): nộp mà không chờ AI, khi AI không dùng được. */
+  first(answers: Answer[], unchecked?: boolean): Promise<FirstResponse>;
   repair(item: number, answer: Answer): Promise<RepairResponse>;
   /** Chấm một đơn vị của khuôn Từng đơn vị. */
   unit(item: number, answer: string, mode: EntryMode): Promise<UnitResponse>;
@@ -12,8 +18,8 @@ export interface TaskApi {
   transcribe(item: number, wav: Blob): Promise<TranscribeResponse>;
   /** Chấm phát âm đơn vị đang làm của bài Nói theo mẫu; lỗi mang `code` như `transcribe`. */
   read(item: number, wav: Blob): Promise<ReadResponse>;
-  /** Bỏ qua đơn vị đang làm; `unchecked` khi App không chấm được. */
-  keep(item: number, unchecked: boolean): Promise<KeepResponse>;
+  /** Bỏ qua hoặc giữ đơn vị đang làm; `unchecked` khi App không chấm được, bài AI xét gửi kèm bài làm (`work`). */
+  keep(item: number, unchecked: boolean, work?: Work): Promise<KeepResponse>;
   save(choice: string, other?: string): Promise<Finish>;
 }
 
@@ -23,6 +29,10 @@ export interface TaskCtx {
   /** Tham số Task Form đã ghép 3 lớp. */
   params: Record<string, unknown>;
   api: TaskApi;
+  /** Card nguồn của Study with AI: bài đã lưu hoặc ghi chú mẫu. */
+  source?: Source | undefined;
+  /** AI chấm bài đang là bản giả lập. */
+  aiSimulated?: boolean | undefined;
   /** Tới card kết thúc. */
   onDone(finish: Finish): void;
   /** Bấm Reset ở card kết thúc: App mở lượt mới cho cùng mã. */

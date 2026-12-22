@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { FORM_TEXTS, type Finish, type PublicTask, type RepairStep } from '@gsec/content';
+import { FORM_TEXTS, type Finish, type FormId, type PublicTask, type RepairStep } from '@gsec/content';
 import { manualClock } from '@gsec/ui';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -46,12 +46,12 @@ function ctx(api: Partial<TaskApi>, over: Partial<TaskCtx> = {}): TaskCtx {
 }
 
 describe('danh mục module', () => {
-  it('mười dạng có module; dạng Rubric AI chưa có (App báo chat.later)', () => {
-    expect(Object.keys(MODULES).sort()).toEqual(['choose.bank', 'choose.matrix', 'choose.noKey', 'open.ask', 'open.dialog', 'order.label', 'order.pieces', 'repeat', 'short.blanks', 'short.sentence']);
+  it('cả 14 dạng có module; dạng mới hơn bản App thì không (App báo chat.later)', () => {
+    expect(Object.keys(MODULES).sort()).toEqual(['choose.bank', 'choose.matrix', 'choose.noKey', 'open.ask', 'open.dialog', 'open.form', 'open.para', 'open.talk', 'open.write', 'order.label', 'order.pieces', 'repeat', 'short.blanks', 'short.sentence']);
     expect(isSupported('choose.bank')).toBe(true);
-    expect(isSupported('open.talk')).toBe(false);
-    expect(moduleFor('open.write')).toBeNull();
-    const { container } = render(<TaskView task={{ ...matrix, form: 'open.talk' } as unknown as PublicTask} ctx={ctx({})} />);
+    expect(isSupported('open.future' as FormId)).toBe(false);
+    expect(moduleFor('open.future' as FormId)).toBeNull();
+    const { container } = render(<TaskView task={{ ...matrix, form: 'open.future' } as unknown as PublicTask} ctx={ctx({})} />);
     expect(container.innerHTML).toBe('');
   });
 });

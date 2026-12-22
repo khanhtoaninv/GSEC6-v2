@@ -15,9 +15,9 @@ import {
 import { resolveChatTexts, resolveFormTexts, resolveParams } from './resolve';
 
 describe('danh mục chữ', () => {
-  it('có 226 khóa chữ dạng bài và 43 câu Coach chung', () => {
-    expect(Object.keys(FORM_TEXTS)).toHaveLength(226);
-    expect(Object.keys(CHAT_TEXTS)).toHaveLength(43);
+  it('có 236 khóa chữ dạng bài và 45 câu Coach chung', () => {
+    expect(Object.keys(FORM_TEXTS)).toHaveLength(236);
+    expect(Object.keys(CHAT_TEXTS)).toHaveLength(45);
   });
   it('mọi chữ mặc định tự hợp lệ', () => {
     for (const [key, [text]] of [...Object.entries(FORM_TEXTS), ...Object.entries(CHAT_TEXTS)]) {
@@ -42,8 +42,8 @@ describe('danh mục chữ', () => {
       'short.sentence': 68,
       repeat: 77,
       'open.write': 84,
-      'open.talk': 91,
-      'open.form': 67,
+      'open.talk': 97,
+      'open.form': 101,
       'open.para': 82,
       'open.dialog': 80,
       'open.ask': 84,

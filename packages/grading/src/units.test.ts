@@ -3,7 +3,8 @@ import { defaultText, formDef, formTextKeys } from '@gsec/content';
 import { TaskDoc } from '@gsec/content/private';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { graderFor, type ScaleGrader, type SequenceGrader } from './graders';
+import { graderFor } from './graders';
+import type { ScaleGrader, SequenceGrader } from './types';
 import { GradingError } from './errors';
 
 function load<G>(code: string) {

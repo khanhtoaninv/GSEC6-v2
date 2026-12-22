@@ -18,6 +18,8 @@ export interface Criterion {
   rule: ((answer: string) => boolean) | null;
   /** Luôn theo quy tắc, AI không đổi được (đếm số mục, đúng trường đã chọn, điểm phát âm). */
   fixed?: boolean;
+  /** Lần này không chấm được (gõ thay vì nói nên không có điểm phát âm): không tính là thiếu, nhãn Not checked. */
+  unchecked?: boolean;
   fix?: Fix | undefined;
 }
 export interface RubricUnit {
@@ -28,6 +30,8 @@ export interface RubricSpec {
   units: RubricUnit[];
   maxTips: 1 | 2;
   instructions?: string | undefined;
+  /** Giữ bài thì lấy lần tốt nhất thay vì lần cuối (bài nói). */
+  keepBest?: boolean;
 }
 /** Thứ cần hỏi AI cho một lần chấm; khớp `JudgeRequest` của adapters, thiếu mã ẩn danh. */
 export interface RubricAsk {
@@ -47,6 +51,10 @@ interface Entry {
   mode: InputMode;
   /** Id các tiêu chí còn thiếu ở lần này. */
   missing: string[];
+  /** Id các tiêu chí không chấm được ở lần này. */
+  unchecked?: string[];
+  /** Cả lần này chưa qua AI (AI lỗi hoặc hết lượt), học sinh giữ bài để đi tiếp. */
+  skipped?: boolean;
   praise: string | null;
   tips: string[];
 }
@@ -55,7 +63,7 @@ export interface RubricState {
   log: Entry[][];
   kept: number[];
 }
-export type RubricLabel = 'ready' | 'improved' | 'kept';
+export type RubricLabel = 'ready' | 'improved' | 'kept' | 'notChecked';
 
 /** Một lần đầu và ba lần sửa; sau đó không gọi AI nữa, chỉ còn Keep (Q5 của GĐ3). */
 export const MAX_CHECKS = 4;
@@ -100,10 +108,11 @@ interface TalkBody {
 export function fromTalk(b: TalkBody, pronunciationOk: boolean | null): RubricSpec {
   const all = b.rubric.map(({ criterion }, i): Criterion => {
     const sound = /^pronunciation/i.test(criterion);
-    return { id: `c${i + 1}`, text: criterion, rule: sound ? () => pronunciationOk ?? true : null, fixed: sound };
+    return { id: `c${i + 1}`, text: criterion, rule: sound ? () => pronunciationOk ?? true : null, fixed: sound, unchecked: sound && pronunciationOk === null };
   });
   return {
     maxTips: 2,
+    keepBest: true,
     instructions: b.aiInstructions,
     units: [
       { prompt: b.prompt, criteria: all.slice(0, -1) },
@@ -147,8 +156,10 @@ export function planRubric(spec: RubricSpec, s: RubricState, item: number, answe
 }
 
 export function applyRubric(spec: RubricSpec, s: RubricState, item: number, answer: string, mode: InputMode, v: Verdict): { state: RubricState; ok: boolean } {
-  const missing = missingIn(current(spec, s, item), answer.trim(), v);
-  const entry: Entry = { text: answer.trim(), mode, missing, praise: v.praise, tips: v.tips };
+  const unit = current(spec, s, item);
+  const missing = missingIn(unit, answer.trim(), v);
+  const unchecked = unit.criteria.filter((c) => c.unchecked).map((c) => c.id);
+  const entry: Entry = { text: answer.trim(), mode, missing, praise: v.praise, tips: v.tips, ...(unchecked.length ? { unchecked } : {}) };
   const ok = missing.length === 0;
   return { state: { ...s, at: ok ? item + 1 : item, log: s.log.map((l, i) => (i === item ? [...l, entry] : l)) }, ok };
 }
@@ -160,11 +171,27 @@ export function keepRubric(spec: RubricSpec, s: RubricState, item: number): Rubr
   return { ...s, at: item + 1, kept: [...s.kept, item] };
 }
 
+/** AI không dùng được: ghi nhận bài chưa chấm để học sinh đi tiếp (Q4 của GĐ3). */
+export function skipRubric(spec: RubricSpec, s: RubricState, item: number, answer: string, mode: InputMode): RubricState {
+  const unit = current(spec, s, item);
+  if (answer.trim() === '') throw new GradingError('Câu trả lời trống.');
+  const entry: Entry = { text: answer.trim(), mode, missing: [], unchecked: unit.criteria.map((c) => c.id), skipped: true, praise: null, tips: [] };
+  return { ...s, at: item + 1, log: s.log.map((l, i) => (i === item ? [...l, entry] : l)) };
+}
+
 export const rubricDone = (s: RubricState) => s.at === s.log.length;
 
 export function rubricLabel(s: RubricState, i: number): RubricLabel {
   if (s.kept.includes(i)) return 'kept';
+  if (s.log[i]?.at(-1)?.skipped) return 'notChecked';
   return s.log[i]?.length === 1 ? 'ready' : 'improved';
+}
+
+/** Bản được giữ của một phần: lần cuối; bài nói thì lần thiếu ít tiêu chí nhất, bằng nhau thì lấy lần sau. */
+export function keptEntry(spec: Pick<RubricSpec, 'keepBest'>, s: RubricState, i: number): Entry | undefined {
+  const log = s.log[i] ?? [];
+  if (!spec.keepBest) return log.at(-1);
+  return log.reduce<Entry | undefined>((best, e) => (!best || e.missing.length <= best.missing.length ? e : best), undefined);
 }
 
 /** Gợi ý của Rubric (Spec 7.2): bậc 1 là góp ý của AI, không có thì lời sửa của người soạn. */
@@ -173,26 +200,31 @@ export function rubricHint(tryNo: number, tips: string[], fix: Fix | undefined, 
   return hintFor(tryNo, [tips.join(' ') || (fix?.en ?? ''), second ?? '', fix?.vi ?? ''], undefined, t.fallback, t.viFromTry);
 }
 
-export function stepRubric(spec: RubricSpec, s: RubricState, t: StepTexts): (UnitStep & { canRetry: boolean; missing: string[] }) | null {
+export function stepRubric(spec: RubricSpec, s: RubricState, t: StepTexts): (UnitStep & { canRetry: boolean; ai: boolean; missing: string[] }) | null {
   const log = s.log[s.at] ?? [];
   const last = log.at(-1);
   if (!last) return null;
   const fix = spec.units[s.at]?.criteria.find((c) => last.missing.includes(c.id))?.fix;
   const tryNo = log.length + 1;
-  return { item: s.at, n: s.at + 1, tryNo, exit: true, canRetry: log.length < MAX_CHECKS, missing: last.missing, ...rubricHint(tryNo, last.tips, fix, t) };
+  return { item: s.at, n: s.at + 1, tryNo, exit: true, canRetry: log.length < MAX_CHECKS, ai: tryNo === 2 && last.tips.length > 0, missing: last.missing, ...rubricHint(tryNo, last.tips, fix, t) };
 }
 
 /** Trạng thái từng tiêu chí để báo cáo và cho card kết thúc: đạt ngay, đạt sau sửa, hoặc giữ kèm góp ý. */
 export function criteriaLabels(spec: RubricSpec, s: RubricState): { text: string; label: RubricLabel }[] {
   return spec.units.flatMap((u, i) => {
-    const log = s.log[i] ?? [];
     const lacks = (e: Entry | undefined, id: string) => !e || e.missing.includes(id);
-    return u.criteria.map((c) => ({ text: c.text, label: lacks(log.at(-1), c.id) ? ('kept' as const) : lacks(log[0], c.id) ? ('improved' as const) : ('ready' as const) }));
+    const kept = keptEntry(spec, s, i);
+    const labelOf = (id: string): RubricLabel => {
+      if (kept?.unchecked?.includes(id)) return 'notChecked';
+      if (lacks(kept, id)) return 'kept';
+      return lacks(s.log[i]?.[0], id) ? 'improved' : 'ready';
+    };
+    return u.criteria.map((c) => ({ text: c.text, label: labelOf(c.id) }));
   });
 }
 
 export function finishRubric(spec: RubricSpec, s: RubricState) {
   if (!rubricDone(s)) throw new GradingError('Bài chưa xong.');
-  const items = spec.units.map((_, i) => ({ n: i + 1, answer: s.log[i]?.at(-1)?.text ?? null, tries: s.log[i]?.length ?? 0, label: rubricLabel(s, i) }));
+  const items = spec.units.map((_, i) => ({ n: i + 1, answer: keptEntry(spec, s, i)?.text ?? null, tries: s.log[i]?.length ?? 0, label: rubricLabel(s, i) }));
   return { kind: 'open' as const, items, criteria: criteriaLabels(spec, s), firstCount: items.filter((x) => x.label === 'ready').length, total: items.length };
 }

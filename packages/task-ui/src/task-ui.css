@@ -44,3 +44,20 @@
 .t-details__sub { display: block; font-size: 13px; color: var(--g-text-muted); }
 .t-details__example { color: var(--g-example-text); }
 .t-small { font-size: 12px; color: var(--g-text-muted); }
+.t-frame { margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--g-text); }
+.t-note { margin: 8px 0 0; text-align: center; }
+.t-help-top { margin-top: 0; }
+.t-note-line + .t-note-line { margin-top: 12px; }
+.t-note-line__label { display: block; margin: 0 0 6px; font-size: 13px; color: var(--g-text-muted); }
+.t-note-line--missing .t-note-line__label { color: var(--g-warn-text); }
+.t-note-line .g-options { margin-top: 0; }
+.t-note-line__row { display: flex; align-items: center; gap: 8px; }
+.t-micline { min-height: 20px; margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--g-text-muted); }
+.t-notes { display: grid; margin: 0; padding: 0; list-style: none; }
+.t-notes li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--g-divider); }
+.t-notes li:last-child { border-bottom: 0; }
+.t-notes__label { grid-column: 1; font-size: 12px; color: var(--g-text-muted); }
+.t-notes__text { grid-column: 1; font-size: 14px; overflow-wrap: anywhere; }
+.t-notes__mark { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 700; }
+.t-notes__ok .t-notes__mark { color: var(--g-ok-text); }
+.t-notes__bad .t-notes__mark { color: var(--g-warn-text); }

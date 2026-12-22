@@ -26,6 +26,8 @@ export const RepairStep = z.object({
   /** Gợi ý tiếng Việt, chỉ có từ lượt `viFromTry`. */
   vi: z.string().nullable(),
   locked: z.array(z.string()),
+  /** Bài AI xét: còn được sửa và chấm lại không; hết lượt thì chỉ còn Keep. */
+  canRetry: z.boolean().optional(),
 });
 export type RepairStep = z.infer<typeof RepairStep>;
 
@@ -116,9 +118,11 @@ export const RepairResponse = z.object({
 export type RepairResponse = z.infer<typeof RepairResponse>;
 
 /** Bước sửa trong card của khuôn Từng đơn vị (Spec 6.2). */
-export const UnitStep = RepairStep.pick({ item: true, n: true, tryNo: true, hint: true, vi: true }).extend({
+export const UnitStep = RepairStep.pick({ item: true, n: true, tryNo: true, hint: true, vi: true, canRetry: true }).extend({
   /** Đã tới lúc hiện lối ra (Move on, Keep my…); máy chủ kiểm lại khi học sinh bấm. */
   exit: z.boolean().optional(),
+  /** Gợi ý này là góp ý của AI (nhãn nhỏ "AI"). */
+  ai: z.boolean().optional(),
 });
 export type UnitStep = z.infer<typeof UnitStep>;
 
@@ -136,6 +140,10 @@ export const UnitResponse = z.object({
   note: z.literal('short').optional(),
   /** Câu Coach trả lời, chỉ gửi sau khi câu hỏi đạt (60146). */
   reply: z.string().optional(),
+  /** Bài AI xét: từng tiêu chí có hay thiếu, theo thứ tự tiêu chí công khai (60165). */
+  met: z.array(z.boolean()).optional(),
+  /** Lời khen của AI; trống thì App dùng câu mặc định. */
+  praise: z.string().nullable().optional(),
 });
 export type UnitResponse = z.infer<typeof UnitResponse>;
 
@@ -143,7 +151,7 @@ export type UnitResponse = z.infer<typeof UnitResponse>;
 export const ReadResponse = z.object({ ...unitResult, score: z.number().int().min(0).max(100), simulated: z.boolean() });
 export type ReadResponse = z.infer<typeof ReadResponse>;
 
-/** Move on một đơn vị: nhãn, câu mẫu (khóa mềm) và card kết thúc khi đó là đơn vị cuối. */
+/** Move on hoặc Keep một đơn vị: nhãn, câu mẫu (khóa mềm) và card kết thúc khi đó là đơn vị cuối. */
 export const KeepResponse = z.object({
   item: z.number().int(),
   label: TryLabel,
@@ -151,6 +159,10 @@ export const KeepResponse = z.object({
   reply: z.string().optional(),
   /** Điểm tốt nhất đã có của đơn vị (Nói theo mẫu). */
   score: z.number().int().min(0).max(100).optional(),
+  /** Bản được giữ; bài nói là lần nói tốt nhất. */
+  answer: z.string().optional(),
+  /** Biểu mẫu: dòng cần sửa kế tiếp. */
+  step: RepairStep.nullable().optional(),
   finish: Finish.nullable(),
 });
 export type KeepResponse = z.infer<typeof KeepResponse>;
@@ -165,14 +177,24 @@ export const Answer = z.union([line, z.array(line).max(4)]);
 export type Answer = z.infer<typeof Answer>;
 
 /** Yêu cầu từ App. */
-export const FirstRequest = z.object({ answers: z.array(Answer).max(60) });
+/** `unchecked` (biểu mẫu): AI không dùng được, học sinh nộp mà không chờ AI xét. */
+export const FirstRequest = z.object({ answers: z.array(Answer).max(60), unchecked: z.boolean().default(false) });
 /** Thời lượng một bản ghi: App tự dừng ở mức tối đa, API từ chối ngoài khoảng này. Đọc theo mẫu tối đa 30 giây (F2 của GĐ3). */
 export const RECORDING = { minMs: 300, maxMs: 60_000, readMaxMs: 30_000 } as const;
 const itemIndex = z.number().int().min(0).max(59);
 export const RepairRequest = z.object({ item: itemIndex, answer: Answer });
 /** `?item=` trên đường dẫn: chỉ nhận chữ số, để trống không bị hiểu là 0. */
 export const ItemQuery = z.string().regex(/^\d{1,2}$/).transform(Number).pipe(itemIndex);
-export const UnitRequest = z.object({ item: itemIndex, answer: z.string().max(300), mode: InputMode });
+/** Độ dài tối đa một câu trả lời, theo ký tự: một câu, hoặc đoạn văn và bài nói. Máy chủ giữ mức của từng dạng. */
+export const TEXT_MAX = { line: 300, long: 1200, note: 200 } as const;
+const longText = z.string().max(TEXT_MAX.long);
+export const UnitRequest = z.object({ item: itemIndex, answer: longText, mode: InputMode });
 /** `unchecked`: App không chấm được (dịch vụ lỗi, không có micro) nên xin bỏ qua ngay (Q4 của GĐ3). */
-export const KeepRequest = z.object({ item: itemIndex, unchecked: z.boolean().default(false) });
+export const KeepRequest = z.object({
+  item: itemIndex,
+  unchecked: z.boolean().default(false),
+  /** Bài AI xét, khi `unchecked`: bài học sinh vừa gửi mà chưa chấm được. */
+  answer: longText.optional(),
+  mode: InputMode.optional(),
+});
 export const SaveRequest = z.object({ choice: z.string().max(200), other: z.string().max(200).optional() });

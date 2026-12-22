@@ -1,9 +1,9 @@
 // Khung chung của mọi route chấm bài: tải lượt đang mở, chọn bộ chấm, đổi lỗi thành mã HTTP, kết thúc lượt.
 import { AttemptApi } from '@gsec/content';
-import { GradingError, graderFor, type FinishCore, type Grader, type UnitRecord } from '@gsec/grading';
+import { GradingError, graderFor, type FinishCore, type Grader, type RubricAsk, type UnitRecord } from '@gsec/grading';
 import type { Context } from 'hono';
 import { ConflictError, finishAttempt, loadAttempt, nextCode } from '../domain/learning';
-import { QuotaError, ServiceError } from '../domain/services';
+import { QuotaError, ServiceError, anonIdOf, judge, type ServiceCtx } from '../domain/services';
 import type { AppEnv } from '../env';
 import { apiError } from '../security/errors';
 
@@ -18,12 +18,19 @@ export async function finishWith(c: Context<AppEnv>, l: Loaded, { core, units }:
   // Audio mẫu của bài Nói theo mẫu không có script riêng: chữ luyện đọc đã nằm ở từng đơn vị.
   const script = audio?.segments.some((s) => s.script) && audio.segments.map((s) => ({ label: s.label, start: s.start, end: s.end, text: s.script ?? '' }));
   const next = await nextCode(c.get('db'), l.task);
-  const finish = AttemptApi.Finish.parse({ ...core, ...(script ? { script } : {}), next, unitDone: next === null });
-  const { kind, firstCount, total, average } = core;
-  const result = kind === 'saved' ? { kind, choice: core.choice } : { kind, firstCount, total, ...(average === undefined ? {} : { average }) };
-  await finishAttempt(c.get('db'), l.attempt, result, units);
+  const lines = l.doc.link?.saveFor === undefined ? [] : core.items.flatMap((it) => (it.answer === null ? [] : [{ ...(it.prompt === undefined ? {} : { label: it.prompt }), text: it.answer }]));
+  const saved = lines.length ? { saved: { count: lines.length, code: l.doc.link?.saveFor ?? null } } : {};
+  const finish = AttemptApi.Finish.parse({ ...core, ...saved, ...(script ? { script } : {}), next, unitDone: next === null });
+  const { kind, firstCount, total, average, criteria } = core;
+  const result = kind === 'saved' ? { kind, choice: core.choice } : { kind, firstCount, total, ...(average === undefined ? {} : { average }), ...(criteria ? { criteria } : {}) };
+  await finishAttempt(c.get('db'), l.attempt, result, units, lines.length ? { studentId: l.attempt.studentId, taskId: l.task.id, lines } : undefined);
   return finish;
 }
+
+export const serviceCtx = (c: Context<AppEnv>): ServiceCtx => ({ db: c.get('db'), limiter: c.env.LIMITER, userId: c.get('user')?.id as string });
+
+/** Hỏi AI cho lượt đang làm; lỗi dịch vụ và hết hạn mức do `withGrader` đổi thành 503, 429. */
+export const askJudge = async (c: Context<AppEnv>, l: Loaded, ask: RubricAsk) => judge(serviceCtx(c), { anonId: await anonIdOf(l.attempt.id), taskId: l.task.id }, ask);
 
 /** Tải lượt đang mở của chính học sinh, chỉ khi dạng bài thuộc khuôn của route; chấm sai thể thức trả 400,
  * lượt vừa bị yêu cầu khác ghi trả 409. */

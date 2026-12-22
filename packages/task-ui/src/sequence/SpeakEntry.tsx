@@ -2,12 +2,18 @@
 // Câu chưa đạt vẫn ở trong ô để sửa hoặc thu lại. Lỗi micro hay dịch vụ báo ngay dưới nút mic, không tính là một lần làm.
 import { AttemptApi } from '@gsec/content';
 import { RecordButton, ReplayButton, SaidBox, type Clock, type Recorder, type Take } from '@gsec/ui';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { tx, type Texts } from '../common/text';
 import { codeOf, useRecording } from '../common/useRecording';
 import type { TaskApi } from '../types';
 
-export const MAX_CHARS = 300;
+/** Ô nhiều dòng của đoạn văn và bài nói. */
+export interface AreaOptions {
+  maxChars: number;
+  /** Dòng đếm từ dưới ô, chỉ nhắc. */
+  count?: ((text: string) => string) | undefined;
+}
+export const MAX_CHARS = AttemptApi.TEXT_MAX.line;
 
 interface Heard {
   text: string;
@@ -42,7 +48,9 @@ export function SpeakEntry({
   clock,
   active,
   busy,
+  area,
   texts,
+  fallback,
   onRecord,
   onSubmit,
 }: {
@@ -52,7 +60,10 @@ export function SpeakEntry({
   clock: Clock;
   active: boolean;
   busy: boolean;
+  area?: AreaOptions | undefined;
   texts: Texts;
+  /** Phần hiện thêm dưới nút mic khi có lỗi (khóa chữ của lỗi). */
+  fallback?: ((problem: string) => ReactNode) | undefined;
   /** Bắt đầu hoặc dừng thu. */
   onRecord?: (() => void) | undefined;
   onSubmit: (said: string) => void;
@@ -77,7 +88,8 @@ export function SpeakEntry({
       <SaidBox
         labels={{ said: tx(texts, 'input.youSaid'), hint: tx(texts, heard.simulated ? 'input.simHint' : 'input.fixHint'), again: 'Again', confirm: tx(texts, 'input.confirm') }}
         value={heard.text}
-        maxLength={MAX_CHARS}
+        maxLength={area?.maxChars ?? MAX_CHARS}
+        area={area && { count: area.count?.(heard.text) }}
         busy={busy}
         replay={heard.wav && <ReplayButton wav={heard.wav} labels={{ play: 'Play my recording', stop: 'Stop playing' }} paused={!active} disabled={busy} />}
         onChange={(text) => {
@@ -90,7 +102,7 @@ export function SpeakEntry({
   }
   const recording = rec.phase === 'recording';
   const idleText = rec.problem ?? 'input.tapRecord';
-  return (
+  const button = (
     <RecordButton
       recording={recording}
       label={recording ? 'Stop' : 'Record'}
@@ -102,5 +114,11 @@ export function SpeakEntry({
         rec.stop();
       }}
     />
+  );
+  return (
+    <>
+      {button}
+      {rec.problem && fallback?.(rec.problem)}
+    </>
   );
 }

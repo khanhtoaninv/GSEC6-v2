@@ -6,28 +6,6 @@ import { Check, Mic, Square } from './icons';
 
 export const countWords = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
-/** Ô nhiều dòng cao theo chữ; `count` là dòng đếm từ, chỉ nhắc. */
-export function TextArea({ label, value, onChange, placeholder, maxLength, count }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; maxLength?: number; count?: string }) {
-  return (
-    <div className="g-area">
-      <textarea
-        className="g-field g-field--area"
-        rows={5}
-        aria-label={label}
-        value={value}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        autoCapitalize="none"
-        autoCorrect="off"
-        autoComplete="off"
-        spellCheck={false}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {count && <p className="g-area__count">{count}</p>}
-    </div>
-  );
-}
-
 /** Mic nhỏ cạnh một ô của biểu mẫu. */
 export function MicButton({ recording, label, disabled = false, onClick }: { recording: boolean; label: string; disabled?: boolean; onClick: () => void }) {
   return (

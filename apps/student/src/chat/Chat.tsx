@@ -1,5 +1,5 @@
 // Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
-import { resolveChatTexts, type Finish, type Me, type TaskList } from '@gsec/content';
+import { resolveChatTexts, type Finish, type Me, type Source, type TaskList } from '@gsec/content';
 import { TaskView, isSupported, type TaskCtx } from '@gsec/task-ui';
 import { Bubble, ChipRow, DoneLine, Icons, browserVoice, useChatAnchor } from '@gsec/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +15,12 @@ import { resolveInput } from './resolve';
 
 const T = resolveChatTexts();
 const t = (key: string, vars: Record<string, string | number> = {}) => fill(T[key] ?? key, vars);
+
+/** Chưa có bài lưu ở mã nguồn: Coach nhắc mã đó, App vẫn cho làm với ghi chú mẫu (D6). */
+function missingSource(source: Source | undefined): Item[] {
+  if (!source || source.saved || !source.code) return [];
+  return [{ id: newId(), kind: 'coach', text: t('chat.sourceMissing', { code: source.code }), vi: t('chat.sourceMissingVi', { code: source.code }) }];
+}
 
 export interface ChatProps {
   api: Api;
@@ -62,10 +68,10 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
       add({ id: newId(), kind: 'coach', text: `<b>${code}</b> · ${title}` }, { id: newId(), kind: 'coach', text: t('chat.later'), vi: t('chat.laterVi') });
       return;
     }
-    const { attemptId } = await api.start(code);
+    const { attemptId } = await api.start(code, run > 0);
     const task = open.task;
     setLastLesson(Number(code[3]));
-    const item: TaskItem = { id: newId(), kind: 'task', code, title: task.title, task, texts: open.texts, params: open.params, attemptId, run, done: false };
+    const item: TaskItem = { id: newId(), kind: 'task', code, title: task.title, task, texts: open.texts, params: open.params, source: open.source, aiSimulated: open.aiSimulated, attemptId, run, done: false };
     if (run > 0) {
       setItems((xs) => xs.map((x) => (x.kind === 'task' && x.code === code ? item : x)));
       return;
@@ -73,6 +79,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     add(
       { id: newId(), kind: 'coach', text: `<b>${code}</b> · ${task.title}` },
       { id: newId(), kind: 'coach', text: task.intro.body, vi: task.introVi || undefined },
+      ...missingSource(open.source),
       item,
     );
   };
@@ -170,17 +177,19 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
   const ctxFor = (item: TaskItem): TaskCtx => ({
     texts: item.texts,
     params: item.params,
+    source: item.source,
+    aiSimulated: item.aiSimulated,
     audioRate,
     recorder: appRecorder(),
     voice: browserVoice(),
     prefs,
     api: {
-      first: (answers) => api.first(item.attemptId, answers),
+      first: (answers, unchecked) => api.first(item.attemptId, answers, unchecked),
       repair: (i, a) => api.repair(item.attemptId, i, a),
       unit: (i, a, mode) => api.unit(item.attemptId, i, a, mode),
       transcribe: (i, wav) => api.transcribe(item.attemptId, i, wav),
       read: (i, wav) => api.read(item.attemptId, i, wav),
-      keep: (i, unchecked) => api.keep(item.attemptId, i, unchecked),
+      keep: (i, unchecked, work) => api.keep(item.attemptId, i, unchecked, work),
       save: (choice, other) => api.save(item.attemptId, choice, other),
     },
     onDone: (f) => finished(item, f),

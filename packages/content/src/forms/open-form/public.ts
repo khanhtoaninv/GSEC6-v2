@@ -24,7 +24,7 @@ export const def: FormDef = {
   base: 'open',
   flow: 'batch',
   grading: 'rubric',
-  textGroups: ['common', 'finish', 'tag', 'form'],
+  textGroups: ['common', 'finish', 'tag', 'rec', 'input', 'open', 'form'],
   params: { stepMs: 650, nudgeMs: 2600, viFromTry: 2 },
   authoredHints: false,
 };

@@ -33,6 +33,10 @@ export const SEQUENCE_CODES = ['60133', '60134', '60163', '60174'];
 /** Mã thêm ở GĐ3 (speaking.spec). */
 export const REPEAT_CODES = ['60124', '60125', '60126'];
 export const SOFT_CODES = ['60145', '60146'];
+export const WRITE_CODES = ['60115', '60135', '60184'];
+export const PARA_CODES = ['60165'];
+export const FORM_CODES = ['60154', '60175'];
+export const TALK_CODES = ['60116', '60136', '60155', '60166', '60176', '60185'];
 
 /** Chuỗi riêng không được xuất hiện trong phản hồi API trước card kết thúc. */
 export function secretsOf(d: ChooseDoc): string[] {

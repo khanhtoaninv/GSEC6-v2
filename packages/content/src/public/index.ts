@@ -22,4 +22,4 @@ export type { Answer, Finish, FirstResponse, ItemResult, KeepResponse, ReadRespo
 export { placesOf } from './places';
 export type { Place } from './places';
 export * as SessionApi from './api/session';
-export type { Me, OpenTask, TaskList } from './api/session';
+export type { Me, OpenTask, Source, TaskList } from './api/session';

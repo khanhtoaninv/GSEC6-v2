@@ -43,13 +43,14 @@ describe('danh sách và mở mã', () => {
   });
 
   it('mã của dạng chưa có ở bản này trả later; mã không có 404; mã sai dạng 400', async () => {
-    const list = (await h.call('GET', '/api/tasks', { cookie: an })).json.tasks as { code: string }[];
-    const later = list.find((t) => t.code === '60116') ?? list.find((t) => !['60113', '60121', '60186'].includes(t.code));
-    const r = await h.call('GET', `/api/tasks/${later?.code}`, { cookie: an });
+    // Kho Task có thể có dạng mới hơn bản máy chủ này.
+    await h.d1.prepare("UPDATE task SET form_id = 'open.future' WHERE code = '60116'").run();
+    const r = await h.call('GET', '/api/tasks/60116', { cookie: an });
     expect(r.json.status).toBe('later');
     expect((await h.call('GET', '/api/tasks/69999', { cookie: an })).status).toBe(404);
     expect((await h.call('GET', '/api/tasks/abc', { cookie: an })).status).toBe(400);
-    expect((await h.call('POST', '/api/attempts', { cookie: an, body: { code: later?.code } })).status).toBe(404);
+    expect((await h.call('POST', '/api/attempts', { cookie: an, body: { code: '60116' } })).status).toBe(404);
+    await h.d1.prepare("UPDATE task SET form_id = 'open.talk' WHERE code = '60116'").run();
   });
 
   it('giáo viên không làm bài (403); chưa đăng nhập 401', async () => {

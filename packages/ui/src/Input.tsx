@@ -1,6 +1,7 @@
 // Vùng nhập dùng chung (Spec 5.2, 6.2): ô chữ 44px, bộ chuyển Speak/Type 32px, nút ghi âm 64px, ô You said.
 import type { InputHTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { IconButton } from './Button';
+import { TextArea } from './TextArea';
 import { Keyboard, Mic, Reset, Square } from './icons';
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'className' | 'type'> {
@@ -93,6 +94,7 @@ export function SaidBox({
   value,
   maxLength,
   busy = false,
+  area,
   replay,
   onChange,
   onAgain,
@@ -102,6 +104,8 @@ export function SaidBox({
   value: string;
   maxLength?: number;
   busy?: boolean;
+  /** Ô nhiều dòng cho đoạn văn và bài nói; `count` là dòng đếm từ. */
+  area?: { count?: string } | undefined;
   /** Nút nghe lại bản thu; không có bản thu thì bỏ. */
   replay?: ReactNode;
   onChange: (value: string) => void;
@@ -115,7 +119,11 @@ export function SaidBox({
         {labels.said}
         {labels.hint && ` · ${labels.hint}`}
       </span>
-      <TextField label={labels.said} value={value} maxLength={maxLength} enterKeyHint="send" onChange={onChange} onEnter={ready && !busy ? onConfirm : undefined} />
+      {area ? (
+        <TextArea label={labels.said} value={value} maxLength={maxLength} count={area.count} onChange={onChange} />
+      ) : (
+        <TextField label={labels.said} value={value} maxLength={maxLength} enterKeyHint="send" onChange={onChange} onEnter={ready && !busy ? onConfirm : undefined} />
+      )}
       <div className="g-said__actions">
         <IconButton surface="phone" tier="main" label={labels.again} disabled={busy} onClick={onAgain}>
           <Reset size={18} aria-hidden="true" />

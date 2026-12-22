@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { BlanksBody } from './blanks';
 import { accepted, normalize } from './compare';
 import { GradingError } from './errors';
-import { GRADERS, graderFor, type BatchGrader, type SequenceGrader } from './graders';
+import { GRADERS, graderFor } from './graders';
+import type { BatchGrader, SequenceGrader } from './types';
 import type { OrderBody } from './order';
 import type { SequenceBody } from './sequence';
 
@@ -16,9 +17,9 @@ const blanks = GRADERS['short.blanks'] as BatchGrader;
 const sentence = GRADERS['short.sentence'] as SequenceGrader;
 
 describe('danh mục bộ chấm', () => {
-  it('10 dạng có bộ chấm; dạng chờ giao diện (Rubric AI) trả null', () => {
-    expect(FORM_IDS.filter((f) => graderFor(f))).toHaveLength(10);
-    expect(graderFor('open.talk')).toBeNull();
+  it('cả 14 dạng có bộ chấm; tên dạng lạ trả null', () => {
+    expect(FORM_IDS.filter((f) => graderFor(f))).toHaveLength(14);
+    expect(graderFor('open.future')).toBeNull();
   });
   it('thiếu tham số và chữ mặc định thì vẫn có bước sửa', () => {
     const b: BlanksBody = { items: [{ blanks: 1, accept: [['go']] }], fullLines: ['I go.'] };

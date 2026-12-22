@@ -5,10 +5,20 @@ import { useMemo } from 'react';
 import { Tag } from './Tag';
 import { tx, type Texts } from './text';
 
+/** Dòng nhỏ của bài mở: đã lưu cho mã nào; bài nói thì lời khen. Không bao giờ có số điểm (B7). */
+const SAVERS = ['write', 'para', 'form'] as const;
+function openLine(f: Finish, texts: Texts): string {
+  const group = SAVERS.find((g) => texts[`${g}.caption`] !== undefined);
+  if (!group) return f.items.some((i) => i.label === 'kept') ? '' : tx(texts, 'talk.goodAnswer');
+  const n = f.saved?.count ?? f.items.length;
+  return f.saved?.code ? tx(texts, `${group}.captionFor`, { n, code: f.saved.code }) : tx(texts, `${group}.caption`, { n });
+}
+
 /** Dòng nhỏ dưới chữ lớn theo kiểu chấm (Spec 7.1). */
 export function finishLine(f: Finish, texts: Texts): string {
   if (f.kind === 'saved') return tx(texts, 'finish.noneLine');
   if (f.kind === 'scale') return f.average === undefined ? tx(texts, 'tag.notChecked') : tx(texts, 'finish.average', { average: f.average });
+  if (f.kind === 'open') return openLine(f, texts);
   if (f.firstCount === f.total) return tx(texts, 'finish.perfect');
   return tx(texts, 'finish.firstOf', { first: f.firstCount, total: f.total });
 }
@@ -19,7 +29,22 @@ function ItemTag({ item, texts }: { item: Finish['items'][number]; texts: Texts 
   return <Tag label={item.label} texts={texts} text={tx(texts, item.label === 'practise' ? 'finish.scoreLow' : 'finish.score', { score: item.score })} />;
 }
 
-function ItemDetails({ items, texts }: { items: Finish['items']; texts: Texts }) {
+/** Nhãn từng tiêu chí của bài AI xét (60165, Study with AI). */
+function CriteriaDetails({ criteria, texts }: { criteria: NonNullable<Finish['criteria']>; texts: Texts }) {
+  return (
+    <ul className="t-details">
+      {criteria.map((c) => (
+        <li key={c.text}>
+          <span className="t-details__line">{c.text}</span>
+          <Tag label={c.label} texts={texts} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** `tags` tắt khi nhãn đã nằm ở bảng tiêu chí. */
+function ItemDetails({ items, texts, tags = true }: { items: Finish['items']; texts: Texts; tags?: boolean }) {
   return (
     <ol className="t-details">
       {items.map((it) => (
@@ -41,7 +66,7 @@ function ItemDetails({ items, texts }: { items: Finish['items']; texts: Texts })
               </span>
             )}
           </span>
-          <ItemTag item={it} texts={texts} />
+          {tags && <ItemTag item={it} texts={texts} />}
         </li>
       ))}
     </ol>
@@ -114,7 +139,8 @@ export function FinishCard({
         ) : (
           <>
             {finish.groups?.map((g, i) => <GroupDetails key={i} group={g} texts={texts} />)}
-            {finish.items.length > 0 && <ItemDetails items={finish.items} texts={texts} />}
+            {finish.criteria && <CriteriaDetails criteria={finish.criteria} texts={texts} />}
+            {finish.items.length > 0 && <ItemDetails items={finish.items} texts={texts} tags={!finish.criteria} />}
           </>
         )}
       </Disclosure>

@@ -1,5 +1,5 @@
 // Mô hình luồng chat (Spec 4): tin Coach, tin học sinh, hàng chip, card bài, dòng thu gọn.
-import type { PublicTask } from '@gsec/content';
+import type { PublicTask, Source } from '@gsec/content';
 
 export type ChipAction =
   | { kind: 'switch'; code: string }
@@ -28,6 +28,9 @@ export type Item =
       task: PublicTask;
       texts: Record<string, string>;
       params: Record<string, unknown>;
+      /** Card nguồn của Study with AI. */
+      source?: Source | undefined;
+      aiSimulated?: boolean | undefined;
       attemptId: string;
       /** Lần mở thứ mấy (Reset dựng lại module). */
       run: number;

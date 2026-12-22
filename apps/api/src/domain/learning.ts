@@ -1,11 +1,13 @@
 // Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3).
-import { formDef, resolveFormTexts, resolveParams, type FormId } from '@gsec/content';
+import { formDef, resolveFormTexts, resolveParams, type FormId, type Source } from '@gsec/content';
 import { toPublic, type TaskDoc } from '@gsec/content/private';
 import { GRADERS, type UnitRecord } from '@gsec/grading';
 import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import * as schema from '../db/schema';
 import type { Db } from './db';
 import { fromStored, type StoredContent } from './links';
+import { sourceOf, storeOps, type SavedLine } from './saved';
+import { serviceConfig } from './settings';
 
 /** Task Form đã có bộ chấm; dạng khác trả "later" (chat.later). */
 export const SUPPORTED_FORMS = Object.keys(GRADERS) as readonly FormId[];
@@ -107,22 +109,24 @@ export async function assemble(
 }
 
 export type OpenResult =
-  | { status: 'ready'; task: ReturnType<typeof toPublic>; texts: Record<string, string>; params: Record<string, unknown> }
+  | { status: 'ready'; task: ReturnType<typeof toPublic>; texts: Record<string, string>; params: Record<string, unknown>; source?: Source | undefined; aiSimulated?: boolean | undefined }
   | { status: 'later'; code: string; title: string }
   | null;
 
-export async function openTask(db: Db, code: string): Promise<OpenResult> {
+export async function openTask(db: Db, userId: string, code: string): Promise<OpenResult> {
   const t = await findVisibleTask(db, code);
   if (!t) return null;
   if (!SUPPORTED_FORMS.includes(t.formId as FormId)) return { status: 'later', code: t.code, title: t.title };
   const pinned = await pinnedVersions(db, t);
   if (!pinned) return null;
   const a = await assemble(db, t.code, pinned.version, pinned.form);
-  return { status: 'ready', task: toPublic(a.doc), texts: a.texts, params: a.params };
+  const source = await sourceOf(db, userId, a.doc, (pinned.version.content as StoredContent).link?.from);
+  const aiSimulated = formDef(a.doc.form).grading === 'rubric' ? (await serviceConfig(db)).sources.ai === 'simulated' : undefined;
+  return { status: 'ready', task: toPublic(a.doc), texts: a.texts, params: a.params, source, aiSimulated };
 }
 
-/** Bắt đầu lượt mới: bỏ dở các lượt đang mở của học sinh (B2), ghim phiên bản bài và Task Form. */
-export async function startAttempt(db: Db, userId: string, code: string, initialState: (doc: TaskDoc) => unknown) {
+/** Bắt đầu lượt mới: bỏ dở các lượt đang mở của học sinh (B2), ghim phiên bản bài và Task Form. `reset` xóa bài đã lưu cho mã sau (Spec 3.3). */
+export async function startAttempt(db: Db, userId: string, code: string, initialState: (doc: TaskDoc) => unknown, reset = false) {
   const t = await findVisibleTask(db, code);
   if (!t || !SUPPORTED_FORMS.includes(t.formId as FormId)) return null;
   const pinned = await pinnedVersions(db, t);
@@ -144,6 +148,7 @@ export async function startAttempt(db: Db, userId: string, code: string, initial
       state: initialState(a.doc),
       startedAt: now,
     }),
+    ...(reset ? [db.delete(schema.storedContent).where(and(eq(schema.storedContent.studentId, userId), eq(schema.storedContent.sourceTaskId, t.id)))] : []),
   ]);
   return id;
 }
@@ -197,8 +202,14 @@ export async function nextCode(db: Db, t: TaskRow) {
   return next ? { code: next.code, title: next.title } : null;
 }
 
-/** Kết thúc lượt: ghi kết quả tổng và dữ liệu thô từng đơn vị (Spec 10.1). */
-export async function finishAttempt(db: Db, attempt: { id: string; rev: number }, result: unknown, units: UnitRecord[]) {
+/** Kết thúc lượt: ghi kết quả tổng, dữ liệu thô từng đơn vị (Spec 10.1) và bài lưu cho mã sau (Spec 3.3), cùng một lần. */
+export async function finishAttempt(
+  db: Db,
+  attempt: { id: string; rev: number },
+  result: unknown,
+  units: UnitRecord[],
+  save?: { studentId: string; taskId: string; lines: SavedLine[] },
+) {
   const now = Date.now();
   const work = db.batch([
     db
@@ -217,6 +228,7 @@ export async function finishAttempt(db: Db, attempt: { id: string; rev: number }
         inputMode: u.inputMode,
       }),
     ),
+    ...(save ? storeOps(db, save, now) : []),
   ]);
   await work.catch((e: unknown) => {
     throw isGuardFailure(e) ? new ConflictError() : e;

@@ -16,6 +16,8 @@ export const CHAT_TEXTS = {
   'chat.reportNotFoundVi': ["Kiểm tra lại mã báo cáo: mã Lesson tận cùng bằng 0, mã Unit tận cùng bằng 00.", ""],
   'chat.later': ["This task opens in a later version of the App.", ""],
   'chat.laterVi': ["Dạng bài này sẽ có ở bản sau của App.", ""],
+  'chat.sourceMissing': ["You haven't done <b>{code}</b> yet, so I'm showing demo notes. Do {code} first to use your own ideas.", ""],
+  'chat.sourceMissingVi': ["Em chưa làm {code} nên Coach hiện ghi chú mẫu. Làm {code} trước để dùng ý của em.", ""],
   'chat.restart': ["Start <b>{code}</b> again? Your progress on this task will be lost.", ""],
   'chat.switch': ["Leave <b>{cur}</b> and open <b>{code}</b>? Your progress on {cur} will be lost.", ""],
   'chat.keepGoing': ["Keep going", ""],

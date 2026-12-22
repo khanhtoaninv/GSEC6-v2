@@ -2,12 +2,12 @@
 import { AttemptApi } from '@gsec/content';
 import type { Context, Hono } from 'hono';
 import { saveState } from '../domain/learning';
-import { anonIdOf, assessReading, transcribe, type ServiceCtx } from '../domain/services';
+import { anonIdOf, assessReading, assessTalk, transcribe } from '../domain/services';
 import type { AppEnv } from '../env';
 import { learnerPolicy } from '../policy';
 import { apiError } from '../security/errors';
-import { MAX_WAV_BYTES, readLimited, wavDuration } from '../security/wav';
-import { finishWith, withGrader, type Loaded } from './attempt';
+import { MAX_WAV_BYTES, readLimited, splitWav, wavDuration } from '../security/wav';
+import { finishWith, serviceCtx, withGrader, type Loaded } from './attempt';
 import { defineRoute } from './define';
 
 /** Bài có nhận câu trả lời bằng giọng nói không: dữ liệu bài thắng tham số Task Form. */
@@ -25,7 +25,6 @@ async function audioOf(c: Context<AppEnv>, l: Loaded, maxMs?: number) {
   return wav && durationMs !== null ? { anonId: await anonIdOf(l.attempt.id), wav, durationMs } : null;
 }
 
-const ctxOf = (c: Context<AppEnv>): ServiceCtx => ({ db: c.get('db'), limiter: c.env.LIMITER, userId: c.get('user')?.id as string });
 const badItem = (c: Context<AppEnv>) => apiError(c, 400, 'invalid', { fields: ['item'] });
 const badAudio = (c: Context<AppEnv>) => apiError(c, 400, 'invalid', { fields: ['(body)'] });
 
@@ -35,12 +34,22 @@ export function speechRoutes(app: Hono<AppEnv>): void {
     path: '/api/attempts/:id/transcribe',
     policy: learnerPolicy,
     handler: (c) =>
-      withGrader(c, ['sequence'], async (l, g) => {
-        if (!speaks(l.doc.body, l.params)) return apiError(c, 404, 'not_found');
-        if (g.at(l.attempt.state) !== itemOf(c)) return badItem(c);
+      withGrader(c, ['sequence', 'rubric', 'form'], async (l, g) => {
+        // Bài nói và biểu mẫu luôn dùng micro, không khai báo cách nhập.
+        const sound = g.flow === 'rubric' ? g.sound : undefined;
+        if (!sound && g.flow !== 'form' && !speaks(l.doc.body, l.params)) return apiError(c, 404, 'not_found');
+        const item = itemOf(c);
+        const { state } = l.attempt;
+        if (item === undefined || !(g.flow === 'form' ? g.hears(l.doc.body, state, item) : g.at(state) === item)) return badItem(c);
         const audio = await audioOf(c, l);
         if (!audio) return badAudio(c);
-        return c.json(AttemptApi.TranscribeResponse.parse(await transcribe(ctxOf(c), audio)));
+        const heard = await transcribe(serviceCtx(c), audio);
+        if (sound?.needs(l.doc.body, item)) {
+          // Điểm phát âm chỉ nằm ở trạng thái lượt làm, không gửi về App (Spec 8.5: bài mở không hiện điểm).
+          const score = await assessTalk(serviceCtx(c), audio.anonId, splitWav(audio.wav, AttemptApi.RECORDING.readMaxMs));
+          await saveState(c.get('db'), l.attempt, sound.note(state, score));
+        }
+        return c.json(AttemptApi.TranscribeResponse.parse(heard));
       }),
   });
 
@@ -55,7 +64,7 @@ export function speechRoutes(app: Hono<AppEnv>): void {
         const audio = await audioOf(c, l, AttemptApi.RECORDING.readMaxMs);
         if (!audio) return badAudio(c);
         const { body } = l.doc;
-        const reading = await assessReading(ctxOf(c), { ...audio, ...g.plan(body, l.attempt.state, item) });
+        const reading = await assessReading(serviceCtx(c), { ...audio, ...g.plan(body, l.attempt.state, item) });
         const { state, ok, done, label, score } = g.apply(body, l.attempt.state, item, reading, l);
         const step = ok ? null : g.step(body, state, l);
         const finish = done ? await finishWith(c, l, g.finish(body, state)) : null;

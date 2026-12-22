@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readLimited, wavDuration } from './wav';
+import { readLimited, splitWav, wavDuration } from './wav';
 import { wavOf } from '../../test/helpers/wav';
 
 const edit = (at: number, value: number) => {
@@ -27,6 +27,36 @@ describe('kiểm WAV', () => {
     ['quá dài', wavOf(61_000)],
   ])('%s thì từ chối', (_, bytes) => {
     expect(wavDuration(bytes)).toBeNull();
+  });
+});
+
+describe('cắt bản ghi dài ở chỗ lặng (F2 của GĐ3)', () => {
+  /** Tiếng đều, riêng [from, to) giây là lặng. */
+  const speech = (sec: number, from: number, to: number) => {
+    const w = wavOf(sec * 1000);
+    const v = new DataView(w.buffer);
+    for (let i = 0; i < sec * 16_000; i++) if (i < from * 16_000 || i >= to * 16_000) v.setInt16(44 + i * 2, i % 2 ? 9000 : -9000, true);
+    return w;
+  };
+  it('bản ngắn giữ nguyên', () => {
+    const w = speech(20, 5, 6);
+    expect(splitWav(w, 30_000)).toEqual([{ wav: w, durationMs: 20_000 }]);
+  });
+  it('cắt trong khoảng lặng, mỗi đoạn là WAV hợp lệ không quá 30 giây, không mất tiếng', () => {
+    const w = speech(45, 24, 25);
+    const parts = splitWav(w, 30_000);
+    expect(parts).toHaveLength(2);
+    expect(parts[0]?.durationMs).toBeGreaterThan(24_000);
+    expect(parts[0]?.durationMs).toBeLessThan(25_000);
+    for (const p of parts) expect(wavDuration(p.wav, 30_000)).toBe(p.durationMs);
+    const joined = parts.flatMap((p) => [...p.wav.subarray(44)]);
+    expect(joined.length).toBe(w.length - 44);
+    expect(Buffer.from(joined).equals(Buffer.from(w.subarray(44)))).toBe(true);
+  });
+  it('60 giây không có chỗ lặng vẫn cắt được, đoạn nào cũng đủ ngắn', () => {
+    const parts = splitWav(speech(60, 0, 0), 30_000);
+    for (const p of parts) expect(p.durationMs).toBeLessThanOrEqual(30_000);
+    expect(parts.reduce((n, p) => n + p.durationMs, 0)).toBe(60_000);
   });
 });
 

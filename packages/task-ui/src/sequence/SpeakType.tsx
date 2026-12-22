@@ -1,15 +1,16 @@
 // Vùng nhập Speak/Type của khuôn Từng đơn vị (Spec 6.2): gõ rồi Submit, hoặc ghi âm → You said → That's right.
 // Chỉ gửi chấm khi học sinh bấm Submit hoặc That's right; đổi cách nhập không mất chữ của cách kia.
-import { ModeSwitch, SubmitButton, TextField, realClock, useNudge, type Clock, type EntryMode, type Recorder } from '@gsec/ui';
+import { ModeSwitch, SubmitButton, TextArea, TextField, realClock, useNudge, type Clock, type EntryMode, type Recorder } from '@gsec/ui';
 import { useState } from 'react';
 import { tx, type Texts } from '../common/text';
 import type { TaskApi } from '../types';
-import { MAX_CHARS, SpeakEntry } from './SpeakEntry';
+import { MAX_CHARS, SpeakEntry, type AreaOptions } from './SpeakEntry';
 
 /** Khóa chữ riêng của dạng bài. */
 export interface EntryTexts {
-  speak: string;
-  type: string;
+  /** Hướng dẫn theo cách nhập; bài có hướng dẫn riêng ở phần đề thì bỏ trống. */
+  speak?: string;
+  type?: string;
   placeholder: string;
 }
 export const SENTENCE_TEXTS: EntryTexts = { speak: 'seq.helpSpeak', type: 'seq.helpType', placeholder: 'seq.placeholder' };
@@ -18,6 +19,7 @@ export function SpeakType({
   unit,
   round = 0,
   keys = SENTENCE_TEXTS,
+  area,
   label,
   modes,
   mode,
@@ -39,6 +41,8 @@ export function SpeakType({
   /** Lần làm của đơn vị; đổi thì vùng nhập trống lại (dạng có khối You said riêng). Bỏ trống thì câu chưa đạt ở lại trong ô. */
   round?: number;
   keys?: EntryTexts;
+  /** Có thì ô chữ nhiều dòng (đoạn văn); Enter xuống dòng, không nộp. */
+  area?: AreaOptions | undefined;
   /** Tên ô chữ cho trình đọc màn hình, ví dụ "Sentence 2". */
   label: string;
   modes: EntryMode[];
@@ -67,6 +71,12 @@ export function SpeakType({
     setSeen(turn);
     setTyped('');
   }
+  const help = keys[mode];
+  const change = (v: string) => {
+    if (busy) return;
+    clear();
+    setTyped(v);
+  };
   const submit = () => {
     onActivity?.();
     if (busy) return;
@@ -87,7 +97,7 @@ export function SpeakType({
           }}
         />
       )}
-      {!fixing && <p className="g-help">{tx(texts, keys[mode])}</p>}
+      {!fixing && help && <p className="g-help">{tx(texts, help)}</p>}
       {recorder && (
         <div hidden={mode !== 'speak'}>
           <SpeakEntry
@@ -98,6 +108,7 @@ export function SpeakType({
             clock={clock}
             active={mode === 'speak' && !paused}
             busy={busy}
+            area={area}
             texts={texts}
             onRecord={() => {
               onActivity?.();
@@ -109,20 +120,11 @@ export function SpeakType({
       )}
       {mode === 'type' && (
         <div className="t-entry">
-          <TextField
-            label={label}
-            placeholder={tx(texts, keys.placeholder)}
-            value={typed}
-            maxLength={MAX_CHARS}
-            enterKeyHint="send"
-            missing={nudge !== null}
-            onChange={(v) => {
-              if (busy) return;
-              clear();
-              setTyped(v);
-            }}
-            onEnter={submit}
-          />
+          {area ? (
+            <TextArea label={label} placeholder={tx(texts, keys.placeholder)} value={typed} maxLength={area.maxChars} count={area.count?.(typed)} missing={nudge !== null} onChange={change} />
+          ) : (
+            <TextField label={label} placeholder={tx(texts, keys.placeholder)} value={typed} maxLength={MAX_CHARS} enterKeyHint="send" missing={nudge !== null} onChange={change} onEnter={submit} />
+          )}
           <SubmitButton label={tx(texts, 'common.submit')} nudge={nudge} busy={busy} onClick={submit} />
         </div>
       )}

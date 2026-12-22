@@ -5,7 +5,7 @@ import { RecordButton, ReplayButton, Score, silentTake, type Clock, type Recorde
 import { useState } from 'react';
 import { ExitButton } from '../common/ExitButton';
 import { tx, type Texts } from '../common/text';
-import { codeOf, useRecording } from '../common/useRecording';
+import { MIC_STUCK, codeOf, useRecording } from '../common/useRecording';
 
 interface Reading {
   score: number;
@@ -14,7 +14,7 @@ interface Reading {
 }
 
 /** Lỗi khiến học sinh không thể đọc tiếp lúc này; còn "không nghe thấy", "bị ngắt" thì chỉ cần đọc lại. */
-const STUCK = new Set(['rec.noBrowser', 'rec.blocked', 'rec.noMic', 'rec.busy', 'rec.fail', 'repeat.scoreDown', 'repeat.limit']);
+const STUCK = new Set([...MIC_STUCK, 'repeat.scoreDown', 'repeat.limit']);
 
 function sendError(e: unknown): string {
   const code = codeOf(e);

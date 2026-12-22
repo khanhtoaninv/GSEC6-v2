@@ -9,6 +9,10 @@ import { SentenceSequence } from './sequence/SentenceSequence';
 import { AskSequence } from './dialog/AskSequence';
 import { DialogSequence } from './dialog/DialogSequence';
 import { RepeatSequence } from './repeat/RepeatSequence';
+import { FormBatch } from './open/FormBatch';
+import { ParaSequence } from './open/ParaSequence';
+import { TalkSequence } from './open/TalkSequence';
+import { WriteSequence } from './open/WriteSequence';
 import type { TaskProps } from './types';
 
 // Mỗi module nhận đúng biến thể bài của dạng mình; danh mục giữ kiểu chung.
@@ -23,6 +27,10 @@ export const MODULES: Partial<Record<FormId, AnyModule>> = {
   'short.blanks': BlanksBatch,
   'short.sentence': SentenceSequence,
   repeat: RepeatSequence,
+  'open.write': WriteSequence,
+  'open.talk': TalkSequence,
+  'open.form': FormBatch,
+  'open.para': ParaSequence,
   'open.dialog': DialogSequence,
   'open.ask': AskSequence,
 };

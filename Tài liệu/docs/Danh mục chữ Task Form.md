@@ -5,7 +5,7 @@ Tệp sinh tự động bằng `pnpm texts:doc` từ `packages/content/src/publi
 Chữ mặc định lấy từ danh mục của v1, rà theo Spec v2 ngày 2026-12-21. Admin sửa ở Task Form (lớp 2) hoặc ghi đè
 theo bài (lớp 3); câu Coach chung sửa ở Cấu hình (lớp 1). Chữ sửa phải giữ đủ biến `{…}` và chỉ dùng thẻ `<b>`.
 
-Tổng: 226 khóa chữ dạng bài, 43 câu Coach chung.
+Tổng: 236 khóa chữ dạng bài, 45 câu Coach chung.
 
 ## Task Form dùng nhóm chữ nào
 
@@ -20,8 +20,8 @@ Tổng: 226 khóa chữ dạng bài, 43 câu Coach chung.
 | Trả lời ngắn · viết câu | `short.sentence` | sequence · key | common, finish, tag, rec, input, seq | 68 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
 | Nói theo mẫu | `repeat` | sequence · scale | common, finish, tag, listen, rec, repeat | 77 | stepMs = 900; viFromTry = 2; pass = {"Word":70,"Sentence":70,"Line":65,"default":70} |
 | Viết theo khung | `open.write` | sequence · rubric | common, finish, tag, rec, input, open, write | 84 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Nói với AI | `open.talk` | sequence · rubric | common, finish, tag, rec, input, open, talk | 91 | stepMs = 800; viFromTry = 2; q2Sec = [5,15] |
-| Biểu mẫu thẻ | `open.form` | batch · rubric | common, finish, tag, form | 67 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Nói với AI | `open.talk` | sequence · rubric | common, finish, tag, rec, input, open, talk | 97 | stepMs = 800; viFromTry = 2; q2Sec = [5,15] |
+| Biểu mẫu thẻ | `open.form` | batch · rubric | common, finish, tag, rec, input, open, form | 101 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
 | Đoạn văn có checklist | `open.para` | sequence · rubric | common, finish, tag, rec, input, open, para | 82 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
 | Hỏi–đáp theo thẻ | `open.dialog` | sequence · softKey | common, finish, tag, rec, input, open, soft, dialog | 80 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
 | Học sinh hỏi AI | `open.ask` | sequence · softKey | common, finish, tag, rec, input, open, soft, ask | 84 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
@@ -277,7 +277,13 @@ Tổng: 226 khóa chữ dạng bài, 43 câu Coach chung.
 | `talk.good` | Good | — | Chữ khen mặc định khi AI không trả lời khen riêng. |
 | `talk.bad` | Good start. One thing to improve. | — | Dòng báo cần cải thiện một điểm. |
 | `talk.exit` | Keep my talk | — | Nút giữ bài nói. |
+| `talk.sound1` | Good ideas. Now say it again, clearly. | — | Gợi ý bậc 1 khi chỉ còn phát âm chưa rõ. |
+| `talk.sound2` | Speak slowly, word by word. | — | Gợi ý bậc 2 khi chỉ còn phát âm chưa rõ. |
+| `talk.sound3` | Nói chậm lại và đọc rõ từng từ. | — | Gợi ý bậc 3 (tiếng Việt) khi chỉ còn phát âm chưa rõ. |
+| `talk.typeIt` | Or type what you said here. | — | Hướng dẫn trên ô gõ thay thế khi micro hoặc dịch vụ giọng nói không dùng được. |
 | `talk.srcTitle` | Your sentences | — | Tiêu đề card nguồn ý (câu đã lưu từ mã trước). |
+| `talk.srcCard` | Your card | — | Tiêu đề card nguồn khi mã trước là biểu mẫu. |
+| `talk.srcPara` | Your paragraph | — | Tiêu đề card nguồn khi mã trước là đoạn văn. |
 | `talk.srcDemo` | Demo notes | — | Nhãn khi card nguồn là ghi chú mẫu. |
 | `talk.srcSaved` | Saved by you | — | Nhãn khi card nguồn là câu học sinh đã lưu. |
 | `talk.srcNote` | Use these ideas. You don't need the same words. | — | Lời nhắc dưới card nguồn. |
@@ -343,6 +349,10 @@ Tổng: 226 khóa chữ dạng bài, 43 câu Coach chung.
 | `form.aiSim` | AI is simulated | — | Nhãn khi AI chấm là giả lập. |
 | `form.coachNote` | Good work! The AI has a note on the marked line. | — | Lời Coach khi AI có góp ý ở dòng được đánh dấu. |
 | `form.cue` | Look at this line in your book. Fix it if you agree, or keep it. | — | Lời nhắc ở card sửa dòng: sửa hoặc giữ. |
+| `form.micDown` | The mic is not working right now. Type this line. | — | Báo dưới biểu mẫu khi không chuyển được giọng nói thành chữ. |
+| `form.micLimit` | You have used all your recording time for today. Type this line. | — | Báo dưới biểu mẫu khi hết thời lượng ghi âm trong ngày. |
+| `form.unchecked` | Save without a check | — | Nút nộp thẻ mà không chờ AI, chỉ hiện khi AI lỗi hoặc hết lượt. |
+| `form.bad` | One thing to check. | — | Dòng báo ở card sửa khi dòng vẫn còn điểm cần xem lại. |
 | `form.good` | ✓ Good | — | Nhãn dòng đạt. |
 | `form.retype` | Type the line again | — | Nút gõ lại dòng. |
 | `form.keep` | Keep it | — | Nút giữ dòng của mình. |
@@ -376,6 +386,8 @@ Tổng: 226 khóa chữ dạng bài, 43 câu Coach chung.
 | `chat.reportNotFoundVi` | Kiểm tra lại mã báo cáo: mã Lesson tận cùng bằng 0, mã Unit tận cùng bằng 00. | — |
 | `chat.later` | This task opens in a later version of the App. | — |
 | `chat.laterVi` | Dạng bài này sẽ có ở bản sau của App. | — |
+| `chat.sourceMissing` | You haven't done <b>{code}</b> yet, so I'm showing demo notes. Do {code} first to use your own ideas. | `{code}` |
+| `chat.sourceMissingVi` | Em chưa làm {code} nên Coach hiện ghi chú mẫu. Làm {code} trước để dùng ý của em. | `{code}` |
 | `chat.restart` | Start <b>{code}</b> again? Your progress on this task will be lost. | `{code}` |
 | `chat.switch` | Leave <b>{cur}</b> and open <b>{code}</b>? Your progress on {cur} will be lost. | `{code}`, `{cur}` |
 | `chat.keepGoing` | Keep going | — |

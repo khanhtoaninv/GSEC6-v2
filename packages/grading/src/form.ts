@@ -25,6 +25,8 @@ export interface FormBody {
 }
 export interface FormState extends LadderState<string> {
   kept: number[];
+  /** Dòng chưa qua AI vì AI lỗi hoặc hết lượt lúc nộp (nhãn Not checked). */
+  unchecked: number[];
 }
 export interface FormStepTexts {
   /** Chữ nhóm `form.*` của Task Form. */
@@ -65,7 +67,7 @@ function unitOf(b: FormBody, items: number[], answers: (string | null)[]) {
 }
 const joined = (b: FormBody, items: number[], answers: (string | null)[]) => items.map((i) => `${b.fields[i]?.label}: ${answers[i] ?? ''}`).join('\n');
 
-export const initForm = (b: FormBody): FormState => ({ ...initLadder<string>(b.fields.length), kept: [] });
+export const initForm = (b: FormBody): FormState => ({ ...initLadder<string>(b.fields.length), kept: [], unchecked: [] });
 
 /** Câu hỏi cho AI khi nộp cả thẻ; `criteria` trống nghĩa là không cần gọi. */
 export function planForm(b: FormBody, s: FormState, answers: string[]): RubricAsk {
@@ -82,10 +84,14 @@ function met(b: FormBody, i: number, answers: (string | null)[], v: Verdict): bo
   return missingIn({ prompt: '', criteria: [criterion(b, i, answers)] }, answers[i] ?? '', v).length === 0;
 }
 
-export function applyForm(b: FormBody, s: FormState, answers: string[], v: Verdict): FormState {
+/** `v` null: không gọi được AI nên chỉ dòng có quy tắc cố định được chấm, dòng khác ghi là chưa chấm. */
+export function applyForm(b: FormBody, s: FormState, answers: string[], v: Verdict | null): FormState {
   requireFresh(s);
+  if (answers.length !== b.fields.length) throw new GradingError('Thiếu dòng.');
   const clean = b.fields.map((f, i) => checkedAnswer(f, answers[i]));
-  return { ...submitFirst(clean, clean.map((_, i) => met(b, i, clean, v))), kept: [] };
+  const unchecked = v ? [] : clean.flatMap((_, i) => (b.fields[i]?.kind === 'text' && !criterion(b, i, clean).fixed ? [i] : []));
+  const verdict = v ?? { praise: null, criteria: [], tips: [] };
+  return { ...submitFirst(clean, clean.map((_, i) => unchecked.includes(i) || met(b, i, clean, verdict))), kept: [], unchecked };
 }
 
 export function planFormRepair(b: FormBody, s: FormState, item: number, answer: string): RubricAsk {
@@ -139,7 +145,7 @@ export function stepForm(b: FormBody, s: FormState, t: FormStepTexts): (RepairSt
 
 export function finishForm(b: FormBody, s: FormState) {
   if (!isDone(s)) throw new GradingError('Bài chưa xong.');
-  const labelOf = (i: number): RubricLabel => (s.kept.includes(i) ? 'kept' : s.tries[i] === 1 ? 'ready' : 'improved');
+  const labelOf = (i: number): RubricLabel => (s.kept.includes(i) ? 'kept' : s.unchecked.includes(i) ? 'notChecked' : s.tries[i] === 1 ? 'ready' : 'improved');
   const items = b.fields.map((f, i) => ({ n: i + 1, answer: s.last[i] ?? null, tries: s.tries[i] as number, label: labelOf(i), prompt: f.label }));
   return { kind: 'open' as const, items, firstCount: items.filter((x) => x.label === 'ready').length, total: items.length };
 }

@@ -37,13 +37,14 @@ export const api = {
   changePassword: (current: string, next: string) => call<Me>('POST', '/api/auth/password', { current, next }),
   tasks: () => call<TaskList>('GET', '/api/tasks'),
   open: (code: string) => call<OpenTask>('GET', `/api/tasks/${encodeURIComponent(code)}`),
-  start: (code: string) => call<{ attemptId: string }>('POST', '/api/attempts', { code }),
-  first: (id: string, answers: Answer[]) => call<FirstResponse>('POST', `/api/attempts/${id}/first`, { answers }),
+  /** `reset`: học sinh bấm Reset, máy chủ xóa bài đã lưu cho mã sau. */
+  start: (code: string, reset = false) => call<{ attemptId: string }>('POST', '/api/attempts', { code, reset }),
+  first: (id: string, answers: Answer[], unchecked = false) => call<FirstResponse>('POST', `/api/attempts/${id}/first`, { answers, unchecked }),
   repair: (id: string, item: number, answer: Answer) => call<RepairResponse>('POST', `/api/attempts/${id}/repair`, { item, answer }),
   unit: (id: string, item: number, answer: string, mode: 'speak' | 'type') => call<UnitResponse>('POST', `/api/attempts/${id}/unit`, { item, answer, mode }),
   transcribe: (id: string, item: number, wav: Blob) => call<TranscribeResponse>('POST', `/api/attempts/${id}/transcribe?item=${item}`, wav),
   read: (id: string, item: number, wav: Blob) => call<ReadResponse>('POST', `/api/attempts/${id}/read?item=${item}`, wav),
-  keep: (id: string, item: number, unchecked: boolean) => call<KeepResponse>('POST', `/api/attempts/${id}/keep`, { item, unchecked }),
+  keep: (id: string, item: number, unchecked: boolean, work?: { answer: string; mode: 'speak' | 'type' }) => call<KeepResponse>('POST', `/api/attempts/${id}/keep`, { item, unchecked, ...work }),
   save: (id: string, choice: string, other?: string) =>
     call<Finish>('POST', `/api/attempts/${id}/save`, other === undefined ? { choice } : { choice, other }),
   abandon: (id: string) => call<{ ok: true }>('POST', `/api/attempts/${id}/abandon`),

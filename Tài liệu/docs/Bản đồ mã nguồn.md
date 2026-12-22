@@ -20,6 +20,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/domain/db.ts` | Kiểu kết nối D1 dùng chung cho tầng domain. |
 | `apps/api/src/domain/learning.ts` | Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3). |
 | `apps/api/src/domain/links.ts` | Nội dung lưu trong `task_version.content` (ADR 0005): là tệp nội dung bỏ `code`, |
+| `apps/api/src/domain/saved.ts` | Dữ liệu liên kết giữa hai mã (Spec 3.3): bài học sinh lưu ở mã nguồn làm card nguồn cho Study with AI. |
 | `apps/api/src/domain/seed.ts` | Dựng dòng D1 từ tệp nội dung cho lệnh nạp (pnpm seed). |
 | `apps/api/src/domain/services.ts` | Gọi dịch vụ ngoài theo cấu hình (Kế hoạch v2 12.3 bước 3.3): nguồn và hạn mức trong `settings`, trừ hạn mức |
 | `apps/api/src/domain/sessions.ts` | Nghiệp vụ phiên: tạo, tra theo băm token, làm mới, xóa (Kế hoạch v2 mục 8.1). |
@@ -153,12 +154,14 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/grading/src/labels.ts` | Nhãn lượt và câu trả lời (Spec 7.1; Bộ tiêu chuẩn "nhãn mức độ = số lượt làm"). |
 | `packages/grading/src/ladder.ts` | Bậc thang sửa lỗi dùng chung của khuôn Cả bài (Spec 6.1, 7.2): lượt đầu, hàng đợi câu sai, đếm lượt. |
 | `packages/grading/src/noKey.ts` | Chọn không khóa (Think & Act, 60186): chỉ ghi nhận lựa chọn, không chấm (Spec 8.1). |
+| `packages/grading/src/openGraders.ts` | Bộ chấm của các bài mở do AI xét (Spec 8.5; Kế hoạch v2 12.3 bước 3.9–3.11): viết theo khung, đoạn văn, bài nói, biểu mẫu. |
 | `packages/grading/src/order.ts` | Chấm Sắp xếp · theo nhãn (Spec 8.2): mỗi vị trí là một câu của bậc thang, tính phẳng qua mọi dãy. |
 | `packages/grading/src/phrases.ts` | So cụm từ khóa (Kế hoạch v2 12.3.2 F7; Spec 13.1b "chip"): khớp NGUYÊN TỪ, mở dạng rút gọn (it's = it is), đọc số viết |
 | `packages/grading/src/rubric.ts` | Chấm Rubric AI khuôn Từng đơn vị (Spec 7.1, 8.5; Kế hoạch v2 12.3.3 và bước 3.5): câu theo khung, đoạn văn, bài nói. |
 | `packages/grading/src/scale.ts` | Chấm Thang điểm của Nói theo mẫu (Spec 7.1, 8.4; Kế hoạch v2 12.3 bước 3.5): so điểm phát âm với ngưỡng theo tên đơn vị, |
 | `packages/grading/src/sequence.ts` | Chấm khuôn Từng đơn vị kiểu Khóa (Spec 6.2, 8.2 mảnh từ, 8.3 viết câu): từng câu một, máy chủ giữ thứ tự. |
 | `packages/grading/src/softKey.ts` | Chấm Khóa mềm (Spec 7.1, 8.5; Kế hoạch v2 12.3 bước 3.5): 60145 trả lời theo thẻ, 60146 đặt câu hỏi. |
+| `packages/grading/src/types.ts` | Giao diện của các bộ chấm: mỗi khuôn luồng một kiểu, route chọn theo `flow`. |
 | `packages/task-ui/src/TaskView.tsx` | mount(task, ctx): hiện module của dạng bài. App chỉ gọi thành phần này, không biết chi tiết dạng. |
 | `packages/task-ui/src/batch/Frames.tsx` | Khung chung của hai card First try và Try again trong khuôn Cả bài (Spec 6.1, 7.2). |
 | `packages/task-ui/src/batch/cells.ts` | Ô của các dải trong khuôn Cả bài (Spec 6.1), dùng chung cho Chọn, Sắp xếp và Điền chỗ trống. Không có đáp án. |
@@ -173,12 +176,20 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/task-ui/src/common/FinishCard.tsx` | Card kết thúc (Spec 4.3; Bộ tiêu chuẩn A5): "xxxxx complete ✓", Congratulations!/Saved!, See details, Script, Reset. |
 | `packages/task-ui/src/common/ListenCard.tsx` | Card Listen của bài nghe tổng (Spec 5.4): lượt 1 nghe hết mới hiện bảng đáp án; lượt 2 kéo được, có mốc. |
 | `packages/task-ui/src/common/Tag.tsx` | Nhãn lượt của một câu (Spec 7.1): 1st try ✓ xanh, 2nd–3rd cam, từ 4 đỏ nhạt, Kept/Practise xám. |
+| `packages/task-ui/src/common/focusNext.ts` | Phím Enter trong card nhiều ô chữ (Spec 8.3). |
 | `packages/task-ui/src/common/text.ts` | Đọc chữ Task Form: lấy theo khóa, điền biến {tên}. |
 | `packages/task-ui/src/common/useRecording.ts` | Một lần thu bằng micro (Spec 11.1): chạm bắt đầu → đếm giây → chạm dừng → gửi đi. Mọi lỗi thành khóa chữ để báo dưới nút mic. |
 | `packages/task-ui/src/dialog/AskSequence.tsx` | Học sinh hỏi Coach (60146; Spec 8.5): câu hỏi đạt thì Coach trả lời bằng chữ, học sinh ghi vào sách rồi bấm Next question. |
 | `packages/task-ui/src/dialog/DialogSequence.tsx` | Hỏi–đáp theo thẻ (60145; Spec 8.5): Coach hỏi trong card (chữ và nút nghe), học sinh trả lời theo thẻ trong sách. |
 | `packages/task-ui/src/dialog/SoftSequence.tsx` | Phần chung của hai bài Khóa mềm (Spec 8.5): 60145 trả lời Coach, 60146 hỏi Coach. Câu đã xong thành bong bóng hội thoại |
 | `packages/task-ui/src/index.ts` | Gói module dạng bài cho App học sinh (và xem trước của Admin sau này). Không gọi mạng, không có đáp án. |
+| `packages/task-ui/src/open/FormBatch.tsx` | Biểu mẫu thẻ (60154, 60175; Spec 8.5): mỗi dòng một ô kèm mic nhỏ, dòng lựa chọn là hàng nút, nộp một lần. |
+| `packages/task-ui/src/open/ParaSequence.tsx` | Đoạn văn có checklist (60165; Spec 8.5): dải tiêu chí thay thanh câu, số từ chỉ nhắc, không tính là chưa đạt. |
+| `packages/task-ui/src/open/RubricSequence.tsx` | Phần chung của các bài mở làm từng phần do AI xét (Spec 7.1, 8.5): viết theo khung, đoạn văn, bài nói. |
+| `packages/task-ui/src/open/TalkEntry.tsx` | Vùng nhập của Study with AI (Spec 8.5): ghi âm → You said → That's right. Micro hoặc dịch vụ giọng nói không dùng được |
+| `packages/task-ui/src/open/TalkSequence.tsx` | Study with AI (60116, 60136, 60155, 60166, 60176, 60185; Spec 3.3, 8.5): card nguồn → Start speaking → Question 1 → Question 2. |
+| `packages/task-ui/src/open/WriteSequence.tsx` | Viết theo khung (60115, 60135, 60184; Spec 8.5): mỗi khung một câu đã viết trong sách, đọc hoặc gõ lại; câu được lưu cho mã sau. |
+| `packages/task-ui/src/open/useLineMic.ts` | Mic nhỏ của biểu mẫu (Spec 8.5): nói để điền chữ vào một dòng, sửa được trước khi nộp. Cả thẻ dùng chung một bộ ghi âm |
 | `packages/task-ui/src/order/OrderBatch.tsx` | Sắp xếp · theo nhãn (Spec 8.2; 60144, 60164): hàng ô vị trí + hàng nhãn đứng yên, nhiều dãy chung một Submit. |
 | `packages/task-ui/src/order/model.ts` | Logic thuần của Sắp xếp · theo nhãn ở phía App (không có đáp án). Vị trí tính phẳng qua mọi dãy (placesOf). |
 | `packages/task-ui/src/registry.ts` | Danh mục module dạng bài (Kế hoạch v2 bước 1.6): Task Form → module. Dạng chưa có trả null (App báo chat.later). |
@@ -205,6 +216,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/ui/src/Replay.tsx` | Nghe lại bản vừa thu, từ bộ nhớ máy (Spec 11.1). Không tự phát. |
 | `packages/ui/src/Rich.tsx` | Hiện chữ chỉ cho phép <b>, không dùng innerHTML. |
 | `packages/ui/src/Submit.tsx` | Nút Submit có nhắc "chưa điền đủ" (Spec 5.3): nút đổi nền cam, chữ ngắn trong 2,6 giây rồi trở lại. |
+| `packages/ui/src/TextArea.tsx` | Ô nhiều dòng của đoạn văn và bài nói (Spec 8.5): tắt trợ giúp bàn phím như ô một dòng, đếm từ chỉ để nhắc. |
 | `packages/ui/src/Writing.tsx` | Thành phần của bài mở (Spec 8.5; Bộ tiêu chuẩn D5): ô nhiều dòng có đếm từ, mic nhỏ 32px, dải tiêu chí, card nguồn. |
 | `packages/ui/src/anchor.ts` | Bộ neo cuộn chung (Spec 4.2): mép dưới tin/card mới nhất luôn cách ô nhập 26px. |
 | `packages/ui/src/audio.ts` | Bộ phát audio. GĐ1 chỉ có audio GIẢ LẬP (Spec 16.2: chưa có audio thật): đồng hồ chạy theo độ dài bài, |

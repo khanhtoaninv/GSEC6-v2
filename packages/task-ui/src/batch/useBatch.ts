@@ -3,12 +3,22 @@ import type { Answer, Finish, ItemResult, RepairStep } from '@gsec/content';
 import { useNudge, type StatusKind } from '@gsec/ui';
 import { useEffect, useRef, useState } from 'react';
 import { numParam, tx } from '../common/text';
+import { aiProblem } from '../common/useRecording';
 import type { TaskCtx } from '../types';
 
-export function useBatch(ctx: TaskCtx, opts: { coachFix: string; beforeFinish?: () => void }) {
+export interface BatchOptions {
+  coachFix: string;
+  beforeFinish?: () => void;
+  /** Bài AI xét (biểu mẫu): báo riêng khi AI không dùng được và đổi chữ đạt, chưa đạt. */
+  ai?: { ok: string; no: string; sendFail: string };
+}
+
+export function useBatch(ctx: TaskCtx, opts: BatchOptions) {
   const { texts, params } = ctx;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** AI không xét được lần nộp vừa rồi. */
+  const [aiDown, setAiDown] = useState(false);
   const [results, setResults] = useState<ItemResult[] | null>(null);
   const [step, setStep] = useState<RepairStep | null>(null);
   const [fixed, setFixed] = useState<Record<number, string>>({});
@@ -35,20 +45,23 @@ export function useBatch(ctx: TaskCtx, opts: { coachFix: string; beforeFinish?: 
     showNudge(text);
   };
 
-  const submit = async (answers: Answer[]) => {
+  const submit = async (answers: Answer[], unchecked = false) => {
     ctx.onActivity?.();
     setBusy(true);
     setError(null);
+    setAiDown(false);
     try {
-      const r = await ctx.api.first(answers);
+      const r = await (unchecked ? ctx.api.first(answers, true) : ctx.api.first(answers));
       setResults(r.results);
       if (r.finish) done(r.finish);
       else {
         setStep(r.step);
         setCoach(opts.coachFix);
       }
-    } catch {
-      setError(tx(texts, 'common.sendAnswersFail'));
+    } catch (e) {
+      const ai = opts.ai && aiProblem(e);
+      setAiDown(Boolean(ai));
+      setError(tx(texts, ai || opts.ai?.sendFail || 'common.sendAnswersFail'));
     } finally {
       setBusy(false);
     }
@@ -62,7 +75,7 @@ export function useBatch(ctx: TaskCtx, opts: { coachFix: string; beforeFinish?: 
     try {
       const r = await ctx.api.repair(step.item, answer);
       if (r.ok) {
-        setStatus({ kind: 'ok', text: tx(texts, 'common.correct') });
+        setStatus({ kind: 'ok', text: tx(texts, opts.ai?.ok ?? 'common.correct') });
         setFixed((f) => ({ ...f, [step.item]: shown }));
         wait.current = setTimeout(() => {
           setStatus({ kind: 'none' });
@@ -72,13 +85,29 @@ export function useBatch(ctx: TaskCtx, opts: { coachFix: string; beforeFinish?: 
         }, numParam(params, 'stepMs', 650));
         return;
       }
-      setStatus({ kind: 'no', text: tx(texts, 'common.notYet') });
+      setStatus({ kind: 'no', text: tx(texts, opts.ai?.no ?? 'common.notYet') });
       setStep(r.step);
+    } catch (e) {
+      setStatus({ kind: 'no', text: tx(texts, (opts.ai && aiProblem(e)) || 'common.sendFailConn') });
+    }
+    setBusy(false);
+  };
+
+  /** Giữ dòng đang sửa như hiện tại (Keep it) rồi sang chỗ kế. */
+  const keep = async () => {
+    if (!step || busy) return;
+    ctx.onActivity?.();
+    setBusy(true);
+    try {
+      const r = await ctx.api.keep(step.item, false);
+      setStatus({ kind: 'none' });
+      if (r.finish) done(r.finish);
+      else setStep(r.step ?? null);
     } catch {
       setStatus({ kind: 'no', text: tx(texts, 'common.sendFailConn') });
     }
     setBusy(false);
   };
 
-  return { busy, error, results, step, fixed, status, finish, coach, nudge, clearNudge, remind, submit, repair };
+  return { busy, error, aiDown, results, step, fixed, status, finish, coach, nudge, clearNudge, remind, submit, repair, keep };
 }

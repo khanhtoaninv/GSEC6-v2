@@ -95,5 +95,15 @@ export function useRecording<T>(o: RecordingOptions<T>) {
   return { phase, sec, problem, start, stop: () => setPhase('sending') };
 }
 
+/** Lỗi micro khiến học sinh không thu được lúc này; "không nghe thấy", "bị ngắt" thì chỉ cần thu lại. */
+export const MIC_STUCK: readonly string[] = ['rec.noBrowser', 'rec.blocked', 'rec.noMic', 'rec.busy', 'rec.fail'];
+
+/** Khóa chữ khi AI không xét được bài; lỗi khác (mạng, trùng yêu cầu) thì null. */
+export function aiProblem(e: unknown): 'open.aiLimit' | 'open.aiDown' | null {
+  const code = codeOf(e);
+  if (code === 'rate_limited') return 'open.aiLimit';
+  return code === 'service_down' ? 'open.aiDown' : null;
+}
+
 /** Mã lỗi của API trong một lỗi bất kỳ. */
 export const codeOf = (e: unknown) => (e as { code?: unknown } | null)?.code;

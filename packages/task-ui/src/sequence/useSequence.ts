@@ -3,7 +3,7 @@ import type { Finish, KeepResponse, TryLabel, UnitStep } from '@gsec/content';
 import type { StatusKind } from '@gsec/ui';
 import { useEffect, useRef, useState } from 'react';
 import { numParam, tx } from '../common/text';
-import type { TaskCtx } from '../types';
+import type { TaskCtx, Work } from '../types';
 import { nextViewing, type DoneUnit } from './model';
 
 /** Phần chung của mọi kết quả chấm một đơn vị. */
@@ -58,7 +58,10 @@ export function useSequence(ctx: TaskCtx, { okText = 'common.correct', hold = fa
   };
 
   /** Gửi một lần làm. `read` rút phần cần hiện khi đạt và lý do khi chưa đạt; lỗi mạng thì ném lại cho nơi gọi tự báo. */
-  const attempt = async <R extends Graded>(call: () => Promise<R>, read: { unit: (r: R) => Omit<DoneUnit, 'label'>; no?: (r: R) => string }): Promise<R> => {
+  const attempt = async <R extends Graded>(
+    call: () => Promise<R>,
+    read: { unit: (r: R) => Omit<DoneUnit, 'label'>; no?: (r: R) => string; /** Dòng báo đạt đã điền chữ, thay cho `okText`. */ ok?: (r: R) => string },
+  ): Promise<R> => {
     ctx.onActivity?.();
     setBusy(true);
     let r: R;
@@ -69,7 +72,7 @@ export function useSequence(ctx: TaskCtx, { okText = 'common.correct', hold = fa
       throw e;
     }
     if (r.ok) {
-      setStatus({ kind: 'ok', text: tx(texts, okText) });
+      setStatus({ kind: 'ok', text: read.ok?.(r) ?? tx(texts, okText) });
       complete({ ...read.unit(r), label: r.label ?? 'first' }, r.finish, numParam(params, 'stepMs', 700));
     } else {
       setStatus({ kind: 'no', text: tx(texts, read.no?.(r) ?? 'common.notYet') });
@@ -78,15 +81,17 @@ export function useSequence(ctx: TaskCtx, { okText = 'common.correct', hold = fa
     }
     return r;
   };
-  const sendFailed = () => setStatus({ kind: 'no', text: tx(texts, 'common.sendFailConn') });
+  /** Báo một lý do không gửi hoặc không chấm được. */
+  const report = (key: string) => setStatus({ kind: 'no', text: tx(texts, key) });
+  const sendFailed = () => report('common.sendFailConn');
 
-  /** Bỏ qua đơn vị đang làm; máy chủ kiểm đã được phép chưa. */
-  const moveOn = async (unit: (r: KeepResponse) => Omit<DoneUnit, 'label'>, unchecked = false) => {
+  /** Bỏ qua hoặc giữ đơn vị đang làm; máy chủ kiểm đã được phép chưa. `work`: bài gửi kèm khi AI không xét được. */
+  const moveOn = async (unit: (r: KeepResponse) => Omit<DoneUnit, 'label'>, unchecked = false, work?: Work) => {
     if (busy) return;
     ctx.onActivity?.();
     setBusy(true);
     try {
-      const r = await ctx.api.keep(at, unchecked);
+      const r = await (work ? ctx.api.keep(at, unchecked, work) : ctx.api.keep(at, unchecked));
       setStatus({ kind: 'none' });
       complete({ ...unit(r), label: r.label }, r.finish, 0);
     } catch {
@@ -108,5 +113,5 @@ export function useSequence(ctx: TaskCtx, { okText = 'common.correct', hold = fa
   /** Xóa dòng trạng thái khi bắt đầu lần làm mới. */
   const clearStatus = () => setStatus({ kind: 'none' });
 
-  return { at, done, step, status, busy, viewing, finish, waiting: waiting !== null, last: Boolean(waiting?.finish), attempt, sendFailed, moveOn, next, pick, clearStatus };
+  return { at, done, step, status, busy, viewing, finish, waiting: waiting !== null, last: Boolean(waiting?.finish), attempt, report, sendFailed, moveOn, next, pick, clearStatus };
 }

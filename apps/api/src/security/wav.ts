@@ -33,6 +33,45 @@ export async function readLimited(body: ReadableStream<Uint8Array> | null, max: 
   return out;
 }
 
+/** Cửa sổ dò chỗ lặng và khoảng lùi tối đa khi cắt. */
+const QUIET_SAMPLES = SAMPLE_RATE / 5;
+const LOOK_BACK = SAMPLE_RATE * 10;
+
+/** Vị trí lặng nhất trong khoảng [from, to) của chuỗi mẫu 16-bit (giữa cửa sổ 0,2 giây có tổng biên độ nhỏ nhất). */
+function quietest(at: (i: number) => number, from: number, to: number): number {
+  let best = to;
+  let least = Infinity;
+  for (let start = from; start + QUIET_SAMPLES <= to; start += QUIET_SAMPLES / 2) {
+    let sum = 0;
+    for (let i = start; i < start + QUIET_SAMPLES; i += 4) sum += Math.abs(at(i));
+    if (sum <= least) {
+      least = sum;
+      best = start + QUIET_SAMPLES / 2;
+    }
+  }
+  return best;
+}
+
+/** Cắt WAV đã kiểm (`wavDuration`) ở chỗ lặng thành các đoạn không quá `maxMs`, mỗi đoạn là một tệp WAV đủ đầu tệp. */
+export function splitWav(bytes: Uint8Array, maxMs: number): { wav: Uint8Array; durationMs: number }[] {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const total = (bytes.byteLength - 44) / 2;
+  const max = (SAMPLE_RATE * maxMs) / 1000;
+  const parts: { wav: Uint8Array; durationMs: number }[] = [];
+  for (let from = 0; from < total; ) {
+    const end = total - from <= max ? total : quietest((i) => v.getInt16(44 + i * 2, true), from + max - Math.min(LOOK_BACK, max / 2), from + max);
+    const wav = new Uint8Array(44 + (end - from) * 2);
+    wav.set(bytes.subarray(0, 44));
+    wav.set(bytes.subarray(44 + from * 2, 44 + end * 2), 44);
+    const head = new DataView(wav.buffer);
+    head.setUint32(4, wav.byteLength - 8, true);
+    head.setUint32(40, wav.byteLength - 44, true);
+    parts.push({ wav, durationMs: Math.round(((end - from) / SAMPLE_RATE) * 1000) });
+    from = end;
+  }
+  return parts;
+}
+
 const tag = (v: DataView, at: number) => String.fromCharCode(v.getUint8(at), v.getUint8(at + 1), v.getUint8(at + 2), v.getUint8(at + 3));
 
 /**

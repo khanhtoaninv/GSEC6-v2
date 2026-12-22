@@ -5,6 +5,8 @@ import {
   ServiceError,
   TranscriptSchema,
   adapterFor,
+  judgeSchema,
+  maskNames,
   runService,
   type AudioInput,
   type CallRecord,
@@ -13,7 +15,8 @@ import {
   type RunOptions,
   type ServiceSources,
 } from '@gsec/adapters';
-import type { Reading } from '@gsec/grading';
+import type { Reading, RubricAsk, Verdict } from '@gsec/grading';
+import { eq } from 'drizzle-orm';
 import * as schema from '../db/schema';
 import { dailyRule, limit } from '../security/limiter';
 import type { Db } from './db';
@@ -92,9 +95,11 @@ async function listen<T>(
   opts: Pick<RunOptions<T>, 'service' | 'schema'>,
   call: (sources: ServiceSources, signal: AbortSignal) => Promise<Reply<T>>,
   summary: (value: T) => Record<string, number>,
+  /** Bản thu đã tính thời lượng ở một dịch vụ khác thì không tính lần nữa. */
+  charged = false,
 ): Promise<{ value: T; simulated: boolean }> {
   const { sources, limits } = await serviceConfig(ctx.db);
-  const giveBack = await takeQuota(ctx.limiter, audioQuota(limits, ctx.userId, input.durationMs), 'audio');
+  const giveBack = await takeQuota(ctx.limiter, charged ? [] : audioQuota(limits, ctx.userId, input.durationMs), 'audio');
   const r = await runService(opts, async (signal) => call(sources, signal));
   await log(ctx.db, input.anonId, r.record, { ...(r.ok ? summary(r.value) : {}), audioMs: input.durationMs });
   if (!r.ok) {
@@ -126,6 +131,48 @@ export async function assessReading(ctx: ServiceCtx, input: PronunciationRequest
     (v) => ({ score: v.score }),
   );
   return { ...value, simulated };
+}
+
+/**
+ * Chấm phát âm bài nói tự do, gửi từng đoạn không quá giới hạn của dịch vụ rồi lấy trung bình theo thời lượng
+ * (F2 của GĐ3). Không chấm được thì trả null: bài nói vẫn được xét, riêng phát âm ghi "Not checked".
+ */
+export async function assessTalk(ctx: ServiceCtx, anonId: string, parts: { wav: Uint8Array; durationMs: number }[]): Promise<number | null> {
+  try {
+    const scores = await Promise.all(
+      parts.map(async (part) => {
+        const { value } = await listen(
+          ctx,
+          { ...part, anonId },
+          { service: 'pronunciation', schema: PronunciationSchema },
+          (sources, signal) => adapterFor('pronunciation', sources).assess({ ...part, anonId, reference: null, retry: 0 }, signal),
+          (v) => ({ score: v.score }),
+          true,
+        );
+        return value.score * part.durationMs;
+      }),
+    );
+    return Math.round(scores.reduce((a, b) => a + b, 0) / parts.reduce((n, p) => n + p.durationMs, 0));
+  } catch (e) {
+    if (e instanceof ServiceError) return null;
+    throw e;
+  }
+}
+
+/** AI xét một bài mở. Tên học sinh bị che trước khi gửi; không có tiêu chí nào cần AI thì không gọi và không trừ hạn mức. */
+export async function judge(ctx: ServiceCtx, target: { anonId: string; taskId: string }, ask: RubricAsk): Promise<Verdict> {
+  if (ask.criteria.length === 0) return { praise: null, criteria: [], tips: [] };
+  const { sources, limits } = await serviceConfig(ctx.db);
+  const profile = await ctx.db.query.studentProfile.findFirst({ where: eq(schema.studentProfile.userId, ctx.userId) });
+  const req = { ...ask, answer: maskNames(ask.answer, profile?.fullName), anonId: target.anonId };
+  const giveBack = await takeQuota(ctx.limiter, aiQuota(limits, ctx.userId, target.taskId), 'ai');
+  const r = await runService({ service: 'ai', schema: judgeSchema(req) }, async (signal) => adapterFor('ai', sources).judge(req, signal));
+  await log(ctx.db, target.anonId, r.record, r.ok ? r.value : {});
+  if (!r.ok) {
+    await giveBack();
+    throw r.error;
+  }
+  return r.value;
 }
 
 export { ServiceError };

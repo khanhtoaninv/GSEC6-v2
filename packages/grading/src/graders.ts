@@ -1,93 +1,18 @@
 // Danh mục bộ chấm theo Task Form (Kế hoạch v2 12.2 bước 2.2). Thêm dạng mới = thêm một dòng ở GRADERS;
 // route và lượt làm chỉ tra danh mục, không có nhánh theo tên dạng.
-import type { Answer, Finish, FormId, InputMode, ItemResult, RepairStep, UnitStep } from '@gsec/content';
+import type { Answer, FormId, ItemResult, RepairStep } from '@gsec/content';
 import { finishBlanks, firstBlanks, initBlanks, repairBlanks, stepBlanks, type BlanksBody, type BlanksState } from './blanks';
 import { currentStep, finishChoose, firstTry, initChoose, repair, type ChooseBody, type ChooseState } from './choose';
 import { GradingError } from './errors';
 import type { LadderState, StepTexts } from './ladder';
 import { tryLabel } from './labels';
 import { finishNoKey, saveChoice, type NoKeyBody } from './noKey';
+import { form, para, talk, write } from './openGraders';
 import { finishOrder, firstOrder, initOrder, repairOrder, stepOrder, type OrderBody, type OrderState } from './order';
-import { applyReading, bestScore, finishScale, initScale, moveOnScale, passOf, planReading, scaleDone, scaleLabel, stepScale, type Reading, type ScaleBody, type ScaleState } from './scale';
+import { applyReading, bestScore, finishScale, initScale, moveOnScale, passOf, planReading, scaleDone, scaleLabel, stepScale, type ScaleBody, type ScaleState } from './scale';
 import { finishSequence, initSequence, sequenceDone, sequenceLabel, stepUnit, submitUnit, type SequenceBody, type SequenceState } from './sequence';
+import type { BatchGrader, FinishCore, FormTextsAndParams, Grader, SaveGrader, ScaleGrader, SequenceGrader, UnitRecord } from './types';
 import { finishSoft, fromAsk, fromDialog, initSoft, moveOnSoft, softDone, softLabel, stepSoft, submitSoft, type SoftBody, type SoftState } from './softKey';
-
-/** Phần card kết thúc do bộ chấm tạo; API thêm script, mã kế tiếp. */
-export type FinishCore = Omit<Finish, 'next' | 'unitDone' | 'script'>;
-
-type Label = Finish['items'][number]['label'];
-
-/** Dữ liệu thô từng đơn vị ghi vào `attempt_unit` (Spec 10.1). */
-export interface UnitRecord {
-  index: number;
-  answers: unknown;
-  tries: number;
-  label: string | null;
-  hintsUsed: number;
-  inputMode: 'tap' | InputMode;
-}
-export interface FormTextsAndParams {
-  texts: Record<string, string>;
-  params: Record<string, unknown>;
-}
-
-/** Bài nộp một lần (khuôn Cả bài, Spec 6.1). */
-export interface BatchGrader {
-  flow: 'batch';
-  init(body: unknown): unknown;
-  first(body: unknown, state: unknown, answers: Answer[]): { state: unknown; results: ItemResult[] };
-  repair(body: unknown, state: unknown, item: number, answer: Answer): { state: unknown; ok: boolean };
-  step(body: unknown, state: unknown, t: FormTextsAndParams): RepairStep | null;
-  finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
-}
-/** Bài làm từng câu (khuôn Từng đơn vị, Spec 6.2). */
-export interface SequenceGrader {
-  flow: 'sequence';
-  init(body: unknown): unknown;
-  /** Đơn vị đang làm; bằng tổng số khi đã xong. */
-  at(state: unknown): number;
-  unit(body: unknown, state: unknown, item: number, answer: string, mode: InputMode, t: FormTextsAndParams): UnitVerdict;
-  /** Bỏ qua đơn vị đang làm; dạng không có lối ra thì không khai báo. */
-  moveOn?(body: unknown, state: unknown, item: number, unchecked: boolean): MoveOn;
-  step(body: unknown, state: unknown, t: FormTextsAndParams): UnitStep | null;
-  finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
-}
-export interface UnitVerdict {
-  state: unknown;
-  ok: boolean;
-  done: boolean;
-  label: Label | null;
-  /** Câu quá ngắn (Khóa mềm). */
-  note?: 'short' | undefined;
-  /** Câu Coach trả lời, chỉ có khi đạt. */
-  reply?: string | undefined;
-}
-export interface MoveOn {
-  state: unknown;
-  done: boolean;
-  label: Label;
-  example?: string | undefined;
-  reply?: string | undefined;
-  score?: number | undefined;
-}
-/** Bài đọc theo mẫu: chấm bằng điểm phát âm (khuôn Từng đơn vị, Thang điểm). API gọi dịch vụ giữa `plan` và `apply`. */
-export interface ScaleGrader {
-  flow: 'scale';
-  init(body: unknown): unknown;
-  at(state: unknown): number;
-  plan(body: unknown, state: unknown, item: number): ReturnType<typeof planReading>;
-  apply(body: unknown, state: unknown, item: number, reading: Reading, t: FormTextsAndParams): UnitVerdict & { score: number };
-  moveOn(body: unknown, state: unknown, item: number, unchecked: boolean): MoveOn;
-  step(body: unknown, state: unknown, t: FormTextsAndParams): UnitStep | null;
-  finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
-}
-/** Bài chỉ ghi nhận lựa chọn, không chấm. */
-export interface SaveGrader {
-  flow: 'save';
-  init(body: unknown): null;
-  save(body: unknown, choice: string, other?: string): { core: FinishCore; units: UnitRecord[] };
-}
-export type Grader = BatchGrader | SequenceGrader | ScaleGrader | SaveGrader;
 
 function stepTexts(t: FormTextsAndParams, group: string): StepTexts {
   const hint = (i: number) => t.texts[`${group}.hint${i}`] ?? '';
@@ -280,7 +205,7 @@ const noKey: SaveGrader = {
   },
 };
 
-export const GRADERS: Partial<Record<FormId, Grader>> = {
+export const GRADERS: Record<FormId, Grader> = {
   'choose.matrix': choose,
   'choose.bank': choose,
   'choose.noKey': noKey,
@@ -289,6 +214,10 @@ export const GRADERS: Partial<Record<FormId, Grader>> = {
   'short.blanks': blanks,
   'short.sentence': sentences,
   repeat,
+  'open.write': write,
+  'open.talk': talk,
+  'open.form': form,
+  'open.para': para,
   'open.dialog': soft(fromDialog, 'open'),
   'open.ask': soft(fromAsk, 'ask'),
 };

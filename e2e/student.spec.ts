@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
-import { BLANKS_CODES, CHOOSE, ORDER_CODES, REPEAT_CODES, SEQUENCE_CODES, SOFT_CODES, STUDENT, firstAnswers, lastTask, listenThrough, login, pick, repair, secretsOf, send, sniff } from './helpers';
+import { BLANKS_CODES, CHOOSE, FORM_CODES, ORDER_CODES, PARA_CODES, REPEAT_CODES, SEQUENCE_CODES, SOFT_CODES, STUDENT, TALK_CODES, WRITE_CODES, firstAnswers, lastTask, listenThrough, login, pick, repair, secretsOf, send, sniff } from './helpers';
 
 test('đủ 23 mã Chọn chạy trọn: mở mã, nộp, sửa theo bậc thang, card kết thúc; không phản hồi nào trước card kết thúc chứa đáp án', async ({ page }) => {
   test.setTimeout(600_000);
@@ -57,7 +57,7 @@ test('đủ 23 mã Chọn chạy trọn: mở mã, nộp, sửa theo bậc thang
   expect(await page.getByText(/show answer/i).count()).toBe(0);
 });
 
-test('App mở được đúng 35 mã, mã nào cũng có bài e2e chạy trọn', async ({ page }) => {
+test('App mở được đủ 47 mã, mã nào cũng có bài e2e chạy trọn', async ({ page }) => {
   await login(page, E2E.student.username, E2E.student.password);
   await expect(page.getByRole('textbox', { name: 'Ask your Coach…' })).toBeVisible();
   const all = loadContent().map((f) => (f.data as unknown as { code: string }).code);
@@ -70,8 +70,8 @@ test('App mở được đúng 35 mã, mã nào cũng có bài e2e chạy trọn
     }
     return out;
   }, all);
-  expect(opened.sort()).toEqual([...CHOOSE.map((d) => d.code), ...ORDER_CODES, ...BLANKS_CODES, ...SEQUENCE_CODES, ...REPEAT_CODES, ...SOFT_CODES].sort());
-  expect(opened).toHaveLength(35);
+  expect(opened.sort()).toEqual([...CHOOSE.map((d) => d.code), ...ORDER_CODES, ...BLANKS_CODES, ...SEQUENCE_CODES, ...REPEAT_CODES, ...SOFT_CODES, ...WRITE_CODES, ...PARA_CODES, ...FORM_CODES, ...TALK_CODES].sort());
+  expect(opened).toHaveLength(47);
 });
 
 test('đăng nhập sai 5 lần thì khóa, kể cả khi lần sau đúng mật khẩu', async ({ page }) => {
@@ -126,12 +126,10 @@ test('Switch khi đang làm dở; Reset ở card kết thúc; mã kế tiếp; k
   await expect(page.getByText('Leave 60122 and open 60132?')).toBeVisible();
 });
 
-test('gõ chữ: Coach nhắc mã; mã báo cáo và dạng chưa có: chat.later', async ({ page }) => {
+test('gõ chữ: Coach nhắc mã; mã báo cáo chưa có: chat.later', async ({ page }) => {
   await login(page, E2E.student.username, E2E.student.password);
   await send(page, 'Can you help me?');
   await expect(page.getByText(/Right now I can open tasks by their code/)).toBeVisible();
   await send(page, '60110');
   await expect(page.getByText('This task opens in a later version of the App.')).toBeVisible();
-  await send(page, '60116');
-  await expect(page.getByText('This task opens in a later version of the App.')).toHaveCount(2);
 });
