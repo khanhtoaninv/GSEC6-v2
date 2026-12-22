@@ -229,3 +229,20 @@ test('60116: AI tắt thì giữ bài chưa chấm; micro bị chặn thì gõ t
   await card.getByRole('button', { name: 'Keep my talk' }).click();
   await expect(card.locator('.g-card__title')).toHaveText('Question 2');
 });
+
+test('60115 mạng chậm: gõ câu 2 trong lúc chờ câu 1 thì không mất chữ', async ({ page }) => {
+  await login(page, E2E.student.username, E2E.student.password);
+  const { card } = await openTask(page, '60115');
+  await card.getByRole('button', { name: 'Type' }).click();
+  await page.route('**/unit', async (r) => {
+    await new Promise((ok) => setTimeout(ok, 1500));
+    await r.continue();
+  });
+  await submit(card, 'My school is big.');
+  const field = card.locator('.t-entry').getByRole('textbox');
+  await field.press('ControlOrMeta+a');
+  await field.pressSequentially('In my school bag');
+  await expect(card.locator('.g-card__title')).toHaveText('Sentence 2');
+  await expect(field).toHaveValue('In my school bag');
+  await expect(field).toBeFocused();
+});

@@ -41,3 +41,20 @@ export function modesOf(body: { modes?: EntryMode[] | undefined }, params: Recor
 export function firstMode(modes: EntryMode[], ...wanted: unknown[]): EntryMode {
   return wanted.filter(isMode).find((m) => modes.includes(m)) ?? (modes[0] as EntryMode);
 }
+
+const LETTER = /[\p{L}\p{N}]/u;
+
+/**
+ * Chữ giữ lại trong ô khi vùng nhập sang lượt mới mà học sinh đã gõ thêm trong lúc chờ máy chủ.
+ * `before`: chữ trong ô lúc gửi. Cùng câu (bước sửa) thì giữ nguyên chữ đã sửa. Sang câu khác thì bỏ câu vừa gửi,
+ * chỉ giữ phần gõ nối sau nó; sửa vài chữ ngay trong câu cũ thì không mang sang.
+ */
+export function carryOver(before: string, now: string, sameUnit: boolean): string {
+  if (now === before) return '';
+  if (sameUnit) return now;
+  if (before.startsWith(now)) return '';
+  if (!before || !now.startsWith(before)) return now;
+  const rest = now.slice(before.length);
+  if (LETTER.test(before.slice(-1)) && LETTER.test(rest.charAt(0))) return '';
+  return rest.replace(/^[^\p{L}\p{N}]+/u, '');
+}

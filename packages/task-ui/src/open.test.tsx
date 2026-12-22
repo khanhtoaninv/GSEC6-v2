@@ -122,6 +122,31 @@ describe('viết theo khung', () => {
     noButton('Keep my sentence');
   });
 
+  it('máy chủ trả lời chậm: gõ tiếp được, chữ gõ thêm ở lại khi sang câu sau và khi vào bước sửa', async () => {
+    let answer: (r: UnitResponse) => void = () => undefined;
+    const unit = vi.fn(() => new Promise<UnitResponse>((r) => (answer = r)));
+    setup(task, { unit });
+    const add = (value: string) => fireEvent.change(box(), { target: { value } });
+    type('My school is big.');
+    add('My school is big. I also');
+    expect(box().value).toBe('My school is big. I also');
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(unit).toHaveBeenCalledTimes(1);
+    answer(good(0));
+    await heading('Sentence 2');
+    expect(box().value).toBe('I also');
+    type('I also ruler.');
+    add('I also have a ruler.');
+    answer(bad(1, 2));
+    await screen.findByText('One thing to check.');
+    expect(box().value).toBe('I also have a ruler.');
+    // Không gõ thêm thì ô vẫn trống lại như trước.
+    fireEvent.click(button('Submit'));
+    answer(bad(1, 3));
+    await screen.findByText('hint 2');
+    expect(box().value).toBe('');
+  });
+
   it('lỗi mạng: báo gửi lại, chưa cho giữ', async () => {
     setup(task, { unit: queue<UnitResponse>([new Error('x')]) });
     type('My school is big.');

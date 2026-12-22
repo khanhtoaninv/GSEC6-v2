@@ -101,7 +101,7 @@ Viết theo Kế hoạch v2 mục 12.3.6 và 12.3.7. GĐ3 thêm 17 mã, App mở
 | G3.19 | 60175: vừa mở, khổ 375×812 | Card 7 dòng cao hơn khung chat nên hiện từ đỉnh (Spec 4.2), nút **Submit bị che một phần**, phải cuộn. Ghi ý kiến: để vậy hay thu gọn |
 | G3.20 | `ai=off`, gửi một câu 60115 và nộp 60154 | "The AI checker is not working right now…", chữ không mất; giữ được bài, nhãn "Not checked"; biểu mẫu có "Save without a check". `ai=simulated` lại thì gửi bình thường |
 | G3.21 | Card kết thúc của cả 12 bài mở | "4 sentences saved for 60116", "Paragraph saved for 60166", "Saved for 60155"; chỉ có nhãn, **không có con số điểm nào** |
-| G3.22 | Mạng chậm (Chrome DevTools → 3G): gửi câu 1 của 60115 rồi gõ ngay câu 2 | Chữ gõ trong lúc chờ có thể mất khi card sang câu mới. Lỗi đã biết, chưa sửa; ghi mức độ khó chịu |
+| G3.22 | Mạng chậm (Chrome DevTools → 3G), bằng Type: gửi câu 1 của 60115 rồi gõ ngay câu 2, gõ nối sau câu cũ hoặc chọn hết rồi gõ đè | Chữ gõ trong lúc chờ ở lại trong ô khi card sang câu 2; câu 1 không bị mang theo. Nút Submit khóa tới khi có kết quả |
 
 ### Study with AI và dữ liệu liên kết
 

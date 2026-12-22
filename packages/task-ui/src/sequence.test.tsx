@@ -4,7 +4,7 @@ import { defaultText, formDef, formTextKeys, type Finish, type PublicTask, type 
 import { RecorderError, manualClock, simulatedRecorder, type Recorder, type StartOptions } from '@gsec/ui';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { firstMode, modesOf, nextViewing, unitCells, type DoneUnit } from './sequence/model';
+import { carryOver, firstMode, modesOf, nextViewing, unitCells, type DoneUnit } from './sequence/model';
 import { TaskView } from './TaskView';
 import type { TaskApi, TaskCtx } from './types';
 
@@ -369,5 +369,23 @@ describe('nhớ cách nhập', () => {
     render(<TaskView task={task} ctx={{ ...rest, params }} />);
     expect(screen.queryByRole('button', { name: 'Speak' })).toBeNull();
     expect(field()).toBeTruthy();
+  });
+});
+
+describe('chữ gõ thêm lúc chờ máy chủ', () => {
+  it.each([
+    ['không gõ gì', 'My school is big.', 'My school is big.', ''],
+    ['gõ nối sau câu vừa gửi', 'My school is big.', 'My school is big. I also have a ruler', 'I also have a ruler'],
+    ['chọn hết rồi gõ câu mới', 'My school is big.', 'I also', 'I also'],
+    ['đang xóa câu cũ', 'My school is big.', 'My sch', ''],
+    ['chỉ thêm dấu câu', 'My school is big', 'My school is big.', ''],
+    ['gõ dính vào từ cuối', 'My school is big', 'My school is bigger', ''],
+    ['ô trống lúc chờ (giữ câu)', '', 'I also', 'I also'],
+  ])('sang câu khác, %s', (_, before, now, kept) => {
+    expect(carryOver(before, now, false)).toBe(kept);
+  });
+  it('cùng câu thì giữ nguyên chữ đã sửa; không sửa thì để trống', () => {
+    expect(carryOver('My school big.', 'My school is big.', true)).toBe('My school is big.');
+    expect(carryOver('My school big.', 'My school big.', true)).toBe('');
   });
 });
