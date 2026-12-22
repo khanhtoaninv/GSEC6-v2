@@ -591,3 +591,174 @@ Việc sửa nằm ở bước 2.0 (câu hỏi Q1).
 | Q4 | Lời giải thích lỗi (`why`) hiện ở đâu? Spec có trường này nhưng không ghi chỗ hiện | **Chỉ ở See details** của card kết thúc, dưới câu đúng. Hiện sớm hơn sẽ trùng với gợi ý và dễ lộ đáp án |
 | Q5 | 60133 có nhận trạng từ đứng đầu câu ("Usually, I do my homework…") không? | **Có**, trừ `often` ở câu 2 và câu hỏi 4. Đúng ngữ pháp, và 60163 đã nhận kiểu đảo tương tự. Muốn chặt theo bài học thì chỉ nhận vị trí trước động từ chính |
 | Q6 | Làm trên nhánh nào? | **`khanhtoan`** như CLAUDE.md. Phiên cloud này được cấu hình ở nhánh khác, nên cần chủ dự án xác nhận trước khi đẩy lên |
+
+### 12.3. GĐ3 — Nói và Mở **[Đề xuất 2026-12-22, chờ chủ dự án duyệt kế hoạch và Q1–Q9]**
+
+**Căn cứ:** Spec 3.3–3.4, 4.2–4.4, 5.2–5.5, 6, 7, 8.4–8.5, 9, 10.1, 11, 13.1a, 13.3, 14.4, 15, 16; Bộ tiêu chuẩn Phần C, D4, D5 và các mục "Cập nhật" về 60145, 60146, 60154, 60155, 60175, 60176; Kế hoạch v1 mục 2.6, 3.5–3.6; ADR 0002, 0005; mô hình đe dọa T7, T8, T10; kết quả GĐ2; sách trang 11, 13, 15, 17, 19, 21, 23, 25; tài liệu Azure Speech, Cloudflare AI Gateway và hướng dẫn của Anthropic cho sản phẩm có trẻ vị thành niên (tra 2026-12-22). Mốc phiên bản: **0.4.x**. Cỡ: L.
+
+#### 12.3.1. Mục tiêu
+
+Học sinh làm trọn thêm **17 mã**, đưa tổng số lên đủ **47 mã**:
+
+| Task Form | Mã | Khuôn · chấm | Đơn vị |
+|---|---|---|---|
+| `repeat` | 60124 (8 từ), 60125 (4 câu), 60126 (5 dòng chant) | Từng đơn vị · Thang điểm | 17 |
+| `open.write` | 60115 (4 câu), 60135 (4), 60184 (5) | Từng đơn vị · Rubric AI | 13 |
+| `open.para` | 60165 | Từng đơn vị (một đoạn) · Rubric AI | 1 |
+| `open.form` | 60154 (4 dòng), 60175 (7 dòng) | Cả bài · Rubric AI | 11 dòng |
+| `open.dialog` | 60145 | Từng đơn vị · Khóa mềm | 4 |
+| `open.ask` | 60146 | Từng đơn vị · Khóa mềm | 4 |
+| `open.talk` | 60116, 60136, 60155, 60166, 60176, 60185 | Từng đơn vị · Rubric AI | 2 mỗi mã |
+
+Trong 17 mã, 7 mã có nội dung từ đợt 1, 10 mã soạn ở đợt 4.
+
+Ba phần dùng lại lâu dài: **bộ ghi âm thật**, **`packages/adapters`** (AI, chuyển giọng nói thành chữ, chấm phát âm; mỗi cái có bản Giả lập và bản thật) và **dữ liệu liên kết giữa các mã**.
+
+**Chia hai phần (Q1):**
+- **3A, bản 0.4.0: đủ 47 mã với dịch vụ Giả lập.** Không cần khóa hay tài khoản nào, làm được ngay.
+- **3B, bản 0.4.1 trở đi: nối dịch vụ thật.** Cần Cloudflare, Azure, Claude (C3).
+
+**Không làm ở GĐ3:** màn Cấu hình, Giám sát, trình soạn, xuất bản cả cặp, cờ "Cần rà lại" (GĐ4); trang Giáo viên và quyền nghe ghi âm (GĐ4); lưu bản ghi âm (Q2); audio mẫu thu thật (GĐ5); chấm nhịp chant (O6); mã báo cáo.
+
+#### 12.3.2. Phát hiện khi chuẩn bị (2026-12-22)
+
+| # | Phát hiện | Hệ quả | Xử lý |
+|---|---|---|---|
+| F1 | 3 mã đã soạn (60115, 60154, 60165) và 3 mã sắp soạn (60135, 60175, 60184) có lời sửa ở trạng thái **AI nháp**. Kiểm tra 13.3 chặn xuất bản nên App không mở được 6 mã này | Không đủ 47 mã nếu chưa duyệt lời sửa | Q3 |
+| F2 | Azure chấm phát âm qua REST tối đa **30 giây**, chuyển thành chữ tối đa **60 giây**. Study with AI yêu cầu nói 30–45 giây | Gửi nguyên bản ghi sang chấm phát âm sẽ vượt giới hạn | Cắt bản ghi ở chỗ lặng thành đoạn ≤ 30 giây, chấm từng đoạn rồi lấy trung bình theo thời lượng; ghi âm tự dừng ở 60 giây |
+| F3 | Sách dạy âm **Anh-Anh**: *class, after* đọc /ɑː/. Giọng Mỹ đọc hai từ này là /æ/ | Chấm theo `en-US` thì học sinh đọc đúng sách lại bị trừ điểm | Dùng `en-GB` (Q8). Ngữ điệu và ký hiệu âm từng âm vị chỉ có ở `en-US`, nên chỉ dùng **điểm theo từ và câu**; đủ cho mẹo âm vì mẹo gắn theo từ yếu |
+| F4 | Bảng `recording`, `transcript` trỏ `attempt_unit`, nhưng `attempt_unit` chỉ được ghi khi **kết thúc** bài | Không lưu được bản ghi lúc đang làm | Sửa cùng lúc làm phần lưu ghi âm (Q2). Chữ đã xác nhận vẫn nằm trong `attempt_unit.answers` |
+| F5 | Chấm hiện đọc rồi ghi đè `attempt.state`. Gọi AI mất vài giây, hai yêu cầu trùng nhau dễ ghi đè lẫn nhau | Mất lượt hoặc tính hai lần | Thêm cột `attempt.rev`; ghi chỉ thành công khi `rev` chưa đổi, trùng thì trả 409 |
+| F6 | `getUserMedia` chỉ chạy trên HTTPS hoặc `localhost` | Điện thoại mở qua mạng LAN không dùng được micro | Duyệt micro trên điện thoại ở staging (3B). Trong lúc chờ, bản dev không có HTTPS giữ bộ ghi âm giả lập của GĐ2 |
+| F7 | Từ khóa dạng cụm dễ trượt: "It's in Da Nang" không chứa "is in"; "6A" có thể thành "six A"; "art" lại nằm trong "start" | Câu đúng bị báo thiếu, câu thiếu được nhận | Bộ so cụm mới: khớp **nguyên từ**, mở dạng rút gọn (it's = it is), đọc số viết chữ; bổ sung cụm còn thiếu ở 60145, 60165 |
+| F8 | AI Gateway **mặc định lưu** toàn bộ câu gửi và câu trả lời | Bài của trẻ em nằm trong nhật ký của bên thứ ba | Gửi kèm `cf-aig-collect-log-payload: false`, không bật Logpush; đầu ra thô chỉ lưu ở `ai_log` của ta |
+
+#### 12.3.3. Thiết kế chính
+
+**Luồng một lần chấm có dịch vụ ngoài.** `packages/grading` vẫn là hàm thuần, không gọi mạng:
+
+```
+App ── câu trả lời hoặc WAV ──► API
+  1. bộ chấm: plan(body, state, item, answer) → cần gì: không | rubric | phát âm
+  2. domain/ kiểm hạn mức, gọi adapter (Giả lập hoặc thật), ghi ai_log
+  3. bộ chấm: apply(body, state, kết quả) → trạng thái mới, bước sửa hoặc kết thúc
+  4. ghi state nếu rev chưa đổi
+```
+
+Dịch vụ lỗi ở bước 2 thì dừng tại đó: `state` không đổi, **không tính là một lần làm**, App báo rõ. Không tự chuyển sang điểm giả lập.
+
+**API mới:**
+
+| Route | Thân | Trả về |
+|---|---|---|
+| `POST /api/attempts/:id/transcribe?item=` | WAV | chữ nghe được (Giả lập: trống). Bài Study with AI: điểm phát âm giữ ở máy chủ, không gửi về |
+| `POST /api/attempts/:id/read?item=` | WAV | điểm, đạt hay chưa, bước sửa (`repeat`) |
+| `POST /api/attempts/:id/keep` | `{ item }` | bỏ qua hoặc giữ bài; máy chủ kiểm đã tới lúc được phép chưa |
+| `/unit`, `/first`, `/repair` | như cũ | thêm lời khen, góp ý, nhãn tiêu chí; độ dài chữ tối đa theo dạng (câu 300, đoạn và bài nói 1.200 ký tự) |
+| `GET /api/tasks/:code` | | thêm `source` (bài đã lưu ở mã nguồn, hoặc "Demo notes") và dịch vụ nào đang Giả lập |
+
+Route nhận WAV: tối đa 2,2 MB, đếm byte khi đọc (không tin `Content-Length`), kiểm đầu tệp `RIFF…WAVE`, đúng 16 kHz mono 16-bit, thời lượng 0,3–60 giây (đọc theo mẫu 0,3–30 giây).
+
+**Bản Giả lập cho kết quả cố định** để test và duyệt tay được:
+- Chuyển thành chữ: trả trống, học sinh gõ câu vừa nói, như GĐ2.
+- Phát âm: lấy `sim.score` của đơn vị; mỗi lần đọc lại cộng 12 điểm, tối đa 95. Card ghi "simulated".
+- Rubric: chấm bằng quy tắc từ khóa có sẵn trong nội dung (`rules`, `keywords`, `count`, `schools`). Card ghi "AI is simulated".
+
+**Bản thật của Rubric:** AI quyết định từng tiêu chí; quy tắc từ khóa đi kèm trong lời nhắc để AI hiểu ý người soạn. Riêng đếm số mục (60175) và chọn trường (60154) luôn chấm bằng quy tắc. Đầu ra JSON theo lược đồ: một lời khen, từng tiêu chí đạt hay chưa, tối đa một góp ý (Study with AI tối đa hai). Kết quả bị từ chối, sai lược đồ hoặc quá thời gian đều coi là **lỗi dịch vụ**. Gợi ý bậc 2, 3 vẫn là lời người soạn đã duyệt.
+
+**Riêng tư:**
+- Chỉ gửi mã ẩn danh tính từ id lượt làm. Không gửi tên, username, email, lớp.
+- Trước khi gửi, thay họ tên trong hồ sơ học sinh (có dấu và không dấu) và phần sau "My name is…" bằng `[name]`. Tên trường vẫn gửi vì là tiêu chí của 60165. Giọng nói **không che được tên**, nên phải có đồng ý của phụ huynh trước khi bật bản thật cho học sinh.
+- Khóa dịch vụ chỉ đặt bằng `wrangler secret put`.
+
+#### 12.3.4. Các bước
+
+**Phần 3A — 47 mã với dịch vụ Giả lập (0.4.0)**
+
+| Bước | Việc | Sản phẩm |
+|---|---|---|
+| **3.1 Nội dung đợt 4** | Soạn 60124, 60126, 60135, 60136, 60155, 60166, 60175, 60176, 60184, 60185, cờ `provisional`; thêm mốc audio mẫu giả lập cho 60124–60126; bổ sung cụm từ khóa (F7). Bảng `docs/Nội dung đợt 4.md` gồm **toàn bộ lời sửa nháp của 6 mã** (F1), câu hỏi thêm và tiêu chí của 6 bài Study with AI. Làm song song | 47 tệp qua `content:check` |
+| **3.2 Nền dữ liệu và hợp đồng** | Migration 0002, **chỉ thêm cột**: `attempt.rev`, `ai_log.status`, `ai_log.model`. Mở rộng `Finish` và nhãn: điểm, Ready, Improved, tiêu chí, dòng "saved for". Khóa ghi theo `rev` cho mọi route chấm (F5) | 30 mã cũ chạy y như trước, test cũ không phải sửa |
+| **3.3 `packages/adapters`** | Ba giao diện `ai`, `stt`, `pronunciation` + bản Giả lập; chọn nguồn theo `settings`, lệnh `pnpm services` để xem và đổi (màn Cấu hình ở GĐ4); thời gian chờ, thử lại một lần; hạn mức bằng `Limiter` (Q7); ghi `ai_log`; che tên | Test: lỗi, quá giờ, hết hạn mức, tên không lọt ra ngoài |
+| **3.4 Bộ ghi âm thật** | AudioWorklet thu PCM, đổi tần số lấy mẫu, xuất WAV 16 kHz mono; xin quyền **lúc bấm mic**; tự dừng khi hết giờ; nghe lại từ bộ nhớ máy; tắt micro khi dừng, đổi mã, rời trang. Đủ các thông báo `rec.*` có sẵn (bị chặn, không có micro, đang bận…). Route `/transcribe`. Thay bộ giả lập ở 4 mã GĐ2 | 60133, 60134, 60163, 60174 dùng micro thật |
+| **3.5 Bộ chấm mới** | So cụm từ (F7); `scale` (ngưỡng theo tên đơn vị, mẹo theo từ yếu); `softKey` (từ khóa + đủ số từ, từ để hỏi); `rubric` cho câu, đoạn, biểu mẫu, bài nói; quyền Keep và Move on; nhãn theo Spec 7.1 | Độ phủ ≥ 90% dòng, ≥ 85% nhánh |
+| **3.6 Thành phần giao diện** | Card nghe mẫu; điểm trần bên trái và nút nghe lại bên phải mic; nút nghe tròn 32px; mic nhỏ 32px cạnh ô; ô nhiều dòng có đếm từ; dải tiêu chí; khối You said ở bước sửa; card nguồn 3 kiểu (danh sách, thẻ, đoạn); cặp hội thoại vạch dọc; bong bóng Example màu vàng; nút lối ra 44px | Test hiển thị, cỡ 44/32/64 |
+| **3.7 Nói theo mẫu** | Card "Listen to the model" luôn nằm trên card đang làm. Card ghi "Read word 3 from your book.", **không gửi chữ luyện đọc xuống máy**. Dải ô xem lại hiện điểm | 60124, 60125, 60126 |
+| **3.8 Hỏi–đáp** | 60145: câu hỏi trong card kèm nút nghe (Q6), trả lời đạt thì hiện cặp Coach/You phía trên card. 60146: hỏi đạt thì Coach trả lời bằng chữ, máy chủ chỉ gửi câu trả lời **sau khi** câu hỏi đạt; học sinh ghi vào sách rồi bấm Next question. Move on hiện câu mẫu có nhãn Example | 60145, 60146 |
+| **3.9 Viết theo khung, Đoạn văn** | Khung câu trong card, Speak/Type, góp ý + You said, Keep. Đoạn văn: dải tiêu chí thay dải câu, số từ chỉ nhắc | 60115, 60135, 60184, 60165 |
+| **3.10 Biểu mẫu** | Nộp một lần; mic nhỏ mỗi ô, mỗi lúc chỉ một mic chạy; First try ✓ hoặc •; sửa từng dòng, Keep it. 60154 kiểm theo trường đã chọn; 60175 đếm đủ 3 mục | 60154, 60175 |
+| **3.11 Study with AI và dữ liệu liên kết** | Lưu `stored_content` khi xong mã nguồn; Reset mã nguồn thì xóa bản lưu (Spec 3.3). Chưa có bản lưu thì dùng "Demo notes" và Coach nhắc mã nguồn (D6). Card nguồn → Start speaking → Question 1 → Question 2; nhãn theo 4 tiêu chí; giữ bản nói tốt nhất | 6 mã Study with AI, 6 cặp liên kết |
+| **3.12 Card kết thúc** | "Average score 83/100"; "4 sentences saved for 60116"; bảng tiêu chí chỉ nhãn; chữ luyện đọc và điểm ở See details; nhãn Example cho câu bỏ qua | Bài Mở không có con số điểm nào |
+| **3.13 E2E và phép đo** | 47 mã chạy trọn. Chrome dùng micro giả đọc tệp WAV mẫu. Ca dịch vụ lỗi, từ chối micro, hết hạn mức. Dò mạng: chữ luyện đọc, câu mẫu, từ khóa, câu trả lời của AI không lộ sớm. Mép card 26px ở mọi bước, axe | `pnpm e2e` đạt |
+| **3.14 Tài liệu** | Mục "GĐ3" ở danh sách kiểm thử tay; Spec; mô hình đe dọa (thêm: bài làm chứa câu lệnh lừa AI; giọng nói trẻ em gửi ra ngoài; AI trả nội dung không hợp lứa tuổi); ảnh `docs/Ảnh GĐ3/`; phiên bản 0.4.0 | |
+
+**Phần 3B — dịch vụ thật (0.4.1 trở đi, bắt đầu khi có tài khoản)**
+
+| Bước | Việc | Cần |
+|---|---|---|
+| **3.15 Staging** | D1, R2, Durable Objects, hai hostname HTTPS, TOTP Admin, triển khai từ CI. Duyệt micro trên iPhone và Android | Cloudflare gói trả phí, tên miền |
+| **3.16 Azure Speech** | Adapter chuyển thành chữ và chấm phát âm `en-GB`, cắt đoạn ≤ 30 giây (F2). Thử với **10–20 giọng học sinh**, so với đánh giá của giáo viên, rồi đề xuất giữ hay chỉnh ngưỡng 70/65 | Khóa Azure; giấy đồng ý của phụ huynh cho nhóm thử |
+| **3.17 Rubric AI thật** | Adapter Claude qua AI Gateway (F8); lời nhắc có số phiên bản; chọn model bằng Cấu hình, xét cả **thời hạn lưu dữ liệu** của model. Trước khi bật: **bộ 80 câu trả lời mẫu** có nhãn đúng do chủ dự án duyệt, gồm câu đúng ý khác khung, câu sai, câu lạc đề, câu cố lừa AI | Khóa Claude |
+| **3.18 Nghiệm thu dịch vụ thật** | Đo độ trễ, chi phí một lượt và một học sinh; thử ngắt từng dịch vụ; rà yêu cầu của Anthropic cho sản phẩm có trẻ vị thành niên: nói rõ đang dùng AI, lọc nội dung, có kênh báo cáo, công bố việc tuân thủ | |
+| **3.19 Coach trả lời tự do** | Chỉ làm nếu Q9 chọn có | Khóa Claude; chốt O2 |
+
+**Thứ tự:** 3.2 → 3.3 → 3.4 → 3.5 → 3.6 → 3.7 → 3.8 → 3.9 → 3.10 → 3.11 → 3.12 → 3.13 → 3.14. Bước 3.1 chạy song song, xong trước 3.7. Nói theo mẫu và Khóa mềm đứng trước vì không cần Rubric; Study with AI đứng sau cùng vì cần mã nguồn đã lưu. **Điểm dừng để duyệt:** sau 3.4 (micro thật), sau 3.8 và sau 3.11.
+
+#### 12.3.5. Điều kiện trước khi viết mã
+
+1. Chủ dự án duyệt kế hoạch và trả lời Q1–Q9; ra lệnh viết mã.
+2. Thử G2.15 trên điện thoại thật (60131, 60163). GĐ3 thêm ô nhiều dòng và 7 ô gõ trong một card, nên lỗi bàn phím ảo phải lộ ra trước.
+3. Mở tài khoản cho 3B càng sớm càng tốt; 3A không phải chờ.
+
+#### 12.3.6. Xong khi
+
+**3A:**
+1. **47 mã chạy trọn** trên khổ 375×812, gồm sửa, Keep, Move on, Reset, Switch. 30 mã cũ không đổi hành vi, trừ 4 mã GĐ2 nay dùng micro thật.
+2. Sáu cặp liên kết: làm mã nguồn rồi mở mã nhận thấy đúng bài vừa lưu; chưa làm thì thấy "Demo notes".
+3. **Bài Mở không hiện số điểm** ở bất kỳ đâu; chữ luyện đọc 60124–60126 không có trong dữ liệu tải về trước card kết thúc.
+4. Dịch vụ lỗi, hết hạn mức hoặc bị chặn micro: App báo rõ, không tính lượt, học sinh vẫn đi tiếp được.
+5. Micro chỉ bật khi học sinh bấm, tắt hẳn khi dừng, đổi mã hoặc rời trang.
+6. `pnpm run check` (Mức 2) và `pnpm e2e` (Mức 3) đạt.
+7. Chủ dự án duyệt nội dung đợt 4 và danh sách "GĐ3".
+
+**3B:**
+
+8. Micro chạy trên một iPhone (Safari) và một Android (Chrome) qua HTTPS.
+9. Rubric AI khớp nhãn duyệt ở **≥ 90%** của bộ 80 câu, và báo sai **không quá 5%** số câu đúng **[Đề xuất: con số]**.
+10. Kiểm được rằng yêu cầu gửi ra ngoài không có tên, username, email.
+11. Có báo cáo thử giọng học sinh thật và số đo chi phí.
+
+#### 12.3.7. Kiểm thử
+
+- **Đơn vị:** so cụm từ (F7); điểm đúng bằng ngưỡng; Move on trước lúc được phép; thiếu một trong nhiều tiêu chí; 60175 đủ 3 mục theo dấu phẩy, "and", "/"; 60154 chọn Pine Hill mà ghi "smart board"; đổi tần số lấy mẫu và đầu tệp WAV; che tên có dấu, không dấu.
+- **API (D1 thật):** hai yêu cầu cùng lúc (409); tệp không phải WAV, quá cỡ, khai sai `Content-Length`; hết hạn mức; adapter lỗi thì `state` nguyên vẹn; học sinh khác không gửi được âm thanh vào lượt của mình; Reset xóa bản lưu; 401/403 cho mọi route mới.
+- **Giao diện:** đổi Speak/Type giữa chừng không mất chữ; đang thu mà xem lại câu khác thì bỏ lần thu; hai mic nhỏ không chạy cùng lúc.
+- **E2E và phép đo:** như bước 3.13. **Dịch vụ thật không chạy trong CI**; có lệnh riêng chạy tay ở staging vì tốn tiền.
+- **Duyệt tay:** mục "GĐ3".
+
+#### 12.3.8. Rủi ro và giải pháp (cao xuống thấp)
+
+| # | Rủi ro | Giải pháp |
+|---|---|---|
+| R1 | Chấm phát âm không hợp giọng trẻ em Việt Nam: đọc rõ vẫn điểm thấp | Thử 10–20 giọng thật (3.16) trước khi bật cho học sinh; ngưỡng chỉnh ở Task Form; Move on luôn có; adapter đổi được nhà cung cấp |
+| R2 | Pháp lý về giọng nói và dữ liệu trẻ em gửi ra nước ngoài chưa rõ (O9) | 3A không gửi gì ra ngoài; không lưu bản ghi (Q2); 3B chỉ dùng với nhóm thử có giấy đồng ý; tư vấn pháp lý bắt đầu ngay |
+| R3 | AI chê câu đúng hoặc khen câu sai | Bộ 80 câu mẫu; mỗi lần đổi lời nhắc hoặc model phải chạy lại; học sinh luôn có Keep; lưu đầu ra thô và phiên bản lời nhắc |
+| R4 | Ghi âm lỗi trên Safari iOS (âm thanh bị khóa, tần số khác 16 kHz, mất quyền khi chuyển app) | Mở âm thanh ngay trong thao tác chạm; tự đổi tần số; xử lý sự kiện micro bị ngắt; thử máy thật ngay khi có HTTPS |
+| R5 | GĐ3 quá lớn, làm lâu mới duyệt được | Chia 3A/3B, ba điểm dừng duyệt, mỗi dạng một lần commit |
+| R6 | Học sinh viết câu lệnh để AI khen, hoặc viết nội dung không phù hợp | Bài làm đặt trong vùng dữ liệu riêng, AI không có công cụ nào, đầu ra theo lược đồ và giới hạn độ dài; nội dung không hợp thì Coach nhắc trung tính và đánh dấu trong `ai_log` |
+| R7 | AudioWorklet bị CSP chặn: Vite nhúng tệp nhỏ thành `data:` | Bắt Vite xuất thành tệp riêng, cùng nguồn; e2e chạy bản build với đúng CSP |
+| R8 | Chi phí tăng ngoài dự kiến | Hạn mức Q7; chặn tổng theo ngày ở AI Gateway và Azure; câu trống, quá ngắn bị chặn trước khi gọi AI |
+
+#### 12.3.9. Câu hỏi trước khi viết mã
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| Q1 | Chia GĐ3 thành 3A (Giả lập) và 3B (dịch vụ thật)? | **Có.** 3A làm ngay, không chờ tài khoản |
+| Q2 | Có lưu bản ghi âm ngay ở GĐ3 không? Spec T5 chốt lưu 1 năm | **Chưa lưu.** Âm thanh chỉ đi qua máy chủ để chấm rồi bỏ. Lưu ở GĐ4, cùng lúc với trang Giáo viên (người được nghe), việc tự xóa sau 1 năm và đồng ý của phụ huynh. T5 không đổi, chỉ đổi thời điểm làm |
+| Q3 | 6 mã còn lời sửa AI nháp xử lý thế nào? | **Bản dev và e2e mở được cả khi còn nháp**; staging và production vẫn chặn cho tới khi chủ dự án duyệt bảng đợt 4 |
+| Q4 | Dịch vụ lỗi hoặc máy không có micro thì học sinh đi tiếp ra sao? | Báo rõ, cho thử lại. Bài có Type thì chuyển sang Type. Study with AI hiện ô gõ thay thế. Nói theo mẫu cho Move on ngay. Phần chưa chấm mang **nhãn mới "Not checked"** (xám), không tính là sai |
+| Q5 | Lối ra và số lần sửa | Bài Rubric: Keep có từ góp ý đầu tiên; sau **3 lần sửa** thì không gọi AI nữa, chỉ còn Keep. Nói theo mẫu và Khóa mềm: Move on hiện **cùng gợi ý 3/3** (sau lần chưa đạt thứ ba) |
+| Q6 | Nút nghe câu hỏi ở 60145 và Study with AI dùng giọng nào? | **Giọng đọc có sẵn của trình duyệt**: không gửi gì ra ngoài, không tốn tiền. 60146 giữ câu trả lời bằng chữ như đã chốt. Audio mẫu 60124–60126 vẫn là thanh giả lập không tiếng tới khi có bản thu thật |
+| Q7 | Hạn mức mỗi học sinh mỗi ngày | **30 lần AI một mã, 100 lần AI tất cả các mã, 15 phút âm thanh.** Làm trọn một lượt cả 12 mã Rubric tốn khoảng 28 lần AI, nên mức này đủ rộng. Chỉnh được trong `settings` |
+| Q8 | Chấm phát âm theo giọng và ngưỡng nào? | **Giọng Anh-Anh `en-GB`** theo sách (F3); giữ ngưỡng 70 và 65 (O4); chant chấm từng dòng như câu, không chấm nhịp (O6) |
+| Q9 | Coach trả lời câu hỏi tự do bằng AI (Q5 của 12.1 đã hẹn GĐ3) | **Làm sau cùng, khi 47 mã và Rubric thật đã ổn.** Phạm vi: cách làm bài và nội dung Unit; không cho đáp án, không trò chuyện ngoài bài học; 20 câu một ngày; lưu nhật ký. Muốn gọn GĐ3 thì dời sang GĐ4 |
