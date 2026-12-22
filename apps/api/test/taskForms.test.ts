@@ -17,7 +17,8 @@ beforeAll(async () => {
 afterAll(async () => h.dispose());
 
 const FORM = '/api/admin/forms/choose.matrix';
-const detail = async () => (await h.call('GET', FORM, { cookie: admin })).json;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- thân JSON của API, test tự kiểm
+const detail = async () => (await h.call('GET', FORM, { cookie: admin })).json as { version: number; rev: number; [k: string]: any };
 const save = async (texts: Record<string, string>, params: Record<string, unknown> = {}, base?: { version: number; rev: number }) => {
   const d = base ?? (await detail());
   return h.call('POST', `${FORM}/draft`, { cookie: admin, body: { version: d.version, rev: d.rev, texts, params } });

@@ -388,7 +388,7 @@ Tổng: 238 khóa chữ dạng bài, 64 câu Coach chung.
 | `chat.reportNotFoundVi` | Kiểm tra lại mã báo cáo: mã Lesson tận cùng bằng 0, mã Unit tận cùng bằng 00. | — | Dòng tiếng Việt khi không có mã báo cáo. |
 | `chat.later` | This task opens in a later version of the App. | — | Báo dạng bài chưa mở được ở bản App này. |
 | `chat.laterVi` | Dạng bài này sẽ có ở bản sau của App. | — | Dòng tiếng Việt của báo dạng bài chưa mở được. |
-| `chat.sourceMissing` | You haven't done <b>{code}</b> yet, so I'm showing demo notes. Do {code} first to use your own ideas. | `{code}` | Nhắc khi mở Study with AI mà chưa làm mã nguồn ({code}). |
+| `chat.sourceMissing` | You haven't done <b>{code}</b> yet, so I'm showing demo notes. Do {code} first to use your own ideas. | `{code}` | Nhắc khi mở bài nói với AI mà chưa làm mã nguồn ({code}). |
 | `chat.sourceMissingVi` | Em chưa làm {code} nên Coach hiện ghi chú mẫu. Làm {code} trước để dùng ý của em. | `{code}` | Dòng tiếng Việt của lời nhắc chưa làm mã nguồn. |
 | `chat.restart` | Start <b>{code}</b> again? Your progress on this task will be lost. | `{code}` | Hỏi trước khi làm lại chính mã đang làm dở ({code}). |
 | `chat.switch` | Leave <b>{cur}</b> and open <b>{code}</b>? Your progress on {cur} will be lost. | `{code}`, `{cur}` | Hỏi trước khi bỏ mã đang làm ({cur}) để mở mã khác ({code}). |
