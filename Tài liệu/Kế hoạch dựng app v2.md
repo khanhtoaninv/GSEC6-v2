@@ -278,7 +278,11 @@ Số phiên bản v2 bắt đầu lại từ **0.1.0** theo quy tắc `a.x.y` c�
 | GĐ | Trạng thái | Ghi chú |
 |---|---|---|
 | C | Xong phần chặn GĐ0 | C1 (C1a: soạn mới từ sách) và C2 xong 2026-12-21; C3 chạy song song |
-| 0–5 | Chưa bắt đầu | |
+| 0 | Đã viết mã (0.1.0) | |
+| 1 | Đã viết mã (0.2.0) | |
+| 2 | **Xong [Chốt 2026-12-22]** (0.3.0) | Chủ dự án xác nhận xong; 30 mã; kiểm thử máy đạt (Mức 3) |
+| 3 | Đang làm | Xong bước 3.1–3.8 (35/47 mã); còn 3.9–3.19 |
+| 4–5 | Chưa bắt đầu | |
 
 ---
 
