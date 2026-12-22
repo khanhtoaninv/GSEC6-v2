@@ -27,7 +27,9 @@ export function ReportCard({ report: r }: { report: Report }) {
       <p className="report__big">{t('chat.reportProgress', { done: r.done, total: r.total })}</p>
       <progress className="report__bar" value={r.done} max={r.total} aria-label={t('chat.reportProgress', { done: r.done, total: r.total })} />
       <p className="report__say">{say.text}</p>
-      <p className="g-vi">{say.vi}</p>
+      <p className="g-vi" lang="vi">
+        {say.vi}
+      </p>
       {won.length > 0 && (
         <>
           <h3 className="report__label">{t('chat.reportBadges')}</h3>
@@ -91,7 +93,9 @@ export function LessonDone({ lesson, report }: { lesson: number; report: string 
         <p className="lessondone__big">
           {t('chat.lessonDone', { lesson })} {t('chat.wellDone')}
         </p>
-        <p className="g-vi">{t('chat.lessonDoneVi', { lesson, rc: report })}</p>
+        <p className="g-vi" lang="vi">
+          {t('chat.lessonDoneVi', { lesson, rc: report })}
+        </p>
       </div>
     </div>
   );

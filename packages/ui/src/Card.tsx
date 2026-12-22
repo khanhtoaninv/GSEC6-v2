@@ -42,7 +42,11 @@ export function Guide({ text, vi }: { text: string; vi?: string | undefined }) {
       <p>
         <Rich text={text} />
       </p>
-      {vi && <p className="g-vi">{vi}</p>}
+      {vi && (
+        <p className="g-vi" lang="vi">
+          {vi}
+        </p>
+      )}
     </div>
   );
 }
@@ -67,10 +71,14 @@ export function HintBox({ hint, count, vi, viLabel }: HintBoxProps) {
         </p>
         {vi && (
           <>
-            <button type="button" className="g-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            <button type="button" className="g-link" lang="vi" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
               {viLabel}
             </button>
-            {open && <p className="g-vi">{vi}</p>}
+            {open && (
+              <p className="g-vi" lang="vi">
+                {vi}
+              </p>
+            )}
           </>
         )}
       </div>

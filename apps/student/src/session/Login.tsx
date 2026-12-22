@@ -4,13 +4,13 @@ import { Avatar } from '@gsec/ui';
 import { useState, type FormEvent } from 'react';
 import { ApiError, type Api } from '../app/apiClient';
 import { UI, fill } from '../app/ui';
-import { Field, FormError } from './fields';
+import { Field, FormError, waitMinutes } from './fields';
 
 export function loginError(e: unknown): { text: string; vi: string | null } {
   if (e instanceof ApiError) {
     if (e.status === 401) return { text: UI.login.wrong, vi: UI.login.wrongVi };
     if (e.status === 429) {
-      const min = Math.max(1, Math.ceil(Number(e.body.retryAfterMs ?? 0) / 60_000));
+      const min = waitMinutes(e);
       return { text: fill(UI.login.locked, { min }), vi: fill(UI.login.lockedVi, { min }) };
     }
     if (e.status === 0) return { text: UI.offline, vi: null };
@@ -51,7 +51,9 @@ export function Login({ api, onIn }: { api: Pick<Api, 'login'>; onIn: (me: Me) =
         <span>{UI.appName}</span>
       </div>
       <h1 className="auth__title">{UI.login.title}</h1>
-      <p className="g-vi auth__vi">{UI.login.titleVi}</p>
+      <p className="g-vi auth__vi" lang="vi">
+        {UI.login.titleVi}
+      </p>
       <form className="auth__form" onSubmit={(e) => void submit(e)} noValidate>
         <Field label={UI.login.user} value={login} onChange={setLogin} autoComplete="username" autoFocus invalid={Boolean(err)} />
         <Field label={UI.login.password} value={password} onChange={setPassword} type="password" autoComplete="current-password" invalid={Boolean(err)} />

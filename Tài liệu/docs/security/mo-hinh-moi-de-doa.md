@@ -13,8 +13,8 @@ Phạm vi: Worker API (Hono + D1 + R2), hai app giao diện (Pages), dịch vụ
 
 | # | Mối đe dọa | Biện pháp | Kiểm thử |
 |---|---|---|---|
-| T1 | Dò mật khẩu hàng loạt | Khóa 5 lần sai/15 phút theo tên; 100 lần/15 phút theo IP; khóa cả tên không tồn tại; băm giả cân thời gian | `security.test.ts` |
-| T2 | Chiếm phiên (đánh cắp cookie) | HttpOnly, Secure, SameSite=Lax; token băm trong D1; hết hạn theo vai trò; hết phiên khi nhàn rỗi 8 giờ (Giáo viên/Admin); đổi mật khẩu xóa phiên khác; đăng xuất mọi máy | `security.test.ts`, `auth.test.ts` |
+| T1 | Dò mật khẩu hàng loạt | Khóa 5 lần sai/15 phút theo tên; 100 lần/15 phút theo IP; đếm trước khi kiểm nên gửi cùng lúc cũng không vượt được; khóa cả tên không tồn tại; băm giả cân thời gian | `security.test.ts` |
+| T2 | Chiếm phiên (đánh cắp cookie) | HttpOnly, Secure, SameSite=Lax; token băm trong D1; hết hạn theo vai trò; hết phiên khi nhàn rỗi 8 giờ (Giáo viên/Admin); đổi mật khẩu xóa phiên khác và chỉ cho sai mật khẩu hiện tại 5 lần/15 phút; đăng xuất mọi máy | `security.test.ts`, `auth.test.ts` |
 | T3 | CSRF | SameSite=Lax + kiểm `Origin` + cùng nguồn (ADR 0001) | `security.test.ts` |
 | T4 | XSS | Không dùng `innerHTML`; CSP `script-src 'self'`; React escape mặc định | e2e (axe/headers) |
 | T5 | Học sinh lấy đáp án | Chấm ở máy chủ; bản công khai không có đáp án; luật phụ thuộc; không có nút Show answer | `content.test.ts`, e2e |

@@ -30,6 +30,8 @@ Danh sách duy nhất để nghiệm thu bằng tay, viết lại ngày 2026-12-
 | A8 | 1 | **Điện thoại thật** (một iPhone Safari, một Android Chrome): 60131, 60163, 60175, 60165 bằng Type | Bàn phím ảo không che ô đang gõ; sang câu kế thì bàn phím giữ nguyên, card không nhảy |
 | A9 | 2 | Mạng chậm (DevTools → 3G): gửi câu 1 của 60115 bằng Type rồi gõ ngay câu 2 | Chữ gõ trong lúc chờ còn lại khi sang câu 2; câu 1 không bị mang theo |
 | A10 | 2 | Menu ☰: chạm ra ngoài, phím Escape | Đóng menu; có Lớp học, Báo lỗi, Đăng xuất, số phiên bản |
+| A11 | 2 | Màn đổi mật khẩu: nhập sai mật khẩu tạm 5 lần, rồi nhập đúng | Lần thứ 6 báo "Too many tries…" kèm số phút (Console: "Nhập sai mật khẩu tạm nhiều lần…") |
+| A12 | 2 | Bật trình đọc màn hình (VoiceOver hoặc TalkBack), gõ `999` rồi mở `60113` | Câu trả lời của Coach được đọc lên; dòng tiếng Việt đọc bằng giọng Việt; chọn đáp án trong card không bị đọc lại cả card |
 
 ## B. Làm bài: khóa đáp án
 

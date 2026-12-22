@@ -9,9 +9,13 @@ import type { AppEnvName, Bindings, Role } from '../../src/env';
 import { Limiter } from '../../src/security/limiter';
 import { createTestDb } from './d1';
 
-/** Namespace Durable Object giả: mỗi khóa một `Limiter` thật với kho trong bộ nhớ. */
+/**
+ * Namespace Durable Object giả: mỗi khóa một `Limiter` thật với kho trong bộ nhớ. Yêu cầu tới cùng một khóa chạy
+ * lần lượt, như cổng vào (input gate) của Durable Object thật: lệnh sau đợi lệnh trước đọc và ghi xong kho.
+ */
 export function memoryLimiter(now: () => number = Date.now) {
   const objects = new Map<string, Limiter>();
+  const queues = new Map<string, Promise<unknown>>();
   const ns = {
     idFromName: (name: string) => name,
     get: (name: string) => {
@@ -27,7 +31,13 @@ export function memoryLimiter(now: () => number = Date.now) {
         objects.set(name, o);
       }
       const obj = o;
-      return { fetch: (url: string, init?: RequestInit) => obj.fetch(new Request(url, init)) };
+      return {
+        fetch(url: string, init?: RequestInit) {
+          const run = (queues.get(name) ?? Promise.resolve()).then(() => obj.fetch(new Request(url, init)));
+          queues.set(name, run.catch(() => undefined));
+          return run;
+        },
+      };
     },
   };
   return ns as unknown as DurableObjectNamespace;

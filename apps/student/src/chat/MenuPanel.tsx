@@ -25,7 +25,7 @@ export function MenuPanel({ invites, onClasses, onProblem, onSignOut, onClose }:
   return (
     <div className="menu">
       <div className="menu__back" onClick={onClose} aria-hidden="true" />
-      <nav className="menu__box" aria-label={UI.menu.title}>
+      <nav className="menu__box" lang="vi" aria-label={UI.menu.title}>
         <button ref={first} type="button" className="menu__item" onClick={onClasses}>
           <span>{UI.menu.classes}</span>
           {invites > 0 && <span className="menu__count">{invites}</span>}

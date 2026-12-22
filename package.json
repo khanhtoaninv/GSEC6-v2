@@ -1,7 +1,7 @@
 {
   "name": "gsec6",
   "private": true,
-  "version": "0.5.3",
+  "version": "0.5.4",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {

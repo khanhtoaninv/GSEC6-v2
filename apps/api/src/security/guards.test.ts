@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
-import { Limiter, RULES, dailyRule, hit, limit, peek, take, type Bucket } from './limiter';
+import { Limiter, RULES, attempt, dailyRule, hit, limit, peek, take, undo, type Bucket } from './limiter';
 import { isAllowedOrigin } from './origin';
 import { MAX_JSON_BYTES, jsonBody } from './validate';
 
@@ -50,6 +50,31 @@ describe('giới hạn (logic)', () => {
   });
 });
 
+describe('giữ chỗ lần thử (logic)', () => {
+  const rule = RULES.loginByUser;
+  const tries = (n: number) => {
+    let b: Bucket | undefined;
+    const verdicts = Array.from({ length: n }, () => {
+      const r = attempt(b, 0, rule);
+      b = r.bucket;
+      return r.verdict;
+    });
+    return { b, verdicts };
+  };
+  it('lần thứ 5 vẫn được kiểm nhưng khóa ngay; lần thứ 6 bị từ chối và không đếm thêm', () => {
+    const { b, verdicts } = tries(6);
+    expect(verdicts.map((v) => v.allowed)).toEqual([true, true, true, true, true, false]);
+    expect(verdicts[4]).toEqual({ allowed: true, remaining: 0, retryAfterMs: 15 * 60_000 });
+    expect(b?.count).toBe(5);
+  });
+  it('trả lại thì gỡ khóa do chính lần đó gây ra; không âm; hết cửa sổ thì không trừ sang cửa sổ mới', () => {
+    const back = undo(tries(5).b, 0, rule);
+    expect(back.verdict).toEqual({ allowed: true, remaining: 1, retryAfterMs: 0 });
+    expect(undo(undefined, 0, rule).bucket.count).toBe(0);
+    expect(undo(tries(3).b, rule.windowMs, rule).bucket.count).toBe(0);
+  });
+});
+
 /** Durable Object với kho giả trong bộ nhớ. */
 function fakeNamespace(clock: { now: number }) {
   const objects = new Map<string, Limiter>();
@@ -83,16 +108,17 @@ describe('Durable Object Limiter', () => {
   it('đếm riêng theo khóa; reset xóa đếm', async () => {
     const clock = { now: 0 };
     const ns = fakeNamespace(clock);
-    for (let i = 0; i < 5; i++) await limit(ns, 'login:user:lan', 'hit', RULES.loginByUser);
-    expect((await limit(ns, 'login:user:lan', 'peek', RULES.loginByUser)).allowed).toBe(false);
-    expect((await limit(ns, 'login:user:nam', 'peek', RULES.loginByUser)).allowed).toBe(true);
+    for (let i = 0; i < 5; i++) await limit(ns, 'login:user:lan', 'try', RULES.loginByUser);
+    expect((await limit(ns, 'login:user:lan', 'try', RULES.loginByUser)).allowed).toBe(false);
+    expect((await limit(ns, 'login:user:nam', 'try', RULES.loginByUser)).allowed).toBe(true);
     await limit(ns, 'login:user:lan', 'reset', RULES.loginByUser);
-    expect((await limit(ns, 'login:user:lan', 'peek', RULES.loginByUser)).remaining).toBe(5);
+    expect((await limit(ns, 'login:user:lan', 'try', RULES.loginByUser)).remaining).toBe(4);
+    expect((await limit(ns, 'login:user:lan', 'undo', RULES.loginByUser)).remaining).toBe(5);
   });
   it('thao tác lạ thì 404', async () => {
     const l = new Limiter({ storage: { get: async () => undefined, put: async () => undefined, delete: async () => true } });
     expect((await l.fetch(new Request('https://limiter/drop', { method: 'POST' }))).status).toBe(404);
-    expect((await l.fetch(new Request('https://limiter/hit'))).status).toBe(404);
+    expect((await l.fetch(new Request('https://limiter/try'))).status).toBe(404);
   });
 });
 
@@ -119,6 +145,13 @@ describe('kiểm thân JSON bằng Zod', () => {
     expect((await post('{')).status).toBe(400);
     expect((await post('{}', { 'Content-Length': String(MAX_JSON_BYTES + 1) })).status).toBe(400);
     expect(await (await post('[]')).json()).toMatchObject({ fields: ['(body)'] });
+    expect((await app.request('/x', { method: 'POST' })).status).toBe(400);
+  });
+  it('quá cỡ mà không khai hoặc khai sai Content-Length vẫn bị chặn', async () => {
+    const big = JSON.stringify({ name: 'a'.repeat(MAX_JSON_BYTES) });
+    expect((await post(big)).status).toBe(400);
+    expect((await post(big, { 'Content-Length': '10' })).status).toBe(400);
+    expect((await post(JSON.stringify({ name: 'ữ'.repeat(1000) }))).status).toBe(200);
   });
 });
 

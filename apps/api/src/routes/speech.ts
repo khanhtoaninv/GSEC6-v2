@@ -7,8 +7,9 @@ import { keepRecording } from '../domain/recordings';
 import { anonIdOf, assessReading, assessTalk, transcribe } from '../domain/services';
 import type { AppEnv } from '../env';
 import { learnerPolicy } from '../policy';
+import { readLimited } from '../security/body';
 import { apiError, logError } from '../security/errors';
-import { MAX_WAV_BYTES, readLimited, splitWav, wavDuration } from '../security/wav';
+import { MAX_WAV_BYTES, splitWav, wavDuration } from '../security/wav';
 import { playOf, serviceCtx, settle, withGrader, type Loaded } from './attempt';
 import { defineRoute } from './define';
 

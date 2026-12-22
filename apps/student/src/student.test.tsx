@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ApiError, type Api } from './app/apiClient';
 import { App } from './app/App';
+import { Crash } from './app/Crash';
 import { prefs } from './app/prefs';
 import { fill } from './app/ui';
 import { Chat } from './chat/Chat';
@@ -136,6 +137,7 @@ describe('đổi mật khẩu', () => {
     expect(changeError(new ApiError(401, 'invalid_login'))).toMatch(/temporary/);
     expect(changeError(new ApiError(400, 'weak_password', { problems: ['same'] }))).toMatch(/different/);
     expect(changeError(new ApiError(400, 'weak_password', { problems: ['tooShort'] }))).toMatch(/8 characters/);
+    expect(changeError(new ApiError(429, 'rate_limited', { retryAfterMs: 120_000 }))).toMatch(/2 minutes/);
     expect(changeError(new ApiError(0, 'offline'))).toMatch(/connect/);
     expect(changeError(new Error('x'))).toMatch(/wrong/);
   });
@@ -183,6 +185,11 @@ describe('chat', () => {
     send('113');
     await screen.findByTestId('work-card');
     expect(screen.getByText('Tap your answer.')).toBeTruthy();
+    // Trình đọc màn hình đọc tin mới của Coach, không đọc lại từng thay đổi trong card bài.
+    const log = screen.getByRole('log', { name: 'Chat with your Coach' });
+    expect(log.contains(screen.getByText('Tap your answer.'))).toBe(true);
+    expect(screen.getByTestId('work-card').closest('[aria-live="off"]')).toBeTruthy();
+    expect(screen.getByText('Chọn đáp án.').lang).toBe('vi');
     send('60121');
     await screen.findByRole('button', { name: 'Switch' });
     fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
@@ -286,6 +293,16 @@ describe('bài Từng đơn vị trong chat', () => {
     expect(prefs.get('x')).toBeNull();
     expect(() => prefs.set('x', '1')).not.toThrow();
     blocked.mockRestore();
+  });
+});
+
+describe('màn báo lỗi', () => {
+  it('nói rõ bằng hai thứ tiếng và cho tải lại', () => {
+    const onReload = vi.fn();
+    render(<Crash onReload={onReload} />);
+    expect(screen.getByRole('alert').textContent).toMatch(/Something went wrong.*App gặp lỗi/);
+    fireEvent.click(screen.getByRole('button', { name: 'Load again' }));
+    expect(onReload).toHaveBeenCalledOnce();
   });
 });
 

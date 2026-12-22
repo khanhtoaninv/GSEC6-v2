@@ -7,6 +7,7 @@ import { phoneOk } from './accounts/ProfileFields';
 import type { TaskRow } from '@gsec/content/private';
 import { ApiError, type Account, type Api } from './app/apiClient';
 import { App } from './app/App';
+import { Crash } from './app/Crash';
 import { errorText, fill, tempPassword } from './app/ui';
 import { changeErrorText, loginErrorText } from './session/Auth';
 
@@ -78,10 +79,21 @@ describe('chữ và lỗi', () => {
     expect(loginErrorText(new ApiError(401, 'invalid_totp'))).toMatch(/Mã xác thực/);
     expect(loginErrorText(new ApiError(429, 'rate_limited', { retryAfterMs: 120_000 }))).toMatch(/2 phút/);
     expect(changeErrorText(new ApiError(401, 'invalid_login'))).toMatch(/tạm chưa đúng/);
+    expect(changeErrorText(new ApiError(429, 'rate_limited', { retryAfterMs: 120_000 }))).toMatch(/2 phút/);
     expect(changeErrorText(new ApiError(400, 'weak_password', { problems: ['same'] }))).toMatch(/khác/);
     expect(changeErrorText(new ApiError(400, 'weak_password', { problems: ['common'] }))).toMatch(/12 ký tự/);
     expect(tempPassword(16)).toMatch(/^[a-hj-km-np-z2-9]{16}$/);
     expect(fill('{x}', {})).toBe('{x}');
+  });
+});
+
+describe('màn báo lỗi', () => {
+  it('báo lỗi và cho tải lại trang', () => {
+    const onReload = vi.fn();
+    render(<Crash onReload={onReload} />);
+    expect(screen.getByRole('alert').textContent).toMatch(/Console gặp lỗi/);
+    fireEvent.click(screen.getByRole('button', { name: 'Tải lại trang' }));
+    expect(onReload).toHaveBeenCalledOnce();
   });
 });
 

@@ -5,6 +5,7 @@ export { Button, IconButton, buttonClass } from './Button';
 export type { ButtonProps, Variant } from './Button';
 export * as Icons from './icons';
 export { Rich, richSegments } from './Rich';
+export { ErrorBoundary } from './ErrorBoundary';
 export { Card, Disclosure, Divider, Guide, HintBox, StatusLine } from './Card';
 export type { CardProps, CardTone, HintBoxProps, StatusKind } from './Card';
 export { MatrixTable, OptionGrid, ResultStrip } from './Cells';

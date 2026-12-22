@@ -25,7 +25,11 @@ export function Bubble({ who, text, vi, example, children }: { who: 'coach' | 'm
             <Rich text={text} />
           </p>
         )}
-        {vi && <p className="g-vi">{vi}</p>}
+        {vi && (
+          <p className="g-vi" lang="vi">
+            {vi}
+          </p>
+        )}
         {children}
       </div>
       {who === 'me' && <Avatar who="me" />}

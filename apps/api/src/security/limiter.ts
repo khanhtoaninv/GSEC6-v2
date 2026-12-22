@@ -16,6 +16,8 @@ export interface Rule {
 export const RULES = {
   loginByUser: { limit: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000 },
   loginByIp: { limit: 100, windowMs: 15 * 60_000 },
+  /** Nhập sai mật khẩu hiện tại khi đổi mật khẩu, đếm theo tài khoản. */
+  passwordChange: { limit: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000 },
   classCode: { limit: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000 },
   /** Lời mời vào lớp của một giáo viên (T11). */
   invites: { limit: 30, windowMs: 60 * 60_000 },
@@ -72,6 +74,27 @@ export function hit(b: Bucket | undefined, now: number, rule: Rule): { bucket: B
 }
 
 /**
+ * Giữ chỗ một lần thử TRƯỚC khi kiểm (mật khẩu, mã lớp), nên nhiều yêu cầu gửi cùng lúc không vượt được giới hạn.
+ * `allowed` là lần này được kiểm hay không; `remaining` là số lần còn lại nếu lần này sai, bằng 0 thì
+ * `retryAfterMs` là thời gian bị khóa. Kiểm đúng thì gọi `reset` hoặc `undo`.
+ */
+export function attempt(b: Bucket | undefined, now: number, rule: Rule): { bucket: Bucket; verdict: Verdict } {
+  const cur = current(b, now, rule);
+  const before = verdict(cur, now, rule);
+  if (!before.allowed) return { bucket: cur, verdict: before };
+  const r = hit(cur, now, rule);
+  return { bucket: r.bucket, verdict: { ...r.verdict, allowed: true } };
+}
+
+/** Trả lại một lần thử đã giữ chỗ mà không phải là lần sai; khóa do chính lần đó gây ra cũng được gỡ. */
+export function undo(b: Bucket | undefined, now: number, rule: Rule): { bucket: Bucket; verdict: Verdict } {
+  const cur = current(b, now, rule);
+  const count = Math.max(0, cur.count - 1);
+  const bucket: Bucket = { ...cur, count, lockedUntil: count < rule.limit ? 0 : cur.lockedUntil };
+  return { bucket, verdict: verdict(bucket, now, rule) };
+}
+
+/**
  * Tiêu `amount` của hạn mức nếu còn đủ (không đủ thì không trừ gì). `amount` âm là trả lại phần đã tiêu
  * khi dịch vụ lỗi.
  */
@@ -90,7 +113,9 @@ interface Storage {
   delete(key: string): Promise<boolean>;
 }
 
-/** Durable Object: nhận `POST /peek|/hit|/take|/reset` với thân `{ rule, amount }`. */
+export type LimitOp = 'try' | 'undo' | 'take' | 'reset';
+
+/** Durable Object: nhận `POST /try|/undo|/take|/reset` với thân `{ rule, amount }`. Mỗi lệnh đọc rồi ghi trọn vẹn, không xen nhau. */
 export class Limiter {
   constructor(
     private readonly state: { storage: Storage },
@@ -100,7 +125,7 @@ export class Limiter {
 
   async fetch(req: Request): Promise<Response> {
     const op = new URL(req.url).pathname.slice(1);
-    if (req.method !== 'POST' || !['peek', 'hit', 'take', 'reset'].includes(op)) {
+    if (req.method !== 'POST' || !['try', 'undo', 'take', 'reset'].includes(op)) {
       return new Response('not found', { status: 404 });
     }
     if (op === 'reset') {
@@ -109,8 +134,8 @@ export class Limiter {
     }
     const { rule, amount } = (await req.json()) as { rule: Rule; amount?: number };
     const b = await this.state.storage.get<Bucket>('b');
-    if (op === 'peek') return Response.json(peek(b, this.now(), rule));
-    const r = op === 'take' ? take(b, this.now(), rule, amount ?? 1) : hit(b, this.now(), rule);
+    const now = this.now();
+    const r = op === 'take' ? take(b, now, rule, amount ?? 1) : op === 'try' ? attempt(b, now, rule) : undo(b, now, rule);
     await this.state.storage.put('b', r.bucket);
     return Response.json(r.verdict);
   }
@@ -120,7 +145,7 @@ export class Limiter {
 export async function limit(
   ns: DurableObjectNamespace,
   key: string,
-  op: 'peek' | 'hit' | 'take' | 'reset',
+  op: LimitOp,
   rule: Rule,
   amount?: number,
 ): Promise<Verdict> {

@@ -1,7 +1,11 @@
 // Ô nhập của màn đăng nhập và đổi mật khẩu: cao 44px, chữ 16px (iOS không tự phóng to).
 import { Icons } from '@gsec/ui';
 import { useId, useState } from 'react';
+import type { ApiError } from '../app/apiClient';
 import { UI } from '../app/ui';
+
+/** Số phút phải đợi khi bị khóa vì thử sai nhiều lần. */
+export const waitMinutes = (e: ApiError) => Math.max(1, Math.ceil(Number(e.body.retryAfterMs ?? 0) / 60_000));
 
 export function Field({
   label,
@@ -56,7 +60,11 @@ export function FormError({ text, vi }: { text: string | null; vi?: string | nul
   return (
     <div className="form-error" role="alert" aria-live="assertive">
       {text && <p>{text}</p>}
-      {text && vi && <p className="g-vi">{vi}</p>}
+      {text && vi && (
+        <p className="g-vi" lang="vi">
+          {vi}
+        </p>
+      )}
     </div>
   );
 }

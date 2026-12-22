@@ -45,6 +45,23 @@ describe('đăng nhập', () => {
     expect((await h.login('an', 'hocsinh-an-1')).status).toBe(200);
   });
 
+  it('gửi 12 mật khẩu sai cùng lúc: chỉ 5 lần được kiểm, còn lại 429', async () => {
+    h.resetLimiter();
+    const rs = await Promise.all(Array.from({ length: 12 }, () => h.login('an', 'sai-mat-khau')));
+    expect(rs.filter((r) => r.status === 401)).toHaveLength(5);
+    expect(rs.filter((r) => r.status === 429)).toHaveLength(7);
+    h.resetLimiter();
+  });
+
+  it('đăng nhập đúng thì xóa số lần sai trước đó của tên này', async () => {
+    h.resetLimiter();
+    for (let i = 0; i < 4; i++) await h.login('an', 'sai-mat-khau');
+    expect((await h.login('an', 'hocsinh-an-1')).status).toBe(200);
+    for (let i = 0; i < 4; i++) expect((await h.login('an', 'sai-mat-khau')).status).toBe(401);
+    expect((await h.login('an', 'hocsinh-an-1')).status).toBe(200);
+    h.resetLimiter();
+  });
+
   it('đăng xuất xóa phiên', async () => {
     const { cookie } = await h.login('an', 'hocsinh-an-1');
     expect((await h.call('POST', '/api/auth/logout', { cookie })).status).toBe(200);
@@ -78,6 +95,29 @@ describe('mật khẩu tạm', () => {
   });
 });
 
+describe('đổi mật khẩu: giới hạn thử mật khẩu hiện tại', () => {
+  it('sai 5 lần thì 429, kể cả khi lần sau đúng; đăng nhập không bị khóa theo', async () => {
+    h.resetLimiter();
+    const { cookie } = await h.login('an', 'hocsinh-an-1');
+    const change = (current: string) => h.call('POST', '/api/auth/password', { cookie, body: { current, next: 'mat-khau-khac-1' } });
+    for (let i = 0; i < 5; i++) expect((await change('khong-dung')).status).toBe(401);
+    const locked = await change('hocsinh-an-1');
+    expect(locked.status).toBe(429);
+    expect(locked.json).toMatchObject({ error: 'rate_limited' });
+    expect(locked.json.retryAfterMs).toBeGreaterThan(0);
+    expect((await h.login('an', 'hocsinh-an-1')).status).toBe(200);
+    h.resetLimiter();
+  });
+
+  it('mật khẩu hiện tại đúng nhưng mật khẩu mới yếu thì không tính là lần sai', async () => {
+    const { cookie } = await h.login('an', 'hocsinh-an-1');
+    for (let i = 0; i < 6; i++) {
+      const r = await h.call('POST', '/api/auth/password', { cookie, body: { current: 'hocsinh-an-1', next: 'ngan' } });
+      expect(r.status).toBe(400);
+    }
+  });
+});
+
 describe('TOTP của Admin ở staging', () => {
   let cookie = '';
   let secret = '';
@@ -105,7 +145,8 @@ describe('TOTP của Admin ở staging', () => {
   });
 
   it('đăng nhập lại phải có mã; mã đã dùng không dùng lại được', async () => {
-    expect((await h.login('quantri', 'quan-tri-vien-2026', { env: staging })).json.error).toBe('totp_required');
+    // Thiếu mã xác thực không phải là lần sai: hỏi lại nhiều lần cũng không khóa.
+    for (let i = 0; i < 6; i++) expect((await h.login('quantri', 'quan-tri-vien-2026', { env: staging })).json.error).toBe('totp_required');
     const used = await totpCode(secret, stepAt(Date.now()));
     expect((await h.login('quantri', 'quan-tri-vien-2026', { env: staging, totp: used })).json.error).toBe('invalid_totp');
     const next = await totpCode(secret, stepAt(Date.now()) + 1);

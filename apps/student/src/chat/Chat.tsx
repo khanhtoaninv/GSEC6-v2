@@ -7,6 +7,7 @@ import { ApiError, type Api } from '../app/apiClient';
 import { t } from '../app/chatTexts';
 import { prefs } from '../app/prefs';
 import { appRecorder } from '../app/recorder';
+import { UI } from '../app/ui';
 import { ClassesScreen } from '../classes/ClassesScreen';
 import { ProblemScreen } from '../problem/ProblemScreen';
 import { LessonDone, ReportCard } from '../report/ReportCard';
@@ -293,7 +294,14 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
         />
         {menu && <MenuPanel invites={mine?.invites.length ?? 0} onClasses={openClasses} onProblem={openProblem} onSignOut={onSignOut} onClose={closeMenu} />}
         <main className="chat" ref={scroller}>
-          <div className={items.some((x) => x.kind === 'task' || x.kind === 'line' || x.kind === 'report') ? 'chat__inner chat__inner--task' : 'chat__inner'} ref={content}>
+          {/* Trình đọc màn hình đọc tin mới; card bài tự có dòng báo riêng nên không đọc lại từng thay đổi bên trong. */}
+          <div
+            className={items.some((x) => x.kind === 'task' || x.kind === 'line' || x.kind === 'report') ? 'chat__inner chat__inner--task' : 'chat__inner'}
+            ref={content}
+            role="log"
+            aria-live="polite"
+            aria-label={UI.chatLog}
+          >
             {items.map((it) => {
               if (it.kind === 'coach') return <Bubble key={it.id} who="coach" text={it.text} vi={it.vi} />;
               if (it.kind === 'me') return <Bubble key={it.id} who="me" text={it.text} />;
@@ -335,7 +343,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
                 ctxCache.set(key, ctx);
               }
               return (
-                <div key={key} className="chat__task">
+                <div key={key} className="chat__task" aria-live="off">
                   <TaskView task={it.task} ctx={ctx} />
                 </div>
               );

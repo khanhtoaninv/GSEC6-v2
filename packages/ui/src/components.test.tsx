@@ -7,6 +7,7 @@ import { formatTime, simulatedPlayer } from './audio';
 import { Card, Disclosure, Guide, HintBox, StatusLine } from './Card';
 import { MatrixTable, OptionGrid, ResultStrip } from './Cells';
 import { Bubble, ChipRow, DoneLine } from './Chat';
+import { ErrorBoundary } from './ErrorBoundary';
 import { ModeSwitch, RecordButton, ReviewPanel, SaidBox, TextField } from './Input';
 import { Keypad } from './Keypad';
 import { ListenBar, ScriptView, scriptWords } from './Listen';
@@ -38,7 +39,7 @@ describe('Card và mảnh trong card', () => {
     const { rerender } = render(<HintBox hint="Look <b>here</b>" count="2/3" vi="Nhìn đây" viLabel="Tiếng Việt" />);
     expect(screen.queryByText('Nhìn đây')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
-    expect(screen.getByText('Nhìn đây')).toBeTruthy();
+    expect(screen.getByText('Nhìn đây').lang).toBe('vi');
     expect(screen.getByText('here').tagName).toBe('B');
     rerender(<HintBox hint="x" count="1/3" vi={null} viLabel="Tiếng Việt" />);
     expect(screen.queryByRole('button', { name: 'Tiếng Việt' })).toBeNull();
@@ -117,6 +118,7 @@ describe('chat', () => {
     );
     expect(container.querySelectorAll('.g-msg--coach')).toHaveLength(1);
     expect(container.querySelector('.g-msg--me')?.textContent).toContain('113');
+    expect(screen.getByText('Chào').lang).toBe('vi');
     expect(container.querySelector('.g-doneline--ok')).toBeTruthy();
   });
 
@@ -128,6 +130,30 @@ describe('chat', () => {
     rerender(<ChipRow chips={[{ id: 'k', label: 'Keep going' }, { id: 's', label: 'Switch' }]} chosen="s" onPick={pick} />);
     expect((screen.getByRole('button', { name: 'Keep going' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('button', { name: 'Switch' }).getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('lưới chắn lỗi', () => {
+  const Broken = ({ on }: { on: boolean }) => {
+    if (on) throw new Error('hỏng');
+    return <p>ổn</p>;
+  };
+  it('phần bên trong hỏng thì hiện màn thay thế; không hỏng thì hiện như thường', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { rerender } = render(
+      <ErrorBoundary fallback={<p>báo lỗi</p>}>
+        <Broken on={false} />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByText('ổn')).toBeTruthy();
+    rerender(
+      <ErrorBoundary fallback={<p>báo lỗi</p>}>
+        <Broken on />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByText('báo lỗi')).toBeTruthy();
+    expect(screen.queryByText('ổn')).toBeNull();
+    quiet.mockRestore();
   });
 });
 

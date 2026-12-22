@@ -30,6 +30,7 @@ export const UI = {
     same: 'Mật khẩu mới phải khác mật khẩu tạm.',
     mismatch: 'Hai lần nhập mật khẩu mới chưa khớp.',
     wrong: 'Mật khẩu tạm chưa đúng.',
+    locked: 'Nhập sai mật khẩu tạm nhiều lần. Thử lại sau {min} phút.',
   },
   totp: {
     title: 'Bật xác thực hai bước',
@@ -41,6 +42,12 @@ export const UI = {
     start: 'Lấy khóa thiết lập',
     enable: 'Bật xác thực',
     wrong: 'Mã chưa đúng. Kiểm tra giờ trên điện thoại rồi nhập mã mới.',
+  },
+  /** Màn thay thế khi Console hỏng lúc đang vẽ. */
+  crash: {
+    title: 'Console gặp lỗi',
+    lead: 'Tải lại trang để làm tiếp. Phần chưa lưu ở trang vừa mở sẽ mất.',
+    reload: 'Tải lại trang',
   },
   version: 'Bản {v}',
   error: 'Có lỗi. Thử lại.',

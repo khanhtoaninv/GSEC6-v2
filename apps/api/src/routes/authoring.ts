@@ -11,9 +11,9 @@ import { listNames, removeTask, setArchived, setLessonTitle, setUnitInfo } from 
 import { changeTaskCode } from '../domain/tasks';
 import type { AppEnv } from '../env';
 import { adminPolicy } from '../policy';
+import { readLimited } from '../security/body';
 import { apiError, logError } from '../security/errors';
 import { MAX_TASK_BYTES } from '../security/validate';
-import { readLimited } from '../security/wav';
 import { serviceCtx } from './attempt';
 import { defineRoute } from './define';
 

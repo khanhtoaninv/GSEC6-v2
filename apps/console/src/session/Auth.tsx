@@ -25,11 +25,14 @@ function Input({ label, value, onChange, type = 'text', autoComplete, inputMode 
   );
 }
 
+/** Số phút phải đợi khi bị khóa vì thử sai nhiều lần. */
+const waitMinutes = (e: ApiError) => Math.max(1, Math.ceil(Number(e.body.retryAfterMs ?? 0) / 60_000));
+
 export function loginErrorText(e: unknown): string {
   if (e instanceof ApiError) {
     if (e.code === 'invalid_login') return UI.login.wrong;
     if (e.code === 'invalid_totp') return UI.login.wrongTotp;
-    if (e.status === 429) return fill(UI.login.locked, { min: Math.max(1, Math.ceil(Number(e.body.retryAfterMs ?? 0) / 60_000)) });
+    if (e.status === 429) return fill(UI.login.locked, { min: waitMinutes(e) });
   }
   return errorText(e);
 }
@@ -82,6 +85,7 @@ export function Login({ api, onIn }: { api: Pick<Api, 'login'>; onIn: (me: Me) =
 export function changeErrorText(e: unknown): string {
   if (e instanceof ApiError) {
     if (e.status === 401) return UI.change.wrong;
+    if (e.status === 429) return fill(UI.change.locked, { min: waitMinutes(e) });
     if (e.code === 'weak_password') return Array.isArray(e.body.problems) && (e.body.problems as string[]).includes('same') ? UI.change.same : UI.change.short;
   }
   return errorText(e);

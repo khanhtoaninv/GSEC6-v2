@@ -18,13 +18,15 @@ async function withCode(c: Context<AppEnv>, raw: string, run: (k: Found) => Prom
   const code = parseClassCode(raw);
   if (!code) return apiError(c, 400, 'invalid', { fields: ['code'] });
   const key = `class:code:${me(c)}`;
-  const before = await limit(c.env.LIMITER, key, 'peek', RULES.classCode);
-  if (!before.allowed) return apiError(c, 429, 'rate_limited', { retryAfterMs: before.retryAfterMs });
+  const v = await limit(c.env.LIMITER, key, 'try', RULES.classCode);
+  if (!v.allowed) return apiError(c, 429, 'rate_limited', { retryAfterMs: v.retryAfterMs });
   const k = await classByCode(c.get('db'), code, me(c));
-  if (k) return run(k);
-  const after = await limit(c.env.LIMITER, key, 'hit', RULES.classCode);
+  if (k) {
+    await limit(c.env.LIMITER, key, 'undo', RULES.classCode);
+    return run(k);
+  }
   await noteWrongCode(c.get('db'), me(c));
-  return after.allowed ? apiError(c, 404, 'not_found', { remaining: after.remaining }) : apiError(c, 429, 'rate_limited', { retryAfterMs: after.retryAfterMs });
+  return v.remaining > 0 ? apiError(c, 404, 'not_found', { remaining: v.remaining }) : apiError(c, 429, 'rate_limited', { retryAfterMs: v.retryAfterMs });
 }
 
 export function joinClassRoutes(app: Hono<AppEnv>): void {

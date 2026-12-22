@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readLimited, splitWav, wavDuration } from './wav';
+import { readLimited } from './body';
+import { splitWav, wavDuration } from './wav';
 import { wavOf } from '../../test/helpers/wav';
 
 const edit = (at: number, value: number) => {

@@ -33,7 +33,16 @@ export const UI = {
     same: 'Choose a password that is different from the temporary one.',
     mismatch: 'The two new passwords are not the same.',
     wrong: 'The temporary password is not right.',
+    locked: 'Too many tries. Try again in {min} minutes.',
   },
+  /** Màn thay thế khi App hỏng lúc đang vẽ. */
+  crash: {
+    title: 'Something went wrong',
+    lead: 'Load the App again to keep learning. The task you were doing will start from the beginning.',
+    leadVi: 'App gặp lỗi. Em tải lại để học tiếp; bài đang làm dở sẽ bắt đầu lại từ đầu.',
+    reload: 'Load again',
+  },
+  chatLog: 'Chat with your Coach',
   back: 'Về Coach',
   error: 'Something went wrong. Try again.',
   offline: 'Could not connect. Check your internet and try again.',

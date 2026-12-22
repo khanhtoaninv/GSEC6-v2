@@ -63,6 +63,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/routes/settings.ts` | Route màn Cấu hình của Admin (Spec 13.1 mục 5). Khóa dịch vụ không nằm ở đây: chỉ đặt bằng `wrangler secret put`. |
 | `apps/api/src/routes/speech.ts` | Route nhận âm thanh của lượt làm (Kế hoạch v2 12.3 bước 3.4, 3.7): kiểm tệp, kiểm đúng đơn vị đang làm, rồi gọi dịch vụ. |
 | `apps/api/src/security/audioFile.ts` | Nhận tệp audio bài nghe (mô hình đe dọa T7): nhận loại theo byte đầu tệp, không tin tên hay `Content-Type` người gửi khai. |
+| `apps/api/src/security/body.ts` | Đọc thân yêu cầu có trần cỡ, dùng chung cho JSON, bản ghi âm và tệp audio. |
 | `apps/api/src/security/encoding.ts` | Mã hóa base64 / base64url và so sánh hằng thời gian, dùng WebCrypto (chạy trên Workers). |
 | `apps/api/src/security/errors.ts` | Mã lỗi trả cho app; không bao giờ kèm dữ liệu người dùng hay chi tiết nội bộ. |
 | `apps/api/src/security/fieldCrypto.ts` | Mã hóa trường nhạy cảm (ADR 0004): `enc:v1:<iv>:<bản mã>`, AES-256-GCM, IV 96 bit ngẫu nhiên. |
@@ -84,6 +85,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/console/src/accounts/EditProfile.tsx` | Sửa hồ sơ một tài khoản: họ tên, SĐT phụ huynh, hai ô đồng ý. SĐT cũ không hiện ra, chỉ có 3 số cuối. |
 | `apps/console/src/accounts/ProfileFields.tsx` | Ô hồ sơ học sinh dùng chung cho tạo tài khoản và sửa hồ sơ (Spec 13.1 mục 1, 10.5, 15). |
 | `apps/console/src/app/App.tsx` | Console: kiểm phiên → đăng nhập (+ TOTP) → đổi mật khẩu (nếu bắt buộc) → bật TOTP (Admin ngoài dev) → công cụ Admin. |
+| `apps/console/src/app/Crash.tsx` | Màn hiện khi Console gặp lỗi không vẽ tiếp được: báo rõ và cho tải lại, thay vì màn hình trắng. |
 | `apps/console/src/app/Message.tsx` | Dòng báo kết quả thao tác, dùng chung cho các trang console. |
 | `apps/console/src/app/apiClient.ts` | Nơi duy nhất của console gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
 | `apps/console/src/app/ui.ts` | Chữ giao diện console (tiếng Việt, gom theo tính năng — Kế hoạch v2 mục 7.3). |
@@ -138,6 +140,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/console/vite.config.ts` | Console (Giáo viên + Admin): gọi API cùng nguồn qua /api (ADR 0001); khi dev, Vite chuyển /api sang wrangler dev. |
 | `apps/jobs/src/worker.ts` | Worker hẹn giờ: mỗi giờ nhờ API xóa ghi âm quá hạn và gửi tin phụ huynh (Kế hoạch v2 12.4.3; ADR 0006). |
 | `apps/student/src/app/App.tsx` | App học sinh: kiểm phiên → đăng nhập → đổi mật khẩu (nếu bắt buộc) → chat. |
+| `apps/student/src/app/Crash.tsx` | Màn hiện khi App gặp lỗi không vẽ tiếp được: báo rõ và cho tải lại, thay vì màn hình trắng. |
 | `apps/student/src/app/Sheet.tsx` | Màn tiếng Việt phủ lên khung chat (Lớp học, Báo lỗi): nút quay lại nhận tiêu điểm khi mở, bài đang làm vẫn giữ bên dưới. |
 | `apps/student/src/app/apiClient.ts` | Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
 | `apps/student/src/app/chatTexts.ts` | Câu Coach chung (`chat.*`, lớp 1 của Spec 13.1c): mặc định của App, thay bằng câu Admin đã sửa ở Cấu hình khi đăng nhập. |
@@ -327,6 +330,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/ui/src/Cells.tsx` | Ô đáp án và dải kết quả (Bộ tiêu chuẩn A3, A7, D1): ô 44px, khóa dần lựa chọn sai. |
 | `packages/ui/src/Chat.tsx` | Mảnh khung chat (Bộ tiêu chuẩn A2): bong bóng Coach và học sinh, chip 34px. |
 | `packages/ui/src/Dialog.tsx` | Mảnh hiển thị lời nói và điểm trong card (Spec 5.5, 6.2, 8.4): cặp hội thoại, khối You said, điểm trần cạnh mic. |
+| `packages/ui/src/ErrorBoundary.tsx` | Lưới chắn lỗi vẽ giao diện: thay màn hình trắng bằng màn báo lỗi của từng app. |
 | `packages/ui/src/Input.tsx` | Vùng nhập dùng chung (Spec 5.2, 6.2): ô chữ 44px, bộ chuyển Speak/Type 32px, nút ghi âm 64px, ô You said. |
 | `packages/ui/src/Keypad.tsx` | Keypad (Spec 4.1; Bộ tiêu chuẩn A2): 5 ô số + bàn phím là chính, hàng chip Lesson là phụ. |
 | `packages/ui/src/Listen.tsx` | Thanh phát bài nghe tổng (Spec 5.4; Bộ tiêu chuẩn A3b) và mục Script ở card kết thúc. |

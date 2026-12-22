@@ -55,31 +55,36 @@ export function authRoutes(app: Hono<AppEnv>): void {
       const userKey = `login:user:${normalizeLogin(body.login)}`;
       const ipKey = `login:ip:${c.req.header('CF-Connecting-IP') ?? 'local'}`;
       const ns = c.env.LIMITER;
-      const [byUser, byIp] = await Promise.all([
-        limit(ns, userKey, 'peek', RULES.loginByUser),
-        limit(ns, ipKey, 'peek', RULES.loginByIp),
-      ]);
-      if (!byUser.allowed || !byIp.allowed) {
-        return apiError(c, 429, 'rate_limited', { retryAfterMs: Math.max(byUser.retryAfterMs, byIp.retryAfterMs) });
+      // Giữ chỗ một lần thử trước khi kiểm mật khẩu; không phải lần sai thì trả lại.
+      const byUser = await limit(ns, userKey, 'try', RULES.loginByUser);
+      if (!byUser.allowed) return apiError(c, 429, 'rate_limited', { retryAfterMs: byUser.retryAfterMs });
+      const undoUser = () => limit(ns, userKey, 'undo', RULES.loginByUser);
+      const byIp = await limit(ns, ipKey, 'try', RULES.loginByIp);
+      if (!byIp.allowed) {
+        await undoUser();
+        return apiError(c, 429, 'rate_limited', { retryAfterMs: byIp.retryAfterMs });
       }
+      const undoIp = () => limit(ns, ipKey, 'undo', RULES.loginByIp);
       const u = await findByLogin(db, body.login);
       const ok = u ? u.status === 'active' && (await verifyPassword(body.password, u.passwordHash)) : await verifyPassword(body.password, await dummy());
       const fail = async (code: 'invalid_login' | 'invalid_totp') => {
-        await Promise.all([limit(ns, userKey, 'hit', RULES.loginByUser), limit(ns, ipKey, 'hit', RULES.loginByIp)]);
         await auditInsert(db, { actorId: null, action: 'auth.loginFailed', targetType: 'user', targetId: u?.id ?? 'unknown' }, Date.now());
         return apiError(c, 401, code);
       };
       if (!u || !ok) return fail('invalid_login');
       let mfaOk = false;
       if (u.totpSecret) {
-        if (!body.totp) return apiError(c, 401, 'totp_required');
+        if (!body.totp) {
+          await Promise.all([undoUser(), undoIp()]);
+          return apiError(c, 401, 'totp_required');
+        }
         const secret = await decryptField(u.totpSecret, requireDataKey(c.env));
         const step = await verifyTotp(secret, body.totp, Date.now(), u.totpLastStep);
         if (step === null) return fail('invalid_totp');
         await afterLogin(db, u.id, { totpLastStep: step });
         mfaOk = true;
       }
-      await limit(ns, userKey, 'reset', RULES.loginByUser);
+      await Promise.all([limit(ns, userKey, 'reset', RULES.loginByUser), undoIp()]);
       if (needsRehash(u.passwordHash)) {
         await afterLogin(db, u.id, { passwordHash: await hashPassword(body.password) });
       }
@@ -120,7 +125,12 @@ export function authRoutes(app: Hono<AppEnv>): void {
       const db = c.get('db');
       const me = c.get('user');
       const u = (await getUser(db, me?.id as string)) as UserRow;
+      // Chiếm được phiên vẫn không dò được mật khẩu hiện tại (T2).
+      const key = `password:user:${u.id}`;
+      const tries = await limit(c.env.LIMITER, key, 'try', RULES.passwordChange);
+      if (!tries.allowed) return apiError(c, 429, 'rate_limited', { retryAfterMs: tries.retryAfterMs });
       if (!(await verifyPassword(body.current, u.passwordHash))) return apiError(c, 401, 'invalid_login');
+      await limit(c.env.LIMITER, key, 'reset', RULES.passwordChange);
       const problems = checkPasswordPolicy(body.next, u.role);
       if (body.next === body.current) problems.push('same');
       if (problems.length) return apiError(c, 400, 'weak_password', { problems });
