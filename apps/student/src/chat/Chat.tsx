@@ -1,9 +1,10 @@
 // Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
 import { resolveChatTexts, type Finish, type Me, type TaskList } from '@gsec/content';
 import { TaskView, isSupported, type TaskCtx } from '@gsec/task-ui';
-import { Bubble, ChipRow, DoneLine, Icons, useChatAnchor } from '@gsec/ui';
+import { Bubble, ChipRow, DoneLine, Icons, simulatedRecorder, useChatAnchor } from '@gsec/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, type Api } from '../app/apiClient';
+import { prefs } from '../app/prefs';
 import { fill } from '../app/ui';
 import { Composer } from './Composer';
 import { Header } from './Header';
@@ -169,9 +170,12 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     texts: item.texts,
     params: item.params,
     audioRate,
+    recorder: simulatedRecorder(),
+    prefs,
     api: {
       first: (answers) => api.first(item.attemptId, answers),
       repair: (i, a) => api.repair(item.attemptId, i, a),
+      unit: (i, a, mode) => api.unit(item.attemptId, i, a, mode),
       save: (choice, other) => api.save(item.attemptId, choice, other),
     },
     onDone: (f) => finished(item, f),
@@ -189,7 +193,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     <div className="frame">
       <Header status={t('chat.ready')} keypadLabel={t('chat.enterCode')} onKeypad={() => setKeypad((k) => !k)} onSignOut={onSignOut} />
       <main className="chat" ref={scroller}>
-        <div className="chat__inner" ref={content}>
+        <div className={items.some((x) => x.kind === 'task' || x.kind === 'line') ? 'chat__inner chat__inner--task' : 'chat__inner'} ref={content}>
           {items.map((it) => {
             if (it.kind === 'coach') return <Bubble key={it.id} who="coach" text={it.text} vi={it.vi} />;
             if (it.kind === 'me') return <Bubble key={it.id} who="me" text={it.text} />;

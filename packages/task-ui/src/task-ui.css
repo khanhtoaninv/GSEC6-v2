@@ -20,6 +20,10 @@
 .t-row__n { flex: none; width: 20px; color: var(--g-text-muted); font-size: 13px; }
 .t-blank { flex: 1; min-width: 0; }
 .t-row--fix { margin-top: 10px; }
+.t-unit { margin-top: 12px; }
+.t-unit > .g-hint:first-child { margin-top: 0; }
+.t-entry { margin-top: 12px; }
+.g-help + .t-entry { margin-top: 0; }
 .t-book { margin: 0 0 10px; font-size: 14px; }
 .t-book p { margin: 0; }
 .t-tag { font-size: 12px; font-weight: 600; white-space: nowrap; padding: 2px 8px; border-radius: 999px; border: 1px solid; }

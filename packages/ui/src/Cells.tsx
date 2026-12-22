@@ -8,6 +8,8 @@ export interface StripCell {
   n: number;
   text?: string | null;
   mark: Mark;
+  /** Ô đang được xem lại (khuôn Từng đơn vị). */
+  pressed?: boolean;
   /** Ô không bấm được trong dải bấm được (câu chưa tới lượt, câu cố định). */
   locked?: boolean;
 }
@@ -58,7 +60,7 @@ export function ResultStrip({
           </>
         );
         return onPick ? (
-          <button key={i} type="button" disabled={c.locked} className={`g-cell g-cell--${c.mark}`} aria-label={label} aria-current={c.mark === 'current' || undefined} onClick={() => onPick(i)}>
+          <button key={i} type="button" disabled={c.locked} className={`g-cell g-cell--${c.mark}`} aria-label={label} aria-pressed={c.pressed} aria-current={c.mark === 'current' || undefined} onClick={() => onPick(i)}>
             {inner}
           </button>
         ) : (

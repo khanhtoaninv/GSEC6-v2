@@ -19,6 +19,8 @@ export type { KeypadProps, LessonChip } from './Keypad';
 export { PIN_SLACK, atBottom, nextScroll, useChatAnchor } from './anchor';
 export { formatTime, realClock, simulatedPlayer } from './audio';
 export type { Clock, Player } from './audio';
+export { simulatedRecorder } from './recorder';
+export type { Recorder } from './recorder';
 export { ListenBar, ScriptView, scriptWords } from './Listen';
 export type { ListenBarProps, ScriptSegment, Segment } from './Listen';
 export { manualClock } from './testClock';

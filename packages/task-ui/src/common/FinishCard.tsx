@@ -1,35 +1,15 @@
 // Card kết thúc (Spec 4.3; Bộ tiêu chuẩn A5): "xxxxx complete ✓", Congratulations!/Saved!, See details, Script, Reset.
-import type { Finish, TryLabel } from '@gsec/content';
+import type { Finish } from '@gsec/content';
 import { Card, Disclosure, Icons, Rich, ScriptView, simulatedPlayer, type Clock } from '@gsec/ui';
 import { useMemo } from 'react';
+import { Tag } from './Tag';
 import { tx, type Texts } from './text';
-
-const TAG_KEY: Record<TryLabel, string> = {
-  first: 'tag.first',
-  second: 'tag.second',
-  third: 'tag.third',
-  fourthPlus: 'tag.fourthPlus',
-  kept: 'tag.kept',
-  practise: 'tag.practise',
-};
-const TAG_TONE: Record<TryLabel, string> = {
-  first: 'ok',
-  second: 'fixed',
-  third: 'fixed',
-  fourthPlus: 'late',
-  kept: 'kept',
-  practise: 'kept',
-};
 
 /** Dòng nhỏ dưới chữ lớn theo kiểu chấm (Spec 7.1). */
 export function finishLine(f: Finish, texts: Texts): string {
   if (f.kind === 'saved') return tx(texts, 'finish.noneLine');
   if (f.firstCount === f.total) return tx(texts, 'finish.perfect');
   return tx(texts, 'finish.firstOf', { first: f.firstCount, total: f.total });
-}
-
-function Tag({ label, texts }: { label: TryLabel; texts: Texts }) {
-  return <span className={`t-tag t-tag--${TAG_TONE[label]}`}>{tx(texts, TAG_KEY[label])}</span>;
 }
 
 function ItemDetails({ items, texts }: { items: Finish['items']; texts: Texts }) {

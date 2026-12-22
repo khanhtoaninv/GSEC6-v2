@@ -5,6 +5,7 @@ import { ChooseBatch } from './choose/ChooseBatch';
 import { ChooseNoKey } from './choose/NoKey';
 import { BlanksBatch } from './blanks/BlanksBatch';
 import { OrderBatch } from './order/OrderBatch';
+import { SentenceSequence } from './sequence/SentenceSequence';
 import type { TaskProps } from './types';
 
 // Mỗi module nhận đúng biến thể bài của dạng mình; danh mục giữ kiểu chung.
@@ -15,7 +16,9 @@ export const MODULES: Partial<Record<FormId, AnyModule>> = {
   'choose.bank': ChooseBatch,
   'choose.noKey': ChooseNoKey,
   'order.label': OrderBatch,
+  'order.pieces': SentenceSequence,
   'short.blanks': BlanksBatch,
+  'short.sentence': SentenceSequence,
 };
 
 export function moduleFor(form: FormId): ComponentType<TaskProps> | null {

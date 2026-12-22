@@ -53,6 +53,8 @@ export function revealOffset(box: { top: number; bottom: number }, field: { top:
  */
 export function useChatAnchor(scroller: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>, gap = 26) {
   const state = useRef<AnchorState>({ pinned: true });
+  /** Vị trí cuộn lúc học sinh thao tác: sự kiện cuộn đến muộn ở đúng vị trí này không làm thôi neo. */
+  const tappedAt = useRef<number | null>(null);
   const lastChild = useRef<Element | null>(null);
   /** Chiều cao khung và nội dung ở lần bù gần nhất. */
   const seen = useRef({ frame: 0, content: 0 });
@@ -81,6 +83,8 @@ export function useChatAnchor(scroller: RefObject<HTMLElement | null>, content: 
     const onScroll = () => {
       // Nội dung hay khung vừa đổi cỡ mà chưa bù (sự kiện cuộn chạy trước ResizeObserver): không phải học sinh cuộn.
       if (sc.clientHeight !== seen.current.frame || ct.offsetHeight !== seen.current.content) return;
+      if (sc.scrollTop === tappedAt.current) return;
+      tappedAt.current = null;
       state.current.pinned = atBottom(sc);
     };
     const ro = new ResizeObserver(apply);
@@ -96,6 +100,7 @@ export function useChatAnchor(scroller: RefObject<HTMLElement | null>, content: 
 
   return {
     pinToBottom: () => {
+      tappedAt.current = scroller.current?.scrollTop ?? null;
       state.current.pinned = true;
     },
   };

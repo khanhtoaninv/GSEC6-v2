@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { firstTryCells, repairCells } from '../batch/cells';
 import { FirstTryFrame, RepairCard } from '../batch/Frames';
 import { useBatch } from '../batch/useBatch';
+import { BookNote } from '../common/BookNote';
 import { FinishCard } from '../common/FinishCard';
 import { tx, type Texts } from '../common/text';
 import type { TaskProps } from '../types';
@@ -106,12 +107,7 @@ export function BlanksBatch({ task, ctx }: TaskProps<BlanksTask>) {
       {b.coach && <Bubble who="coach" text={b.coach} />}
       {results && step && (
         <RepairCard step={step} where={tx(texts, 'common.item', { n: step.n })} cue={tx(texts, 'blanks.cue', { n: step.n })} status={b.status} busy={b.busy} texts={texts}>
-          {step.tryNo >= 4 && (
-            <div className="t-book">
-              <p>{tx(texts, 'common.book')}</p>
-              <p className="g-vi">{tx(texts, 'common.bookVi')}</p>
-            </div>
-          )}
+          {step.tryNo >= 4 && <BookNote texts={texts} />}
           <ResultStrip cells={repairCells(results, b.fixed, step)} columns={2} small />
           <RepairEntry
             key={step.item}

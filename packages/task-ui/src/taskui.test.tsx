@@ -46,8 +46,8 @@ function ctx(api: Partial<TaskApi>, over: Partial<TaskCtx> = {}): TaskCtx {
 }
 
 describe('danh mục module', () => {
-  it('ba dạng Chọn và hai dạng Cả bài có module; dạng khác chưa có (App báo chat.later)', () => {
-    expect(Object.keys(MODULES).sort()).toEqual(['choose.bank', 'choose.matrix', 'choose.noKey', 'order.label', 'short.blanks']);
+  it('ba dạng Chọn, hai dạng Cả bài và hai dạng Từng đơn vị có module; dạng khác chưa có (App báo chat.later)', () => {
+    expect(Object.keys(MODULES).sort()).toEqual(['choose.bank', 'choose.matrix', 'choose.noKey', 'order.label', 'order.pieces', 'short.blanks', 'short.sentence']);
     expect(isSupported('choose.bank')).toBe(true);
     expect(isSupported('open.talk')).toBe(false);
     expect(moduleFor('repeat')).toBeNull();

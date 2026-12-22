@@ -22,7 +22,7 @@ Viết theo Kế hoạch v2 mục 12.1.3 (mục 7: duyệt nội dung đợt 2 v
 | G1.8 | Xong bài | Card "60113 complete ✓", Congratulations!, dòng "x of y on the first try" hoặc "Perfect — first try!"; See details có nhãn 1st try ✓ / 2nd try ✓…; card Try again biến mất; Coach "Ready for the next one? 60114" + chip Enter code và → |
 | G1.9 | Reset ở card kết thúc | Làm lại từ đầu, không hỏi |
 | G1.10 | Đang làm dở, nhập mã khác | Coach hỏi Keep going / Switch; Switch thì card cũ thu thành dòng "60113 · not finished" |
-| G1.11 | Bài ngân hàng 60121, 60143, 60171 và bài ghép 1–1 60112, 60141, 60153 | Dải ô số + lưới chữ; ×n giảm khi dùng; chữ dùng hết khóa; bước sửa khóa chữ đã thuộc câu khác |
+| G1.11 | Bài ngân hàng 60121, 60143, 60171 và bài ghép 1–1 60112, 60141, 60153 | Dải ô số + lưới chữ; ×n giảm khi dùng; chữ dùng hết nền xám nhưng vẫn bấm được để chuyển sang ô đang chọn *(sửa 2026-12-22)*; bước sửa khóa chữ đã thuộc câu khác |
 | G1.12 | Bài nghe 60111, 60112, 60123, 60161, 60162, 60182, 60183 | Card Listen trước; Stop giữa chừng ở lượt 1 về 0; nghe hết mới hiện bảng đáp án; lượt 2 kéo được, có mốc đoạn; ở bước sửa card Listen đi theo; card kết thúc có mục Script (chạm chữ để nghe từ đó). Audio là **giả lập** (không có tiếng) |
 | G1.13 | 60186 (Think & Act) | Chọn một ý hoặc "Other idea…" (phải viết chữ); Save → Saved!, "Your choice is saved" |
 | G1.14 | Mép card | Ở mọi bước, mép dưới tin hoặc card mới nhất cách ô nhập khoảng cố định (26px); cuộn lên đọc thì không bị kéo xuống |

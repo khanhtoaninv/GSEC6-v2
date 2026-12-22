@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { atBottom, nextScroll, revealOffset } from './anchor';
+import { useRef } from 'react';
+import { atBottom, nextScroll, revealOffset, useChatAnchor } from './anchor';
 import { formatTime, simulatedPlayer } from './audio';
 import { Card, Disclosure, Guide, HintBox, StatusLine } from './Card';
 import { MatrixTable, OptionGrid, ResultStrip } from './Cells';
@@ -347,6 +348,50 @@ describe('vùng nhập', () => {
     expect(onPick).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: '2, now' }));
     expect(onPick).toHaveBeenCalledWith(1);
+  });
+
+  it('bộ neo: sự kiện cuộn đến muộn (nội dung vừa đổi cỡ, hoặc ngay sau cú chạm) không làm thôi neo; học sinh cuộn thật thì thôi neo', () => {
+    let resize = () => {};
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(fn: () => void) {
+        resize = fn;
+      }
+      observe() {}
+      disconnect() {}
+    });
+    let pin = () => {};
+    function Box() {
+      const sc = useRef<HTMLDivElement>(null);
+      const ct = useRef<HTMLDivElement>(null);
+      pin = useChatAnchor(sc, ct).pinToBottom;
+      return <div data-testid="sc" ref={sc}><div data-testid="ct" ref={ct}><p>tin</p></div></div>;
+    }
+    const size = { content: 500 };
+    const get = (o: object, k: string, fn: () => number) => Object.defineProperty(o, k, { configurable: true, get: fn });
+    render(<Box />);
+    const sc = screen.getByTestId('sc');
+    get(sc, 'clientHeight', () => 300);
+    get(sc, 'scrollHeight', () => size.content);
+    get(screen.getByTestId('ct'), 'offsetHeight', () => size.content);
+    sc.scrollTo = ((o: ScrollToOptions) => void (sc.scrollTop = o.top ?? 0)) as typeof sc.scrollTo;
+    const grow = (h: number) => {
+      size.content = h;
+      resize();
+      return sc.scrollTop;
+    };
+    pin(); // lúc dựng, khung giả lập còn cao 0 nên chưa neo
+    expect(grow(500)).toBe(200);
+    size.content = 700;
+    fireEvent.scroll(sc);
+    expect(grow(700)).toBe(400);
+    sc.scrollTop = 330;
+    pin();
+    fireEvent.scroll(sc);
+    expect(grow(720)).toBe(420);
+    sc.scrollTop = 100;
+    fireEvent.scroll(sc);
+    expect(grow(800)).toBe(100);
+    vi.unstubAllGlobals();
   });
 
   it('bộ neo: ô đang gõ bị đẩy khỏi khung thì cuộn vừa đủ để thấy lại', () => {

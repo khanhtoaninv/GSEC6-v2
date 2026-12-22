@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ApiError, type Api } from './app/apiClient';
 import { App } from './app/App';
+import { prefs } from './app/prefs';
 import { fill } from './app/ui';
 import { Chat } from './chat/Chat';
 import { activeTask, closeOldChips, collapseTasks, type Item } from './chat/model';
@@ -50,6 +51,7 @@ function fakeApi(over: Partial<Api> = {}): Api {
     start: vi.fn().mockResolvedValue({ attemptId: 'at1' }),
     first: vi.fn(),
     repair: vi.fn(),
+    unit: vi.fn(),
     save: vi.fn(),
     abandon: vi.fn().mockResolvedValue({ ok: true }),
     ...over,
@@ -241,6 +243,46 @@ describe('chat', () => {
     fireEvent.click(screen.getByRole('button', { name: '1 a' }));
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByText('You finished Unit 1!')).toBeTruthy();
+  });
+});
+
+describe('bài Từng đơn vị trong chat', () => {
+  const seq: OpenTask = {
+    status: 'ready',
+    task: { code: '60133', title: 'Adverbs', intro: { heading: 'h', body: 'Read.' }, introVi: 'Đọc.', form: 'short.sentence', body: { unit: 'Sentence', items: [{}, {}] } },
+    texts: { 'common.submit': 'Submit', 'input.speak': 'Speak', 'input.type': 'Type', 'input.tapRecord': 'Tap to record' },
+    params: { modes: ['speak', 'type'], defaultMode: 'speak', stepMs: 0 },
+  };
+  it('gửi câu lên /unit kèm cách nhập; cách nhập nhớ trên máy cho lần mở sau', async () => {
+    localStorage.clear();
+    const unit = vi.fn().mockResolvedValue({ ok: true, item: 0, label: 'first', step: null, finish: null });
+    const api = fakeApi({ open: vi.fn().mockResolvedValue(seq), unit });
+    render(<Chat api={api} me={me} onSignOut={vi.fn()} onExpired={vi.fn()} />);
+    const send = async () => {
+      fireEvent.change(screen.getByPlaceholderText('Ask your Coach…'), { target: { value: '60133' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      await screen.findByTestId('unit-card');
+    };
+    await send();
+    expect(screen.getByText('Tap to record')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Type' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Sentence 1' }), { target: { value: 'I read.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByRole('heading', { name: 'Sentence 2' });
+    expect(unit).toHaveBeenCalledWith('at1', 0, 'I read.', 'type');
+    cleanup();
+    render(<Chat api={api} me={me} onSignOut={vi.fn()} onExpired={vi.fn()} />);
+    await send();
+    expect(screen.getByRole('textbox', { name: 'Sentence 1' })).toBeTruthy();
+  });
+
+  it('trình duyệt chặn localStorage thì App vẫn chạy', () => {
+    const blocked = vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(prefs.get('x')).toBeNull();
+    expect(() => prefs.set('x', '1')).not.toThrow();
+    blocked.mockRestore();
   });
 });
 

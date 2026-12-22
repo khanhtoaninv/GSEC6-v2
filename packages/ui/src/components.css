@@ -50,6 +50,8 @@ button.g-cell:disabled { cursor: default; }
 
 .g-cell--given { color: var(--g-text-muted); border-color: var(--g-divider); background: var(--g-hint-bg); }
 
+button.g-cell[aria-pressed='true'] { border-width: 2px; border-color: currentColor; font-weight: 700; }
+
 .g-options { display: grid; gap: 8px; margin-top: 10px; }
 .g-option { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--g-brand); border-radius: 10px; background: var(--g-surface); color: var(--g-text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .g-option--on { background: var(--g-brand-tint); color: var(--g-brand); border-width: 2px; }
@@ -84,7 +86,7 @@ button.g-cell:disabled { cursor: default; }
 .g-field:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
 .g-field--missing { border-color: var(--g-warn-text); }
 .g-modes { display: flex; gap: 4px; padding: 0; border-radius: 10px; background: var(--g-hint-bg); }
-.g-mode { flex: 1; height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--g-text-muted); font: inherit; font-size: 14px; cursor: pointer; }
+.g-mode { flex: 1; height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--g-hint-text); font: inherit; font-size: 14px; cursor: pointer; }
 .g-mode--on { background: var(--g-surface); border-color: var(--g-border); color: var(--g-text); font-weight: 600; }
 .g-mode:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
 .g-record { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 12px 0 0; }
@@ -96,7 +98,7 @@ button.g-cell:disabled { cursor: default; }
 .g-said__actions .g-btn:last-child { flex: 1; }
 .g-review { margin: 12px 0 0; padding: 0; font-size: 14px; }
 .g-review dt { color: var(--g-text-muted); font-size: 13px; }
-.g-review dd { margin: 2px 0 8px; color: var(--g-text); }
+.g-review dd { margin: 6px 0 8px; color: var(--g-text); }
 
 /* Chat */
 .g-msg { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 12px; }

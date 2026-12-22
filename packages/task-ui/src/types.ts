@@ -1,11 +1,13 @@
 // Hợp đồng giữa App và module dạng bài (Kế hoạch v2 bước 1.6): mount(task, ctx) → onDone(kết thúc).
 // task-ui không gọi mạng (luật 6): mọi lần gửi đi qua ctx.api do App cung cấp.
-import type { Answer, Finish, FirstResponse, PublicTask, RepairResponse } from '@gsec/content';
-import type { Clock } from '@gsec/ui';
+import type { Answer, Finish, FirstResponse, PublicTask, RepairResponse, UnitResponse } from '@gsec/content';
+import type { Clock, EntryMode, Recorder } from '@gsec/ui';
 
 export interface TaskApi {
   first(answers: Answer[]): Promise<FirstResponse>;
   repair(item: number, answer: Answer): Promise<RepairResponse>;
+  /** Chấm một đơn vị của khuôn Từng đơn vị. */
+  unit(item: number, answer: string, mode: EntryMode): Promise<UnitResponse>;
   save(choice: string, other?: string): Promise<Finish>;
 }
 
@@ -21,6 +23,10 @@ export interface TaskCtx {
   onReset(): void;
   /** Học sinh vừa thao tác (App kéo neo cuộn về đáy). */
   onActivity?(): void;
+  /** Bộ ghi âm cho cách nhập Speak; không có thì bài chỉ còn Type. */
+  recorder?: Recorder;
+  /** Lựa chọn nhỏ nhớ trên máy (cách nhập theo dạng bài). */
+  prefs?: { get(key: string): string | null; set(key: string, value: string): void };
   /** Đồng hồ cho audio giả lập (test thay được). */
   clock?: Clock;
   /** Tốc độ audio giả lập (e2e đặt nhanh hơn). */

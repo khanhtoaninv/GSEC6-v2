@@ -60,7 +60,7 @@ export function RecordButton({ recording, label, text, disabled = false, onClick
       <IconButton surface="phone" tier="record" label={label} aria-pressed={recording} disabled={disabled} onClick={onClick}>
         {recording ? <Square size={24} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
       </IconButton>
-      <p className="g-record__text" role="status">
+      <p className="g-record__text" role={recording ? 'timer' : 'status'}>
         {text}
       </p>
     </div>
@@ -71,6 +71,7 @@ export function RecordButton({ recording, label, text, disabled = false, onClick
 export function SaidBox({
   labels,
   value,
+  maxLength,
   busy = false,
   onChange,
   onAgain,
@@ -78,6 +79,7 @@ export function SaidBox({
 }: {
   labels: { said: string; hint?: string; again: string; confirm: string };
   value: string;
+  maxLength?: number;
   busy?: boolean;
   onChange: (value: string) => void;
   onAgain: () => void;
@@ -90,7 +92,7 @@ export function SaidBox({
         {labels.said}
         {labels.hint && ` · ${labels.hint}`}
       </span>
-      <TextField label={labels.said} value={value} onChange={onChange} onEnter={ready && !busy ? onConfirm : undefined} />
+      <TextField label={labels.said} value={value} maxLength={maxLength} enterKeyHint="send" onChange={onChange} onEnter={ready && !busy ? onConfirm : undefined} />
       <div className="g-said__actions">
         <IconButton surface="phone" tier="main" label={labels.again} disabled={busy} onClick={onAgain}>
           <Reset size={18} aria-hidden="true" />
@@ -104,11 +106,11 @@ export function SaidBox({
 }
 
 /** Bảng xem lại một câu đã xong: chỉ xem, không có nút Back (dải ô là điều hướng duy nhất). */
-export function ReviewPanel({ rows }: { rows: { label: string; value: ReactNode }[] }) {
+export function ReviewPanel({ rows }: { rows: { label: ReactNode; value: ReactNode }[] }) {
   return (
     <dl className="g-review">
-      {rows.map((r) => (
-        <div key={r.label}>
+      {rows.map((r, i) => (
+        <div key={i}>
           <dt>{r.label}</dt>
           <dd>{r.value}</dd>
         </div>

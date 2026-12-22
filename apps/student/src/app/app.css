@@ -10,6 +10,8 @@ body { overscroll-behavior: none; }
 .meta p { margin: 2px 0 0; font-size: 13px; color: var(--g-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .chat__inner { padding: 16px 12px var(--g-card-gap); }
+/* Đã mở bài thì tin mới nhất luôn sát đáy, kể cả khi nội dung còn ngắn hơn khung (Spec 4.2). */
+.chat__inner--task { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
 .chat__task { margin: 0 0 12px; }
 .chat__inner > :last-child { margin-bottom: 0; }
 .composer { flex: none; display: flex; gap: 8px; align-items: center; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--g-surface); border-top: 1px solid var(--g-divider); }
