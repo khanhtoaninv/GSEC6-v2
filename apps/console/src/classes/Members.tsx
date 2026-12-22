@@ -88,7 +88,7 @@ export function Members({ api, k, act, onStudent }: Props) {
                 </td>
                 <td>{dateText(m.joinedAt)}</td>
                 <td className="actions">
-                  <Button surface="desktop" tier="sm" variant="danger" aria-label={`Bỏ ${m.name} khỏi lớp`} onClick={() => remove(m.id, m.name)}>
+                  <Button surface="desktop" tier="sm" variant="danger" aria-label={`Bỏ khỏi lớp: ${m.name}`} onClick={() => remove(m.id, m.name)}>
                     Bỏ khỏi lớp
                   </Button>
                 </td>

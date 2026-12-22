@@ -108,7 +108,7 @@ export function StudentPage({ api, classId, studentId, firstUnit, onBack }: Prop
                       <td>{a.status === 'finished' ? resultText(a.result) : a.status === 'open' ? 'Đang làm' : 'Bỏ dở'}</td>
                       <td className="actions">
                         {a.status === 'finished' && (
-                          <Button surface="desktop" tier="sm" aria-expanded={open === a.id} aria-label={`Xem bài ${a.code}`} onClick={() => setOpen(open === a.id ? null : a.id)}>
+                          <Button surface="desktop" tier="sm" aria-expanded={open === a.id} aria-label={`${open === a.id ? 'Đóng' : 'Xem bài'} ${a.code}`} onClick={() => setOpen(open === a.id ? null : a.id)}>
                             {open === a.id ? 'Đóng' : 'Xem bài'}
                           </Button>
                         )}

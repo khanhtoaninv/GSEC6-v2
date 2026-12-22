@@ -115,9 +115,9 @@ describe('một lớp', () => {
     expect(api.invite).toHaveBeenLastCalledWith('c1', 'chi');
     press('Hủy lời mời binh');
     await screen.findByText('Đã hủy lời mời "binh".');
-    press('Bỏ Nguyễn An khỏi lớp');
+    press('Bỏ khỏi lớp: Nguyễn An');
     expect(api.removeStudent).not.toHaveBeenCalled();
-    press('Bỏ Nguyễn An khỏi lớp');
+    press('Bỏ khỏi lớp: Nguyễn An');
     await screen.findByText('Đã bỏ Nguyễn An khỏi lớp.');
     fireEvent.change(screen.getByLabelText('Khối của lớp'), { target: { value: '7' } });
     await screen.findByText('Đã đổi sang Khối 7.');

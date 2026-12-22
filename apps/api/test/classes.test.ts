@@ -12,7 +12,7 @@ beforeAll(async () => {
     ['quantri', 'admin', 'quan-tri-vien-2026'],
     ['co-lan', 'teacher', 'giao-vien-lan-1'],
     ['thay-huy', 'teacher', 'giao-vien-huy-1'],
-    ['an', 'student', 'hocsinh-an-1'],
+    ['anh', 'student', 'hocsinh-anh-1'],
     ['binh', 'student', 'hocsinh-binh-1'],
   ] as const) {
     ids[name] = await h.user(role, name, pw, { fullName: `Tên ${name}` });
@@ -35,11 +35,11 @@ describe('lớp của giáo viên', () => {
   it('tạo lớp có mã 6 ký tự; học sinh gọi thì 403; giáo viên khác và mã lạ đều 404', async () => {
     const k = await newClass();
     expect(k.code).toMatch(/^[A-HJKMNP-Z2-9]{6}$/);
-    expect((await get('an', '/api/classes')).status).toBe(403);
+    expect((await get('anh', '/api/classes')).status).toBe(403);
     expect((await get('co-lan', '/api/classes/khong-co')).status).toBe(404);
-    const paths = ['', '/progress', '/mistakes', `/students/${ids.an}`, `/students/${ids.an}/attempts/x`];
+    const paths = ['', '/progress', '/mistakes', `/students/${ids.anh}`, `/students/${ids.anh}/attempts/x`];
     for (const p of paths) expect((await get('thay-huy', `/api/classes/${k.id}${p}`)).status, p).toBe(404);
-    for (const [p, body] of [['/grade', { grade: 7 }], ['/invites', { username: 'an' }], ['/invites/x/cancel', undefined], [`/students/${ids.an}/remove`, undefined]] as const) {
+    for (const [p, body] of [['/grade', { grade: 7 }], ['/invites', { username: 'anh' }], ['/invites/x/cancel', undefined], [`/students/${ids.anh}/remove`, undefined]] as const) {
       expect((await post('thay-huy', `/api/classes/${k.id}${p}`, body)).status, p).toBe(404);
     }
     const mine = (await get('thay-huy', '/api/classes')).json.classes as { id: string }[];
@@ -48,7 +48,7 @@ describe('lớp của giáo viên', () => {
 
   it('Admin thấy mọi lớp, tạo lớp phải nêu giáo viên; giáo viên không tạo hộ người khác được', async () => {
     expect((await post('quantri', '/api/classes', { name: '7B', grade: 7 })).status).toBe(400);
-    expect((await post('quantri', '/api/classes', { name: '7B', grade: 7, teacherId: ids.an })).status).toBe(400);
+    expect((await post('quantri', '/api/classes', { name: '7B', grade: 7, teacherId: ids.anh })).status).toBe(400);
     const id = (await post('quantri', '/api/classes', { name: '7B', grade: 7, teacherId: ids['thay-huy'] })).json.id;
     expect((await get('thay-huy', `/api/classes/${id}`)).json).toMatchObject({ name: '7B', grade: 7, teacher: 'Tên thay-huy', students: 0, pending: 0 });
     expect((await get('quantri', '/api/classes')).json.classes.map((k: { id: string }) => k.id)).toContain(id);
@@ -69,27 +69,27 @@ describe('lớp của giáo viên', () => {
 describe('lời mời', () => {
   it('chỉ khi học sinh chấp nhận mới vào lớp; từ chối thì không vào; hủy thì học sinh không thấy nữa', async () => {
     const k = await newClass();
-    expect((await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'An' })).status).toBe(200);
+    expect((await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'Anh' })).status).toBe(200);
     // Mời lại khi đang chờ: không tạo thêm.
-    await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'an' });
+    await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'anh' });
     const detail = (await get('co-lan', `/api/classes/${k.id}`)).json;
     expect(detail.members).toEqual([]);
-    expect(detail.invites.map((i: { username: string }) => i.username)).toEqual(['an']);
-    const seen = (await get('an', '/api/my/classes')).json.invites;
+    expect(detail.invites.map((i: { username: string }) => i.username)).toEqual(['anh']);
+    const seen = (await get('anh', '/api/my/classes')).json.invites;
     expect(seen[0]).toMatchObject({ name: '6A', grade: 6, teacher: 'Tên co-lan', students: 0 });
     expect(JSON.stringify(seen)).not.toContain(k.code);
     expect((await post('binh', `/api/my/invites/${seen[0].id}/accept`)).status).toBe(404);
 
-    expect((await post('an', `/api/my/invites/${seen[0].id}/decline`)).status).toBe(200);
+    expect((await post('anh', `/api/my/invites/${seen[0].id}/decline`)).status).toBe(200);
     expect((await get('co-lan', `/api/classes/${k.id}`)).json).toMatchObject({ members: [], invites: [] });
-    expect((await post('an', `/api/my/invites/${seen[0].id}/accept`)).status).toBe(404);
+    expect((await post('anh', `/api/my/invites/${seen[0].id}/accept`)).status).toBe(404);
 
-    await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'an' });
-    const again = (await get('an', '/api/my/classes')).json.invites[0].id;
-    expect((await post('an', `/api/my/invites/${again}/accept`)).status).toBe(200);
+    await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'anh' });
+    const again = (await get('anh', '/api/my/classes')).json.invites[0].id;
+    expect((await post('anh', `/api/my/invites/${again}/accept`)).status).toBe(200);
     const after = (await get('co-lan', `/api/classes/${k.id}`)).json;
-    expect(after).toMatchObject({ students: 1, pending: 0, members: [{ name: 'Tên an', username: 'an' }] });
-    expect((await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'an' })).status).toBe(409);
+    expect(after).toMatchObject({ students: 1, pending: 0, members: [{ name: 'Tên anh', username: 'anh' }] });
+    expect((await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'anh' })).status).toBe(409);
 
     await post('co-lan', `/api/classes/${k.id}/invites`, { username: 'binh' });
     const inv = (await get('co-lan', `/api/classes/${k.id}`)).json.invites[0].id;
@@ -121,23 +121,23 @@ describe('mã lớp', () => {
   it('xem trước rồi chấp nhận; gõ thường và có khoảng trắng vẫn nhận; rời lớp rồi vào lại được', async () => {
     const k = await newClass('thay-huy');
     const typed = ` ${k.code.slice(0, 3).toLowerCase()} ${k.code.slice(3)} `;
-    const p = await post('an', '/api/my/classes/preview', { code: typed });
+    const p = await post('anh', '/api/my/classes/preview', { code: typed });
     expect(p.json).toEqual({ name: '6A', grade: 6, teacher: 'Tên thay-huy', students: 0, joined: false });
-    expect((await get('an', '/api/my/classes')).json.classes.some((x: { id: string }) => x.id === k.id)).toBe(false);
-    expect((await post('an', '/api/my/classes/join', { code: k.code })).status).toBe(200);
-    expect((await post('an', '/api/my/classes/join', { code: k.code })).status).toBe(409);
-    expect((await post('an', '/api/my/classes/preview', { code: k.code })).json.joined).toBe(true);
-    expect((await get('thay-huy', `/api/classes/${k.id}/students/${ids.an}`)).status).toBe(200);
+    expect((await get('anh', '/api/my/classes')).json.classes.some((x: { id: string }) => x.id === k.id)).toBe(false);
+    expect((await post('anh', '/api/my/classes/join', { code: k.code })).status).toBe(200);
+    expect((await post('anh', '/api/my/classes/join', { code: k.code })).status).toBe(409);
+    expect((await post('anh', '/api/my/classes/preview', { code: k.code })).json.joined).toBe(true);
+    expect((await get('thay-huy', `/api/classes/${k.id}/students/${ids.anh}`)).status).toBe(200);
 
-    expect((await post('an', `/api/my/classes/${k.id}/leave`)).status).toBe(200);
-    expect((await post('an', `/api/my/classes/${k.id}/leave`)).status).toBe(404);
+    expect((await post('anh', `/api/my/classes/${k.id}/leave`)).status).toBe(200);
+    expect((await post('anh', `/api/my/classes/${k.id}/leave`)).status).toBe(404);
     // Rời lớp là giáo viên mất quyền xem ngay.
-    expect((await get('thay-huy', `/api/classes/${k.id}/students/${ids.an}`)).status).toBe(404);
+    expect((await get('thay-huy', `/api/classes/${k.id}/students/${ids.anh}`)).status).toBe(404);
     expect((await get('thay-huy', `/api/classes/${k.id}/progress`)).json.students).toEqual([]);
 
-    expect((await post('an', '/api/my/classes/join', { code: k.code })).status).toBe(200);
-    expect((await post('thay-huy', `/api/classes/${k.id}/students/${ids.an}/remove`)).status).toBe(200);
-    expect((await post('thay-huy', `/api/classes/${k.id}/students/${ids.an}/remove`)).status).toBe(404);
+    expect((await post('anh', '/api/my/classes/join', { code: k.code })).status).toBe(200);
+    expect((await post('thay-huy', `/api/classes/${k.id}/students/${ids.anh}/remove`)).status).toBe(200);
+    expect((await post('thay-huy', `/api/classes/${k.id}/students/${ids.anh}/remove`)).status).toBe(404);
     expect(await audits('class.remove')).toBe(1);
   });
 

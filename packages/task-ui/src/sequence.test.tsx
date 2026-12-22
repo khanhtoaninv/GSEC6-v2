@@ -151,8 +151,10 @@ describe('Type', () => {
     const { unit } = setup([good(0)], { params: { stepMs: 50, defaultMode: 'type' } });
     answer('mine');
     fireEvent.keyDown(field(), { key: 'Enter' });
+    // Ô vẫn gõ được lúc chờ (không mất chữ); Enter lúc đó không gửi thêm.
     type('other');
-    expect(field().value).toBe('mine');
+    expect(field().value).toBe('other');
+    fireEvent.keyDown(field(), { key: 'Enter' });
     await screen.findByText('✓ Correct');
     fireEvent.keyDown(field(), { key: 'Enter' });
     await screen.findByRole('heading', { name: 'Sentence 2' });
