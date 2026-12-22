@@ -139,7 +139,9 @@ p.g-source, .g-source--cards { padding: 0; }
 .g-bubble--example { background: var(--g-example-bg); border: 1px solid var(--g-example-border); border-bottom-right-radius: 6px; color: var(--g-example-text); }
 .g-bubble__tag { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; }
 .g-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px 40px; }
-.g-chips__break { flex-basis: 100%; height: 0; margin-top: -8px; }
+/* Phần ngắt hàng tự là một hàng cao 0 nên khoảng cách bị tính hai lần: chia đôi. */
+.g-chips:has(.g-chips__break) { row-gap: 4px; }
+.g-chips__break { flex-basis: 100%; height: 0; }
 .g-chip { display: inline-flex; align-items: center; gap: 6px; height: var(--g-chip-chat); padding: 0 14px; border: 1px solid var(--g-border); border-radius: 999px; background: var(--g-surface); color: var(--g-text-muted); font: inherit; font-size: 14px; cursor: pointer; }
 .g-chip--on { background: var(--g-chip-selected); color: var(--g-text); box-shadow: 0 1px 3px var(--g-shadow); }
 .g-chip:disabled:not(.g-chip--on) { opacity: var(--g-disabled-opacity); cursor: default; }
