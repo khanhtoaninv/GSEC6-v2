@@ -17,9 +17,12 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/domain/accounts.ts` | Nghiệp vụ tài khoản: tìm theo tên hoặc email, tạo, đặt lại mật khẩu, khóa (Spec 2.2, 13.1). |
 | `apps/api/src/domain/adminTasks.ts` | Nghiệp vụ Kho Task tối thiểu của Admin (GĐ1): danh sách theo Task ID, xuất bản / gỡ xuất bản (Spec 13.3). |
 | `apps/api/src/domain/audit.ts` | Ghi nhật ký thao tác (audit_log). |
+| `apps/api/src/domain/classes.ts` | Nghiệp vụ lớp học phía giáo viên (Spec 10.4a): lớp, mã lớp, học sinh trong lớp, lời mời. |
 | `apps/api/src/domain/db.ts` | Kiểu kết nối D1 dùng chung cho tầng domain. |
+| `apps/api/src/domain/joinClass.ts` | Nghiệp vụ vào lớp phía học sinh (Spec 10.4a): lời mời, mã lớp, chấp nhận, từ chối. Chỉ học sinh tự chấp nhận mới vào lớp. |
 | `apps/api/src/domain/learning.ts` | Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3). |
 | `apps/api/src/domain/links.ts` | Nội dung lưu trong `task_version.content` (ADR 0005): là tệp nội dung bỏ `code`, |
+| `apps/api/src/domain/results.ts` | Kết quả của một lớp cho giáo viên (Spec 10.4; Q2, Q3 của GĐ4): chỉ học sinh đang ở lớp, chỉ bài thuộc khối của lớp. |
 | `apps/api/src/domain/saved.ts` | Dữ liệu liên kết giữa hai mã (Spec 3.3): bài học sinh lưu ở mã nguồn làm card nguồn cho Study with AI. |
 | `apps/api/src/domain/seed.ts` | Dựng dòng D1 từ tệp nội dung cho lệnh nạp (pnpm seed). |
 | `apps/api/src/domain/services.ts` | Gọi dịch vụ ngoài theo cấu hình (Kế hoạch v2 12.3 bước 3.3): nguồn và hạn mức trong `settings`, trừ hạn mức |
@@ -27,12 +30,15 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/domain/settings.ts` | Cấu hình dịch vụ và hạn mức trong bảng `settings` (lớp 1 của Spec 13.1c); lệnh `pnpm services` dùng chung. |
 | `apps/api/src/domain/tasks.ts` | Nghiệp vụ Task: đổi Task ID, đọc bài thành tệp nội dung. |
 | `apps/api/src/env.ts` | Kiểu binding của Worker và biến theo yêu cầu. |
+| `apps/api/src/policy/classes.ts` | Quyền theo lớp (T6): nơi duy nhất quyết định giáo viên này được xem lớp nào, học sinh nào. |
 | `apps/api/src/policy/index.ts` | Quyền chỉ khai báo ở đây (Kế hoạch v2 mục 2.2, luật 4); mọi route gắn đúng một policy. |
-| `apps/api/src/routes/admin.ts` | Route Admin tối thiểu (GĐ1): tài khoản và xuất bản bài. Mọi thao tác ghi audit_log. |
+| `apps/api/src/routes/admin.ts` | Route Admin: tài khoản, hồ sơ (Spec 13.1) và xuất bản bài. Mọi thao tác ghi audit_log. |
 | `apps/api/src/routes/attempt.ts` | Khung chung của mọi route chấm bài: tải lượt đang mở, chọn bộ chấm, đổi lỗi thành mã HTTP, kết thúc lượt. |
 | `apps/api/src/routes/auth.ts` | Route đăng nhập, đăng xuất, thông tin mình, đổi mật khẩu, bật TOTP (Spec 2.2; Kế hoạch v2 mục 8.1). |
+| `apps/api/src/routes/classes.ts` | Route lớp học của giáo viên và Admin (Spec 10.4, 10.4a). Quyền theo lớp nằm ở policy/classes. |
 | `apps/api/src/routes/define.ts` | Khai báo route kèm policy bắt buộc và (tùy chọn) lược đồ thân yêu cầu. |
 | `apps/api/src/routes/health.ts` | Kiểm tra sống; không trả thông tin nội bộ ngoài tên môi trường. |
+| `apps/api/src/routes/joinClass.ts` | Route vào lớp của học sinh (Spec 10.4a mục 3, 5, 7): xem lớp và lời mời, nhập mã, chấp nhận, từ chối, rời lớp. |
 | `apps/api/src/routes/learning.ts` | Route học sinh: danh sách mã, mở mã, lượt làm (chấm ở máy chủ, ADR 0002). Cách chấm từng dạng: danh mục |
 | `apps/api/src/routes/speech.ts` | Route nhận âm thanh của lượt làm (Kế hoạch v2 12.3 bước 3.4, 3.7): kiểm tệp, kiểm đúng đơn vị đang làm, rồi gọi dịch vụ. |
 | `apps/api/src/security/encoding.ts` | Mã hóa base64 / base64url và so sánh hằng thời gian, dùng WebCrypto (chạy trên Workers). |
@@ -51,10 +57,24 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/test/helpers/api.ts` | Dựng API thật trên D1 thử (đã nạp nội dung) để test route: Durable Object Limiter chạy trong bộ nhớ. |
 | `apps/api/test/helpers/d1.ts` | D1 thật chạy trong workerd (qua wrangler, đọc chính wrangler.toml, môi trường dev), |
 | `apps/api/test/helpers/wav.ts` | WAV 16 kHz mono 16-bit đúng khuôn App tạo, tiếng im lặng, dài `ms` mili giây. |
-| `apps/console/src/accounts/Accounts.tsx` | Tài khoản (Spec 2.2 U2, 13.1): tạo học sinh/giáo viên/Admin với mật khẩu tạm, đặt lại, khóa/mở. Mọi thao tác ghi audit_log ở API. |
+| `apps/console/src/accounts/Accounts.tsx` | Tài khoản (Spec 2.2 U2, 13.1): tạo học sinh/giáo viên/Admin với mật khẩu tạm, sửa hồ sơ, đặt lại, khóa/mở, tìm và lọc. Mọi thao tác ghi audit_log ở API. |
+| `apps/console/src/accounts/EditProfile.tsx` | Sửa hồ sơ một tài khoản: họ tên, SĐT phụ huynh, hai ô đồng ý. SĐT cũ không hiện ra, chỉ có 3 số cuối. |
+| `apps/console/src/accounts/ProfileFields.tsx` | Ô hồ sơ học sinh dùng chung cho tạo tài khoản và sửa hồ sơ (Spec 13.1 mục 1, 10.5, 15). |
 | `apps/console/src/app/App.tsx` | Console: kiểm phiên → đăng nhập (+ TOTP) → đổi mật khẩu (nếu bắt buộc) → bật TOTP (Admin ngoài dev) → công cụ Admin. |
+| `apps/console/src/app/Message.tsx` | Dòng báo kết quả thao tác, dùng chung cho các trang console. |
 | `apps/console/src/app/apiClient.ts` | Nơi duy nhất của console gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
 | `apps/console/src/app/ui.ts` | Chữ giao diện console (tiếng Việt, gom theo tính năng — Kế hoạch v2 mục 7.3). |
+| `apps/console/src/app/useLoad.ts` | Tải dữ liệu một trang: bỏ câu trả lời cũ khi đã đổi bộ chọn, giữ dữ liệu đang hiện trong lúc tải lại. |
+| `apps/console/src/classes/ClassList.tsx` | Lớp của tôi: tạo lớp theo khối, xem mã lớp (Spec 10.4a mục 1, 6a). |
+| `apps/console/src/classes/ClassPage.tsx` | Một lớp: mã lớp, khối và ba phần Học sinh, Tiến độ, Câu sai nhiều (Spec 10.4, 10.4a). |
+| `apps/console/src/classes/ClassesPage.tsx` | Trang Giáo viên (Spec 10.4): Lớp của tôi → một lớp (học sinh, tiến độ, câu sai nhiều) → một học sinh. |
+| `apps/console/src/classes/Members.tsx` | Học sinh trong lớp và lời mời đang chờ. Giáo viên không tự thêm học sinh: chỉ mời, học sinh tự chấp nhận (Spec 10.4a mục 4). |
+| `apps/console/src/classes/Mistakes.tsx` | Câu sai nhiều theo mã (Spec 10.4; Q3 của GĐ4): tỉ lệ học sinh không đúng ngay lần đầu, theo lượt hoàn thành đầu tiên. |
+| `apps/console/src/classes/Progress.tsx` | Tiến độ lớp (Spec 10.4): bảng học sinh × mã, kết quả của lượt xong gần nhất; xuất CSV. |
+| `apps/console/src/classes/StudentPage.tsx` | Chi tiết một học sinh (Spec 10.4): các lượt làm trong Unit, mở một lượt để xem từng câu trả lời. Chỉ xem, không sửa. |
+| `apps/console/src/classes/UnitSelect.tsx` | Bộ chọn Unit của trang lớp (Spec 10.4a mục 6a): mặc định Unit mới nhất có bài đã xuất bản. |
+| `apps/console/src/classes/csv.ts` | Xuất bảng tiến độ ra CSV (Spec 10.4). Dữ liệu là đúng bảng giáo viên đang xem, đã qua kiểm quyền của API. |
+| `apps/console/src/classes/labels.ts` | Chữ của kết quả ở trang Giáo viên. Bài mở chỉ có nhãn, không có con số (B7). |
 | `apps/console/src/main.tsx` | Điểm vào Console (Giáo viên + Admin). |
 | `apps/console/src/session/Auth.tsx` | Đăng nhập, đổi mật khẩu bắt buộc, bật TOTP của console (Spec 2.2; Kế hoạch v2 8.3, 12.1 Q4). |
 | `apps/console/src/tasks/Tasks.tsx` | Kho Task tối thiểu (Spec 13.1c, 13.3): danh sách theo Task ID, Xuất bản / Gỡ xuất bản (API chạy checkTask, ghi audit_log). |
@@ -63,13 +83,16 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/student/src/app/apiClient.ts` | Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
 | `apps/student/src/app/prefs.ts` | Lựa chọn nhỏ nhớ trên máy (ví dụ cách nhập Speak/Type). Không lưu bài làm hay thông tin cá nhân. |
 | `apps/student/src/app/recorder.ts` | Chọn bộ ghi âm: micro thật ở HTTPS hoặc localhost. Trình duyệt không cho mở micro qua http://<IP mạng LAN>, nên |
-| `apps/student/src/app/ui.ts` | Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (màn đăng nhập, đổi mật khẩu). |
+| `apps/student/src/app/ui.ts` | Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (đăng nhập, đổi mật khẩu, menu, lớp học). |
 | `apps/student/src/chat/Chat.tsx` | Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach. |
 | `apps/student/src/chat/Composer.tsx` | Ô nhập "Ask your Coach…" (A2): nút gửi icon máy bay giấy xám; ô chỉ có số thì nút gửi tím. |
-| `apps/student/src/chat/Header.tsx` | Header (Spec 4.1): avatar Coach, tên, dòng trạng thái, nút keypad góc phải. Menu ☰ để giai đoạn sau; |
+| `apps/student/src/chat/Header.tsx` | Header (Spec 4.1): avatar Coach, tên, dòng trạng thái, nút keypad và nút ☰ cùng cỡ 44px ở góc phải. |
 | `apps/student/src/chat/KeypadPanel.tsx` | Keypad nối với danh sách mã (Spec 4.1): 5 số hoặc 3 số cuối; chip Lesson của Lesson đang gõ. |
+| `apps/student/src/chat/MenuPanel.tsx` | Menu ☰ (Spec 10.4a mục 7): Lớp học, Đăng xuất. "Báo lỗi" làm cùng màn Giám sát ở phần 4D, khi đã có nơi đọc. |
 | `apps/student/src/chat/model.ts` | Mô hình luồng chat (Spec 4): tin Coach, tin học sinh, hàng chip, card bài, dòng thu gọn. |
 | `apps/student/src/chat/resolve.ts` | Hiểu chữ học sinh gõ ở ô Ask your Coach hoặc keypad (Bộ tiêu chuẩn "Cách chọn bài"; Kế hoạch v2 12.1 Q5). |
+| `apps/student/src/classes/ClassesScreen.tsx` | Màn "Lớp học" của học sinh (Spec 10.4a mục 7): lời mời đang chờ, nhập mã lớp kèm thẻ xem trước, lớp của em. |
+| `apps/student/src/classes/CodeInput.tsx` | Ô nhập mã lớp 6 ký tự (Spec 10.4a mục 7b): một ô nhập thật phủ lên 6 ô vẽ, nên dán cả mã và bàn phím máy đều chạy. |
 | `apps/student/src/main.tsx` | Điểm vào App học sinh. |
 | `apps/student/src/session/ChangePassword.tsx` | Màn đổi mật khẩu bắt buộc ở lần đăng nhập đầu và sau khi Admin đặt lại (Spec 2.2 U2; ADR 0003). |
 | `apps/student/src/session/Login.tsx` | Màn đăng nhập học sinh (Spec 2.2 U2, 5, 15; Kế hoạch v2 12.1 Q6): tên hoặc email + mật khẩu. |
@@ -88,8 +111,9 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/adapters/src/simulated/index.ts` | Bản Giả lập của ba dịch vụ (Spec 11.1: nguồn mặc định): kết quả cố định theo nội dung để test và duyệt tay được. |
 | `packages/adapters/src/sources.ts` | Chọn nguồn của từng dịch vụ (Spec 11.1): đọc từ `settings`, đổi bằng `pnpm services` (màn Cấu hình ở GĐ4). |
 | `packages/adapters/src/types.ts` | Hợp đồng ba dịch vụ ngoài (Kế hoạch v2 12.3 bước 3.3): giám khảo AI, chuyển giọng nói thành chữ, chấm phát âm. |
+| `packages/codes/src/classCode.ts` | Mã lớp (Spec 10.4a): 6 ký tự, bỏ các ký tự dễ nhầm khi đọc hoặc chép tay (0 O, 1 I L). |
 | `packages/codes/src/code.ts` | Mã bài 5 chữ số `G UU L T` (Spec 3.1): khối · Unit (2 số) · Lesson · Task. |
-| `packages/codes/src/index.ts` | Phân tích và ghép mã bài, mã báo cáo. |
+| `packages/codes/src/index.ts` | Phân tích và ghép mã bài, mã báo cáo, mã lớp. |
 | `packages/codes/src/shortCode.ts` | Nhận 3 số cuối (số cuối của Unit + Lesson + Task, Spec 3.1). |
 | `packages/content/src/common/private.ts` | Mảnh lược đồ dùng chung, phần RIÊNG (chỉ ở máy chủ và Admin). |
 | `packages/content/src/common/public.ts` | Mảnh lược đồ dùng chung, phần CÔNG KHAI (được gửi xuống máy học sinh). |
@@ -130,6 +154,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/content/src/private/toPublic.ts` | Lọc Task đầy đủ thành bản công khai. |
 | `packages/content/src/private/walk.ts` | Duyệt cây JSON nội dung: ô "…", lời sửa AI nháp, trường lạ. |
 | `packages/content/src/public/api/attempt.ts` | Hợp đồng API của lượt làm (khuôn Cả bài, Từng đơn vị, không chấm): lược đồ dùng chung cho API và App. |
+| `packages/content/src/public/api/classes.ts` | Hợp đồng API lớp học (Spec 10.4, 10.4a): dùng chung cho API, App học sinh và console. |
 | `packages/content/src/public/api/session.ts` | Hợp đồng API tài khoản, phiên và danh sách bài. |
 | `packages/content/src/public/formDef.ts` | 14 Task Form (Spec 8, 13.1b). Id cố định: gắn với mã chấm và module giao diện. |
 | `packages/content/src/public/forms.ts` | Danh mục phần công khai của 14 Task Form. |

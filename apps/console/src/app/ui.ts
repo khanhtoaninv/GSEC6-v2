@@ -6,7 +6,7 @@ export const UI = {
   subtitle: 'Giáo viên và Admin',
   loading: 'Đang tải…',
   signOut: 'Đăng xuất',
-  nav: { accounts: 'Tài khoản', tasks: 'Kho Task' },
+  nav: { accounts: 'Tài khoản', classes: 'Lớp học', tasks: 'Kho Task' },
   login: {
     title: 'Đăng nhập',
     user: 'Tên đăng nhập hoặc email',
@@ -42,7 +42,7 @@ export const UI = {
     enable: 'Bật xác thực',
     wrong: 'Mã chưa đúng. Kiểm tra giờ trên điện thoại rồi nhập mã mới.',
   },
-  teacher: 'Trang Giáo viên (lớp học, tiến độ) có ở giai đoạn sau. Hiện console chỉ có công cụ Admin.',
+  version: 'Bản {v}',
   error: 'Có lỗi. Thử lại.',
   offline: 'Chưa kết nối được máy chủ.',
 };
@@ -59,6 +59,8 @@ export function errorText(e: unknown): string {
     if (e.code === 'conflict') return 'Bị trùng hoặc không còn phù hợp (tên đăng nhập/email đã có?).';
     if (e.code === 'weak_password') return 'Mật khẩu tạm quá ngắn (học sinh ≥ 8, nhân viên ≥ 12 ký tự) hoặc quá phổ biến.';
     if (e.code === 'invalid') return 'Dữ liệu chưa hợp lệ.';
+    if (e.code === 'not_found') return 'Không còn dữ liệu này. Tải lại trang.';
+    if (e.code === 'rate_limited') return `Đã tới giới hạn. Thử lại sau ${Math.max(1, Math.ceil(Number(e.body.retryAfterMs ?? 0) / 60_000))} phút.`;
     if (e.code === 'forbidden') return 'Không có quyền.';
   }
   return UI.error;

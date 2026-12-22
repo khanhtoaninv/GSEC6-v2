@@ -25,6 +25,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.items.map((it) => it.accept[0] ?? ''),
   check(b, r) {
     b.items.forEach((it, i) => {
       if (it.accept.length === 0) r.block(`body.items.${i}.accept`, `Câu ${i + 1} chưa có đáp án chấp nhận.`);

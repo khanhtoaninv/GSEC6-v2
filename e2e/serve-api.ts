@@ -16,10 +16,13 @@ const PERSIST = '.wrangler/e2e';
 const apiDir = join(ROOT, 'apps', 'api');
 
 async function accounts(now: number): Promise<string[]> {
-  const rows: { username: string; password: string; role: 'student' | 'admin'; must: boolean; fullName?: string }[] = [
+  const rows: { username: string; password: string; role: 'student' | 'teacher' | 'admin'; must: boolean; fullName?: string }[] = [
     { ...E2E.student, role: 'student', must: false },
     { ...E2E.fresh, role: 'student', must: true },
     { ...E2E.locked, role: 'student', must: false },
+    { ...E2E.member, role: 'student', must: false },
+    { ...E2E.teacher, role: 'teacher', must: false },
+    { ...E2E.otherTeacher, role: 'teacher', must: false },
     { ...E2E.admin, role: 'admin', must: false },
   ];
   const sql: string[] = [];
@@ -27,7 +30,7 @@ async function accounts(now: number): Promise<string[]> {
     const id = crypto.randomUUID();
     sql.push(
       ...toInsertSql(schema.user, [
-        { id, role: r.role, username: r.username, passwordHash: await hashPassword(r.password), mustChangePassword: r.must, createdAt: now, updatedAt: now },
+        { id, role: r.role, username: r.username, displayName: r.role === 'teacher' ? (r.fullName ?? null) : null, passwordHash: await hashPassword(r.password), mustChangePassword: r.must, createdAt: now, updatedAt: now },
       ]),
     );
     if (r.role === 'student') sql.push(...toInsertSql(schema.studentProfile, [{ userId: id, fullName: r.fullName ?? r.username }]));

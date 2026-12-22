@@ -26,6 +26,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => [b.cardTitle],
   check(b, r) {
     if (b.words.min > b.words.max) r.error('body.words', 'Số từ tối thiểu lớn hơn số từ tối đa.');
     b.criteria.forEach((c, i) => {

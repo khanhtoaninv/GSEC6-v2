@@ -17,6 +17,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.fullLines,
   check(b, r) {
     const used = new Map<string, number>();
     b.items.forEach((it, i) => {

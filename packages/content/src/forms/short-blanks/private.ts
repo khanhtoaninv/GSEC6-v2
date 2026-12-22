@@ -26,6 +26,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.fullLines,
   check(b, r) {
     b.items.forEach((it, i) => {
       if (it.accept.length !== it.blanks) {

@@ -122,6 +122,53 @@ Viết theo Kế hoạch v2 mục 12.3.6 và 12.3.7. GĐ3 thêm 17 mã, App mở
 | G3.30 | Nội dung đợt 4 | Đọc `docs/Nội dung đợt 4.md`, so với sách: lời sửa nháp của 6 mã (60115, 60135, 60154, 60165, 60175, 60184), câu hỏi thêm, Demo notes và tiêu chí của 6 bài Study with AI |
 | G3.31 | Các mục **[Đề xuất, chờ duyệt]** của GĐ3 ở Spec v2 mục 18.3 | Ghi duyệt hay đổi từng mục |
 
+## GĐ4 phần 4A (App v2, bản 0.5.0) — duyệt tay của chủ dự án
+
+Viết theo Kế hoạch v2 mục 12.4. Phần 4A thêm: hồ sơ tài khoản, lớp học, vào lớp, menu ☰, trang Giáo viên, xuất CSV.
+
+**Chuẩn bị:** lấy bản mới nhất, chạy `pnpm install`, `pnpm db:migrate` (có migration mới 0003), rồi `pnpm dev`. **Không cần** chạy lại `pnpm seed`. Console mở ở `http://localhost:5181`, App học sinh ở `http://localhost:5180`. Hai app ở máy dev dùng chung cookie, nên mở giáo viên và học sinh ở **hai trình duyệt khác nhau** (hoặc một cửa sổ ẩn danh).
+
+### Admin
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G4.1 | Tạo giáo viên "Cô Lan" và 2 học sinh, một em có SĐT phụ huynh và cả hai ô đồng ý | Cột Phụ huynh chỉ hiện 3 số cuối, "Zalo", "Ghi âm"; số sai dạng thì nút tạo bị khóa |
+| G4.2 | Sửa hồ sơ học sinh: đổi tên, bỏ một ô đồng ý, xóa số | Ô số để trống thì số cũ giữ nguyên; đánh dấu "Xóa số đang lưu" thì mất |
+| G4.3 | Tìm "nguyen" khi có em họ Nguyễn; lọc Giáo viên | Tìm không cần dấu; số đếm hiện dạng 2/10 |
+| G4.4 | Tab Lớp học bằng tài khoản Admin | Thấy mọi lớp; tạo lớp phải chọn giáo viên |
+
+### Giáo viên
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G4.5 | Đăng nhập giáo viên, tạo lớp Khối 6 | Vào thẳng Lớp của tôi, không thấy công cụ Admin; mã lớp 6 ký tự không có 0, O, 1, I, L |
+| G4.6 | Sao chép mã, sao chép tin nhắn mẫu, dán ra chỗ khác | Tin nhắn mẫu đủ rõ để gửi phụ huynh và học sinh |
+| G4.7 | Mời một tên đúng và một tên không có thật | Hai lần báo giống hệt nhau; cả hai nằm ở "Lời mời đang chờ"; hủy được |
+| G4.8 | Tiến độ sau khi học sinh làm vài mã (một bài chấm, 60124, một bài mở) | Ô ghi "4/5 đúng ngay", "83 điểm", bài mở **chỉ có nhãn**; bảng cuộn ngang, cột tên đứng yên |
+| G4.9 | Câu sai nhiều | Tỉ lệ hợp lý; chữ của câu đủ để nhận ra câu nào trong sách |
+| G4.10 | Bấm tên học sinh → Xem bài | Thấy từng lần trả lời, gợi ý đã dùng, cách nhập; không có chỗ nào sửa được kết quả; nút quay lại về đúng bảng |
+| G4.11 | Xuất CSV, mở bằng Excel | Tiếng Việt đúng dấu; "4/5 đúng ngay" không bị đổi thành ngày tháng |
+| G4.12 | Đổi khối của lớp sang 7 | Hỏi xác nhận; bảng tiến độ báo Khối 7 chưa có bài; đổi lại 6 thì kết quả còn nguyên |
+
+### Học sinh (khổ 375×812)
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G4.13 | Đăng nhập khi chưa ở lớp nào | Coach nhắc đúng một câu về mã lớp, không chặn làm bài |
+| G4.14 | Menu ☰ | Nút 44px cạnh keypad; có Lớp học, Đăng xuất, số phiên bản; chạm ra ngoài thì đóng |
+| G4.15 | Nhập mã lớp: gõ chữ thường, dán cả mã | 6 ô điền đúng; thẻ xem trước ghi lớp, giáo viên, sĩ số và **giáo viên sẽ xem gì** |
+| G4.16 | "Không phải lớp của em", rồi nhập lại và chấp nhận | Trước khi chấp nhận, giáo viên chưa thấy em trong lớp |
+| G4.17 | Nhập sai mã 5 lần | Báo số lần còn lại; lần thứ 5 khóa 15 phút; lời mời vẫn nhận được |
+| G4.18 | Có lời mời chờ, mở lại App | Nút ☰ có chấm; chip "Xem lời mời" mở màn Lớp học |
+| G4.19 | Mở Lớp học khi đang làm dở một bài, rồi quay lại | Bài đang làm còn nguyên |
+| G4.20 | Rời lớp | Hỏi xác nhận; giáo viên tải lại trang thì không còn thấy em; em vẫn mở được bài đã làm |
+
+### Quyết định
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G4.21 | Các mục **[Đề xuất, chờ duyệt]** của 4A ở Spec v2 mục 18.3 | Ghi duyệt hay đổi từng mục |
+
 ## 0. Chuẩn bị
 
 | # | Việc |

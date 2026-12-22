@@ -9,6 +9,8 @@ export const user = sqliteTable(
     role: text('role', { enum: ['student', 'teacher', 'admin'] }).notNull(),
     username: text('username').notNull(),
     email: text('email'),
+    /** Tên hiện cho học sinh của giáo viên và Admin; họ tên học sinh nằm ở `student_profile`. */
+    displayName: text('display_name'),
     passwordHash: text('password_hash').notNull(),
     mustChangePassword: bool('must_change_password').notNull().default(true),
     totpSecret: text('totp_secret'),
@@ -78,8 +80,11 @@ export const invite = sqliteTable(
     classId: text('class_id')
       .notNull()
       .references(() => klass.id, { onDelete: 'cascade' }),
+    /** Trống khi không có học sinh nào mang tên đăng nhập này; giáo viên vẫn thấy lời mời như thường (T11). */
     studentId: text('student_id').references(() => user.id, { onDelete: 'cascade' }),
-    status: text('status', { enum: ['pending', 'accepted', 'cancelled'] }).notNull(),
+    /** Tên đăng nhập giáo viên đã gõ. */
+    username: text('username'),
+    status: text('status', { enum: ['pending', 'accepted', 'declined', 'cancelled'] }).notNull(),
     createdAt: ms('created_at').notNull(),
     respondedAt: ms('responded_at'),
   },
@@ -100,5 +105,5 @@ export const enrollment = sqliteTable(
     joinedAt: ms('joined_at').notNull(),
     leftAt: ms('left_at'),
   },
-  (t) => [uniqueIndex('enrollment_uq').on(t.classId, t.studentId)],
+  (t) => [uniqueIndex('enrollment_uq').on(t.classId, t.studentId), index('enrollment_student_idx').on(t.studentId, t.joinedAt)],
 );

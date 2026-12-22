@@ -1,4 +1,5 @@
-// Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (màn đăng nhập, đổi mật khẩu).
+// Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (đăng nhập, đổi mật khẩu, menu, lớp học).
+// Menu và màn Lớp học dùng tiếng Việt theo Spec 10.4a.
 export const UI = {
   appName: 'GSEC Coach',
   login: {
@@ -35,7 +36,41 @@ export const UI = {
   },
   error: 'Something went wrong. Try again.',
   offline: 'Could not connect. Check your internet and try again.',
-  menu: { logout: 'Sign out', keypad: 'Enter code', send: 'Send' },
+  menu: { title: 'Menu', withInvite: 'Menu, có lời mời vào lớp', classes: 'Lớp học', logout: 'Đăng xuất', close: 'Đóng menu', version: 'Bản {v}', send: 'Send' },
+  classes: {
+    title: 'Lớp học',
+    back: 'Về Coach',
+    loading: 'Đang tải…',
+    invites: 'Lời mời đang chờ',
+    accept: 'Chấp nhận',
+    decline: 'Từ chối',
+    enter: 'Nhập mã lớp',
+    enterHelp: 'Mã có 6 ký tự, giáo viên gửi cho em.',
+    code: 'Mã lớp',
+    find: 'Tìm lớp',
+    finding: 'Đang tìm…',
+    join: 'Chấp nhận vào lớp',
+    notMine: 'Không phải lớp của em',
+    mine: 'Lớp của em',
+    none: 'Em chưa vào lớp nào. Em vẫn học bình thường.',
+    leave: 'Rời lớp',
+    stay: 'Ở lại',
+    leaveAsk: 'Rời lớp {name}? Kết quả của em vẫn giữ. Giáo viên không xem được nữa. Muốn vào lại, em cần mã lớp hoặc lời mời mới.',
+    info: 'Khối {grade} · {teacher} · {n} học sinh',
+    teacher: 'Giáo viên {name}',
+    noTeacher: 'Giáo viên chưa ghi tên',
+    sees: 'Giáo viên sẽ xem được kết quả các bài Khối {grade} của em (cả bài làm trước khi vào lớp), bài em viết, lời em nói đã chép thành chữ, tiến độ, và bản ghi âm nếu phụ huynh đã đồng ý cho lưu. Giáo viên không sửa được kết quả.',
+    joined: 'Em đã vào lớp {name}.',
+    left: 'Em đã rời lớp {name}.',
+    declined: 'Đã từ chối lời mời.',
+    already: 'Em đang ở lớp này rồi.',
+    badCode: 'Mã lớp không có số 0, số 1 và các chữ O, I, L. Em xem lại mã nhé.',
+    notFound: 'Không tìm thấy lớp nào có mã này. Em còn {n} lần nhập.',
+    locked: 'Em nhập sai nhiều lần. Đợi {min} phút rồi nhập lại. Lời mời của giáo viên vẫn nhận được.',
+    gone: 'Lời mời này không còn nữa.',
+    offline: 'Chưa kết nối được máy chủ. Em thử lại nhé.',
+    error: 'Có lỗi. Em thử lại nhé.',
+  },
 };
 
 export function fill(s: string, vars: Record<string, string | number>): string {

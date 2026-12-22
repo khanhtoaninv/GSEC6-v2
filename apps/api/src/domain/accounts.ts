@@ -2,6 +2,7 @@
 import { asc, eq, or, sql } from 'drizzle-orm';
 import * as schema from '../db/schema';
 import type { Role } from '../env';
+import { decryptField } from '../security/fieldCrypto';
 import { hashPassword } from '../security/password';
 import { auditInsert } from './audit';
 import type { Db } from './db';
@@ -23,7 +24,14 @@ export interface NewAccount {
   email?: string | undefined;
   fullName?: string | undefined;
   tempPassword: string;
+  /** Chỉ học sinh. SĐT đã mã hóa (ADR 0004). */
+  parentPhone?: string | undefined;
+  zaloConsent?: boolean | undefined;
+  recordingConsent?: boolean | undefined;
 }
+
+/** Đồng ý của phụ huynh kèm thời điểm ghi nhận (Spec 10.5, 15); rút đồng ý thì xóa thời điểm. */
+const consent = (on: boolean, since: number | null | undefined, now: number) => ({ on, at: on ? (since ?? now) : null });
 
 export type CreateResult = { ok: true; id: string } | { ok: false; error: 'duplicate' };
 
@@ -44,6 +52,7 @@ export async function createAccount(db: Db, a: NewAccount, actorId: string | nul
       role: a.role,
       username,
       email,
+      displayName: a.role === 'student' ? null : (a.fullName ?? null),
       passwordHash: await hashPassword(a.tempPassword),
       mustChangePassword: true,
       createdAt: now,
@@ -52,7 +61,20 @@ export async function createAccount(db: Db, a: NewAccount, actorId: string | nul
     auditInsert(db, { actorId, action: 'account.create', targetType: 'user', targetId: id, detail: { role: a.role } }, now),
   ] as const;
   if (a.role === 'student') {
-    await db.batch([...ops, db.insert(schema.studentProfile).values({ userId: id, fullName: a.fullName ?? username })]);
+    const zalo = consent(a.zaloConsent ?? false, null, now);
+    const rec = consent(a.recordingConsent ?? false, null, now);
+    await db.batch([
+      ...ops,
+      db.insert(schema.studentProfile).values({
+        userId: id,
+        fullName: a.fullName ?? username,
+        parentPhone: a.parentPhone ?? null,
+        zaloConsent: zalo.on,
+        zaloConsentAt: zalo.at,
+        recordingConsent: rec.on,
+        recordingConsentAt: rec.at,
+      }),
+    ]);
   } else {
     await db.batch(ops);
   }
@@ -86,7 +108,46 @@ export async function setStatus(db: Db, userId: string, status: 'active' | 'disa
   return true;
 }
 
-export async function listAccounts(db: Db) {
+export interface ProfileChange {
+  fullName: string;
+  /** Chỉ học sinh: chuỗi đã mã hóa là số mới, null là xóa, bỏ trống là giữ nguyên. */
+  parentPhone?: string | null | undefined;
+  zaloConsent: boolean;
+  recordingConsent: boolean;
+}
+
+/** Admin sửa hồ sơ. Nhật ký chỉ ghi trường nào đổi và trạng thái đồng ý, không ghi tên hay số điện thoại. */
+export async function updateProfile(db: Db, userId: string, p: ProfileChange, actorId: string, now = Date.now()): Promise<boolean> {
+  const u = await getUser(db, userId);
+  if (!u) return false;
+  const audit = (detail: Record<string, unknown>) => auditInsert(db, { actorId, action: 'account.profile', targetType: 'user', targetId: userId, detail }, now);
+  if (u.role !== 'student') {
+    await db.batch([db.update(schema.user).set({ displayName: p.fullName, updatedAt: now }).where(eq(schema.user.id, userId)), audit({ name: u.displayName !== p.fullName })]);
+    return true;
+  }
+  const old = await db.query.studentProfile.findFirst({ where: eq(schema.studentProfile.userId, userId) });
+  const zalo = consent(p.zaloConsent, old?.zaloConsentAt, now);
+  const rec = consent(p.recordingConsent, old?.recordingConsentAt, now);
+  await db.batch([
+    db
+      .update(schema.studentProfile)
+      .set({
+        fullName: p.fullName,
+        ...(p.parentPhone === undefined ? {} : { parentPhone: p.parentPhone }),
+        zaloConsent: zalo.on,
+        zaloConsentAt: zalo.at,
+        recordingConsent: rec.on,
+        recordingConsentAt: rec.at,
+      })
+      .where(eq(schema.studentProfile.userId, userId)),
+    db.update(schema.user).set({ updatedAt: now }).where(eq(schema.user.id, userId)),
+    audit({ name: old?.fullName !== p.fullName, phone: p.parentPhone !== undefined, zaloConsent: zalo.on, recordingConsent: rec.on }),
+  ]);
+  return true;
+}
+
+/** Danh sách tài khoản. SĐT phụ huynh chỉ trả 3 số cuối, không trả cả số. */
+export async function listAccounts(db: Db, dataKey: string | null) {
   const rows = await db
     .select({
       id: schema.user.id,
@@ -96,17 +157,26 @@ export async function listAccounts(db: Db) {
       status: schema.user.status,
       mustChangePassword: schema.user.mustChangePassword,
       totpEnabled: sql<number>`${schema.user.totpSecret} is not null`,
-      fullName: schema.studentProfile.fullName,
+      fullName: sql<string | null>`coalesce(${schema.studentProfile.fullName}, ${schema.user.displayName})`,
+      parentPhone: schema.studentProfile.parentPhone,
+      zaloConsentAt: schema.studentProfile.zaloConsentAt,
+      recordingConsentAt: schema.studentProfile.recordingConsentAt,
       createdAt: schema.user.createdAt,
     })
     .from(schema.user)
     .leftJoin(schema.studentProfile, eq(schema.studentProfile.userId, schema.user.id))
     .orderBy(asc(schema.user.role), asc(schema.user.username));
-  return rows.map((r) => ({ ...r, totpEnabled: Boolean(r.totpEnabled) }));
+  return Promise.all(
+    rows.map(async ({ parentPhone, ...r }) => ({
+      ...r,
+      totpEnabled: Boolean(r.totpEnabled),
+      phoneEnd: parentPhone === null ? null : (await decryptField(parentPhone, dataKey)).slice(-3),
+    })),
+  );
 }
 
 export async function displayName(db: Db, u: UserRow): Promise<string | null> {
-  if (u.role !== 'student') return null;
+  if (u.role !== 'student') return u.displayName;
   const p = await db.query.studentProfile.findFirst({ where: eq(schema.studentProfile.userId, u.id) });
   return p?.fullName ?? null;
 }

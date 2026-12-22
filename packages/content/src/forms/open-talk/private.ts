@@ -16,6 +16,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => [b.prompt, b.followUp],
   check(b, r) {
     if (b.rubric.length === 0) r.block('body.rubric', 'Chưa có tiêu chí nào cho AI.');
   },

@@ -1,9 +1,22 @@
-// Header (Spec 4.1): avatar Coach, tên, dòng trạng thái, nút keypad góc phải. Menu ☰ để giai đoạn sau;
-// GĐ1 tạm có nút đăng xuất cạnh keypad.
+// Header (Spec 4.1): avatar Coach, tên, dòng trạng thái, nút keypad và nút ☰ cùng cỡ 44px ở góc phải.
 import { Avatar, Icons } from '@gsec/ui';
+import type { Ref } from 'react';
 import { UI } from '../app/ui';
 
-export function Header({ status, keypadLabel, onKeypad, onSignOut }: { status: string; keypadLabel: string; onKeypad: () => void; onSignOut: () => void }) {
+export interface HeaderProps {
+  status: string;
+  keypadLabel: string;
+  onKeypad: () => void;
+  menuOpen: boolean;
+  /** Có lời mời vào lớp đang chờ: nút ☰ hiện chấm báo (Spec 10.4a mục 7). */
+  invited: boolean;
+  onMenu: () => void;
+  /** Trả tiêu điểm về nút ☰ khi đóng menu hoặc màn Lớp học. */
+  menuRef: Ref<HTMLButtonElement>;
+}
+
+export function Header({ status, keypadLabel, onKeypad, menuOpen, invited, onMenu, menuRef }: HeaderProps) {
+  const menuLabel = invited ? UI.menu.withInvite : UI.menu.title;
   return (
     <header className="top">
       <Avatar who="coach" />
@@ -14,8 +27,9 @@ export function Header({ status, keypadLabel, onKeypad, onSignOut }: { status: s
       <button type="button" className="g-btn g-btn--phone-main g-btn--round" aria-label={keypadLabel} title={keypadLabel} onClick={onKeypad}>
         <Icons.Keypad size={20} aria-hidden="true" />
       </button>
-      <button type="button" className="g-icon-plain" aria-label={UI.menu.logout} title={UI.menu.logout} onClick={onSignOut}>
-        <Icons.LogOut size={18} aria-hidden="true" />
+      <button ref={menuRef} type="button" className="g-btn g-btn--phone-main g-btn--round top__menu" aria-label={menuLabel} title={UI.menu.title} aria-expanded={menuOpen} onClick={onMenu}>
+        <Icons.Menu size={20} aria-hidden="true" />
+        {invited && <span className="top__dot" aria-hidden="true" />}
       </button>
     </header>
   );

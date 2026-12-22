@@ -54,6 +54,7 @@ function fakeApi(over: Partial<Api> = {}): Api {
     unit: vi.fn(),
     save: vi.fn(),
     abandon: vi.fn().mockResolvedValue({ ok: true }),
+    classes: vi.fn().mockResolvedValue({ classes: [], invites: [] }),
     ...over,
   } as Api;
 }
@@ -300,7 +301,8 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('New password again'), { target: { value: 'moi-12345' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
     await screen.findByText("Hi An! I'm your Coach.");
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     await screen.findByRole('heading', { name: 'Sign in' });
     expect(api.logout).toHaveBeenCalled();
   });

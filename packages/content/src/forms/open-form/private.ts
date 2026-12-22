@@ -31,6 +31,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.fields.map((f) => f.label),
   check(b, r) {
     b.fields.forEach((f, i) => {
       if (f.kind === 'choice' && (f.choices?.length ?? 0) < 2) {

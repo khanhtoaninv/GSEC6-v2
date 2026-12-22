@@ -22,8 +22,8 @@ export default defineConfig({
     permissions: ['microphone'],
   },
   projects: [
-    { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 375, height: 812 }, channel: process.env.E2E_CHANNEL ?? 'chrome' }, testIgnore: ['console.spec.ts'] },
-    { name: 'desktop', use: { viewport: { width: 1280, height: 800 } }, testMatch: ['console.spec.ts', 'student-desktop.spec.ts'] },
+    { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 375, height: 812 }, channel: process.env.E2E_CHANNEL ?? 'chrome' }, testIgnore: ['console.spec.ts', 'classes.spec.ts'] },
+    { name: 'desktop', use: { viewport: { width: 1280, height: 800 } }, testMatch: ['console.spec.ts', 'classes.spec.ts', 'student-desktop.spec.ts'] },
   ],
   webServer: [
     { command: `${pnpm} exec tsx e2e/serve-api.ts`, cwd: '..', url: `${api}/api/health`, timeout: 180_000, reuseExistingServer: false },

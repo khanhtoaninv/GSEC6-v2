@@ -14,26 +14,44 @@ export const SUPPORTED_FORMS = Object.keys(GRADERS) as readonly FormId[];
 
 type TaskRow = typeof schema.task.$inferSelect;
 
-const visible = and(eq(schema.task.status, 'published'), isNull(schema.task.archivedAt));
+/** Bài học sinh mở được: đã xuất bản, không lưu trữ. */
+export const visible = and(eq(schema.task.status, 'published'), isNull(schema.task.archivedAt));
 
-/** Khối và Unit hiện tại: theo mã mở gần nhất; chưa mở mã nào thì khối 6, Unit nhỏ nhất có bài (Spec 3.2a). */
+/** Khối của lớp học sinh chấp nhận gần nhất; chưa ở lớp nào thì undefined (Spec 3.2a). */
+async function classGrade(db: Db, userId: string): Promise<number | undefined> {
+  const rows = await db
+    .select({ grade: schema.klass.grade })
+    .from(schema.enrollment)
+    .innerJoin(schema.klass, eq(schema.klass.id, schema.enrollment.classId))
+    .where(and(eq(schema.enrollment.studentId, userId), isNull(schema.enrollment.leftAt), isNull(schema.klass.archivedAt)))
+    .orderBy(desc(schema.enrollment.joinedAt))
+    .limit(1);
+  return rows[0]?.grade;
+}
+
+/**
+ * Khối và Unit hiện tại (Spec 3.2a). Khối: theo lớp học, chưa ở lớp nào thì theo mã mở gần nhất, mặc định 6.
+ * Unit: của mã mở gần nhất trong khối đó, chưa mở mã nào thì Unit nhỏ nhất có bài.
+ */
 export async function currentPlace(db: Db, userId: string) {
+  const ofClass = await classGrade(db, userId);
   const last = await db
     .select({ grade: schema.task.grade, unitNo: schema.task.unitNo })
     .from(schema.attempt)
     .innerJoin(schema.taskVersion, eq(schema.taskVersion.id, schema.attempt.taskVersionId))
     .innerJoin(schema.task, eq(schema.task.id, schema.taskVersion.taskId))
-    .where(eq(schema.attempt.studentId, userId))
+    .where(and(eq(schema.attempt.studentId, userId), ofClass === undefined ? undefined : eq(schema.task.grade, ofClass)))
     .orderBy(desc(schema.attempt.startedAt))
     .limit(1);
   if (last[0]) return { grade: last[0].grade, unit: last[0].unitNo };
+  const grade = ofClass ?? 6;
   const first = await db
     .select({ unitNo: schema.task.unitNo })
     .from(schema.task)
-    .where(and(visible, eq(schema.task.grade, 6)))
+    .where(and(visible, eq(schema.task.grade, grade)))
     .orderBy(asc(schema.task.unitNo))
     .limit(1);
-  return { grade: 6, unit: first[0]?.unitNo ?? 1 };
+  return { grade, unit: first[0]?.unitNo ?? 1 };
 }
 
 /** Mọi mã đã xuất bản của khối hiện tại (chip Lesson, 3 số cuối), kèm dấu đã xong. */

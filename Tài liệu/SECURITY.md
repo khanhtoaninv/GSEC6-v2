@@ -13,7 +13,7 @@ Cột "Trạng thái" cho biết lớp nào đã có mã (GĐ0, 2026-12-21) và 
 | Lớp | Biện pháp | Nơi xem | Trạng thái |
 |---|---|---|---|
 | Đáp án | App chỉ nhận bản công khai, lọc bằng lược đồ công khai (danh sách cho phép); luật phụ thuộc cấm `student` import phần riêng; `check-bundle-secrets` dò đáp án trong bản build học sinh; chấm ở máy chủ (ADR 0002) | `packages/content/src/private/toPublic.ts`, `.dependency-cruiser.cjs`, `tools/check-bundle-secrets.ts` | Có; chấm bài ở GĐ1 |
-| Phân quyền | Mọi route khai báo qua `defineRoute` với một policy; test liệt kê route bảo đảm không route nào thiếu; không có quyền thì 401/403 | `apps/api/src/policy/`, `apps/api/src/routes/define.ts` | Có khung; route đăng nhập ở GĐ1 |
+| Phân quyền | Mọi route khai báo qua `defineRoute` với một policy; test liệt kê route bảo đảm không route nào thiếu; không có quyền thì 401/403; quyền theo lớp của giáo viên ở một chỗ, sai thì 404 | `apps/api/src/policy/`, `apps/api/src/policy/classes.ts`, `apps/api/src/routes/define.ts` | Có; quyền theo lớp từ 0.5.0 (chưa kiểm tra) |
 | Mật khẩu | PBKDF2-SHA256 100.000 vòng, chuỗi lưu mang số vòng để băm lại (ADR 0003); Giáo viên/Admin ≥ 12 ký tự, chặn mật khẩu phổ biến | `apps/api/src/security/password.ts` | Có |
 | Khóa đăng nhập | 5 lần sai/15 phút theo tên, 100 lần/15 phút theo IP, mã lớp sai 5 lần khóa 15 phút; bộ đếm ở Durable Objects | `apps/api/src/security/limiter.ts` | Có bộ đếm; nối vào đăng nhập ở GĐ1 |
 | Phiên | Token 256 bit, D1 chỉ lưu SHA-256; cookie HttpOnly, SameSite=Lax, Secure, tiền tố `__Host-` ngoài dev; hết hạn khi rảnh theo vai trò | `apps/api/src/security/session.ts` | Có khối; dùng ở GĐ1 |

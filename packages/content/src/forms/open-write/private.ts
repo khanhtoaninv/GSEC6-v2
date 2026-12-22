@@ -29,6 +29,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.frames.map((f) => f.stem),
   check(b, r) {
     b.frames.forEach((f, i) => {
       if (f.rules.length === 0) r.block(`body.frames.${i}.rules`, `Khung ${i + 1} chưa có quy tắc kiểm tra.`);

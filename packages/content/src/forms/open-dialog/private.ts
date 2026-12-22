@@ -28,6 +28,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.questions.map((q) => q.q),
   check(b, r) {
     b.questions.forEach((q, i) => {
       if (isPlaceholder(q.model)) r.block(`body.questions.${i}.model`, `Câu hỏi ${i + 1} chưa có câu mẫu.`);

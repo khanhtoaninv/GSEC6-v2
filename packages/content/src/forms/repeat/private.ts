@@ -35,6 +35,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.units.map((u) => u.text),
   check(b, r) {
     b.units.forEach((u, i) => {
       if (isPlaceholder(u.text)) r.block(`body.units.${i}.text`, `Đơn vị ${i + 1} chưa có chữ để đọc.`);

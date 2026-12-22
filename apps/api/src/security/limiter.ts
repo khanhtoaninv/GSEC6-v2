@@ -17,6 +17,8 @@ export const RULES = {
   loginByUser: { limit: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000 },
   loginByIp: { limit: 100, windowMs: 15 * 60_000 },
   classCode: { limit: 5, windowMs: 15 * 60_000, lockMs: 15 * 60_000 },
+  /** Lời mời vào lớp của một giáo viên (T11). */
+  invites: { limit: 30, windowMs: 60 * 60_000 },
 } as const satisfies Record<string, Rule>;
 
 export interface Bucket {

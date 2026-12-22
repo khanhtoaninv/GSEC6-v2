@@ -11,6 +11,8 @@ export interface FormModule<B = unknown> {
   /** Mặc định: lọc bằng lược đồ công khai. Form cần tự điền trường thì khai báo riêng. */
   toPublicBody?: (body: B) => unknown;
   check: (body: B, r: Report) => void;
+  /** Chữ nhận ra từng đơn vị ở trang Giáo viên, theo đúng thứ tự bộ chấm ghi; bài không chấm thì rỗng. */
+  unitTexts: (body: B) => string[];
 }
 
 export function defineForm<B>(m: FormModule<B>): FormModule<B> {

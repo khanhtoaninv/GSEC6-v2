@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import type { Me } from '@gsec/content';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { matches } from './accounts/Accounts';
+import { phoneOk } from './accounts/ProfileFields';
 import { ApiError, type Account, type AdminTask, type Api } from './app/apiClient';
 import { App } from './app/App';
 import { errorText, fill, tempPassword } from './app/ui';
@@ -19,6 +21,9 @@ const acc = (over: Partial<Account>): Account => ({
   mustChangePassword: true,
   totpEnabled: false,
   fullName: 'Nguyễn An',
+  phoneEnd: null,
+  zaloConsentAt: null,
+  recordingConsentAt: null,
   createdAt: 0,
   ...over,
 });
@@ -45,6 +50,8 @@ function fakeApi(over: Partial<Api> = {}): Api {
     totpEnable: vi.fn().mockResolvedValue({ ok: true }),
     accounts: vi.fn().mockResolvedValue({ accounts: [acc({}), acc({ id: 'a1', role: 'admin', username: 'quantri', fullName: null, totpEnabled: true, mustChangePassword: false })] }),
     createAccount: vi.fn().mockResolvedValue({ id: 'n1' }),
+    updateProfile: vi.fn().mockResolvedValue({ ok: true }),
+    classes: vi.fn().mockResolvedValue({ classes: [] }),
     resetPassword: vi.fn().mockResolvedValue({ ok: true }),
     setStatus: vi.fn().mockResolvedValue({ ok: true }),
     tasks: vi.fn().mockResolvedValue({ tasks: [task({}), task({ id: 't2', code: '60115', status: 'draft', issues: [{ level: 'error', message: 'Thiếu câu mẫu' }] })] }),
@@ -129,10 +136,12 @@ describe('đăng nhập Admin', () => {
     await screen.findByRole('heading', { name: 'Tạo tài khoản' });
   });
 
-  it('giáo viên chỉ thấy thông báo trang Giáo viên ở giai đoạn sau; đăng xuất', async () => {
+  it('giáo viên vào thẳng Lớp của tôi, không có công cụ Admin; đăng xuất', async () => {
     const api = fakeApi({ me: vi.fn().mockResolvedValue({ ...admin, role: 'teacher' }) });
     render(<App api={api} />);
-    await screen.findByText(/Trang Giáo viên/);
+    await screen.findByRole('heading', { name: 'Lớp của tôi' });
+    expect(screen.queryByRole('button', { name: 'Kho Task' })).toBeNull();
+    expect(api.accounts).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     await screen.findByRole('heading', { name: 'Đăng nhập' });
   });
@@ -164,6 +173,52 @@ describe('tài khoản', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Khóa' }));
     await screen.findByText('Đã khóa "an".');
     expect(api.setStatus).toHaveBeenCalledWith('s1', 'disabled');
+  });
+});
+
+describe('hồ sơ và tìm tài khoản', () => {
+  it('tìm không cần dấu, lọc theo vai trò', () => {
+    const a = acc({ fullName: 'Đỗ Văn Ân' });
+    expect(matches(a, 'do van an', '')).toBe(true);
+    expect(matches(a, 'AN', 'student')).toBe(true);
+    expect(matches(a, '', 'teacher')).toBe(false);
+    expect(matches(a, 'binh', '')).toBe(false);
+    expect(['0912345678', '+84 912 345 678', '091-234-5678'].every(phoneOk)).toBe(true);
+    expect(phoneOk('12345')).toBe(false);
+  });
+
+  it('sửa hồ sơ: số cũ chỉ hiện 3 số cuối, để trống là giữ, đánh dấu Xóa là xóa', async () => {
+    const api = fakeApi({ accounts: vi.fn().mockResolvedValue({ accounts: [acc({ phoneEnd: '678', zaloConsentAt: 5 })] }) });
+    render(<App api={api} />);
+    await screen.findByText('…678 · Zalo');
+    const edit = () => fireEvent.click(screen.getByRole('button', { name: 'Sửa hồ sơ' }));
+    edit();
+    const form = within(await screen.findByRole('form', { name: 'Hồ sơ an' }));
+    expect(form.getByPlaceholderText('Đang lưu: …678')).toBeTruthy();
+    fireEvent.change(form.getByLabelText('Họ tên'), { target: { value: 'Nguyễn Văn An' } });
+    fireEvent.click(form.getByLabelText('Phụ huynh đồng ý lưu ghi âm'));
+    fireEvent.click(form.getByRole('button', { name: 'Lưu hồ sơ' }));
+    await screen.findByText('Đã lưu hồ sơ "an".');
+    expect(api.updateProfile).toHaveBeenLastCalledWith('s1', { fullName: 'Nguyễn Văn An', zaloConsent: true, recordingConsent: true });
+    edit();
+    fireEvent.click(await screen.findByLabelText('Xóa số đang lưu'));
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+    await waitFor(() => expect(api.updateProfile).toHaveBeenLastCalledWith('s1', { fullName: 'Nguyễn An', parentPhone: null, zaloConsent: true, recordingConsent: false }));
+  });
+
+  it('tạo học sinh kèm số phụ huynh và đồng ý; số sai thì nút khóa', async () => {
+    const api = fakeApi();
+    render(<App api={api} />);
+    await screen.findByText('Nguyễn An');
+    fireEvent.change(screen.getByLabelText('Tên đăng nhập'), { target: { value: 'chi' } });
+    fireEvent.change(screen.getByLabelText('Số điện thoại phụ huynh'), { target: { value: '123' } });
+    const button = screen.getByRole('button', { name: 'Tạo với mật khẩu tạm' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Số điện thoại phụ huynh'), { target: { value: '0912345678' } });
+    fireEvent.click(screen.getByLabelText('Phụ huynh đồng ý nhận tin Zalo'));
+    fireEvent.click(button);
+    await screen.findByText(/Đã tạo "chi"/);
+    expect(api.createAccount).toHaveBeenLastCalledWith(expect.objectContaining({ parentPhone: '0912345678', zaloConsent: true, recordingConsent: false }));
   });
 });
 

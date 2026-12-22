@@ -31,6 +31,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.fields.map((f) => f.field),
   check(b, r) {
     b.fields.forEach((f, i) => {
       if (isPlaceholder(f.model)) r.block(`body.fields.${i}.model`, `Trường ${i + 1} chưa có câu hỏi mẫu.`);

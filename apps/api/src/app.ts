@@ -6,7 +6,9 @@ import * as schema from './db/schema';
 import type { AppEnv } from './env';
 import { adminRoutes } from './routes/admin';
 import { authRoutes } from './routes/auth';
+import { classRoutes } from './routes/classes';
 import { healthRoutes } from './routes/health';
+import { joinClassRoutes } from './routes/joinClass';
 import { learningRoutes } from './routes/learning';
 import { speechRoutes } from './routes/speech';
 import { apiError, logError } from './security/errors';
@@ -28,6 +30,8 @@ export function createApp(): Hono<AppEnv> {
   authRoutes(app);
   learningRoutes(app);
   speechRoutes(app);
+  joinClassRoutes(app);
+  classRoutes(app);
   adminRoutes(app);
   app.notFound((c) => apiError(c, 404, 'not_found'));
   app.onError((err, c) => {

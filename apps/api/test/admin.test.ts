@@ -72,6 +72,45 @@ describe('tài khoản', () => {
   });
 });
 
+describe('hồ sơ', () => {
+  const rowOf = async (username: string, env = {}) =>
+    ((await h.call('GET', '/api/admin/accounts', { cookie: admin, env })).json.accounts as Record<string, unknown>[]).find((a) => a.username === username);
+
+  it('SĐT phụ huynh mã hóa khi lưu, danh sách chỉ trả 3 số cuối; đồng ý có thời điểm; rút đồng ý thì xóa', async () => {
+    const env = { DATA_KEY: btoa('k'.repeat(32)) };
+    const make = (parentPhone: string) =>
+      h.call('POST', '/api/admin/accounts', { cookie: admin, env, body: { role: 'student', username: 'dung', fullName: 'Lê Dung', tempPassword: 'tam-thoi-1', parentPhone, zaloConsent: true } });
+    expect((await make('12345')).status).toBe(400);
+    const id = (await make('+84 912 345 678')).json.id as string;
+    const stored = await h.db.query.studentProfile.findFirst({ where: eq(schema.studentProfile.userId, id) });
+    expect(stored?.parentPhone).toMatch(/^enc:v1:/);
+    const row = await rowOf('dung', env);
+    expect(row).toMatchObject({ phoneEnd: '678', recordingConsentAt: null });
+    expect(row?.zaloConsentAt).toBeGreaterThan(0);
+    expect(JSON.stringify(row)).not.toContain('912');
+
+    const save = (body: object) => h.call('POST', `/api/admin/accounts/${id}/profile`, { cookie: admin, env, body });
+    expect((await save({ fullName: 'Lê Thị Dung', zaloConsent: true, recordingConsent: true })).status).toBe(200);
+    const kept = await rowOf('dung', env);
+    // Giữ số cũ và thời điểm đồng ý cũ khi không đổi.
+    expect(kept).toMatchObject({ fullName: 'Lê Thị Dung', phoneEnd: '678', zaloConsentAt: row?.zaloConsentAt });
+    expect(kept?.recordingConsentAt).toBeGreaterThan(0);
+    await save({ fullName: 'Lê Thị Dung', parentPhone: null });
+    expect(await rowOf('dung', env)).toMatchObject({ phoneEnd: null, zaloConsentAt: null, recordingConsentAt: null });
+    const log = await h.d1.prepare("SELECT group_concat(detail) AS d FROM audit_log WHERE action = 'account.profile'").first<{ d: string }>();
+    expect(log?.d).not.toMatch(/Dung|0912/);
+  });
+
+  it('tên hiện của giáo viên; tài khoản lạ 404; học sinh không sửa được', async () => {
+    const id = (await h.call('POST', '/api/admin/accounts', { cookie: admin, body: { role: 'teacher', username: 'co-mai', fullName: 'Cô Mai', tempPassword: 'giao-vien-mai-1' } })).json.id as string;
+    expect(await rowOf('co-mai')).toMatchObject({ fullName: 'Cô Mai', phoneEnd: null });
+    await h.call('POST', `/api/admin/accounts/${id}/profile`, { cookie: admin, body: { fullName: 'Cô Tuyết Mai' } });
+    expect((await h.login('co-mai', 'giao-vien-mai-1')).json.displayName).toBe('Cô Tuyết Mai');
+    expect((await h.call('POST', '/api/admin/accounts/khong-co/profile', { cookie: admin, body: { fullName: 'x' } })).status).toBe(404);
+    expect((await h.call('POST', `/api/admin/accounts/${id}/profile`, { cookie: student, body: { fullName: 'x' } })).status).toBe(403);
+  });
+});
+
 describe('xuất bản bài', () => {
   const taskOf = async (code: string) =>
     ((await h.call('GET', '/api/admin/tasks', { cookie: admin })).json.tasks as { id: string; code: string; status: string; issues: unknown[] }[]).find(

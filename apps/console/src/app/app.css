@@ -1,7 +1,7 @@
 /* Console (máy tính): nút 36/28 (Spec 5.2). Màu chỉ dùng biến token. */
 * { box-sizing: border-box; }
 html, body { margin: 0; color: var(--g-text); font: 14px/1.5 var(--g-font); background: var(--g-hint-bg); }
-.page { max-width: 1120px; margin: 0 auto; padding: 24px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px; }
 .bar { display: flex; align-items: center; gap: 24px; margin-bottom: 16px; }
 .bar > div:first-child { flex: 1; }
 .bar .g-btn--ghost { color: var(--g-hint-text); }
@@ -35,3 +35,21 @@ section { background: var(--g-surface); border: 1px solid var(--g-divider); bord
 .form .field input { width: 100%; }
 .secret { display: block; padding: 8px 10px; background: var(--g-hint-bg); border-radius: 8px; font-size: 16px; letter-spacing: 1px; word-break: break-all; }
 .secret.small { font-size: 12px; letter-spacing: 0; }
+.check { display: flex; align-items: center; gap: 6px; height: var(--g-h-desktop-main); font-size: 13px; color: var(--g-hint-text); }
+.check input:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+.panel { margin: 12px 0; padding: 4px 16px 16px; background: var(--g-hint-bg); border-radius: 10px; }
+.panel h3 { font-size: 14px; margin: 12px 0 8px; }
+.head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 20px 0 4px; }
+.head h2 { flex: 1; margin: 0; overflow-wrap: anywhere; }
+.code { font-size: 16px; font-weight: 700; letter-spacing: 2px; }
+.sub { display: flex; gap: 4px; margin: 12px 0; }
+.wide { overflow-x: auto; border: 1px solid var(--g-divider); border-radius: 8px; }
+.progress { border-collapse: collapse; font-size: 13px; }
+.progress th, .progress td { padding: 6px 8px; border-bottom: 1px solid var(--g-divider); text-align: center; white-space: nowrap; }
+.progress thead th { color: var(--g-hint-text); font-weight: 600; }
+.progress th:first-child { position: sticky; left: 0; z-index: 1; background: var(--g-surface); text-align: left; }
+.progress tbody th { font-weight: 400; }
+.progress .edge { border-left: 1px solid var(--g-border); }
+.cell--done { background: var(--g-ok-bg); }
+.cell--started, .cell--none { color: var(--g-hint-text); }
+.answers { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }

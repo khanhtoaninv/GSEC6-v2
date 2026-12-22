@@ -27,6 +27,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.items.map((it) => it.key),
   check(b, r) {
     b.items.forEach((it, i) => {
       if (isPlaceholder(it.key)) r.block(`body.items.${i}.key`, `Câu ${i + 1} chưa có câu đúng.`);

@@ -2,14 +2,16 @@
 import type { Me } from '@gsec/content';
 import { Button } from '@gsec/ui';
 import { useCallback, useEffect, useState } from 'react';
+import { version } from '../../package.json';
 import { Accounts } from '../accounts/Accounts';
+import { ClassesPage } from '../classes/ClassesPage';
 import { ChangePassword, Login, TotpSetup } from '../session/Auth';
 import { Tasks } from '../tasks/Tasks';
 import { api as realApi, type Api } from './apiClient';
-import { UI } from './ui';
+import { UI, fill } from './ui';
 
 type Session = { kind: 'loading' } | { kind: 'out' } | { kind: 'in'; me: Me };
-type Page = 'accounts' | 'tasks';
+type Page = 'accounts' | 'classes' | 'tasks';
 
 export function App({ api = realApi }: { api?: Api }) {
   const [session, setSession] = useState<Session>({ kind: 'loading' });
@@ -40,12 +42,12 @@ export function App({ api = realApi }: { api?: Api }) {
         <div>
           <h1>{UI.title}</h1>
           <p className="muted small">
-            {me.username} · {me.role === 'admin' ? 'Admin' : 'Giáo viên'}
+            {me.displayName ?? me.username} · {me.role === 'admin' ? 'Admin' : 'Giáo viên'} · {fill(UI.version, { v: version })}
           </p>
         </div>
         {me.role === 'admin' && (
           <nav className="tabs" aria-label="Công cụ">
-            {(['accounts', 'tasks'] as Page[]).map((p) => (
+            {(['accounts', 'classes', 'tasks'] as Page[]).map((p) => (
               <button key={p} type="button" className={page === p ? 'tab tab--on' : 'tab'} aria-current={page === p ? 'page' : undefined} onClick={() => setPage(p)}>
                 {UI.nav[p]}
               </button>
@@ -56,7 +58,9 @@ export function App({ api = realApi }: { api?: Api }) {
           {UI.signOut}
         </Button>
       </header>
-      {me.role !== 'admin' ? <p className="muted">{UI.teacher}</p> : page === 'accounts' ? <Accounts api={api} meId={me.id} /> : <Tasks api={api} />}
+      {me.role === 'admin' && page === 'accounts' && <Accounts api={api} meId={me.id} />}
+      {me.role === 'admin' && page === 'tasks' && <Tasks api={api} />}
+      {(me.role === 'teacher' || page === 'classes') && <ClassesPage api={api} admin={me.role === 'admin'} />}
     </div>
   );
 }

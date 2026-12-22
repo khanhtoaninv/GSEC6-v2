@@ -17,6 +17,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: (b) => b.fullLines,
   check(b, r) {
     b.items.forEach((it, i) => {
       if (isPlaceholder(it.key)) r.block(`body.items.${i}.key`, `Câu ${i + 1} chưa có đáp án.`);

@@ -6,7 +6,8 @@ export type ChipAction =
   | { kind: 'keep' }
   | { kind: 'restart'; code: string }
   | { kind: 'open'; code: string }
-  | { kind: 'keypad' };
+  | { kind: 'keypad' }
+  | { kind: 'classes' };
 
 export interface ChipSpec {
   id: string;

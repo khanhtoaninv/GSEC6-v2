@@ -21,5 +21,7 @@ export * as AttemptApi from './api/attempt';
 export type { Answer, Finish, FirstResponse, ItemResult, KeepResponse, ReadResponse, RepairResponse, RepairStep, TranscribeResponse, TryLabel, UnitResponse, UnitStep } from './api/attempt';
 export { placesOf } from './places';
 export type { Place } from './places';
+export * as ClassApi from './api/classes';
+export type { AttemptWork, ClassCard, ClassDetail, ClassMistakes, ClassPreview, ClassProgress, ClassSummary, MyClasses, ProgressCell, ResultSummary, StudentWork } from './api/classes';
 export * as SessionApi from './api/session';
 export type { Me, OpenTask, Source, TaskList } from './api/session';

@@ -1,5 +1,5 @@
 // Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
-import { resolveChatTexts, type Finish, type Me, type Source, type TaskList } from '@gsec/content';
+import { resolveChatTexts, type Finish, type Me, type MyClasses, type Source, type TaskList } from '@gsec/content';
 import { TaskView, isSupported, type TaskCtx } from '@gsec/task-ui';
 import { Bubble, ChipRow, DoneLine, Icons, browserVoice, useChatAnchor } from '@gsec/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -7,9 +7,11 @@ import { ApiError, type Api } from '../app/apiClient';
 import { prefs } from '../app/prefs';
 import { appRecorder } from '../app/recorder';
 import { fill } from '../app/ui';
+import { ClassesScreen } from '../classes/ClassesScreen';
 import { Composer } from './Composer';
 import { Header } from './Header';
 import { KeypadPanel } from './KeypadPanel';
+import { MenuPanel } from './MenuPanel';
 import { activeTask, closeOldChips, collapseTasks, newId, type ChipAction, type Item, type TaskItem } from './model';
 import { resolveInput } from './resolve';
 
@@ -20,6 +22,18 @@ const t = (key: string, vars: Record<string, string | number> = {}) => fill(T[ke
 function missingSource(source: Source | undefined): Item[] {
   if (!source || source.saved || !source.code) return [];
   return [{ id: newId(), kind: 'coach', text: t('chat.sourceMissing', { code: source.code }), vi: t('chat.sourceMissingVi', { code: source.code }) }];
+}
+
+/** Lời Coach về lớp học lúc mở App (Spec 10.4a mục 7): báo lời mời, hoặc nhắc một lần khi chưa ở lớp nào. */
+function classNotes(mine: MyClasses): Item[] {
+  const invite = mine.invites[0];
+  if (invite) {
+    return [
+      { id: newId(), kind: 'coach', text: t('chat.invited'), vi: t('chat.invitedVi', { class: invite.name }) },
+      { id: newId(), kind: 'chips', chosen: null, chips: [{ id: 'invite', label: t('chat.seeInvite'), action: { kind: 'classes' } }] },
+    ];
+  }
+  return mine.classes.length ? [] : [{ id: newId(), kind: 'coach', text: t('chat.classNudge'), vi: t('chat.classNudgeVi') }];
 }
 
 export interface ChatProps {
@@ -37,7 +51,10 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     { id: newId(), kind: 'coach', text: t('chat.intro'), vi: t('chat.introVi') },
   ]);
   const [list, setList] = useState<TaskList | null>(null);
+  const [mine, setMine] = useState<MyClasses | null>(null);
   const [keypad, setKeypad] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [classes, setClasses] = useState(false);
   const [lastLesson, setLastLesson] = useState(1);
   const scroller = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -57,6 +74,34 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     api.tasks().then(setList).catch(fail);
   }, [api, fail]);
   useEffect(loadList, [loadList]);
+
+  // Không tải được lớp thì bỏ qua: việc học không phụ thuộc lớp. Admin học thử không có lớp.
+  const loadClasses = useCallback(async () => {
+    if (me.role !== 'student') return null;
+    const r = await api.classes().catch(() => null);
+    if (r) setMine(r);
+    return r;
+  }, [api, me.role]);
+  useEffect(() => {
+    let live = true;
+    void loadClasses().then((r) => {
+      // Học sinh đã bắt đầu gõ hoặc mở bài thì không chen thêm lời nhắc.
+      if (live && r) setItems((xs) => (xs.every((x) => x.kind === 'coach') ? [...xs, ...classNotes(r)] : xs));
+    });
+    return () => {
+      live = false;
+    };
+  }, [loadClasses]);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => {
+    setMenu(false);
+    menuButton.current?.focus();
+  }, []);
+  const openClasses = () => {
+    setMenu(false);
+    setClasses(true);
+    void loadClasses();
+  };
 
   const add = (...more: Item[]) => setItems((xs) => [...closeOldChips(xs), ...more]);
 
@@ -148,6 +193,10 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
       setKeypad(true);
       return;
     }
+    if (action.kind === 'classes') {
+      openClasses();
+      return;
+    }
     add({ id: newId(), kind: 'me', text: label });
     if (action.kind === 'switch' || action.kind === 'open') void doOpen(action.code);
     else if (action.kind === 'restart') void doOpen(action.code);
@@ -204,63 +253,93 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
   const ctxCache = useMemo(() => new Map<string, TaskCtx>(), []);
 
   return (
-    <div className="frame">
-      <Header status={t('chat.ready')} keypadLabel={t('chat.enterCode')} onKeypad={() => setKeypad((k) => !k)} onSignOut={onSignOut} />
-      <main className="chat" ref={scroller}>
-        <div className={items.some((x) => x.kind === 'task' || x.kind === 'line') ? 'chat__inner chat__inner--task' : 'chat__inner'} ref={content}>
-          {items.map((it) => {
-            if (it.kind === 'coach') return <Bubble key={it.id} who="coach" text={it.text} vi={it.vi} />;
-            if (it.kind === 'me') return <Bubble key={it.id} who="me" text={it.text} />;
-            if (it.kind === 'line') return <DoneLine key={it.id} text={it.text} done={it.done} />;
-            if (it.kind === 'chips')
-              return (
-                <ChipRow
-                  key={it.id}
-                  chosen={it.chosen}
-                  chips={it.chips.map((c) => ({
-                    id: c.id,
-                    aria: c.aria,
-                    label: (
-                      <>
-                        {c.icon === 'keyboard' && <Icons.Keyboard size={16} aria-hidden="true" />}
-                        {c.label}
-                        {c.icon === 'arrow' && <Icons.ArrowRight size={16} aria-hidden="true" />}
-                      </>
-                    ),
-                  }))}
-                  onPick={(id) => {
-                    const c = it.chips.find((x) => x.id === id);
-                    if (c) chip(it.id, id, c.action, c.label || c.aria || '');
-                  }}
-                />
-              );
-            const key = `${it.id}-${it.run}-${it.attemptId}`;
-            let ctx = ctxCache.get(key);
-            if (!ctx) {
-              ctx = ctxFor(it);
-              ctxCache.set(key, ctx);
-            }
-            return (
-              <div key={key} className="chat__task">
-                <TaskView task={it.task} ctx={ctx} />
-              </div>
-            );
-          })}
-        </div>
-      </main>
-      {keypad && (
-        <KeypadPanel
-          list={list}
-          lastLesson={lastLesson}
-          onClose={() => setKeypad(false)}
-          onOpen={(code) => {
-            setKeypad(false);
-            send(code);
+    <>
+      <div className="frame" inert={classes}>
+        <Header
+          status={t('chat.ready')}
+          keypadLabel={t('chat.enterCode')}
+          onKeypad={() => setKeypad((k) => !k)}
+          menuOpen={menu}
+          menuRef={menuButton}
+          invited={(mine?.invites.length ?? 0) > 0}
+          onMenu={() => {
+            if (!menu) void loadClasses();
+            setMenu(!menu);
           }}
-          texts={{ enter: t('chat.enterCode') }}
+        />
+        {menu && <MenuPanel invites={mine?.invites.length ?? 0} onClasses={openClasses} onSignOut={onSignOut} onClose={closeMenu} />}
+        <main className="chat" ref={scroller}>
+          <div className={items.some((x) => x.kind === 'task' || x.kind === 'line') ? 'chat__inner chat__inner--task' : 'chat__inner'} ref={content}>
+            {items.map((it) => {
+              if (it.kind === 'coach') return <Bubble key={it.id} who="coach" text={it.text} vi={it.vi} />;
+              if (it.kind === 'me') return <Bubble key={it.id} who="me" text={it.text} />;
+              if (it.kind === 'line') return <DoneLine key={it.id} text={it.text} done={it.done} />;
+              if (it.kind === 'chips')
+                return (
+                  <ChipRow
+                    key={it.id}
+                    chosen={it.chosen}
+                    chips={it.chips.map((c) => ({
+                      id: c.id,
+                      aria: c.aria,
+                      label: (
+                        <>
+                          {c.icon === 'keyboard' && <Icons.Keyboard size={16} aria-hidden="true" />}
+                          {c.label}
+                          {c.icon === 'arrow' && <Icons.ArrowRight size={16} aria-hidden="true" />}
+                        </>
+                      ),
+                    }))}
+                    onPick={(id) => {
+                      const c = it.chips.find((x) => x.id === id);
+                      if (c) chip(it.id, id, c.action, c.label || c.aria || '');
+                    }}
+                  />
+                );
+              const key = `${it.id}-${it.run}-${it.attemptId}`;
+              let ctx = ctxCache.get(key);
+              if (!ctx) {
+                ctx = ctxFor(it);
+                ctxCache.set(key, ctx);
+              }
+              return (
+                <div key={key} className="chat__task">
+                  <TaskView task={it.task} ctx={ctx} />
+                </div>
+              );
+            })}
+          </div>
+        </main>
+        {keypad && (
+          <KeypadPanel
+            list={list}
+            lastLesson={lastLesson}
+            onClose={() => setKeypad(false)}
+            onOpen={(code) => {
+              setKeypad(false);
+              send(code);
+            }}
+            texts={{ enter: t('chat.enterCode') }}
+          />
+        )}
+        <Composer placeholder={placeholder} onSend={send} />
+      </div>
+      {classes && (
+        <ClassesScreen
+          api={api}
+          data={mine}
+          onChanged={() => {
+            void loadClasses();
+            loadList();
+          }}
+          onClose={() => {
+            setClasses(false);
+            // Khung chat còn `inert` tới lần vẽ sau nên chờ rồi mới trả tiêu điểm.
+            requestAnimationFrame(() => menuButton.current?.focus());
+          }}
+          onExpired={onExpired}
         />
       )}
-      <Composer placeholder={placeholder} onSend={send} />
-    </div>
+    </>
   );
 }

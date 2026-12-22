@@ -1,5 +1,5 @@
 // Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
-import type { Answer, Finish, FirstResponse, KeepResponse, Me, OpenTask, ReadResponse, RepairResponse, TaskList, TranscribeResponse, UnitResponse } from '@gsec/content';
+import type { Answer, ClassPreview, Finish, FirstResponse, KeepResponse, Me, MyClasses, OpenTask, ReadResponse, RepairResponse, TaskList, TranscribeResponse, UnitResponse } from '@gsec/content';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -47,6 +47,11 @@ export const api = {
   keep: (id: string, item: number, unchecked: boolean, work?: { answer: string; mode: 'speak' | 'type' }) => call<KeepResponse>('POST', `/api/attempts/${id}/keep`, { item, unchecked, ...work }),
   save: (id: string, choice: string, other?: string) =>
     call<Finish>('POST', `/api/attempts/${id}/save`, other === undefined ? { choice } : { choice, other }),
+  classes: () => call<MyClasses>('GET', '/api/my/classes'),
+  previewClass: (code: string) => call<ClassPreview>('POST', '/api/my/classes/preview', { code }),
+  joinClass: (code: string) => call<{ ok: true }>('POST', '/api/my/classes/join', { code }),
+  leaveClass: (id: string) => call<{ ok: true }>('POST', `/api/my/classes/${id}/leave`),
+  answerInvite: (id: string, answer: 'accept' | 'decline') => call<{ ok: true }>('POST', `/api/my/invites/${id}/${answer}`),
   abandon: (id: string) => call<{ ok: true }>('POST', `/api/attempts/${id}/abandon`),
 };
 

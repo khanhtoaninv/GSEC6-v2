@@ -1,5 +1,5 @@
 // Tạo tài khoản trong D1 CỤC BỘ (môi trường dev) — Kế hoạch v2 bước 1.4. Không chạm staging/production.
-// Dùng: pnpm account:create <student|teacher|admin> <tên đăng nhập> ["Họ tên học sinh"]
+// Dùng: pnpm account:create <student|teacher|admin> <tên đăng nhập> ["Họ tên"]
 // Mật khẩu tạm sinh ngẫu nhiên, in ra một lần; lần đăng nhập đầu phải đổi.
 import { randomBytes } from 'node:crypto';
 import * as schema from '../apps/api/src/db/schema';
@@ -27,7 +27,7 @@ export async function accountSql(a: { role: Role; username: string; fullName: st
   const id = crypto.randomUUID();
   return [
     ...toInsertSql(schema.user, [
-      { id, role: a.role, username: a.username, passwordHash: await hashPassword(password), mustChangePassword: true, createdAt: now, updatedAt: now },
+      { id, role: a.role, username: a.username, displayName: a.role === 'student' ? null : a.fullName, passwordHash: await hashPassword(password), mustChangePassword: true, createdAt: now, updatedAt: now },
     ]),
     ...(a.role === 'student' ? toInsertSql(schema.studentProfile, [{ userId: id, fullName: a.fullName ?? a.username }]) : []),
     ...toInsertSql(schema.auditLog, [

@@ -51,5 +51,9 @@ export function rolePolicy(roles: Role[], opts: Options = {}): Policy {
 export const signedInPolicy = rolePolicy(['student', 'teacher', 'admin'], { duringPasswordChange: true });
 /** Làm bài: học sinh; Admin được làm thử. */
 export const learnerPolicy = rolePolicy(['student', 'admin']);
+/** Vào lớp, rời lớp: chỉ học sinh. */
+export const studentPolicy = rolePolicy(['student']);
+/** Trang Giáo viên; quyền với từng lớp kiểm tiếp ở `policy/classes`. */
+export const teacherPolicy = rolePolicy(['teacher', 'admin']);
 export const adminPolicy = rolePolicy(['admin']);
 export const adminSetupPolicy = rolePolicy(['admin'], { withoutMfa: true });

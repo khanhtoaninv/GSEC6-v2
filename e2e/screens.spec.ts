@@ -1,11 +1,11 @@
-// Ảnh chụp khổ 375×812 để chủ dự án duyệt (Kế hoạch v2 12.1 Q6, 12.2 bước 2.11, 12.3 bước 3.14). Chỉ chạy khi E2E_SCREENS=1:
-//   $env:E2E_SCREENS=1; pnpm e2e screens.spec.ts --project=mobile -g "GĐ3"
+// Ảnh chụp khổ 375×812 để chủ dự án duyệt (Kế hoạch v2 12.1 Q6, 12.2 bước 2.11, 12.3 bước 3.14, 12.4 bước 4.5). Chỉ chạy khi E2E_SCREENS=1:
+//   $env:E2E_SCREENS=1; pnpm e2e screens.spec.ts --project=mobile -g "GĐ4A"
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ROOT, loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
-import { CHOOSE, STUDENT, firstAnswers, lastTask, login, pick, send } from './helpers';
+import { CHOOSE, CONSOLE, STUDENT, firstAnswers, lastTask, login, pick, repair, send } from './helpers';
 
 test.skip(!process.env.E2E_SCREENS, 'Chỉ chụp khi E2E_SCREENS=1');
 
@@ -208,4 +208,69 @@ test('chụp các màn GĐ3', async ({ page }) => {
   await shot(page, '20-bieu-mau-ket-thuc');
   await open(page, '60175');
   await shot(page, '21-bieu-mau-7-dong');
+});
+
+test('chụp các màn GĐ4A', async ({ page, browser }) => {
+  test.slow();
+  const shot = album('Ảnh GĐ4');
+  const gv = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await login(gv, E2E.teacher.username, E2E.teacher.password, CONSOLE);
+  await gv.getByLabel('Tên lớp').fill('6A ảnh');
+  await gv.getByRole('button', { name: 'Tạo lớp' }).click();
+  await gv.getByRole('button', { name: 'Mở lớp 6A ảnh' }).click();
+  await gv.getByLabel('Mời theo tên đăng nhập').fill(E2E.member.username);
+  await gv.getByRole('button', { name: 'Gửi lời mời' }).click();
+  await expect(gv.getByText('Lời mời đang chờ (1)')).toBeVisible();
+  await shot(gv, '01-gv-mot-lop');
+
+  await login(page, E2E.member.username, E2E.member.password);
+  await expect(page.getByRole('button', { name: 'Xem lời mời' })).toBeVisible();
+  await page.getByRole('button', { name: /^Menu/ }).click();
+  await shot(page, '02-hs-loi-moi-va-menu');
+  await page.getByRole('button', { name: /^Lớp học/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Lớp học' });
+  await expect(sheet.getByRole('button', { name: 'Chấp nhận' })).toBeVisible();
+  await shot(page, '03-hs-lop-hoc-loi-moi');
+  await sheet.getByLabel('Mã lớp', { exact: true }).fill((await gv.locator('.code').textContent()) as string);
+  await sheet.getByRole('button', { name: 'Tìm lớp' }).click();
+  await expect(sheet.getByRole('button', { name: 'Chấp nhận vào lớp' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Không phải lớp của em' }).scrollIntoViewIfNeeded();
+  await shot(page, '04-hs-xem-truoc-lop');
+  await sheet.getByRole('button', { name: 'Chấp nhận vào lớp' }).click();
+  await sheet.getByRole('button', { name: 'Rời lớp' }).click();
+  await shot(page, '05-hs-hoi-roi-lop');
+  await sheet.getByRole('button', { name: 'Ở lại' }).click();
+  await sheet.getByRole('button', { name: 'Về Coach' }).click();
+
+  const d = CHOOSE.find((x) => x.code === '60113') as (typeof CHOOSE)[number];
+  const { answers, wrong } = firstAnswers(d);
+  await send(page, d.code);
+  const work = lastTask(page).getByTestId('work-card');
+  for (const [i, a] of answers.entries()) await pick(work, d, i, a);
+  await work.getByRole('button', { name: 'Submit' }).click();
+  for (const i of wrong) {
+    const card = lastTask(page).getByTestId('try-again-card');
+    await expect(card.locator('.g-card__aside')).toContainText(`Item ${i + 1} `);
+    await repair(card, d, i, d.body.items?.[i]?.key as string);
+  }
+  await expect(lastTask(page).getByTestId('finish-card')).toBeVisible();
+
+  await gv.getByRole('button', { name: 'Tiến độ' }).click();
+  await expect(gv.getByText(/đúng ngay/)).toBeVisible();
+  await shot(gv, '06-gv-tien-do');
+  await gv.getByRole('button', { name: 'Câu sai nhiều' }).click();
+  await expect(gv.getByText(/1\/1 em/).first()).toBeVisible();
+  await shot(gv, '07-gv-cau-sai-nhieu');
+  await gv.getByRole('button', { name: 'Tiến độ' }).click();
+  await gv.getByRole('button', { name: E2E.member.fullName }).click();
+  await gv.getByRole('button', { name: 'Xem bài 60113' }).click();
+  await expect(gv.getByText('Các lần trả lời')).toBeVisible();
+  await shot(gv, '08-gv-chi-tiet-hoc-sinh');
+  await gv.context().close();
+
+  const ad = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await login(ad, E2E.admin.username, E2E.admin.password, CONSOLE);
+  await ad.getByRole('row').filter({ hasText: E2E.member.username }).getByRole('button', { name: 'Sửa hồ sơ' }).click();
+  await shot(ad, '09-admin-ho-so');
+  await ad.context().close();
 });

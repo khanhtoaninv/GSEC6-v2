@@ -9,6 +9,7 @@ export default defineForm({
   def,
   publicBody,
   fullBody,
+  unitTexts: () => [],
   check(b, r) {
     if (new Set(b.options).size !== b.options.length) r.error('body.options', 'Có lựa chọn trùng nhau.');
   },

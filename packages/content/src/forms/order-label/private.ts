@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Hint, Sim } from '../../common/private';
 import { defineForm } from '../../private/formModule';
 import { hintComplete } from '../../private/report';
+import { placesOf } from '../../public/places';
 import { def, publicBody, publicGroup } from './public';
 
 export const fullGroup = publicGroup.omit({ fixedLabel: true }).extend({
@@ -28,6 +29,12 @@ export default defineForm({
         ...g,
         fixedLabel: g.fixedFirst ? g.key[0] : undefined,
       })),
+    }),
+  unitTexts: (b) =>
+    placesOf(b.groups).map(({ group, place }) => {
+      const g = b.groups[group];
+      const sentence = g?.sentences[g.key[place - 1] ?? ''] ?? '';
+      return `${g?.name ? `${g.name} · ` : ''}${place}. ${sentence}`;
     }),
   check(b, r) {
     b.groups.forEach((g, i) => {

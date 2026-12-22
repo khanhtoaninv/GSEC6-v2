@@ -1,5 +1,5 @@
 // Nơi duy nhất của console gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
-import type { Me } from '@gsec/content';
+import type { AttemptWork, ClassDetail, ClassMistakes, ClassProgress, ClassSummary, Me, StudentWork } from '@gsec/content';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -40,8 +40,22 @@ export interface Account {
   mustChangePassword: boolean;
   totpEnabled: boolean;
   fullName: string | null;
+  /** 3 số cuối SĐT phụ huynh; API không trả cả số. */
+  phoneEnd: string | null;
+  zaloConsentAt: number | null;
+  recordingConsentAt: number | null;
   createdAt: number;
 }
+
+export interface Profile {
+  fullName: string;
+  /** null xóa số, bỏ trống giữ số cũ. */
+  parentPhone?: string | null;
+  zaloConsent: boolean;
+  recordingConsent: boolean;
+}
+
+const unitQuery = (unit: number | null) => (unit === null ? '' : `?unit=${unit}`);
 
 export interface AdminTask {
   id: string;
@@ -64,10 +78,22 @@ export const api = {
   totpSetup: () => call<{ secret: string; uri: string }>('POST', '/api/admin/totp/setup'),
   totpEnable: (code: string) => call<{ ok: true }>('POST', '/api/admin/totp/enable', { code }),
   accounts: () => call<{ accounts: Account[] }>('GET', '/api/admin/accounts'),
-  createAccount: (a: { role: Role; username: string; fullName?: string; email?: string; tempPassword: string }) =>
+  createAccount: (a: { role: Role; username: string; email?: string; tempPassword: string } & Partial<Profile>) =>
     call<{ id: string }>('POST', '/api/admin/accounts', a),
+  updateProfile: (id: string, p: Profile) => call<{ ok: true }>('POST', `/api/admin/accounts/${id}/profile`, p),
   resetPassword: (id: string, tempPassword: string) => call<{ ok: true }>('POST', `/api/admin/accounts/${id}/reset-password`, { tempPassword }),
   setStatus: (id: string, status: 'active' | 'disabled') => call<{ ok: true }>('POST', `/api/admin/accounts/${id}/status`, { status }),
+  classes: () => call<{ classes: ClassSummary[] }>('GET', '/api/classes'),
+  createClass: (c: { name: string; grade: number; teacherId?: string }) => call<{ id: string }>('POST', '/api/classes', c),
+  classDetail: (id: string) => call<ClassDetail>('GET', `/api/classes/${id}`),
+  setGrade: (id: string, grade: number) => call<{ ok: true }>('POST', `/api/classes/${id}/grade`, { grade }),
+  invite: (id: string, username: string) => call<{ ok: true }>('POST', `/api/classes/${id}/invites`, { username }),
+  cancelInvite: (id: string, inviteId: string) => call<{ ok: true }>('POST', `/api/classes/${id}/invites/${inviteId}/cancel`),
+  removeStudent: (id: string, studentId: string) => call<{ ok: true }>('POST', `/api/classes/${id}/students/${studentId}/remove`),
+  progress: (id: string, unit: number | null) => call<ClassProgress>('GET', `/api/classes/${id}/progress${unitQuery(unit)}`),
+  mistakes: (id: string, unit: number | null) => call<ClassMistakes>('GET', `/api/classes/${id}/mistakes${unitQuery(unit)}`),
+  studentWork: (id: string, studentId: string, unit: number | null) => call<StudentWork>('GET', `/api/classes/${id}/students/${studentId}${unitQuery(unit)}`),
+  attemptWork: (id: string, studentId: string, attemptId: string) => call<AttemptWork>('GET', `/api/classes/${id}/students/${studentId}/attempts/${attemptId}`),
   tasks: () => call<{ tasks: AdminTask[] }>('GET', '/api/admin/tasks'),
   publish: (id: string) => call<{ ok: true }>('POST', `/api/admin/tasks/${id}/publish`),
   unpublish: (id: string) => call<{ ok: true }>('POST', `/api/admin/tasks/${id}/unpublish`),
