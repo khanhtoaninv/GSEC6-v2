@@ -25,7 +25,7 @@ Khi các nguồn khác nhau, ưu tiên theo thứ tự:
 | `Tài liệu/Kế hoạch dựng app v2.md` | Kế hoạch hiện hành |
 | `Tài liệu/Kế hoạch dựng app.md` | Kế hoạch và nhật ký v1 |
 | `Tài liệu/README.md`, `SECURITY.md` | Cách chạy và các lớp bảo vệ (bản v2, cập nhật ở GĐ0) |
-| `Tài liệu/Bài mẫu HTML/` | 45 trang mẫu đời đầu (trước Spec v1.1) + `GSEC6-U1.pdf`. **Chỉ tham khảo**: không chép mã, không để mã sản phẩm đọc; nằm ngoài git. Kết quả đối chiếu: Kế hoạch v2 mục 9.1 |
+| `Tài liệu/Bài mẫu HTML/` | 45 trang mẫu đời đầu (trước Spec v1.1) + `GSEC6-U1.pdf`. **Chỉ tham khảo**: không chép mã, không để mã sản phẩm đọc; nằm trong kho git **riêng tư** (không được chuyển kho sang công khai: có sách có bản quyền). Kết quả đối chiếu: Kế hoạch v2 mục 9.1 |
 | `Tài liệu/docs/` | Spec v2, Bộ tiêu chuẩn, kiểm thử tay, danh mục chữ Task Form, ma trận phủ trường, lịch sử phiên bản, ADR, runbook, mô hình đe dọa |
 
 **Nội dung 47 mã:** không dùng `Phác thảo ban đầu/` hay JSON của v1 (không có trong bản này); soạn mới từ sách theo Kế hoạch v2 mục 9.2. `docs/Bản đồ mã nguồn.md` đã sinh lại từ mã v2 (GĐ0). Thư mục `docs/archive/` (Spec v1.1) không có trong bản này.

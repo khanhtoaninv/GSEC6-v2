@@ -83,7 +83,7 @@ GSEC6-v2/
   CLAUDE.md                  (chuyển từ Tài liệu/ ra gốc ở GĐ0 để tự nạp)
   package.json  pnpm-workspace.yaml  tsconfig.base.json  .dependency-cruiser.cjs
   Tài liệu/                  nguồn sự thật: Kế hoạch v2, Spec, Tiêu chuẩn, ADR, runbook, mô hình đe dọa
-    Bài mẫu HTML/            45 trang mẫu đời đầu + GSEC6-U1.pdf — CHỈ THAM KHẢO, nằm ngoài git (.gitignore), mã sản phẩm không import hay đọc
+    Bài mẫu HTML/            45 trang mẫu đời đầu + GSEC6-U1.pdf — CHỈ THAM KHẢO, nằm trong kho git riêng tư (đã bỏ khỏi .gitignore ngày 2026-12-22), mã sản phẩm không import hay đọc
   apps/
     student/src/
       app/                   khung, định tuyến, nạp Task Form
@@ -219,7 +219,7 @@ Theo Spec 14.2, với các điểm chốt cho v2:
 
 ### 9.1. Kết quả đọc `Bài mẫu HTML` và sách (2026-12-21)
 
-**Quy ước:** thư mục chỉ để tham khảo cách làm. Không chép mã; không import hay đọc từ mã sản phẩm; đưa vào `.gitignore` ở GĐ0. Khi trang mẫu khác Spec v2 thì theo Spec v2.
+**Quy ước:** thư mục chỉ để tham khảo cách làm. Không chép mã; không import hay đọc từ mã sản phẩm; ở GĐ0 từng đưa vào `.gitignore`; từ 2026-12-22 thư mục nằm trong kho riêng tư để mang sang phiên mới (kho phải giữ private, vì có sách có bản quyền). Khi trang mẫu khác Spec v2 thì theo Spec v2.
 
 | Nhóm | Mã | Dùng thế nào |
 |---|---|---|
