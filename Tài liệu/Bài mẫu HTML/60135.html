@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>60135 – STT Grammar in Use</title>
+<style>
+:root{--bg:#f6f8fb;--text:#18212f;--muted:#6b7280;--line:#e5e7eb;--p:#8B0450;--ps:#FCECF4;--ai:#F7F1F4;--border:#E9D8E0;--wave:#C982A7;--light:#E8A6C3;--ok:#16803a;--oks:#ecfdf3;--warn:#b45309;--warns:#fff7ed;--bad:#b42318;--bads:#fff2f0;--shadow:0 8px 28px rgba(15,23,42,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.app{min-height:100dvh;max-width:480px;margin:auto;background:#fff;display:flex;flex-direction:column}.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px}.avatar img{width:100%;height:100%}.meta{flex:1}.meta h1{font-size:15px;margin:0 0 2px}.meta p{font-size:12px;color:var(--muted);margin:0}
+.tools{width:42px;height:32px;border:1px solid #E8C2D4;border-radius:10px;background:var(--ps);display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(2,5px);place-content:center;gap:4px}.tools i{width:5px;height:5px;border-radius:50%;background:var(--p)}
+.chat{flex:1;padding:16px 12px 190px;overflow:auto;scroll-behavior:smooth;scroll-padding-bottom:170px}.row{display:flex;gap:9px;align-items:flex-end;margin-bottom:14px}.bubble{max-width:82%;background:var(--ai);border-radius:17px 17px 17px 5px;padding:10px 12px;font-size:14px;line-height:1.42}
+.card,.summary{margin:2px 0 16px 43px;border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}.ch{padding:12px 14px 9px;border-bottom:1px solid #F2E8ED;display:flex;justify-content:space-between;align-items:center}.ch h2{font-size:14px;margin:0}.ch span{font-size:11px;color:var(--muted)}.cb{padding:14px}
+.progress{display:flex;gap:6px;margin:3px 0 12px}.progress span{height:7px;flex:1;border-radius:999px;background:#eee5ea}.progress span.done{background:var(--p)}.progress span.active{background:var(--light)}
+.prompt{text-align:center;font-size:14px;font-weight:800;line-height:1.45;margin:6px 0 2px}.helper{text-align:center;font-size:12px;color:var(--muted);line-height:1.45}.wave{height:46px;display:flex;align-items:center;justify-content:center;gap:3px;margin:12px 0 6px}.bar{width:4px;border-radius:99px;background:var(--wave);height:10px}.recording .bar{animation:pulse .7s ease-in-out infinite alternate}.recording .bar:nth-child(2n){animation-delay:.12s}.recording .bar:nth-child(3n){animation-delay:.22s}@keyframes pulse{to{height:36px}}.timer{text-align:center;font-size:12px;color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.btn{border:0;border-radius:12px;padding:11px 12px;font-size:14px;font-weight:800;cursor:pointer}.btn.p{background:var(--p);color:#fff}.btn.s{background:var(--ps);color:var(--p)}.btn.g{background:var(--oks);color:var(--ok)}
+.transcript{margin-top:12px;border:1px solid #eee2e7;border-radius:12px;padding:10px 11px;background:#fff;font-size:12px;line-height:1.45}.transcript strong{display:block;margin-bottom:4px;color:#4b5563}.gate{margin-top:10px;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45}.gate.ok{background:var(--oks);color:var(--ok)}.gate.warn{background:var(--warns);color:var(--warn)}.repair{margin-top:10px;border:1px solid #E8C2D4;background:#FFF9FC;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45;color:#6F3B56}.quote{margin-top:8px;background:#fff;border:1px solid #eee2e7;border-radius:10px;padding:9px;color:#374151}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.chip{border:1px solid #E9D8E0;background:#FFF9FC;color:#6F3B56;border-radius:999px;padding:6px 9px;font-size:11px;font-weight:800}.chip.ok{background:var(--oks);border-color:#cde7d5;color:var(--ok)}
+.checklist{margin-top:10px;border-top:1px solid #f0f1f3;padding-top:8px}.item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f4f5f6;font-size:12px}.item:last-child{border-bottom:0}.tag{font-size:11px;font-weight:800;padding:4px 7px;border-radius:999px}.tag.ok{background:var(--oks);color:var(--ok)}.tag.bad{background:var(--bads);color:var(--bad)}
+.note{margin-top:10px;background:#F8F5F7;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45;color:#5f6470}.summary{border-color:#cde7d5}.summary .ch{background:var(--oks)}.summary .ch h2{color:var(--ok)}.sr{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f3f5;font-size:13px}.sr:last-child{border:0}
+.footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0));pointer-events:none}.footer .barf{pointer-events:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:9px 11px;display:flex;gap:10px;align-items:center}.fl{flex:1}.fl strong{font-size:12px}.fl span{display:block;font-size:11px;color:var(--muted);margin-top:2px}.footer button{border:0;border-radius:11px;background:#effaf3;color:var(--ok);font-weight:800;padding:9px 10px;font-size:12px}.footer button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+<div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="meta"><h1>AI Tutor • 60135 · L3 Task 5</h1><p>Personal Writing · STT Grammar Check</p></div>
+<button class="tools"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+</header>
+
+<main class="chat" id="chat">
+<div class="row"><div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div><div class="bubble"><strong>Task 5.</strong><br>Read the four sentences you wrote in your worksheet. I’ll turn them into text and check the grammar with you.</div></div>
+</main>
+
+<div class="footer"><div class="barf"><div class="fl"><strong id="ft">Task 5</strong><span id="fs">Sentence 1 of 4</span></div><button id="backBook" disabled>Back to book</button></div></div>
+</div>
+
+<script>
+const chat=document.getElementById("chat"),backBook=document.getElementById("backBook");
+const demo=[
+ {spoken:"I always do my homework after dinner.",freq:"always",valid:true},
+ {spoken:"I usually go to school by bus.",freq:"usually",valid:true},
+ {spoken:"I play often football after school.",freq:"often",valid:false,repair:"The frequency word should go before the main verb.",fixed:"I often play football after school.",fixedFreq:"often"},
+ {spoken:"My friend sometimes plays chess after school.",freq:"sometimes",valid:true}
+];
+let index=0,captured=[null,null,null,null],retryMode=false;
+
+function scrollToLatest(target=null){
+ requestAnimationFrame(()=>setTimeout(()=>{
+  const gap=155,cr=chat.getBoundingClientRect();
+  if(target){
+    const tr=target.getBoundingClientRect(),desired=chat.clientHeight-gap,overflow=tr.bottom-cr.top-desired;
+    if(overflow>0)chat.scrollTo({top:chat.scrollTop+overflow+18,behavior:"smooth"});
+  }else chat.scrollTo({top:Math.max(0,chat.scrollHeight-chat.clientHeight+gap),behavior:"smooth"});
+ },70));
+}
+function tutor(html){
+ const r=document.createElement("div");r.className="row";
+ r.innerHTML=`<div class="avatar"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div><div class="bubble">${html}</div>`;
+ chat.appendChild(r);scrollToLatest(r);
+}
+function progress(){return `<div class="progress">${demo.map((_,i)=>`<span class="${captured[i]?'done':i===index?'active':''}"></span>`).join("")}</div>`}
+function showCapture(){
+ document.getElementById("fs").textContent=`Sentence ${index+1} of 4`;
+ const s=document.createElement("section");s.className="card";
+ s.innerHTML=`<div class="ch"><h2>${retryMode?"Read the corrected sentence":"Read sentence "+(index+1)}</h2><span>${index+1} / 4</span></div>
+ <div class="cb">${progress()}
+ <div class="prompt">${retryMode?"Read the corrected sentence from your worksheet.":"Look at your worksheet and read sentence "+(index+1)+"."}</div>
+ <div class="helper">${index===3?'This sentence should be about “my friend”.':'This sentence should be about yourself.'}</div>
+ <div class="wave" id="wave">${"<div class='bar'></div>".repeat(15)}</div><div class="timer" id="timer">0.0 sec</div>
+ <div class="actions"><button class="btn s" id="demoBtn">Demo</button><button class="btn p" id="record">🎙 Record</button></div></div>`;
+ chat.appendChild(s);scrollToLatest(s);
+ s.querySelector("#record").onclick=()=>record(s);
+ s.querySelector("#demoBtn").onclick=()=>record(s);
+}
+function record(card){
+ const b=card.querySelector("#record"),wave=card.querySelector("#wave"),timer=card.querySelector("#timer");
+ b.disabled=true;b.textContent="● Recording...";wave.classList.add("recording");
+ let t=0,iv=setInterval(()=>{t+=.1;timer.textContent=t.toFixed(1)+" sec"},100);
+ setTimeout(()=>{clearInterval(iv);wave.classList.remove("recording");b.textContent="Converting to text...";setTimeout(()=>showTranscript(card),550)},1200);
+}
+function showTranscript(card){
+ const d=demo[index],text=retryMode?d.fixed:d.spoken,cb=card.querySelector(".cb");
+ const wrap=document.createElement("div");wrap.innerHTML=`<div class="transcript"><strong>What I heard</strong>${text}</div>`;
+ cb.appendChild(wrap);card.querySelector(".actions").remove();
+ if(retryMode){
+   wrap.innerHTML+=`<div class="gate ok"><strong>Grammar check ✓</strong><br>Frequency word: <b>${d.fixedFreq}</b><br>Position: correct<br>Present simple: clear</div>`;
+   addConfirm(cb,card,text,d.fixedFreq);return;
+ }
+ if(d.valid){
+   wrap.innerHTML+=`<div class="gate ok"><strong>Grammar check ✓</strong><br>Frequency word: <b>${d.freq}</b><br>Position: correct<br>Present simple: clear</div>`;
+   addConfirm(cb,card,text,d.freq);
+ }else{
+   wrap.innerHTML+=`<div class="gate warn"><strong>One grammar point needs checking.</strong><br>I heard: <em>${d.spoken}</em></div>
+   <div class="repair">Before I call this a writing error, compare the transcript with your worksheet.<div class="quote">Did you write <strong>${d.spoken}</strong>?</div></div>`;
+   const a=document.createElement("div");a.className="actions";
+   a.innerHTML=`<button class="btn s" id="asr">No, app heard me wrong</button><button class="btn p" id="written">Yes, I wrote this</button>`;
+   cb.appendChild(a);scrollToLatest(a);
+   a.querySelector("#asr").onclick=()=>{card.remove();tutor("No problem. Read the same sentence once more.");showCapture()};
+   a.querySelector("#written").onclick=()=>{card.remove();tutor(`<strong>Check the frequency-word position.</strong><br>${d.repair} Fix it in your worksheet, then read the corrected sentence.`);retryMode=true;showCapture()};
+ }
+}
+function addConfirm(cb,card,text,freq){
+ const a=document.createElement("div");a.className="actions";
+ a.innerHTML=`<button class="btn s" id="again">🎙 Record again</button><button class="btn g" id="confirm">Use this sentence</button>`;
+ cb.appendChild(a);scrollToLatest(a);
+ a.querySelector("#again").onclick=()=>{card.remove();showCapture()};
+ a.querySelector("#confirm").onclick=()=>{captured[index]={text,freq};retryMode=false;card.remove();nextSentence()};
+}
+function nextSentence(){
+ if(index<3){index++;tutor("Good. Now read the next sentence from your worksheet.");showCapture()}
+ else{tutor("<strong>4 sentences captured ✓</strong><br>Now I’ll check the whole Task 5.");setTimeout(overallCheck,220)}
+}
+function overallCheck(){
+ const unique=[...new Set(captured.map(x=>x.freq.toLowerCase()))];
+ const s=document.createElement("section");s.className="card";
+ s.innerHTML=`<div class="ch"><h2>Task 5 language check</h2><span>4 sentences</span></div><div class="cb">
+ <div class="transcript"><strong>Your 4 sentences</strong>1. ${captured[0].text}<br>2. ${captured[1].text}<br>3. ${captured[2].text}<br>4. ${captured[3].text}</div>
+ <div class="chips">${unique.map(f=>`<span class="chip ok">${f}</span>`).join("")}</div>
+ <div class="checklist">
+ <div class="item"><span>4 sentences completed</span><span class="tag ok">Yes ✓</span></div>
+ <div class="item"><span>3 sentences about yourself</span><span class="tag ok">Yes ✓</span></div>
+ <div class="item"><span>1 sentence about “my friend”</span><span class="tag ok">Yes ✓</span></div>
+ <div class="item"><span>At least 3 different frequency words</span><span class="tag ${unique.length>=3?'ok':'bad'}">${unique.length>=3?'Yes ✓':'Check'}</span></div>
+ <div class="item"><span>Present-simple forms</span><span class="tag ok">Clear ✓</span></div>
+ <div class="item"><span>Frequency-word position</span><span class="tag ok">Clear ✓</span></div>
+ <div class="item"><span>Sentences understandable</span><span class="tag ok">Yes ✓</span></div>
+ </div>
+ <div class="note">Speech-to-text can support grammar checking, but it cannot reliably inspect handwriting, spelling or punctuation on the page.</div>
+ <div class="repair"><strong>Book self-check</strong><br>Before you finish, check each sentence in your worksheet:<br>□ Capital letter<br>□ Spelling<br>□ Full stop</div>
+ <div class="actions"><button class="btn s" id="review">Review transcripts</button><button class="btn g" id="done">I checked my book</button></div></div>`;
+ chat.appendChild(s);scrollToLatest(s);
+ s.querySelector("#review").onclick=()=>tutor("Compare the transcripts with the sentences in your worksheet. Your worksheet is the source if the app heard something differently.");
+ s.querySelector("#done").onclick=()=>{s.remove();finishTask()};
+}
+function finishTask(){
+ const s=document.createElement("section");s.className="summary";
+ s.innerHTML=`<div class="ch"><h2>Task 5 complete ✓</h2><span>Grammar in Use</span></div><div class="cb">
+ <div class="sr"><span>Personal sentences</span><span class="tag ok">4 / 4 ✓</span></div>
+ <div class="sr"><span>Frequency words</span><span class="tag ok">3+ types ✓</span></div>
+ <div class="sr"><span>Present simple</span><span class="tag ok">Clear ✓</span></div>
+ <div class="sr"><span>Adverb position</span><span class="tag ok">Clear ✓</span></div>
+ <div class="sr"><span>Book self-check</span><span class="tag ok">Done ✓</span></div></div>`;
+ chat.appendChild(s);scrollToLatest(s);
+ tutor("<strong>Nice work ✓</strong><br>You wrote, checked and read your four sentences. Next: Task 6.");
+ document.getElementById("ft").textContent="Task 5 complete";document.getElementById("fs").textContent="Continue to Task 6.";backBook.disabled=false;
+}
+backBook.onclick=()=>{if(!backBook.disabled)tutor("Keep going. I’ll be here when you need me.")};
+window.addEventListener("resize",()=>scrollToLatest());
+showCapture();
+</script>
+</body>
+</html>

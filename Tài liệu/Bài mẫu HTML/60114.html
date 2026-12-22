@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>60114 – Demo</title>
+<style>
+:root{
+  --bg:#f6f8fb;--card:#fff;--text:#18212f;--muted:#6b7280;--line:#e5e7eb;
+  --p:#8B0450;--ps:#FCECF4;--ok:#16803a;--oks:#ecfdf3;--warn:#b45309;--warns:#fff7ed;
+  --bad:#b42318;--bads:#fff2f0;--shadow:0 8px 28px rgba(15,23,42,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.app{min-height:100dvh;max-width:480px;margin:auto;background:#fff;display:flex;flex-direction:column;border-left:1px solid #eef0f3;border-right:1px solid #eef0f3}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.back{border:0;background:transparent;font-size:22px;line-height:1;padding:4px}
+.meta{flex:1;min-width:0}.meta h1{font-size:15px;line-height:1.15;margin:0 0 2px}.meta p{font-size:12px;color:var(--muted);margin:0}.keypad-trigger{width:42px;height:32px;flex:0 0 42px;border:1px solid #E8C2D4;border-radius:10px;background:var(--ps);display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(2,5px);place-content:center;gap:4px;padding:0;cursor:pointer;transition:.15s ease}.keypad-trigger:hover{background:#F8DDEA}.keypad-trigger:active{transform:scale(.96)}.keypad-trigger .dot{width:5px;height:5px;border-radius:50%;background:var(--p)}
+.keypad-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;background:rgba(24,33,47,.30);backdrop-filter:blur(2px);padding:14px}.keypad-overlay.open{display:flex}
+.keypad-panel{width:min(420px,100%);border:1px solid #E8C2D4;border-radius:22px;background:#fff;box-shadow:0 22px 60px rgba(50,15,34,.20);padding:14px 16px calc(18px + env(safe-area-inset-bottom));animation:keypadUp .18s ease-out}@keyframes keypadUp{from{transform:translateY(16px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.keypad-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.keypad-head strong{font-size:14px;color:var(--text)}.keypad-close{width:32px;height:32px;border:0;border-radius:10px;background:#F7F1F4;color:#6F3B56;font-size:20px;line-height:1;cursor:pointer}
+.pin-display{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:2px 0 16px}.pin-slot{height:48px;border:1.5px solid #E5D4DC;border-radius:13px;background:#FFF9FC;display:grid;place-items:center;font-size:22px;line-height:1;font-weight:850;color:var(--p);transition:.15s ease}.pin-slot.filled{border-color:#C982A7;background:var(--ps);box-shadow:0 0 0 3px rgba(139,4,80,.06)}
+.dial-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dial-key{height:58px;border:1px solid #E5D4DC;border-radius:15px;background:#fff;color:var(--text);font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.04);transition:.12s ease}.dial-key:hover{background:#FFF9FC;border-color:#D8A9BF}.dial-key:active{transform:scale(.97);background:var(--ps);color:var(--p)}.dial-spacer{height:58px}.dial-key.backspace{font-size:19px;color:#6F3B56;background:#F7F1F4}
+.avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px;box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.08)}.avatar img{width:100%;height:100%;display:block}
+.chat{flex:1;padding:16px 12px 120px;overflow:auto;scroll-behavior:smooth}.row{display:flex;gap:9px;align-items:flex-end;margin-bottom:14px}.row.student{justify-content:flex-end}
+.bubble{max-width:82%;background:#F7F1F4;border-radius:17px 17px 17px 5px;padding:10px 12px;font-size:14px;line-height:1.42}.student .bubble{background:#F9EDF3;border-radius:17px 17px 5px 17px}
+
+.phase{margin:2px 0 16px 43px;border:1px solid #E9D8E0;border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.ph{padding:12px 14px 9px;border-bottom:1px solid #F2E8ED}.ph h2{font-size:14px;margin:0 0 2px}.ph p{font-size:12px;color:var(--muted);margin:0}
+.pb{padding:12px 14px 14px}
+
+.matrix-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.matrix{width:100%;border-collapse:collapse;table-layout:fixed}
+.matrix th,.matrix td{border-bottom:1px solid #eef1f4;text-align:center;padding:10px 6px}
+.matrix tr:last-child td{border-bottom:0}
+.matrix th{background:#f8fafc;font-size:12px;color:#556070;font-weight:800}
+.matrix th:first-child,.matrix td:first-child{width:48px}
+.matrix td:first-child{font-size:12px;font-weight:800;color:#4b5563;background:#fbfcfd}
+.radio-cell{cursor:pointer;transition:.15s;background:#fff}
+.radio-cell:hover{background:#f8fafc}
+.radio-cell.sel{background:var(--ps)}
+.radio-dot{width:18px;height:18px;border:2px solid #cbd3df;border-radius:50%;display:inline-grid;place-items:center}
+.radio-cell.sel .radio-dot{border-color:var(--p)}
+.radio-cell.sel .radio-dot:after{content:"";width:8px;height:8px;background:var(--p);border-radius:50%}
+
+.actions{display:flex;gap:8px;margin-top:12px}.btn{border:0;border-radius:12px;padding:11px 13px;font-size:14px;font-weight:800;cursor:pointer}.btn.primary{background:var(--p);color:#fff;flex:1}.btn.secondary{background:var(--ps);color:var(--p)}
+
+.result-list{padding:10px 14px 14px}.result{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #f1f3f5;font-size:13px}.result:last-child{border:0}
+.status{font-size:12px;font-weight:800;border-radius:999px;padding:5px 8px}.status.ok{background:var(--oks);color:var(--ok)}.status.bad{background:var(--bads);color:var(--bad)}.status.open{background:var(--warns);color:var(--warn)}
+
+.retry{margin:2px 0 16px 43px;border:1px solid #E8C2D4;border-radius:18px;background:#FFF9FC;box-shadow:var(--shadow);padding:12px}
+.retry-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.retry-head strong{font-size:13px}
+.hint{background:var(--ps);color:#6F3B56;padding:9px 10px;border-radius:11px;font-size:12px;line-height:1.42;margin-bottom:10px}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tf button{border:1px solid #E5D4DC;background:#fff;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer}
+.tf button.pick{border-color:#C982A7;background:var(--ps);color:var(--p)}
+.tf button.wrong{border-color:#efb3ad;background:var(--bads);color:var(--bad)}
+.micro{min-height:18px;margin-top:9px;text-align:center;font-size:12px;font-weight:800}.micro.ok{color:var(--ok)}.micro.bad{color:var(--bad)}
+
+.final{margin:2px 0 18px 43px;border:1px solid #cde7d5;border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.fh{padding:13px 14px 9px;background:var(--oks);border-bottom:1px solid #dfeee4}.fh h2{margin:0 0 2px;font-size:15px;color:var(--ok)}.fh p{margin:0;font-size:12px;color:#55705d}
+
+.footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0));pointer-events:none}
+.footer .bar{pointer-events:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:9px 11px;display:flex;gap:10px;align-items:center}.fl{flex:1}.fl strong{font-size:12px}.fl span{display:block;font-size:11px;color:var(--muted);margin-top:2px}.footer button{border:0;border-radius:11px;background:#effaf3;color:var(--ok);font-weight:800;padding:9px 10px;font-size:12px}.footer button:disabled{opacity:.45}
+
+.confetti{position:fixed;z-index:9999;width:8px;height:14px;top:-20px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(760deg);opacity:.95}}
+@media(min-width:481px){body{padding:18px 0}.app{min-height:calc(100dvh - 36px);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}.footer{bottom:18px}.keypad-overlay{align-items:center}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <button class="back">‹</button>
+  <div class="avatar" aria-hidden="true">
+    <img alt="AI Tutor avatar"
+         src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>">
+  </div>
+<div class="meta"><h1>AI Tutor • 60114 · L1 Task 4</h1><p>Unit 1 · My New School</p></div>
+  <button class="keypad-trigger" id="keypadTrigger" type="button" aria-label="Open number keypad" aria-haspopup="dialog" aria-controls="numberKeypad"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></button>
+</header>
+
+<main class="chat" id="chat">
+  <div class="row">
+    <div class="avatar" aria-hidden="true">
+      <img alt="AI Tutor avatar"
+           src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>">
+    </div>
+  <div class="bubble"><strong>Check Task 4.</strong><br>Enter your True/False answers.</div>
+  </div>
+
+  <section class="phase" id="entry">
+    <div class="ph"><h2>Your answers</h2><p>Use your worksheet. Tap one answer for each question.</p></div>
+    <div class="pb" id="answerGrid"></div>
+  </section>
+</main>
+
+<div class="footer"><div class="bar"><div class="fl"><strong id="ft">Task 4</strong><span id="fs">Check your 4 answers.</span></div><button id="backBook" disabled>Back to book</button></div></div>
+
+<div class="keypad-overlay" id="numberKeypad" role="dialog" aria-modal="true" aria-label="Number keypad">
+  <div class="keypad-panel">
+    <div class="keypad-head">
+      <strong>Number keypad</strong>
+      <button class="keypad-close" id="keypadClose" type="button" aria-label="Close keypad">×</button>
+    </div>
+    <div class="pin-display" id="pinDisplay" aria-live="polite" aria-label="Entered numbers">
+      <div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div>
+    </div>
+    <div class="dial-pad" id="dialPad">
+      <button class="dial-key" type="button" data-num="1">1</button>
+      <button class="dial-key" type="button" data-num="2">2</button>
+      <button class="dial-key" type="button" data-num="3">3</button>
+      <button class="dial-key" type="button" data-num="4">4</button>
+      <button class="dial-key" type="button" data-num="5">5</button>
+      <button class="dial-key" type="button" data-num="6">6</button>
+      <button class="dial-key" type="button" data-num="7">7</button>
+      <button class="dial-key" type="button" data-num="8">8</button>
+      <button class="dial-key" type="button" data-num="9">9</button>
+      <div class="dial-spacer" aria-hidden="true"></div>
+      <button class="dial-key" type="button" data-num="0">0</button>
+      <button class="dial-key backspace" id="keypadBackspace" type="button" aria-label="Delete last number">⌫</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+
+const keypadTrigger=document.getElementById("keypadTrigger");
+const numberKeypad=document.getElementById("numberKeypad");
+const keypadClose=document.getElementById("keypadClose");
+const keypadBackspace=document.getElementById("keypadBackspace");
+const pinSlots=[...document.querySelectorAll(".pin-slot")];
+const dialKeys=[...document.querySelectorAll(".dial-key[data-num]")];
+let keypadValue="";
+
+function renderKeypadValue(){
+  pinSlots.forEach((slot,i)=>{
+    slot.textContent=keypadValue[i]||"";
+    slot.classList.toggle("filled",Boolean(keypadValue[i]));
+  });
+}
+function openKeypad(){
+  numberKeypad.classList.add("open");
+  document.body.style.overflow="hidden";
+  setTimeout(()=>document.querySelector('.dial-key[data-num="1"]').focus(),50);
+}
+function closeKeypad(){
+  numberKeypad.classList.remove("open");
+  document.body.style.overflow="";
+  keypadTrigger.focus();
+}
+dialKeys.forEach(btn=>btn.addEventListener("click",()=>{
+  if(keypadValue.length>=4)return;
+  keypadValue+=btn.dataset.num;
+  renderKeypadValue();
+}));
+keypadBackspace.addEventListener("click",()=>{
+  keypadValue=keypadValue.slice(0,-1);
+  renderKeypadValue();
+});
+keypadTrigger.addEventListener("click",openKeypad);
+keypadClose.addEventListener("click",closeKeypad);
+numberKeypad.addEventListener("click",e=>{if(e.target===numberKeypad)closeKeypad()});
+document.addEventListener("keydown",e=>{
+  if(!numberKeypad.classList.contains("open"))return;
+  if(/^[0-9]$/.test(e.key)){
+    if(keypadValue.length<4){keypadValue+=e.key;renderKeypadValue()}
+  }else if(e.key==="Backspace"){
+    keypadValue=keypadValue.slice(0,-1);renderKeypadValue();
+  }else if(e.key==="Escape"){closeKeypad()}
+});
+
+const tutorAvatar=`data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M43 50c5 4 9 4 14 0' fill='none' stroke='%23b7655c' stroke-width='2'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>`;
+const studentAvatar=`data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23efe9ff'/><circle cx='50' cy='39' r='20' fill='%23ffd9bd'/><path d='M29 38c4-20 39-23 43 1-6-8-15-11-24-10-7 1-13 4-19 9z' fill='%2346356e'/><circle cx='42' cy='41' r='2.2' fill='%23242133'/><circle cx='58' cy='41' r='2.2' fill='%23242133'/><path d='M44 50c4 3 8 3 12 0' fill='none' stroke='%23b7655c' stroke-width='2'/><path d='M19 94c5-24 17-34 31-34 15 0 27 10 31 34' fill='%23B85A89'/></svg>`;
+
+const items={
+// 60114 statements follow the printed book (v1.1). Key T–F–F–T read from the book text — pending Academic confirmation.
+1:{key:"T",hint1:"Find the sentence about tomorrow and Minh Khai Secondary School.",hint2:"Does the text say tomorrow is his first day at this school?"},
+2:{key:"F",hint1:"Find the sentence about the things in Nam’s school bag.",hint2:"Count the textbooks in the text. Are there two?"},
+3:{key:"F",hint1:"Find the sentence about Nam’s ruler.",hint2:"Is the ruler on his desk or in his school bag?"},
+4:{key:"T",hint1:"Find the sentence about how Nam feels.",hint2:"The text says he is excited about meeting new classmates. Does that match?"}
+};
+
+let answers={1:null,2:null,3:null,4:null};
+let wrongQueue=[];
+const chat=document.getElementById("chat");
+const answerGrid=document.getElementById("answerGrid");
+const backBook=document.getElementById("backBook");
+
+function addMsg(role,html){
+  const row=document.createElement("div");
+  row.className="row"+(role==="student"?" student":"");
+  row.innerHTML=role==="student"
+    ? `<div class="bubble">${html}</div><div class="avatar"><img alt="Student" src="${studentAvatar}"></div>`
+    : `<div class="avatar"><img alt="Tutor" src="${tutorAvatar}"></div><div class="bubble">${html}</div>`;
+  chat.appendChild(row);
+  setTimeout(()=>row.scrollIntoView({behavior:"smooth",block:"end"}),60);
+}
+
+function renderEntry(){
+  answerGrid.innerHTML="";
+  const wrap=document.createElement("div");
+  wrap.className="matrix-wrap";
+  const table=document.createElement("table");
+  table.className="matrix";
+  table.innerHTML=`<thead><tr><th></th><th>True</th><th>False</th></tr></thead><tbody></tbody>`;
+  const tbody=table.querySelector("tbody");
+
+  for(let i=1;i<=4;i++){
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${i}</td>`;
+    [["T","True"],["F","False"]].forEach(([value,label])=>{
+      const td=document.createElement("td");
+      td.className="radio-cell"+(answers[i]===value?" sel":"");
+      td.innerHTML=`<span class="radio-dot"></span>`;
+      td.setAttribute("role","radio");
+      td.setAttribute("aria-checked",answers[i]===value?"true":"false");
+      td.setAttribute("aria-label",`Question ${i}, ${label}`);
+      td.onclick=()=>{answers[i]=value;renderEntry()};
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+  wrap.appendChild(table);
+  answerGrid.appendChild(wrap);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+  actions.innerHTML=`<button class="btn secondary" id="demo">Demo</button><button class="btn primary" id="check">Check</button>`;
+  answerGrid.appendChild(actions);
+
+  document.getElementById("demo").onclick=()=>{
+    answers={1:"T",2:"T",3:"T",4:"T"};
+    renderEntry();
+  };
+  document.getElementById("check").onclick=checkAll;
+}
+
+function checkAll(){
+  if(Object.values(answers).some(v=>!v)){addMsg("tutor","Choose all 4 answers first.");return}
+  document.getElementById("entry").remove();
+  addMsg("student","Here are my answers.");
+  showResults(false);
+  wrongQueue=Object.keys(items).filter(i=>answers[i]!==items[i].key).map(Number);
+  if(!wrongQueue.length){finishTask();return}
+  addMsg("tutor",`Questions <strong>${wrongQueue.join(", ")}</strong> need a quick fix.`);
+  setTimeout(nextWrong,250);
+}
+
+function showResults(final){
+  const card=document.createElement("section");
+  card.className=final?"final":"phase";
+  card.innerHTML=final
+    ? `<div class="fh"><h2>Task 4 complete ✓</h2><p>All 4 answers are correct.</p></div><div class="result-list">${resultRows(true)}</div>`
+    : `<div class="ph"><h2>Task 4 check</h2><p>We’ll fix only the answers that need another look.</p></div><div class="result-list">${resultRows(false)}</div>`;
+  chat.appendChild(card);
+  setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"end"}),60);
+}
+
+function resultRows(forceCorrect){
+  return [1,2,3,4].map(i=>{
+    const ok=forceCorrect||answers[i]===items[i].key;
+    return `<div class="result"><span>Question ${i}</span><span class="status ${ok?"ok":"bad"}">${ok?"Correct ✓":"Try again"}</span></div>`;
+  }).join("");
+}
+
+function nextWrong(){
+  if(!wrongQueue.length){finishTask();return}
+  const n=wrongQueue[0], item=items[n];
+  addMsg("tutor",`<strong>Question ${n}</strong><br>${item.hint1}`);
+  showRetry(n,1);
+}
+
+function showRetry(n,attempt){
+  const item=items[n];
+  const card=document.createElement("section");
+  card.className="retry";
+  card.innerHTML=`
+    <div class="retry-head"><strong>Question ${n}</strong><span class="status open">Try again</span></div>
+    <div class="hint">${attempt===1?item.hint1:item.hint2}</div>
+    <div class="tf"></div>
+    <div class="micro"></div>`;
+  const box=card.querySelector(".tf");
+  const micro=card.querySelector(".micro");
+
+  [["T","True"],["F","False"]].forEach(([value,label])=>{
+    const b=document.createElement("button");
+    b.textContent=label;
+    b.onclick=()=>{
+      [...box.children].forEach(x=>x.disabled=true);
+      if(value===item.key){
+        b.classList.add("pick");
+        micro.className="micro ok";
+        micro.textContent="Correct ✓";
+        answers[n]=value;
+        setTimeout(()=>{
+          card.remove();
+          wrongQueue.shift();
+          nextWrong();
+        },650);
+      }else{
+        b.classList.add("wrong");
+        micro.className="micro bad";
+        micro.textContent=attempt===1?"Not yet.":"Check the evidence again.";
+        setTimeout(()=>{
+          card.remove();
+          addMsg("tutor",item.hint2);
+          showRetry(n,2);
+        },650);
+      }
+    };
+    box.appendChild(b);
+  });
+
+  chat.appendChild(card);
+  setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"end"}),60);
+}
+
+function finishTask(){
+  showResults(true);
+  addMsg("tutor","<strong>All correct ✓</strong><br>Great reading. Back to your book.");
+  document.getElementById("ft").textContent="Task 4 complete";
+  document.getElementById("fs").textContent="Continue to Task 5.";
+  backBook.disabled=false;
+  confetti();
+}
+
+function confetti(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const colors=["#8B0450","#B85A89","#E8A6C3","#16a34a","#f59e0b","#b42318"];
+  for(let i=0;i<60;i++){
+    const p=document.createElement("div");
+    p.className="confetti";
+    p.style.left=Math.random()*100+"vw";
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration=(1.8+Math.random()*1.5)+"s";
+    p.style.setProperty("--drift",((Math.random()*180)-90)+"px");
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),3600);
+  }
+}
+
+backBook.onclick=()=>{if(!backBook.disabled)addMsg("tutor","Keep going. I’ll be here when you need me.")};
+renderEntry();
+</script>
+</body>
+</html>

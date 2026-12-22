@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>60123–60124 – Listening + Pronunciation Demo</title>
+<style>
+:root{
+  --bg:#f6f8fb;--card:#fff;--text:#18212f;--muted:#6b7280;--line:#e5e7eb;
+  --p:#8B0450;--ps:#FCECF4;--ai:#F7F1F4;--student:#F9EDF3;--border:#E9D8E0;
+  --wave:#C982A7;--berry:#B85A89;--light:#E8A6C3;
+  --ok:#16803a;--oks:#ecfdf3;--warn:#b45309;--warns:#fff7ed;--bad:#b42318;--bads:#fff2f0;
+  --shadow:0 8px 28px rgba(15,23,42,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.app{min-height:100dvh;max-width:480px;margin:auto;background:#fff;display:flex;flex-direction:column;border-left:1px solid #eef0f3;border-right:1px solid #eef0f3}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.back{border:0;background:transparent;font-size:22px;line-height:1;padding:4px}
+.avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px;box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.08)}.avatar img{width:100%;height:100%;display:block}
+.meta{flex:1;min-width:0}.meta h1{font-size:15px;margin:0 0 2px}.meta p{font-size:12px;color:var(--muted);margin:0}
+.tools{width:42px;height:32px;border:1px solid #E8C2D4;border-radius:10px;background:var(--ps);display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(2,5px);place-content:center;gap:4px}.tools i{width:5px;height:5px;border-radius:50%;background:var(--p)}
+.chat{flex:1;padding:16px 12px 190px;overflow:auto;scroll-behavior:smooth;scroll-padding-bottom:140px}
+.row{display:flex;gap:9px;align-items:flex-end;margin-bottom:14px}.row.student{justify-content:flex-end}
+.bubble{max-width:82%;background:var(--ai);border-radius:17px 17px 17px 5px;padding:10px 12px;font-size:14px;line-height:1.42}.student .bubble{background:var(--student);border-radius:17px 17px 5px 17px}
+.card,.summary{margin:2px 0 16px 43px;border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.ch{padding:12px 14px 9px;border-bottom:1px solid #F2E8ED;display:flex;justify-content:space-between;align-items:center;gap:10px}.ch h2{font-size:14px;margin:0}.ch span{font-size:11px;color:var(--muted)}.cb{padding:14px}
+.audio-big{width:64px;height:64px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:26px;display:block;margin:4px auto 10px;box-shadow:0 7px 18px rgba(139,4,80,.22);cursor:pointer}
+.speaker-btn{width:58px;height:58px;border-radius:50%;border:0;background:var(--p);color:#fff;display:grid;place-items:center;margin:4px auto 12px;box-shadow:0 7px 18px rgba(139,4,80,.22);cursor:pointer}
+.speaker-btn svg,.mini-speaker svg{width:25px;height:25px;fill:currentColor}
+.mini-speaker{width:52px;height:52px;border-radius:50%;border:0;background:var(--p);color:#fff;display:grid;place-items:center;margin:4px auto 8px;cursor:pointer}
+.playerbar{margin:10px 0 2px}
+.timeline{height:6px;background:#eadfe5;border-radius:999px;overflow:hidden;cursor:pointer}
+.timeline-fill{height:100%;width:0;background:var(--p);border-radius:999px;transition:width .12s linear}
+.time-row{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.center{text-align:center}.sub{font-size:12px;color:var(--muted);line-height:1.45}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.btn{border:0;border-radius:12px;padding:11px 12px;font-size:14px;font-weight:800;cursor:pointer}.btn.p{background:var(--p);color:#fff}.btn.s{background:var(--ps);color:var(--p)}.btn.g{background:var(--oks);color:var(--ok)}.btn:disabled{opacity:.45}
+.matrix-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.matrix{width:100%;border-collapse:collapse;table-layout:fixed}.matrix th,.matrix td{border-bottom:1px solid #eef1f4;text-align:center;padding:10px 6px}.matrix tr:last-child td{border-bottom:0}.matrix th{background:#f8fafc;font-size:12px;color:#556070;font-weight:800}.matrix th:first-child,.matrix td:first-child{width:48px}.matrix td:first-child{font-size:12px;font-weight:800;background:#fbfcfd}
+.radio-cell{cursor:pointer;transition:.15s}.radio-cell.sel{background:var(--ps)}.radio-dot{width:18px;height:18px;border:2px solid #cbd3df;border-radius:50%;display:inline-grid;place-items:center}.radio-cell.sel .radio-dot{border-color:var(--p)}.radio-cell.sel .radio-dot:after{content:"";width:8px;height:8px;background:var(--p);border-radius:50%}
+.result{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f3f5;font-size:13px}.result:last-child{border:0}.status{font-size:12px;font-weight:800;border-radius:999px;padding:5px 8px}.status.ok{background:var(--oks);color:var(--ok)}.status.bad{background:var(--bads);color:var(--bad)}.status.warn{background:var(--warns);color:var(--warn)}
+.retry{margin-top:10px;border:1px solid #E8C2D4;border-radius:14px;background:#FFF9FC;padding:11px}.hint{background:var(--ps);color:#6F3B56;padding:9px 10px;border-radius:11px;font-size:12px;line-height:1.42;margin:8px 0}.sound-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sound-choice button{border:1px solid #E5D4DC;background:#fff;border-radius:12px;padding:11px;font-weight:800;font-size:14px}.sound-choice button.pick{border-color:#C982A7;background:var(--ps);color:var(--p)}.sound-choice button.wrong{border-color:#efb3ad;background:var(--bads);color:var(--bad)}
+.micro{min-height:18px;margin-top:8px;text-align:center;font-size:12px;font-weight:800}.micro.ok{color:var(--ok)}.micro.bad{color:var(--bad)}
+.group{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.pill{border:1px solid #E9D8E0;border-radius:11px;background:#FFF9FC;padding:9px 5px;text-align:center;font-size:12px;font-weight:800;color:#6F3B56}.pill.done{background:var(--oks);border-color:#cde7d5;color:var(--ok)}.pill.active{background:var(--ps);border-color:#C982A7;color:var(--p)}
+.word{text-align:center;font-size:27px;font-weight:850;margin:8px 0 2px}.target{text-align:center;font-size:12px;color:var(--muted);margin-bottom:12px}
+.recordbox{text-align:center}.wave{height:42px;display:flex;align-items:center;justify-content:center;gap:3px;margin:8px 0 14px}.bar{width:4px;border-radius:99px;background:var(--wave);height:10px}.recording .bar{animation:pulse .7s ease-in-out infinite alternate}.recording .bar:nth-child(2n){animation-delay:.12s}.recording .bar:nth-child(3n){animation-delay:.22s}@keyframes pulse{to{height:34px}}
+.feedback{display:none;margin-top:10px;padding:10px 11px;border-radius:12px;font-size:12px;line-height:1.42}.feedback.ok{display:block;background:var(--oks);color:var(--ok)}.feedback.warn{display:block;background:var(--warns);color:var(--warn)}
+.summary{border-color:#cde7d5}.summary .ch{background:var(--oks);border-bottom-color:#dfeee4}.summary .ch h2{color:var(--ok)}.summary .cb{padding-top:10px}.sr{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f3f5;font-size:13px}.sr:last-child{border:0}
+.footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0));pointer-events:none}.footer .barf{pointer-events:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:9px 11px;display:flex;gap:10px;align-items:center}.fl{flex:1}.fl strong{font-size:12px}.fl span{display:block;font-size:11px;color:var(--muted);margin-top:2px}.footer button{border:0;border-radius:11px;background:#effaf3;color:var(--ok);font-weight:800;padding:9px 10px;font-size:12px}.footer button:disabled{opacity:.45}
+.confetti{position:fixed;z-index:9999;width:8px;height:14px;top:-20px;border-radius:2px;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(760deg)}}
+@media(min-width:481px){body{padding:18px 0}.app{min-height:calc(100dvh - 36px);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}.footer{bottom:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><button class="back">‹</button>
+<div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M43 50c5 4 9 4 14 0' fill='none' stroke='%23b7655c' stroke-width='2'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="meta"><h1>AI Tutor • 60123–60124 · L2 Task 3–4</h1><p>Listening & Pronunciation</p></div>
+<button class="tools" aria-label="Tools"><i></i><i></i><i></i><i></i><i></i><i></i></button></header>
+
+<main class="chat" id="chat">
+<div class="row"><div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M43 50c5 4 9 4 14 0' fill='none' stroke='%23b7655c' stroke-width='2'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="bubble"><strong>Task 3.</strong><br>First, listen and tick the sounds in your book.</div></div>
+</main>
+
+<div class="footer"><div class="barf"><div class="fl"><strong id="ft">Task 3A</strong><span id="fs">Listen and use your worksheet.</span></div><button id="backBook" disabled>Back to book</button></div></div>
+</div>
+
+<script>
+const tutorAvatar=`data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M43 50c5 4 9 4 14 0' fill='none' stroke='%23b7655c' stroke-width='2'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>`;
+const chat=document.getElementById("chat"), backBook=document.getElementById("backBook");
+function scrollToLatest(target=null){
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      const footerGap=155;
+      if(target){
+        const chatRect=chat.getBoundingClientRect();
+        const targetRect=target.getBoundingClientRect();
+        const desiredBottom=chat.clientHeight-footerGap;
+        const overflow=targetRect.bottom-chatRect.top-desiredBottom;
+        if(overflow>0){
+          chat.scrollTo({top:chat.scrollTop+overflow+18,behavior:"smooth"});
+        }else if(targetRect.top<chatRect.top+18){
+          chat.scrollTo({top:Math.max(0,chat.scrollTop-(chatRect.top+18-targetRect.top)),behavior:"smooth"});
+        }
+      }else{
+        chat.scrollTo({top:Math.max(0,chat.scrollHeight-chat.clientHeight+footerGap),behavior:"smooth"});
+      }
+    },70);
+  });
+}
+
+function smartScrollTo(el){
+  if(!el) return;
+  requestAnimationFrame(()=>{
+    const chatRect=chat.getBoundingClientRect();
+    const elRect=el.getBoundingClientRect();
+    const topComfort=96;
+    const bottomComfort=118;
+
+    const desiredTop = elRect.top - chatRect.top + chat.scrollTop - topComfort;
+    const desiredBottom = elRect.bottom - chatRect.top + chat.scrollTop + bottomComfort;
+    const visibleBottom = chat.scrollTop + chat.clientHeight;
+
+    let target = chat.scrollTop;
+
+    if(elRect.height > chat.clientHeight - topComfort - bottomComfort){
+      target = desiredTop;
+    }else if(desiredBottom > visibleBottom){
+      target = desiredBottom - chat.clientHeight;
+    }else if(elRect.top < chatRect.top + 48){
+      target = desiredTop;
+    }
+
+    const maxScroll = chat.scrollHeight - chat.clientHeight;
+    target = Math.max(0, Math.min(target, maxScroll));
+    chat.scrollTo({top:target, behavior:"smooth"});
+  });
+}
+
+function appendAndFocus(el){
+  chat.appendChild(el);
+  setTimeout(()=>smartScrollTo(el),70);
+}
+
+function scrollChatBottom(smooth=true){
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      chat.scrollTo({top:chat.scrollHeight,behavior:smooth?"smooth":"auto"});
+    });
+  });
+}
+const listenItems=[
+ {word:"study",key:"/ʌ/"},{word:"class",key:"/ɑː/"},{word:"art",key:"/ɑː/"},{word:"Monday",key:"/ʌ/"},
+ {word:"smart",key:"/ɑː/"},{word:"subject",key:"/ʌ/"},{word:"start",key:"/ɑː/"},{word:"lunch",key:"/ʌ/"}
+];
+const groupA=["art","class","start","smart"];
+const groupU=["subject","study","Monday","lunch"];
+let playCount=0,answers={},wrong=[],recIndex=0,currentGroup="A",weakWords=[];
+function tutor(html){let r=document.createElement("div");r.className="row";r.innerHTML=`<div class="avatar"><img alt="Tutor" src="${tutorAvatar}"></div><div class="bubble">${html}</div>`;chat.appendChild(r);scrollChatBottom()}
+function speakWord(word){if("speechSynthesis"in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(word);u.lang="en-GB";u.rate=.88;speechSynthesis.speak(u)}}
+function playSequence(card){
+  const seq=[...card.querySelectorAll(".seq span")];
+  let i=0; card.querySelector("#playSeq").disabled=true;
+  function next(){
+    seq.forEach(x=>x.classList.remove("playing"));
+    if(i>=listenItems.length){card.querySelector("#playSeq").disabled=false;playCount++;card.querySelector("#playCount").textContent=`Played ${playCount} / 2`;if(playCount>=2)card.querySelector("#enterBtn").disabled=false;return}
+    seq[i].classList.add("playing");speakWord(listenItems[i].word);i++;setTimeout(next,1450)
+  } next()
+}
+function show3AListen(){
+  const s=document.createElement("section");s.className="card";s.id="listenCard";
+  s.innerHTML=`<div class="ch"><h2>3A · Listen</h2><span>8 items</span></div><div class="cb center">
+  <button class="speaker-btn" id="playSeq" aria-label="Play audio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm11.5-1.5v2.1a3 3 0 0 1 0 4.8v2.1a5 5 0 0 0 0-9zm0-3v2.05a8 8 0 0 1 0 10.9v2.05a10 10 0 0 0 0-16z"/></svg>
+  </button>
+  <div class="sub">Listen to the whole audio. Tick /ɑː/ or /ʌ/ in your book.</div>
+  <div class="playerbar">
+    <div class="timeline" id="timeline"><div class="timeline-fill" id="timelineFill"></div></div>
+    <div class="time-row"><span id="currentTime">0:00</span><span id="duration">0:12</span></div>
+  </div>
+  <div class="actions"><button class="btn s" id="againBtn">Play again</button><button class="btn p" id="enterBtn" disabled>Enter answers</button></div>
+  <div class="sub" id="playCount" style="margin-top:8px">Played 0 / 2</div></div>`;
+  chat.appendChild(s);scrollChatBottom();
+  s.querySelector("#playSeq").onclick=()=>playSequenceContinuous(s);
+  s.querySelector("#againBtn").onclick=()=>playSequenceContinuous(s);
+  s.querySelector("#enterBtn").onclick=()=>{s.remove();show3AEntry()};
+}
+function fmtTime(sec){sec=Math.max(0,Math.floor(sec));return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`}
+function playSequenceContinuous(card){
+  const btn=card.querySelector("#playSeq"), fill=card.querySelector("#timelineFill"), cur=card.querySelector("#currentTime");
+  const again=card.querySelector("#againBtn");
+  btn.disabled=true; again.disabled=true;
+  if("speechSynthesis"in window) speechSynthesis.cancel();
+
+  const total=12, started=performance.now();
+  let idx=0;
+  function speakNext(){
+    if(idx>=listenItems.length)return;
+    speakWord(listenItems[idx].word); idx++;
+    setTimeout(speakNext,1450);
+  }
+  speakNext();
+
+  function tick(now){
+    const elapsed=Math.min(total,(now-started)/1000);
+    fill.style.width=(elapsed/total*100)+"%";
+    cur.textContent=fmtTime(elapsed);
+    if(elapsed<total){requestAnimationFrame(tick)}
+    else{
+      fill.style.width="100%";cur.textContent="0:12";btn.disabled=false;again.disabled=false;
+      playCount++;card.querySelector("#playCount").textContent=`Played ${playCount} / 2`;
+      if(playCount>=2)card.querySelector("#enterBtn").disabled=false;
+    }
+  }
+  fill.style.width="0";cur.textContent="0:00";requestAnimationFrame(tick);
+}
+function show3AEntry(){
+  tutor("<strong>Now enter your answers.</strong><br>Use the ticks in your worksheet.");
+  const s=document.createElement("section");s.className="card";s.id="entryCard";
+  s.innerHTML=`<div class="ch"><h2>3A · Your answers</h2><span>8 items</span></div><div class="cb" id="matrixBox"></div>`;
+  chat.appendChild(s);scrollChatBottom();renderMatrix();
+}
+function renderMatrix(){
+  const box=document.getElementById("matrixBox");
+  box.innerHTML=`<div class="matrix-wrap"><table class="matrix"><thead><tr><th></th><th>/ɑː/</th><th>/ʌ/</th></tr></thead><tbody>${listenItems.map((_,i)=>`<tr><td>${i+1}</td>${["/ɑː/","/ʌ/"].map(v=>`<td class="radio-cell ${answers[i+1]===v?"sel":""}" data-i="${i+1}" data-v="${v}"><span class="radio-dot"></span></td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="actions"><button class="btn s" id="demo">Demo</button><button class="btn p" id="check3a">Check</button></div>`;
+  box.querySelectorAll(".radio-cell").forEach(c=>c.onclick=()=>{answers[c.dataset.i]=c.dataset.v;renderMatrix()});
+  box.querySelector("#demo").onclick=()=>{answers={1:"/ʌ/",2:"/ɑː/",3:"/ɑː/",4:"/ʌ/",5:"/ʌ/",6:"/ʌ/",7:"/ɑː/",8:"/ɑː/"};renderMatrix()};
+  box.querySelector("#check3a").onclick=check3A;
+}
+function check3A(){
+  if(Object.keys(answers).length<8){tutor("Choose all 8 answers first.");return}
+  document.getElementById("entryCard").remove();
+  wrong=listenItems.map((x,i)=>answers[i+1]===x.key?null:i+1).filter(Boolean);
+  const s=document.createElement("section");s.className="card";s.innerHTML=`<div class="ch"><h2>3A · Listening check</h2><span>${wrong.length?`${8-wrong.length}/8`:"Complete ✓"}</span></div><div class="cb">${listenItems.map((_,i)=>{let ok=!wrong.includes(i+1);return `<div class="result"><span>Item ${i+1}</span><span class="status ${ok?"ok":"bad"}">${ok?"Correct ✓":"Try again"}</span></div>`}).join("")}</div>`;appendAndFocus(s);
+  if(wrong.length){tutor(`Let’s replay <strong>${wrong.length}</strong> item${wrong.length>1?"s":""}.`);setTimeout(repairListen,250)}else{setTimeout(start3B,350)}
+}
+function repairListen(){
+  if(!wrong.length){start3B();return}
+  let n=wrong[0],it=listenItems[n-1];
+  const s=document.createElement("section");s.className="card";s.id="repairListen";
+  s.innerHTML=`<div class="ch"><h2>Item ${n}</h2><span>Listen again</span></div><div class="cb center">
+  <button class="mini-speaker" id="replayOne" aria-label="Replay audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm11.5-1.5v2.1a3 3 0 0 1 0 4.8v2.1a5 5 0 0 0 0-9zm0-3v2.05a8 8 0 0 1 0 10.9v2.05a10 10 0 0 0 0-16z"/></svg></button>
+  <div class="hint" id="listenHint">Replay the item. Do not look for the word.</div>
+  <div class="sound-choice"><button data-v="/ɑː/">/ɑː/</button><button data-v="/ʌ/">/ʌ/</button></div><div class="micro"></div></div>`;
+  chat.appendChild(s);scrollChatBottom();s.querySelector("#replayOne").onclick=()=>speakWord(it.word);
+  s.querySelectorAll(".sound-choice button").forEach(b=>b.onclick=()=>{
+    if(b.dataset.v===it.key){b.classList.add("pick");s.querySelector(".micro").className="micro ok";s.querySelector(".micro").textContent="Correct ✓";setTimeout(()=>{s.remove();wrong.shift();repairListen()},600)}
+    else{b.classList.add("wrong");s.querySelector(".micro").className="micro bad";s.querySelector(".micro").textContent="Listen once more.";setTimeout(()=>{b.classList.remove("wrong");s.querySelector("#listenHint").textContent="Compare the sound with a familiar example, then try again.";speakWord(it.word)},700)}
+  });
+}
+function start3B(){tutor("<strong>Listening check complete ✓</strong><br>Now say the /ɑː/ words.");document.getElementById("ft").textContent="Task 4 · /ɑː/";document.getElementById("fs").textContent="Listen, record and retry.";currentGroup="A";recIndex=0;showPronGroup()}
+function showPronGroup(){
+  const words=currentGroup==="A"?groupA:groupU, sound=currentGroup==="A"?"/ɑː/":"/ʌ/";
+  const s=document.createElement("section");s.className="card";s.id="pronCard";
+  s.innerHTML=`<div class="ch"><h2>${currentGroup==="A"?"3B":"3C"} · ${sound}</h2><span>${recIndex+1} / 4</span></div><div class="cb">
+  <div class="group">${words.map((w,i)=>`<div class="pill ${i<recIndex?"done":i===recIndex?"active":""}">${w}</div>`).join("")}</div>
+  <div class="word">${words[recIndex]}</div><div class="target">Focus on ${sound}</div>
+  <div class="actions"><button class="btn s" id="model">🔊 Listen</button><button class="btn p" id="record">🎙 Record</button></div>
+  <div class="recordbox"><div class="wave" id="wave">${"<div class='bar'></div>".repeat(13)}</div></div>
+  <div class="feedback" id="fb"></div></div>`;
+  chat.appendChild(s);scrollChatBottom();
+  s.querySelector("#model").onclick=()=>speakWord(words[recIndex]);
+  s.querySelector("#record").onclick=()=>simulateRecord(words[recIndex],sound,s,words);
+}
+function simulateRecord(word,sound,s,words){
+  const rec=s.querySelector("#record"),wave=s.querySelector("#wave"),fb=s.querySelector("#fb");
+  rec.disabled=true;rec.textContent="● Recording...";wave.classList.add("recording");
+  setTimeout(()=>{wave.classList.remove("recording");rec.textContent="Checking...";
+    setTimeout(()=>{
+      const weak=(word==="class"||word==="Monday");
+      if(weak){weakWords.push(word);fb.className="feedback warn";scrollChatBottom();fb.innerHTML=`<strong>Almost there.</strong> The ${sound} sound needs one more try.<div class="actions" style="margin-top:8px"><button class="btn s" id="listenAgain">🔊 Listen</button><button class="btn p" id="retryRec">🎙 Try again</button></div>`;s.querySelector("#listenAgain").onclick=()=>speakWord(word);s.querySelector("#retryRec").onclick=()=>{fb.className="feedback";rec.disabled=false;rec.textContent="🎙 Record";rec.onclick=()=>passWord(s,words)}}
+      else{fb.className="feedback ok";fb.innerHTML="<strong>Clear ✓</strong>";scrollChatBottom();setTimeout(()=>passWord(s,words),650)}
+    },650)
+  },900)
+}
+function passWord(s,words){s.remove();recIndex++;if(recIndex>=4){if(currentGroup==="A"){tutor("<strong>/ɑː/ group complete ✓</strong><br>Now the /ʌ/ words.");currentGroup="U";recIndex=0;document.getElementById("ft").textContent="Task 4 · /ʌ/";showPronGroup()}else finishTask3()}else showPronGroup()}
+function finishTask3(){
+  const unique=[...new Set(weakWords)];
+  const s=document.createElement("section");s.className="summary";s.innerHTML=`<div class="ch"><h2>Task 3 complete ✓</h2><span>Listening + speaking</span></div><div class="cb">
+  <div class="sr"><span>Sound recognition</span><span class="status ok">Complete ✓</span></div>
+  <div class="sr"><span>/ɑː/ words</span><span class="status ok">4 / 4 done</span></div>
+  <div class="sr"><span>/ʌ/ words</span><span class="status ok">4 / 4 done</span></div>
+  <div class="sr"><span>Review later</span><span class="status ${unique.length?"warn":"ok"}">${unique.length?unique.length+" word"+(unique.length>1?"s":""):"None ✓"}</span></div></div>`;chat.appendChild(s);scrollChatBottom();
+  tutor("<strong>Nice work ✓</strong><br>Back to your book for Task 5.");
+  document.getElementById("ft").textContent="Tasks 3–4 complete";document.getElementById("fs").textContent="Continue to Task 5.";backBook.disabled=false;confetti();
+}
+function confetti(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;let cs=["#8B0450","#B85A89","#E8A6C3","#16a34a","#f59e0b","#b42318"];for(let i=0;i<55;i++){let p=document.createElement("div");p.className="confetti";p.style.left=Math.random()*100+"vw";p.style.background=cs[Math.floor(Math.random()*cs.length)];p.style.animationDuration=(1.8+Math.random()*1.5)+"s";p.style.setProperty("--drift",((Math.random()*180)-90)+"px");document.body.appendChild(p);setTimeout(()=>p.remove(),3500)}}
+backBook.onclick=()=>{if(!backBook.disabled)tutor("Keep going. I’ll be here when you need me.")};
+window.addEventListener("resize",()=>scrollToLatest());
+show3AListen();
+</script>
+</body>
+</html>

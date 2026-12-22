@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>60115 – Numbered Minimal Capture Demo</title>
+<style>
+:root{
+  --bg:#f6f8fb;--card:#fff;--text:#18212f;--muted:#6b7280;--line:#e5e7eb;
+  --p:#8B0450;--ps:#FCECF4;--ok:#16803a;--oks:#ecfdf3;--warn:#b45309;--warns:#fff7ed;
+  --shadow:0 8px 28px rgba(15,23,42,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.app{min-height:100dvh;max-width:480px;margin:auto;background:#fff;display:flex;flex-direction:column;border-left:1px solid #eef0f3;border-right:1px solid #eef0f3}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.back{border:0;background:transparent;font-size:22px;line-height:1;padding:4px}
+.meta{flex:1;min-width:0}.meta h1{font-size:15px;margin:0 0 2px}.meta p{font-size:12px;color:var(--muted);margin:0}
+.keypad-trigger{width:42px;height:32px;flex:0 0 42px;border:1px solid #E8C2D4;border-radius:10px;background:var(--ps);display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(2,5px);place-content:center;gap:4px;padding:0;cursor:pointer;transition:.15s ease}.keypad-trigger:hover{background:#F8DDEA}.keypad-trigger:active{transform:scale(.96)}.keypad-trigger .dot{width:5px;height:5px;border-radius:50%;background:var(--p)}
+.keypad-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;background:rgba(24,33,47,.30);backdrop-filter:blur(2px);padding:14px}.keypad-overlay.open{display:flex}
+.keypad-panel{width:min(420px,100%);border:1px solid #E8C2D4;border-radius:22px;background:#fff;box-shadow:0 22px 60px rgba(50,15,34,.20);padding:14px 16px calc(18px + env(safe-area-inset-bottom));animation:keypadUp .18s ease-out}@keyframes keypadUp{from{transform:translateY(16px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.keypad-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.keypad-head strong{font-size:14px;color:var(--text)}.keypad-close{width:32px;height:32px;border:0;border-radius:10px;background:#F7F1F4;color:#6F3B56;font-size:20px;line-height:1;cursor:pointer}
+.pin-display{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:2px 0 16px}.pin-slot{height:48px;border:1.5px solid #E5D4DC;border-radius:13px;background:#FFF9FC;display:grid;place-items:center;font-size:22px;line-height:1;font-weight:850;color:var(--p);transition:.15s ease}.pin-slot.filled{border-color:#C982A7;background:var(--ps);box-shadow:0 0 0 3px rgba(139,4,80,.06)}
+.dial-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dial-key{height:58px;border:1px solid #E5D4DC;border-radius:15px;background:#fff;color:var(--text);font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.04);transition:.12s ease}.dial-key:hover{background:#FFF9FC;border-color:#D8A9BF}.dial-key:active{transform:scale(.97);background:var(--ps);color:var(--p)}.dial-spacer{height:58px}.dial-key.backspace{font-size:19px;color:#6F3B56;background:#F7F1F4}
+.avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px;box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.08)}.avatar img{width:100%;height:100%;display:block}
+.chat{flex:1;padding:16px 12px 120px;overflow:auto;scroll-behavior:smooth}
+.row{display:flex;gap:9px;align-items:flex-end;margin-bottom:14px}.bubble{max-width:82%;background:#F7F1F4;border-radius:17px 17px 17px 5px;padding:10px 12px;font-size:14px;line-height:1.42}
+.card{margin:2px 0 16px 43px;border:1px solid #E9D8E0;border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.ch{padding:12px 14px 9px;border-bottom:1px solid #F2E8ED}.ch h2{font-size:14px;margin:0 0 2px}.ch p{font-size:12px;color:var(--muted);margin:0}
+.cb{padding:14px}
+.capture-row{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;margin-bottom:9px}
+.capture-row:last-of-type{margin-bottom:0}
+.num{width:30px;height:30px;border-radius:9px;background:#f4f6f8;display:grid;place-items:center;font-size:12px;font-weight:800;color:#4b5563}
+.input{width:100%;border:1px solid #d9dde4;border-radius:12px;padding:11px 12px;font-size:14px;outline:none;background:#fff}
+.input:focus{border-color:#C982A7;box-shadow:0 0 0 3px #FCECF4}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.btn{border:0;border-radius:12px;padding:11px 12px;font-size:14px;font-weight:800;cursor:pointer}
+.btn.p{background:var(--p);color:#fff}.btn.s{background:var(--ps);color:var(--p)}.btn.g{background:var(--oks);color:var(--ok)}.btn:disabled{opacity:.45}
+.paragraph{background:#FFF9FC;border:1px solid #E9D8E0;border-radius:12px;padding:12px;font-size:14px;line-height:1.62}
+.feedback-grid{display:grid;gap:8px}.fb{border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45}.fb.good{background:var(--oks);color:#24633a}.fb.tip{background:var(--warns);color:#8a4b0f}
+.repair{margin:2px 0 16px 43px;border:1px solid #E8C2D4;border-radius:18px;background:#FFF9FC;box-shadow:var(--shadow);padding:12px}
+.repair-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.repair-head strong{font-size:13px}
+.status{font-size:12px;font-weight:800;border-radius:999px;padding:4px 7px}.status.warn{background:var(--warns);color:var(--warn)}.status.ok{background:var(--oks);color:var(--ok)}
+.hint{background:var(--ps);color:#6F3B56;padding:9px 10px;border-radius:11px;font-size:12px;line-height:1.42;margin-bottom:10px}
+.preview-line{font-size:12px;color:#64748b;margin-bottom:8px}
+.summary{margin:2px 0 18px 43px;border:1px solid #cde7d5;border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.sh{padding:13px 14px 9px;background:var(--oks);border-bottom:1px solid #dfeee4}.sh h2{margin:0 0 2px;font-size:15px;color:var(--ok)}.sh p{margin:0;font-size:12px;color:#55705d}
+.sb{padding:11px 14px 14px}.sr{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f3f5;font-size:13px}.sr:last-child{border:0}
+.reuse{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.reuse-item{background:#FFF9FC;border:1px solid #E9D8E0;border-radius:11px;padding:9px}.reuse-item span{display:block;font-size:10px;color:#7a8493;margin-bottom:2px}.reuse-item strong{font-size:12px}
+.note{margin-top:10px;border:1px dashed #D8A9BF;background:#FFF9FC;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45;color:#6F3B56}
+.footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0));pointer-events:none}
+.footer .foot{pointer-events:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:9px 11px;display:flex;gap:10px;align-items:center}
+.fl{flex:1}.fl strong{font-size:12px}.fl span{display:block;font-size:11px;color:var(--muted);margin-top:2px}.footer button{border:0;border-radius:11px;background:#effaf3;color:var(--ok);font-weight:800;padding:9px 10px;font-size:12px}.footer button:disabled{opacity:.45}
+@media(min-width:481px){body{padding:18px 0}.app{min-height:calc(100dvh - 36px);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}.footer{bottom:18px}.keypad-overlay{align-items:center}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+<button class="back">‹</button>
+<div class="avatar" aria-hidden="true">
+  <img alt="AI Tutor avatar"
+       src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>">
+</div>
+<div class="meta"><h1>AI Tutor • 60115 · L1 Task 5</h1><p>Writing</p></div>
+<button class="keypad-trigger" id="keypadTrigger" type="button" aria-label="Open number keypad" aria-haspopup="dialog" aria-controls="numberKeypad"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></button>
+</header>
+
+<main class="chat" id="chat">
+<div class="row">
+  <div class="avatar" aria-hidden="true">
+    <img alt="AI Tutor avatar"
+         src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>">
+  </div>
+<div class="bubble"><strong>Check Task 5.</strong><br>Enter only what you wrote in 1-4.</div>
+</div>
+
+<section class="card" id="captureCard">
+<div class="ch"><h2>Quick capture</h2><p>Use your book. The sentence frames stay hidden here.</p></div>
+<div class="cb">
+  <div class="capture-row"><div class="num">1</div><input class="input" id="v1" placeholder="Type what you wrote"></div>
+  <div class="capture-row"><div class="num">2</div><input class="input" id="v2" placeholder="Type what you wrote"></div>
+  <div class="capture-row"><div class="num">3</div><input class="input" id="v3" placeholder="Type what you wrote"></div>
+  <div class="capture-row"><div class="num">4</div><input class="input" id="v4" placeholder="Type what you wrote"></div>
+  <div class="actions"><button class="btn s" id="demo">Demo</button><button class="btn p" id="build">Build my writing</button></div>
+</div>
+</section>
+</main>
+
+<div class="footer"><div class="foot"><div class="fl"><strong id="ft">Task 5</strong><span id="fs">Book → capture → coach.</span></div><button id="nextBtn" disabled>Task 6</button></div></div>
+
+<div class="keypad-overlay" id="numberKeypad" role="dialog" aria-modal="true" aria-label="Number keypad">
+  <div class="keypad-panel">
+    <div class="keypad-head">
+      <strong>Number keypad</strong>
+      <button class="keypad-close" id="keypadClose" type="button" aria-label="Close keypad">×</button>
+    </div>
+    <div class="pin-display" id="pinDisplay" aria-live="polite" aria-label="Entered numbers">
+      <div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div>
+    </div>
+    <div class="dial-pad" id="dialPad">
+      <button class="dial-key" type="button" data-num="1">1</button>
+      <button class="dial-key" type="button" data-num="2">2</button>
+      <button class="dial-key" type="button" data-num="3">3</button>
+      <button class="dial-key" type="button" data-num="4">4</button>
+      <button class="dial-key" type="button" data-num="5">5</button>
+      <button class="dial-key" type="button" data-num="6">6</button>
+      <button class="dial-key" type="button" data-num="7">7</button>
+      <button class="dial-key" type="button" data-num="8">8</button>
+      <button class="dial-key" type="button" data-num="9">9</button>
+      <div class="dial-spacer" aria-hidden="true"></div>
+      <button class="dial-key" type="button" data-num="0">0</button>
+      <button class="dial-key backspace" id="keypadBackspace" type="button" aria-label="Delete last number">⌫</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+
+const keypadTrigger=document.getElementById("keypadTrigger");
+const numberKeypad=document.getElementById("numberKeypad");
+const keypadClose=document.getElementById("keypadClose");
+const keypadBackspace=document.getElementById("keypadBackspace");
+const pinSlots=[...document.querySelectorAll(".pin-slot")];
+const dialKeys=[...document.querySelectorAll(".dial-key[data-num]")];
+let keypadValue="";
+
+function renderKeypadValue(){
+  pinSlots.forEach((slot,i)=>{
+    slot.textContent=keypadValue[i]||"";
+    slot.classList.toggle("filled",Boolean(keypadValue[i]));
+  });
+}
+function openKeypad(){
+  numberKeypad.classList.add("open");
+  document.body.style.overflow="hidden";
+  setTimeout(()=>document.querySelector('.dial-key[data-num="1"]').focus(),50);
+}
+function closeKeypad(){
+  numberKeypad.classList.remove("open");
+  document.body.style.overflow="";
+  keypadTrigger.focus();
+}
+dialKeys.forEach(btn=>btn.addEventListener("click",()=>{
+  if(keypadValue.length>=4)return;
+  keypadValue+=btn.dataset.num;
+  renderKeypadValue();
+}));
+keypadBackspace.addEventListener("click",()=>{
+  keypadValue=keypadValue.slice(0,-1);
+  renderKeypadValue();
+});
+keypadTrigger.addEventListener("click",openKeypad);
+keypadClose.addEventListener("click",closeKeypad);
+numberKeypad.addEventListener("click",e=>{if(e.target===numberKeypad)closeKeypad()});
+document.addEventListener("keydown",e=>{
+  if(!numberKeypad.classList.contains("open"))return;
+  if(/^[0-9]$/.test(e.key)){
+    if(keypadValue.length<4){keypadValue+=e.key;renderKeypadValue()}
+  }else if(e.key==="Backspace"){
+    keypadValue=keypadValue.slice(0,-1);renderKeypadValue();
+  }else if(e.key==="Escape"){closeKeypad()}
+});
+
+const tutorAvatar=`data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M43 50c5 4 9 4 14 0' fill='none' stroke='%23b7655c' stroke-width='2'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>`;
+let data={v1:"",v2:"",v3:"",v4:""};
+const chat=document.getElementById("chat");
+
+function tutor(html){
+  const r=document.createElement("div");r.className="row";
+  r.innerHTML=`<div class="avatar"><img alt="Tutor" src="${tutorAvatar}"></div><div class="bubble">${html}</div>`;
+  chat.appendChild(r);setTimeout(()=>r.scrollIntoView({behavior:"smooth",block:"end"}),50)
+}
+function readData(){
+  data.v1=document.getElementById("v1").value.trim();
+  data.v2=document.getElementById("v2").value.trim();
+  data.v3=document.getElementById("v3").value.trim();
+  data.v4=document.getElementById("v4").value.trim();
+}
+function paragraph(){
+  return `My school is ${data.v1}. In my school bag, I have ${data.v2}. I also have ${data.v3}. I feel ${data.v4} at school.`;
+}
+document.getElementById("demo").onclick=()=>{
+  document.getElementById("v1").value="Minh Khai School";
+  document.getElementById("v2").value="a ruler and a pencil case";
+  document.getElementById("v3").value="two pen";
+  document.getElementById("v4").value="happy";
+};
+document.getElementById("build").onclick=()=>{
+  readData();
+  if(Object.values(data).some(v=>!v)){tutor("Enter all 4 parts first.");return}
+  document.getElementById("captureCard").remove();
+  showPreview();
+};
+function showPreview(){
+  const s=document.createElement("section");s.className="card";s.id="previewCard";
+  s.innerHTML=`<div class="ch"><h2>Your writing</h2><p>Built from 1-4.</p></div><div class="cb">
+    <div class="paragraph">${paragraph()}</div>
+    <div class="actions"><button class="btn s" id="edit">Edit</button><button class="btn p" id="check">Check my writing</button></div>
+  </div>`;
+  chat.appendChild(s);
+  document.getElementById("edit").onclick=editCapture;
+  document.getElementById("check").onclick=runCoaching;
+  s.scrollIntoView({behavior:"smooth",block:"end"});
+}
+function editCapture(){
+  document.getElementById("previewCard").remove();
+  const s=document.createElement("section");s.className="card";s.id="captureCard";
+  s.innerHTML=`<div class="ch"><h2>Quick capture</h2><p>Use your book to edit ①–④.</p></div><div class="cb">
+    <div class="capture-row"><div class="num">1</div><input class="input" id="v1" value="${data.v1}"></div>
+    <div class="capture-row"><div class="num">2</div><input class="input" id="v2" value="${data.v2}"></div>
+    <div class="capture-row"><div class="num">3</div><input class="input" id="v3" value="${data.v3}"></div>
+    <div class="capture-row"><div class="num">4</div><input class="input" id="v4" value="${data.v4}"></div>
+    <button class="btn p" id="rebuild" style="width:100%;margin-top:8px">Build my writing</button>
+  </div>`;
+  chat.appendChild(s);
+  document.getElementById("rebuild").onclick=()=>{readData();s.remove();showPreview()};
+  s.scrollIntoView({behavior:"smooth",block:"end"});
+}
+function runCoaching(){
+  document.getElementById("previewCard").remove();
+  const issues=[];
+  if(/\btwo pen\b/i.test(data.v3)) issues.push({key:"v3",num:"③",hint:"Check the noun after “two”."});
+
+  const s=document.createElement("section");s.className="card";s.id="coachCard";
+  s.innerHTML=`<div class="ch"><h2>Writing check</h2><p>AI checks the whole paragraph.</p></div><div class="cb">
+    <div class="feedback-grid">
+      <div class="fb good"><strong>✓ Ideas:</strong> You included your school, school things and feeling.</div>
+      <div class="fb ${issues.length?"tip":"good"}"><strong>${issues.length?"Improve":"✓ Language"}:</strong> ${issues.length?issues.length+" thing to fix.":"Your writing looks good."}</div>
+    </div>
+  </div>`;
+  chat.appendChild(s);
+
+  if(issues.length){
+    tutor("<strong>1 quick fix.</strong> Check (3) in your book.");
+    setTimeout(()=>repairIssue(issues[0]),180);
+  }else{
+    setTimeout(finishWriting,220);
+  }
+  s.scrollIntoView({behavior:"smooth",block:"end"});
+}
+function repairIssue(issue){
+  const r=document.createElement("section");r.className="repair";r.id="repairCard";
+  r.innerHTML=`<div class="repair-head"><strong>${issue.num}</strong><span class="status warn">Fix</span></div>
+  <div class="hint">${issue.hint}</div>
+  <div class="preview-line">Fix it in your book, then update this part.</div>
+  <div class="capture-row" style="margin-bottom:0"><div class="num">${issue.num}</div><input class="input" id="repairInput" value="${data[issue.key]}"></div>
+  <button class="btn p" id="repairCheck" style="width:100%;margin-top:8px">Check</button>`;
+  chat.appendChild(r);
+  document.getElementById("repairCheck").onclick=()=>{
+    const v=document.getElementById("repairInput").value.trim();
+    if(/\btwo pen\b/i.test(v)){tutor("Not yet. Check the noun after “two”.");return}
+    data[issue.key]=v;
+    r.remove();
+    tutor("<strong>Fixed ✓</strong>");
+    setTimeout(finishWriting,180);
+  };
+  r.scrollIntoView({behavior:"smooth",block:"end"});
+}
+function finishWriting(){
+  const c=document.getElementById("coachCard"); if(c) c.remove();
+  const s=document.createElement("section");s.className="summary";
+  s.innerHTML=`<div class="sh"><h2>Task 5 complete ✓</h2><p>Your writing is ready.</p></div><div class="sb">
+    <div class="sr"><span>Ideas</span><span class="status ok">Complete ✓</span></div>
+    <div class="sr"><span>Writing</span><span class="status ok">Checked ✓</span></div>
+  </div>`;
+  chat.appendChild(s);
+
+  const reuse=document.createElement("section");reuse.className="card";
+  reuse.innerHTML=`<div class="ch"><h2>Saved for Task 6</h2><p>These ideas can support speaking next.</p></div><div class="cb">
+    <div class="reuse">
+      <div class="reuse-item"><span>1</span><strong>${data.v1}</strong></div>
+      <div class="reuse-item"><span>2</span><strong>${data.v2}</strong></div>
+      <div class="reuse-item"><span>3</span><strong>${data.v3}</strong></div>
+      <div class="reuse-item"><span>4</span><strong>${data.v4}</strong></div>
+    </div>
+    <div class="note">Task 6 can reuse these ideas as prompts without showing the full paragraph.</div>
+  </div>`;
+  chat.appendChild(reuse);
+  tutor("<strong>Ready ✓</strong><br>Now use these ideas to speak.");
+  document.getElementById("ft").textContent="Task 5 complete";
+  document.getElementById("fs").textContent="Ideas saved for Task 6.";
+  document.getElementById("nextBtn").disabled=false;
+  reuse.scrollIntoView({behavior:"smooth",block:"end"});
+}
+document.getElementById("nextBtn").onclick=()=>{if(!document.getElementById("nextBtn").disabled)tutor("Task 6 can now use your saved ideas.")};
+</script>
+</body>
+</html>

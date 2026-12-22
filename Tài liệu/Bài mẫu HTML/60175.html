@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>60175 – Dream School Card</title>
+<style>
+:root{
+  --bg:#f6f8fb;--text:#18212f;--muted:#6b7280;--line:#e5e7eb;
+  --p:#8B0450;--ps:#FCECF4;--ai:#F7F1F4;--border:#E9D8E0;
+  --ok:#16803a;--oks:#ecfdf3;--warn:#b45309;--warns:#fff7ed;
+  --shadow:0 8px 28px rgba(15,23,42,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.app{min-height:100dvh;max-width:480px;margin:auto;background:#fff;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px}.avatar img{width:100%;height:100%}
+.meta{flex:1}.meta h1{font-size:15px;margin:0 0 2px}.meta p{font-size:12px;color:var(--muted);margin:0}
+.tools{width:42px;height:32px;border:1px solid #E8C2D4;border-radius:10px;background:var(--ps);display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(2,5px);place-content:center;gap:4px}
+.tools i{width:5px;height:5px;border-radius:50%;background:var(--p)}
+.chat{flex:1;padding:16px 12px 205px;overflow:auto;scroll-behavior:smooth;scroll-padding-bottom:185px}
+.row{display:flex;gap:9px;align-items:flex-end;margin-bottom:14px}
+.bubble{max-width:82%;background:var(--ai);border-radius:17px 17px 17px 5px;padding:10px 12px;font-size:14px;line-height:1.45}
+.card,.summary{margin:2px 0 16px 43px;border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.ch{padding:12px 14px 9px;border-bottom:1px solid #F2E8ED;display:flex;justify-content:space-between;align-items:center}.ch h2{font-size:14px;margin:0}.ch span{font-size:11px;color:var(--muted)}
+.cb{padding:14px}
+.step{display:flex;gap:6px;margin-bottom:12px}.step span{height:7px;flex:1;border-radius:99px;background:#eee5ea}.step span.done{background:var(--p)}.step span.active{background:#E8A6C3}
+.label{font-size:12px;font-weight:850;margin-bottom:6px}
+.input{width:100%;border:1px solid #e5d8df;border-radius:11px;padding:11px 12px;font-size:13px;outline:none}
+.input:focus{border-color:#C982A7}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #eadde3;background:#fff;border-radius:999px;padding:8px 10px;font-size:12px;font-weight:750;cursor:pointer}
+.chip.sel{background:var(--ps);border-color:#C982A7;color:var(--p)}
+.help{margin-top:8px;font-size:11px;color:var(--muted);line-height:1.4}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.btn{border:0;border-radius:12px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer}.btn.p{background:var(--p);color:#fff}.btn.s{background:var(--ps);color:var(--p)}.btn.g{background:var(--oks);color:var(--ok)}.btn:disabled{opacity:.45}
+.cardline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f1f3f5;font-size:12px}.cardline:last-child{border:0}.cardline strong{font-size:12px}.value{color:#4b5563;text-align:right}
+.note{margin-top:10px;background:#F8F5F7;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45;color:#5f6470}
+.warnbox{margin-top:10px;background:var(--warns);color:var(--warn);border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45}
+.tag{font-size:11px;font-weight:800;padding:5px 8px;border-radius:999px;white-space:nowrap}.tag.ok{background:var(--oks);color:var(--ok)}
+.summary{border-color:#cde7d5}.summary .ch{background:var(--oks)}.summary .ch h2{color:var(--ok)}
+.footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0));pointer-events:none}
+.footer .barf{pointer-events:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:9px 11px;display:flex;gap:10px;align-items:center}.fl{flex:1}.fl strong{font-size:12px}.fl span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.footer button{border:0;border-radius:11px;background:#effaf3;color:var(--ok);font-weight:800;padding:9px 10px;font-size:12px}.footer button:disabled{opacity:.45}
+.custom{display:flex;gap:8px;margin-top:10px}.custom .input{flex:1;margin:0}.custom .btn{flex:0 0 auto}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+<div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="meta"><h1>AI Tutor • 60175 · L7 Task 5</h1><p>Dream School Card · Quick Capture</p></div>
+<button class="tools"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+</header>
+
+<main class="chat" id="chat">
+<div class="row">
+<div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="bubble"><strong>Task 5.</strong><br>Complete your Dream School Card in the worksheet first. Then save the same ideas here using short words or phrases.</div>
+</div>
+</main>
+
+<div class="footer"><div class="barf"><div class="fl"><strong id="ft">Task 5</strong><span id="fs">Save your School Card.</span></div><button id="nextBtn" disabled>Go to Task 6</button></div></div>
+</div>
+
+<script>
+const chat=document.getElementById("chat"),nextBtn=document.getElementById("nextBtn");
+
+const data={
+ name:"",place:"",type:"",facilities:[],activity:"",good:"",reason:""
+};
+let step=0;
+const CARD_KEY="gsec6.60175.schoolCard";
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const steps=["name","place","type","facilities","activity","good","reason"];
+
+const options={
+ place:["in a town","in the country","near the sea"],
+ type:["lower secondary","boarding","international"],
+ facilities:["library","garden","swimming pool","music room","computer room"],
+ activity:["play sports","draw pictures","grow plants","play music"],
+ good:["help friends","share books","keep the school clean"],
+ reason:["friendly","beautiful","fun","interesting"]
+};
+
+function scrollToLatest(target=null){
+ requestAnimationFrame(()=>setTimeout(()=>{
+  const gap=165,cr=chat.getBoundingClientRect();
+  if(target){
+   const tr=target.getBoundingClientRect(),desired=chat.clientHeight-gap,overflow=tr.bottom-cr.top-desired;
+   if(overflow>0)chat.scrollTo({top:chat.scrollTop+overflow+18,behavior:"smooth"});
+  }else chat.scrollTo({top:Math.max(0,chat.scrollHeight-chat.clientHeight+gap),behavior:"smooth"});
+ },70));
+}
+function tutor(html){
+ const r=document.createElement("div");r.className="row";
+ r.innerHTML=`<div class="avatar"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div><div class="bubble">${html}</div>`;
+ chat.appendChild(r);scrollToLatest(r);
+}
+
+function progress(){
+ return `<div class="step">${steps.map((_,i)=>`<span class="${i<step?'done':i===step?'active':''}"></span>`).join("")}</div>`;
+}
+
+function showStep(){
+ const field=steps[step];
+ const s=document.createElement("section");s.className="card";s.id="captureCard";
+ let body=progress();
+
+ if(field==="name"){
+   body+=`<div class="label">School name</div>
+   <input class="input" id="nameInput" placeholder="e.g. Blue Sky School" value="${esc(data.name)}">
+   <div class="help">Use the same school name from your worksheet. A fictional school is fine.</div>`;
+ }else if(field==="facilities"){
+   body+=`<div class="label">Choose three facilities</div>
+   <div class="chips">${options.facilities.map(x=>`<button class="chip ${data.facilities.includes(x)?'sel':''}" data-v="${x}">${x}</button>`).join("")}</div>
+   ${data.facilities.filter(x=>!options.facilities.includes(x)).map(x=>`<button class="chip sel" data-v="${esc(x)}">${esc(x)}</button>`).join("")}
+   <div class="custom"><input class="input" id="customInput" maxlength="40" placeholder="Other facility (short phrase)"><button class="btn s" id="addCustom">Add</button></div>
+   <div class="help">Select exactly 3 ideas from your School Card. You can add your own short phrase.</div>`;
+ }else{
+   const label={
+     place:"Place",type:"School type",activity:"One school activity",
+     good:"One good thing students do",reason:"Why I like it"
+   }[field];
+   body+=`<div class="label">${label}</div>
+   <div class="chips">${options[field].map(x=>`<button class="chip ${data[field]===x?'sel':''}" data-v="${x}">${x}</button>`).join("")}${data[field]&&!options[field].includes(data[field])?`<button class="chip sel" data-v="${esc(data[field])}">${esc(data[field])}</button>`:""}</div>
+   <div class="custom"><input class="input" id="customInput" maxlength="40" placeholder="Or write your own short phrase"><button class="btn s" id="addCustom">Use</button></div>
+   <div class="help">Tap the idea that matches your worksheet, or type your own. Short phrases are enough.</div>`;
+ }
+
+ body+=`<div class="actions"><button class="btn s" id="demo">Demo</button><button class="btn p" id="next">${step===steps.length-1?"Review card":"Next"}</button></div>
+ <div class="note">Task 5 is planning for speaking, not a writing score. The app stores these structured ideas for Task 6 semantic matching.</div>`;
+
+ s.innerHTML=`<div class="ch"><h2>${step+1}. ${field==="facilities"?"Facilities":"School Card"}</h2><span>${step+1}/7</span></div><div class="cb">${body}</div>`;
+ chat.appendChild(s);scrollToLatest(s);
+
+ if(field==="name"){
+   s.querySelector("#nameInput").oninput=e=>data.name=e.target.value.trim();
+ }else if(field==="facilities"){
+   s.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+     const v=b.dataset.v;
+     if(data.facilities.includes(v)) data.facilities=data.facilities.filter(x=>x!==v);
+     else if(data.facilities.length<3) data.facilities.push(v);
+     showReplace();
+   });
+   s.querySelector("#addCustom").onclick=()=>{
+     const v=s.querySelector("#customInput").value.trim();
+     if(!v)return;
+     if(data.facilities.length>=3){tutor("You already have three facilities. Tap one to remove it first.");return}
+     if(!data.facilities.includes(v))data.facilities.push(v);
+     showReplace();
+   };
+ }else{
+   s.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+     data[field]=b.dataset.v;
+     showReplace();
+   });
+   s.querySelector("#addCustom").onclick=()=>{
+     const v=s.querySelector("#customInput").value.trim();
+     if(!v)return;
+     data[field]=v;showReplace();
+   };
+ }
+
+ s.querySelector("#demo").onclick=()=>{
+   const demo={name:"Blue Sky School",place:"near the sea",type:"international",facilities:["library","garden","swimming pool"],activity:"play music",good:"help friends",reason:"fun"};
+   Object.assign(data,demo);
+   showReplace();
+ };
+ s.querySelector("#next").onclick=()=>nextStep();
+}
+
+function showReplace(){
+ const old=document.getElementById("captureCard");
+ if(old)old.remove();
+ showStep();
+}
+
+function nextStep(){
+ const field=steps[step];
+ let valid=true;
+ if(field==="name") valid=!!data.name;
+ else if(field==="facilities") valid=data.facilities.length===3;
+ else valid=!!data[field];
+
+ if(!valid){
+   tutor(field==="facilities"?"Choose exactly three facilities from your School Card.":"Save the same idea you wrote in your School Card first.");
+   return;
+ }
+ document.getElementById("captureCard").remove();
+ if(step<steps.length-1){step++;showStep();}
+ else review();
+}
+
+function review(){
+ tutor("Your structured School Card is ready. Check that it matches the ideas in your worksheet.");
+ const s=document.createElement("section");s.className="card";s.id="reviewCard";
+ s.innerHTML=`<div class="ch"><h2>Review School Card</h2><span>Not scored</span></div><div class="cb">
+ <div class="cardline"><strong>School name</strong><span class="value">${esc(data.name)}</span></div>
+ <div class="cardline"><strong>Place</strong><span class="value">${esc(data.place)}</span></div>
+ <div class="cardline"><strong>School type</strong><span class="value">${esc(data.type)}</span></div>
+ <div class="cardline"><strong>Three facilities</strong><span class="value">${data.facilities.map(esc).join(", ")}</span></div>
+ <div class="cardline"><strong>Activity</strong><span class="value">${esc(data.activity)}</span></div>
+ <div class="cardline"><strong>Good thing</strong><span class="value">${esc(data.good)}</span></div>
+ <div class="cardline"><strong>Why I like it</strong><span class="value">${esc(data.reason)}</span></div>
+ <div class="note">These ideas will be used only to check whether your Task 6 speaking is semantically consistent. You do not need to repeat the exact words.</div>
+ <div class="actions"><button class="btn s edit">Edit</button><button class="btn g save">Save card</button></div>
+ </div>`;
+ chat.appendChild(s);scrollToLatest(s);
+
+ s.querySelector(".edit").onclick=()=>{s.remove();step=0;showStep()};
+ s.querySelector(".save").onclick=()=>{s.remove();finishTask()};
+}
+
+function finishTask(){
+ // Prototype persistence: share the card with 60176 (same browser). Production stores SchoolCard server-side with revision.
+ let revision=1;
+ try{const prev=JSON.parse(localStorage.getItem(CARD_KEY)||"null");if(prev&&prev.revision)revision=prev.revision+1;
+  localStorage.setItem(CARD_KEY,JSON.stringify({...data,task_id:"60175",revision,saved_at:new Date().toISOString()}));}catch(e){}
+ const s=document.createElement("section");s.className="summary";
+ s.innerHTML=`<div class="ch"><h2>Dream School Card saved ✓</h2><span>Complete</span></div><div class="cb">
+ <div class="cardline"><strong>School</strong><span class="value">${esc(data.name)}</span></div>
+ <div class="cardline"><strong>Place & type</strong><span class="value">${esc(data.place)} • ${esc(data.type)}</span></div>
+ <div class="cardline"><strong>Facilities</strong><span class="value">${data.facilities.map(esc).join(", ")}</span></div>
+ <div class="cardline"><strong>Activity</strong><span class="value">${esc(data.activity)}</span></div>
+ <div class="cardline"><strong>Good thing</strong><span class="value">${esc(data.good)}</span></div>
+ <div class="cardline"><strong>Reason</strong><span class="value">${esc(data.reason)}</span></div>
+ <div class="note">Task 5 is complete but not scored as writing. Keep your worksheet open. In Task 6, speak from your School Card; the app will compare meaning, not exact wording.</div>
+ </div>`;
+ chat.appendChild(s);scrollToLatest(s);
+
+ tutor("<strong>School Card saved.</strong><br>Keep the worksheet open. You’re ready for Task 6 speaking.");
+ document.getElementById("ft").textContent="Task 5 complete";
+ document.getElementById("fs").textContent="Continue to Task 6.";
+ nextBtn.disabled=false;
+}
+
+nextBtn.onclick=()=>{if(!nextBtn.disabled)tutor("Task 6 starts with a 30–45 second talk about your dream school.")};
+window.addEventListener("resize",()=>scrollToLatest());
+showStep();
+</script>
+</body>
+</html>

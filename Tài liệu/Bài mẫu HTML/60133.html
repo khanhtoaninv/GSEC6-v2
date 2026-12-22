@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>60133 – Adverb Position Demo</title>
+<style>
+:root{
+  --bg:#f6f8fb;--text:#18212f;--muted:#6b7280;--line:#e5e7eb;
+  --p:#8B0450;--ps:#FCECF4;--ai:#F7F1F4;--border:#E9D8E0;
+  --ok:#16803a;--oks:#ecfdf3;--warn:#b45309;--warns:#fff7ed;--bad:#b42318;--bads:#fff2f0;
+  --light:#E8A6C3;--shadow:0 8px 28px rgba(15,23,42,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.app{min-height:100dvh;max-width:480px;margin:auto;background:#fff;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px}.avatar img{width:100%;height:100%}
+.meta{flex:1}.meta h1{font-size:15px;margin:0 0 2px}.meta p{font-size:12px;color:var(--muted);margin:0}
+.tools{width:42px;height:32px;border:1px solid #E8C2D4;border-radius:10px;background:var(--ps);display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(2,5px);place-content:center;gap:4px}
+.tools i{width:5px;height:5px;border-radius:50%;background:var(--p)}
+.chat{flex:1;padding:16px 12px 190px;overflow:auto;scroll-behavior:smooth;scroll-padding-bottom:170px}
+.row{display:flex;gap:9px;align-items:flex-end;margin-bottom:14px}
+.bubble{max-width:82%;background:var(--ai);border-radius:17px 17px 17px 5px;padding:10px 12px;font-size:14px;line-height:1.42}
+.card,.summary{margin:2px 0 16px 43px;border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.ch{padding:12px 14px 9px;border-bottom:1px solid #F2E8ED;display:flex;justify-content:space-between;align-items:center}.ch h2{font-size:14px;margin:0}.ch span{font-size:11px;color:var(--muted)}
+.cb{padding:14px}
+.matrix-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.matrix{width:100%;border-collapse:collapse;table-layout:fixed}
+.matrix th,.matrix td{border-bottom:1px solid #eef1f4;text-align:center;padding:10px 6px}
+.matrix tr:last-child td{border-bottom:0}.matrix th{background:#f8fafc;font-size:12px;color:#556070;font-weight:800}.matrix th:first-child,.matrix td:first-child{width:44px}.matrix td:first-child{font-size:12px;font-weight:800;background:#fbfcfd}
+.cell{cursor:pointer}.cell.sel{background:var(--ps)}
+.dot{width:18px;height:18px;border:2px solid #cbd3df;border-radius:50%;display:inline-grid;place-items:center}.cell.sel .dot{border-color:var(--p)}.cell.sel .dot:after{content:"";width:8px;height:8px;background:var(--p);border-radius:50%}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.btn{border:0;border-radius:12px;padding:11px 12px;font-size:14px;font-weight:800;cursor:pointer}.btn.p{background:var(--p);color:#fff}.btn.s{background:var(--ps);color:var(--p)}.btn.g{background:var(--oks);color:var(--ok)}
+.result{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f1f3f5;font-size:13px}.result:last-child{border:0}
+.tag{font-size:11px;font-weight:800;padding:5px 8px;border-radius:999px;white-space:nowrap}.tag.ok{background:var(--oks);color:var(--ok)}.tag.bad{background:var(--bads);color:var(--bad)}.tag.warn{background:var(--warns);color:var(--warn)}
+.retry{margin:2px 0 16px 43px;border:1px solid #E8C2D4;border-radius:18px;background:#FFF9FC;box-shadow:var(--shadow);padding:12px}
+.retry-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.retry-head strong{font-size:13px}
+.sentence{font-size:14px;line-height:1.75;margin-bottom:8px}
+.slot{display:inline-block;padding:1px 6px;border:1px dashed #c49aae;border-radius:7px;background:#fff;color:var(--p);font-weight:850;font-size:12px}
+.word{font-weight:850;color:#573346}
+.target-word{display:inline-block;margin-top:4px;padding:6px 9px;border-radius:999px;background:var(--ps);color:var(--p);font-size:12px;font-weight:850}
+.hint{background:var(--ps);color:#6F3B56;padding:9px 10px;border-radius:11px;font-size:12px;line-height:1.45;margin:10px 0}
+.hint.deep{background:#fff7ed;color:#8a4b0f}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.opt{border:1px solid #E5D4DC;background:#fff;border-radius:11px;padding:10px 6px;font-size:12px;font-weight:800;cursor:pointer}.opt.sel{background:var(--ps);border-color:#C982A7;color:var(--p)}.opt.wrong{background:var(--bads);border-color:#efb3ad;color:var(--bad)}
+.micro{min-height:18px;margin-top:8px;text-align:center;font-size:12px;font-weight:800}.micro.ok{color:var(--ok)}.micro.bad{color:var(--bad)}
+.rulebox{margin-top:10px;padding:10px 11px;border-radius:12px;background:#F8F5F7;font-size:12px;line-height:1.5;color:#5f6470}
+.note{margin-top:9px;background:#F8F5F7;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45;color:#5f6470}
+.summary{border-color:#cde7d5}.summary .ch{background:var(--oks)}.summary .ch h2{color:var(--ok)}
+.footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0));pointer-events:none}
+.footer .barf{pointer-events:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:9px 11px;display:flex;gap:10px;align-items:center}.fl{flex:1}.fl strong{font-size:12px}.fl span{display:block;font-size:11px;color:var(--muted);margin-top:2px}.footer button{border:0;border-radius:11px;background:#effaf3;color:var(--ok);font-weight:800;padding:9px 10px;font-size:12px}.footer button:disabled{opacity:.45}
+.confetti{position:fixed;z-index:9999;width:8px;height:14px;top:-20px;border-radius:2px;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(760deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+<div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="meta"><h1>AI Tutor • 60133 · L3 Task 3</h1><p>Frequency Words · Position</p></div>
+<button class="tools"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+</header>
+<div class="v11-note" role="note" style="margin:8px 12px 0;padding:9px 11px;border:1px solid #f3d9a8;background:#fff7ed;color:#8a4b0f;border-radius:12px;font-size:12px;line-height:1.45"><strong>Spec v1.1:</strong> 60133 trên sách in yêu cầu viết lại cả câu; vị trí A/B/C là phương án UX chưa duyệt (Spec v1.1 mục 16).</div>
+
+<main class="chat" id="chat">
+<div class="row">
+<div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="bubble"><strong>Check Task 3.</strong><br>Look at the A, B or C position you circled in your worksheet. Enter only the letter.</div>
+</div>
+</main>
+
+<div class="footer"><div class="barf"><div class="fl"><strong id="ft">Task 3</strong><span id="fs">Check 4 answers.</span></div><button id="backBook" disabled>Back to book</button></div></div>
+</div>
+
+<script>
+const chat=document.getElementById("chat"),backBook=document.getElementById("backBook");
+
+const items={
+1:{
+  key:"A",word:"usually",
+  sentence:`I <span class="slot">A</span> <span class="word">do</span> <span class="slot">B</span> my homework <span class="slot">C</span> after dinner.`,
+  full:"I usually do my homework after dinner.",
+  h1:"Find the main verb: do.",
+  h2:"Frequency words like usually normally go before the main verb."
+},
+2:{
+  key:"A",word:"often",
+  sentence:`Lan <span class="slot">A</span> <span class="word">uses</span> <span class="slot">B</span> the computer room <span class="slot">C</span> at break time.`,
+  full:"Lan often uses the computer room at break time.",
+  h1:"Find the main verb: uses.",
+  h2:"Often goes before the main verb."
+},
+3:{
+  key:"A",word:"usually",
+  sentence:`We do not <span class="slot">A</span> <span class="word">have</span> <span class="slot">B</span> lessons <span class="slot">C</span> on Saturday.`,
+  full:"We do not usually have lessons on Saturday.",
+  h1:"The sentence already has do not. Find the main verb: have.",
+  h2:"In this negative sentence, usually goes after do not and before the main verb."
+},
+4:{
+  key:"A",word:"sometimes",
+  sentence:`Does Minh <span class="slot">A</span> <span class="word">have</span> <span class="slot">B</span> lunch <span class="slot">C</span> at school?`,
+  full:"Does Minh sometimes have lunch at school?",
+  h1:"This is a question. Find the main verb: have.",
+  h2:"Sometimes goes after the subject Minh and before the main verb."
+}
+};
+
+let answers={1:"",2:"",3:"",4:""},wrongQueue=[];
+
+function scrollToLatest(target=null){
+ requestAnimationFrame(()=>setTimeout(()=>{
+  const gap=155,cr=chat.getBoundingClientRect();
+  if(target){
+   const tr=target.getBoundingClientRect(),desired=chat.clientHeight-gap,overflow=tr.bottom-cr.top-desired;
+   if(overflow>0)chat.scrollTo({top:chat.scrollTop+overflow+18,behavior:"smooth"});
+  }else chat.scrollTo({top:Math.max(0,chat.scrollHeight-chat.clientHeight+gap),behavior:"smooth"});
+ },70));
+}
+function tutor(html){
+ const r=document.createElement("div");r.className="row";
+ r.innerHTML=`<div class="avatar"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div><div class="bubble">${html}</div>`;
+ chat.appendChild(r);scrollToLatest(r);
+}
+
+function showEntry(){
+ const s=document.createElement("section");s.className="card";s.id="entry";
+ s.innerHTML=`<div class="ch"><h2>Your worksheet choices</h2><span>4 items</span></div><div class="cb" id="entryBox"></div>`;
+ chat.appendChild(s);renderEntry();scrollToLatest(s);
+}
+function renderEntry(){
+ const box=document.getElementById("entryBox");
+ box.innerHTML=`<div class="matrix-wrap"><table class="matrix"><thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+ ${Object.keys(items).map(i=>`<tr><td>${i}</td>${["A","B","C"].map(v=>`<td class="cell ${answers[i]===v?"sel":""}" data-i="${i}" data-v="${v}"><span class="dot"></span></td>`).join("")}</tr>`).join("")}
+ </tbody></table></div>
+ <div class="actions"><button class="btn s" id="demo">Demo</button><button class="btn p" id="check">Check</button></div>
+ <div class="note">The thinking happens on the worksheet. The app only records A/B/C and gives help if the position is wrong.</div>`;
+ box.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{answers[c.dataset.i]=c.dataset.v;renderEntry()});
+ box.querySelector("#demo").onclick=()=>{answers={1:"A",2:"B",3:"C",4:"A"};renderEntry()};
+ box.querySelector("#check").onclick=checkAll;
+}
+
+function checkAll(){
+ if(Object.values(answers).some(v=>!v)){tutor("Choose A, B or C for all 4 items first.");return}
+ document.getElementById("entry").remove();
+ wrongQueue=Object.keys(items).filter(i=>answers[i]!==items[i].key).map(Number);
+
+ const s=document.createElement("section");s.className="card";
+ s.innerHTML=`<div class="ch"><h2>Task 3 check</h2><span>${4-wrongQueue.length}/4 correct</span></div><div class="cb">
+ ${Object.keys(items).map(i=>`<div class="result"><span>Question ${i}</span><span class="tag ${answers[i]===items[i].key?"ok":"bad"}">${answers[i]===items[i].key?"Correct ✓":"Try again"}</span></div>`).join("")}
+ </div>`;
+ chat.appendChild(s);scrollToLatest(s);
+
+ if(!wrongQueue.length){finish();return}
+ tutor(`Questions <strong>${wrongQueue.join(", ")}</strong> need another look.`);
+ setTimeout(nextWrong,220);
+}
+
+function nextWrong(){
+ if(!wrongQueue.length){finish();return}
+ const n=wrongQueue[0],it=items[n];
+ tutor(`<strong>Question ${n}</strong><br>${it.h1}`);
+ showRetry(n,1);
+}
+
+function showRetry(n,attempt){
+ const it=items[n],s=document.createElement("section");s.className="retry";
+ s.innerHTML=`<div class="retry-head"><strong>Question ${n}</strong><span class="tag warn">FREQUENCY-POSITION</span></div>
+ <div class="sentence">${it.sentence}</div>
+ <div class="target-word">${it.word}</div>
+ <div class="hint ${attempt>1?"deep":""}">${attempt===1?it.h1:it.h2}</div>
+ ${attempt>1?`<div class="rulebox"><strong>Position rule:</strong><br>${it.h2}</div>`:""}
+ <div class="options"></div><div class="micro"></div>`;
+
+ const box=s.querySelector(".options"),m=s.querySelector(".micro");
+ ["A","B","C"].forEach(letter=>{
+  const b=document.createElement("button");b.className="opt";b.textContent=letter;
+  b.onclick=()=>{
+   [...box.children].forEach(x=>x.disabled=true);
+   if(letter===it.key){
+    b.classList.add("sel");
+    m.className="micro ok";m.textContent="Correct ✓";
+    answers[n]=letter;
+    setTimeout(()=>{
+      if(attempt>1)tutor(`Full sentence: <strong>${it.full}</strong>`);
+      s.remove();wrongQueue.shift();nextWrong();
+    },650);
+   }else{
+    b.classList.add("wrong");
+    m.className="micro bad";m.textContent="Not yet.";
+    setTimeout(()=>{s.remove();showRetry(n,2)},650);
+   }
+  };
+  box.appendChild(b);
+ });
+ chat.appendChild(s);scrollToLatest(s);
+}
+
+function finish(){
+ const s=document.createElement("section");s.className="summary";
+ s.innerHTML=`<div class="ch"><h2>Task 3 complete ✓</h2><span>Adverb position</span></div><div class="cb">
+ ${Object.keys(items).map(i=>`<div class="result"><span>Question ${i}</span><span class="tag ok">Correct ✓</span></div>`).join("")}
+ <div class="note">The app stores first-attempt errors under <strong>FREQUENCY-POSITION</strong>. Full-sentence writing stays in later worksheet tasks.</div>
+ </div>`;
+ chat.appendChild(s);scrollToLatest(s);
+
+ tutor("<strong>All correct ✓</strong><br>You can now place frequency words in the right position. Back to your book for Task 4.");
+ document.getElementById("ft").textContent="Task 3 complete";
+ document.getElementById("fs").textContent="Continue to Task 4.";
+ backBook.disabled=false;confetti();
+}
+
+function confetti(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const cs=["#8B0450","#B85A89","#E8A6C3","#16a34a","#f59e0b"];
+ for(let i=0;i<40;i++){
+  const p=document.createElement("div");p.className="confetti";
+  p.style.left=Math.random()*100+"vw";
+  p.style.background=cs[Math.floor(Math.random()*cs.length)];
+  p.style.animationDuration=(1.8+Math.random()*1.4)+"s";
+  p.style.setProperty("--drift",((Math.random()*180)-90)+"px");
+  document.body.appendChild(p);setTimeout(()=>p.remove(),3500);
+ }
+}
+backBook.onclick=()=>{if(!backBook.disabled)tutor("Keep going. I’ll be here when you need me.")};
+window.addEventListener("resize",()=>scrollToLatest());
+showEntry();
+</script>
+</body>
+</html>

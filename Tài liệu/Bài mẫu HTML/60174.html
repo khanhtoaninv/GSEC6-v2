@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>60174 – Error Correction</title>
+<style>
+:root{
+  --bg:#f6f8fb;--text:#18212f;--muted:#6b7280;--line:#e5e7eb;
+  --p:#8B0450;--ps:#FCECF4;--ai:#F7F1F4;--border:#E9D8E0;
+  --wave:#C982A7;--ok:#16803a;--oks:#ecfdf3;--warn:#b45309;--warns:#fff7ed;
+  --bad:#b42318;--bads:#fff2f0;--shadow:0 8px 28px rgba(15,23,42,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.app{min-height:100dvh;max-width:480px;margin:auto;background:#fff;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:0 0 34px}.avatar img{width:100%;height:100%}
+.meta{flex:1}.meta h1{font-size:15px;margin:0 0 2px}.meta p{font-size:12px;color:var(--muted);margin:0}
+.tools{width:42px;height:32px;border:1px solid #E8C2D4;border-radius:10px;background:var(--ps);display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(2,5px);place-content:center;gap:4px}
+.tools i{width:5px;height:5px;border-radius:50%;background:var(--p)}
+.chat{flex:1;padding:16px 12px 200px;overflow:auto;scroll-behavior:smooth;scroll-padding-bottom:180px}
+.row{display:flex;gap:9px;align-items:flex-end;margin-bottom:14px}
+.bubble{max-width:82%;background:var(--ai);border-radius:17px 17px 17px 5px;padding:10px 12px;font-size:14px;line-height:1.45}
+.card,.summary{margin:2px 0 16px 43px;border:1px solid var(--border);border-radius:18px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.ch{padding:12px 14px 9px;border-bottom:1px solid #F2E8ED;display:flex;justify-content:space-between;align-items:center}
+.ch h2{font-size:14px;margin:0}.ch span{font-size:11px;color:var(--muted)}
+.cb{padding:14px}
+.progress{display:flex;gap:6px;margin-bottom:12px}
+.progress span{height:7px;flex:1;border-radius:999px;background:#eee5ea}
+.progress span.done{background:var(--p)}.progress span.active{background:#E8A6C3}
+.type-tag{display:inline-block;background:var(--ps);color:var(--p);border-radius:999px;padding:5px 8px;font-size:11px;font-weight:800;margin-bottom:9px}
+.prompt{text-align:center;font-size:14px;font-weight:800;line-height:1.45;margin:4px 0}
+.helper{text-align:center;font-size:12px;color:var(--muted);line-height:1.45}
+.wave{height:48px;display:flex;align-items:center;justify-content:center;gap:3px;margin:11px 0 5px}
+.bar{width:4px;height:10px;border-radius:99px;background:var(--wave)}
+.recording .bar{animation:pulse .7s ease-in-out infinite alternate}
+.recording .bar:nth-child(2n){animation-delay:.1s}.recording .bar:nth-child(3n){animation-delay:.2s}
+@keyframes pulse{to{height:38px}}
+.timer{text-align:center;font-size:12px;color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer}
+.btn.p{background:var(--p);color:#fff}.btn.s{background:var(--ps);color:var(--p)}.btn.g{background:var(--oks);color:var(--ok)}.btn:disabled{opacity:.45}
+.transcript{margin-top:12px;border:1px solid #eee2e7;border-radius:12px;padding:10px 11px;background:#fff;font-size:12px;line-height:1.45}
+.transcript strong{display:block;margin-bottom:4px;color:#4b5563}
+.gate{margin-top:10px;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45}
+.gate.ok{background:var(--oks);color:var(--ok)}.gate.warn{background:var(--warns);color:var(--warn)}
+.repair{margin-top:10px;border:1px solid #E8C2D4;background:#FFF9FC;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45;color:#6F3B56}
+.model{margin-top:8px;border:1px solid #eadde3;border-radius:10px;padding:9px;background:#fff;color:#374151}
+.result{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f1f3f5;font-size:13px}.result:last-child{border:0}
+.tag{font-size:11px;font-weight:800;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.tag.ok{background:var(--oks);color:var(--ok)}.tag.warn{background:var(--warns);color:var(--warn)}
+.note{margin-top:10px;background:#F8F5F7;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45;color:#5f6470}
+.summary{border-color:#cde7d5}.summary .ch{background:var(--oks)}.summary .ch h2{color:var(--ok)}
+.footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0));pointer-events:none}
+.footer .barf{pointer-events:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:9px 11px;display:flex;gap:10px;align-items:center}
+.fl{flex:1}.fl strong{font-size:12px}.fl span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.footer button{border:0;border-radius:11px;background:#effaf3;color:var(--ok);font-weight:800;padding:9px 10px;font-size:12px}.footer button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+<div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="meta"><h1>AI Tutor • 60174 · L7 Task 4</h1><p>Error Correction · Grammar Check</p></div>
+<button class="tools"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+</header>
+
+<main class="chat" id="chat">
+<div class="row">
+<div class="avatar"><img alt="Tutor" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div>
+<div class="bubble"><strong>Task 4.</strong><br>Correct all five sentences in your worksheet first. Then read each corrected sentence so I can check the grammar.</div>
+</div>
+</main>
+
+<div class="footer"><div class="barf"><div class="fl"><strong id="ft">Task 4</strong><span id="fs">Sentence 1 of 5</span></div><button id="backBook" disabled>Back to book</button></div></div>
+</div>
+
+<script>
+const chat=document.getElementById("chat"),backBook=document.getElementById("backBook");
+
+const items=[
+ {type:"Plural subject + base verb",first:"Our lessons starts at seven fifteen.",cue:"The subject is plural: “lessons”. Use the base form of the verb.",fixed:"Our lessons start at seven fifteen.",model:"Our lessons start at 7.15."},
+ {type:"Third-person negative",first:"Linh don't go to school by bus.",cue:"Linh is third-person singular. Use <b>doesn't + base verb</b>.",fixed:"Linh doesn't go to school by bus.",model:"Linh doesn't go to school by bus."},
+ {type:"Does + base verb",first:"Does Tom joins the art club on Friday?",cue:"After <b>Does</b>, use the base form of the main verb.",fixed:"Does Tom join the art club on Friday?",model:"Does Tom join the art club on Friday?"},
+ {type:"Adverb position",first:"Students have usually lunch at school.",cue:"With an ordinary verb, <b>usually</b> goes before the main verb.",fixed:"Students usually have lunch at school.",model:"Students usually have lunch at school."},
+ {type:"Third-person singular verb",first:"The first lesson finish at eight fifteen.",cue:"The subject is singular: “the first lesson”. Add the third-person singular ending to the verb.",fixed:"The first lesson finishes at eight fifteen.",model:"The first lesson finishes at 8.15."}
+];
+
+let index=0,attempt=1,results=[null,null,null,null,null],guided=[false,false,false,false,false];
+
+function scrollToLatest(target=null){
+ requestAnimationFrame(()=>setTimeout(()=>{
+  const gap=160,cr=chat.getBoundingClientRect();
+  if(target){
+   const tr=target.getBoundingClientRect(),desired=chat.clientHeight-gap,overflow=tr.bottom-cr.top-desired;
+   if(overflow>0)chat.scrollTo({top:chat.scrollTop+overflow+18,behavior:"smooth"});
+  }else chat.scrollTo({top:Math.max(0,chat.scrollHeight-chat.clientHeight+gap),behavior:"smooth"});
+ },70));
+}
+function tutor(html){
+ const r=document.createElement("div");r.className="row";
+ r.innerHTML=`<div class="avatar"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23F8DDEA'/><circle cx='50' cy='40' r='20' fill='%23ffd7bd'/><path d='M29 37c2-18 40-23 43 0-12-6-29-6-43 0z' fill='%232d3d66'/><circle cx='42' cy='41' r='2.3' fill='%23202a44'/><circle cx='58' cy='41' r='2.3' fill='%23202a44'/><path d='M20 93c4-24 16-34 30-34s26 10 30 34' fill='%238B0450'/></svg>"></div><div class="bubble">${html}</div>`;
+ chat.appendChild(r);scrollToLatest(r);
+}
+function progress(){
+ return `<div class="progress">${items.map((_,i)=>`<span class="${results[i]?'done':i===index?'active':''}"></span>`).join("")}</div>`;
+}
+function showSentence(){
+ const it=items[index];
+ document.getElementById("fs").textContent=`Sentence ${index+1} of 5`;
+ const s=document.createElement("section");s.className="card";
+ s.innerHTML=`<div class="ch"><h2>Sentence ${index+1}</h2><span>${index+1}/5</span></div><div class="cb">
+ ${progress()}
+ <div class="type-tag">${it.type}</div>
+ <div class="prompt">${attempt===1?"Read the corrected sentence you wrote in your worksheet.":"Read your corrected sentence again."}</div>
+ <div class="helper">This checks grammar correction, not pronunciation.</div>
+ <div class="wave">${"<div class='bar'></div>".repeat(15)}</div><div class="timer">0.0 sec</div>
+ <div class="actions"><button class="btn s demo">Demo</button><button class="btn p rec">🎙 Record</button></div>
+ </div>`;
+ chat.appendChild(s);scrollToLatest(s);
+ s.querySelector(".demo").onclick=()=>record(s);
+ s.querySelector(".rec").onclick=()=>record(s);
+}
+function record(card){
+ const rec=card.querySelector(".rec"),wave=card.querySelector(".wave"),timer=card.querySelector(".timer");
+ rec.disabled=true;rec.textContent="● Recording...";wave.classList.add("recording");
+ let x=0,iv=setInterval(()=>{x+=.1;timer.textContent=x.toFixed(1)+" sec"},100);
+ setTimeout(()=>{clearInterval(iv);wave.classList.remove("recording");rec.textContent="Converting to text...";setTimeout(()=>showTranscript(card),550)},1200);
+}
+function showTranscript(card){
+ const it=items[index],text=attempt===1?it.first:it.fixed,cb=card.querySelector(".cb");
+ card.querySelector(".actions").remove();
+ const tr=document.createElement("div");tr.className="transcript";
+ tr.innerHTML=`<strong>What I heard</strong>${text}`;cb.appendChild(tr);
+ const rep=document.createElement("div");rep.className="repair";
+ rep.innerHTML=`Compare this with the corrected sentence in your worksheet.<br><strong>Did the app hear you correctly?</strong>`;
+ cb.appendChild(rep);
+ const a=document.createElement("div");a.className="actions";
+ a.innerHTML=`<button class="btn s no">No, record again</button><button class="btn p yes">Yes, check grammar</button>`;
+ cb.appendChild(a);scrollToLatest(a);
+ a.querySelector(".no").onclick=()=>{card.remove();tutor("No problem. Read the same corrected sentence again.");showSentence()};
+ a.querySelector(".yes").onclick=()=>checkSentence(card,text);
+}
+function checkSentence(card,text){
+ const it=items[index],cb=card.querySelector(".cb");
+ cb.querySelector(".actions").remove();
+ const correct=attempt>1;
+ const gate=document.createElement("div");gate.className=`gate ${correct?"ok":"warn"}`;
+ gate.innerHTML=correct
+   ? `<strong>Grammar correction ✓</strong><br>Your corrected sentence is grammatically correct.`
+   : `<strong>One grammar point still needs fixing.</strong><br>${it.cue}`;
+ cb.appendChild(gate);scrollToLatest(gate);
+
+ if(correct){
+   const a=document.createElement("div");a.className="actions";
+   a.innerHTML=`<button class="btn s again">Record again</button><button class="btn g use">Use this correction</button>`;
+   cb.appendChild(a);scrollToLatest(a);
+   a.querySelector(".again").onclick=()=>{card.remove();showSentence()};
+   a.querySelector(".use").onclick=()=>{results[index]={text,independent:!guided[index]};card.remove();attempt=1;nextSentence()};
+ }else{
+   const rep=document.createElement("div");rep.className="repair";
+   rep.innerHTML=`<strong>Fix it in your worksheet.</strong><br>${it.cue}<br><br>Then read the corrected sentence again.`;
+   cb.appendChild(rep);
+   const a=document.createElement("div");a.className="actions";
+   a.innerHTML=`<button class="btn s model">Need a model</button><button class="btn p retry">I fixed it</button>`;
+   cb.appendChild(a);scrollToLatest(a);
+   a.querySelector(".model").onclick=()=>{
+     guided[index]=true;
+     const m=document.createElement("div");m.className="model";
+     m.innerHTML=`<strong>Model:</strong><br>${it.model}<br><br><span style="font-size:11px;color:#8a4b0f">This sentence will be marked Guided.</span>`;
+     rep.appendChild(m);a.querySelector(".model").disabled=true;scrollToLatest(m);
+   };
+   a.querySelector(".retry").onclick=()=>{card.remove();attempt=2;tutor(`Try <strong>Sentence ${index+1}</strong> again.`);showSentence()};
+ }
+}
+function nextSentence(){
+ if(index<4){index++;tutor("Good. Now read the next corrected sentence from your worksheet.");showSentence()}
+ else finish();
+}
+function finish(){
+ const independent=guided.filter(x=>!x).length;
+ const s=document.createElement("section");s.className="summary";
+ s.innerHTML=`<div class="ch"><h2>Task 4 complete ✓</h2><span>Error Correction</span></div><div class="cb">
+ ${items.map((it,i)=>`<div class="result"><span>Sentence ${i+1} • ${it.type}</span><span class="tag ${guided[i]?"warn":"ok"}">${guided[i]?"Guided":"Independent ✓"}</span></div>`).join("")}
+ <div class="note">The app stores Task 4 score, attempts and support used. STT only captures the corrected sentence; pronunciation is not scored.</div>
+ </div>`;
+ chat.appendChild(s);scrollToLatest(s);
+ tutor(`<strong>Task 4 complete.</strong><br>${independent===5?"You corrected all five sentences independently.":"Guided corrections can be reviewed later."} Back to your book for Task 5: Dream School Card.`);
+ document.getElementById("ft").textContent="Task 4 complete";
+ document.getElementById("fs").textContent="Continue to Task 5.";
+ backBook.disabled=false;
+}
+backBook.onclick=()=>{if(!backBook.disabled)tutor("Keep going. Task 5 prepares the ideas for your dream-school speaking task.")};
+window.addEventListener("resize",()=>scrollToLatest());
+showSentence();
+</script>
+</body>
+</html>
