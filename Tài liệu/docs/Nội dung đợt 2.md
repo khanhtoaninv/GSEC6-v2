@@ -37,14 +37,14 @@ Mọi bài đang gắn cờ giả định (`provisional`); lời sửa ghi `ai_d
 
 | Câu | Đáp án / nội dung | Gợi ý 3 bậc / ghi chú |
 |---|---|---|
-| 1 | C | 1) Listen to word 1 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 1 rồi tìm đồ vật đó trong các tranh A–H. |
-| 2 | F | 1) Listen to word 2 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 2 rồi tìm đồ vật đó trong các tranh A–H. |
-| 3 | A | 1) Listen to word 3 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 3 rồi tìm đồ vật đó trong các tranh A–H. |
+| 1 | B | 1) Listen to word 1 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 1 rồi tìm đồ vật đó trong các tranh A–H. |
+| 2 | E | 1) Listen to word 2 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 2 rồi tìm đồ vật đó trong các tranh A–H. |
+| 3 | G | 1) Listen to word 3 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 3 rồi tìm đồ vật đó trong các tranh A–H. |
 | 4 | H | 1) Listen to word 4 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 4 rồi tìm đồ vật đó trong các tranh A–H. |
-| 5 | B | 1) Listen to word 5 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 5 rồi tìm đồ vật đó trong các tranh A–H. |
-| 6 | E | 1) Listen to word 6 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 6 rồi tìm đồ vật đó trong các tranh A–H. |
-| 7 | D | 1) Listen to word 7 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 7 rồi tìm đồ vật đó trong các tranh A–H. |
-| 8 | G | 1) Listen to word 8 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 8 rồi tìm đồ vật đó trong các tranh A–H. |
+| 5 | D | 1) Listen to word 5 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 5 rồi tìm đồ vật đó trong các tranh A–H. |
+| 6 | C | 1) Listen to word 6 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 6 rồi tìm đồ vật đó trong các tranh A–H. |
+| 7 | F | 1) Listen to word 7 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 7 rồi tìm đồ vật đó trong các tranh A–H. |
+| 8 | A | 1) Listen to word 8 again. Then find that school thing in the pictures.<br>2) Look at the shape of each thing in the pictures. Which one matches the word you hear?<br>3) Nghe lại từ số 8 rồi tìm đồ vật đó trong các tranh A–H. |
 
 **Script bài nghe** (chỉ hiện cho học sinh ở card kết thúc):
 
@@ -54,10 +54,10 @@ Mọi bài đang gắn cờ giả định (`provisional`); lời sửa ghi `ai_d
 - (4) 7.5–10 s: pencil sharpener
 - (5) 10–12.5 s: pencil case
 - (6) 12.5–15 s: calculator
-- (7) 15–17.5 s: notebook
+- (7) 15–17.5 s: pencil
 - (8) 17.5–20 s: school bag
 
-**Giả định:** GIẢ ĐỊNH: không xem được tranh trong sách; đáp án đặt tạm theo suy đoán, chủ dự án phải kiểm theo tranh. · GIẢ ĐỊNH: sách không in 8 từ; tạm dùng 8 đồ dùng học tập của Lesson 1 (thước kẻ, com-pa, tẩy, gọt bút chì, hộp bút, máy tính, vở, cặp). · Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2). · Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt.
+**Giả định:** Cặp từ–tranh theo tranh in trong sách trang 10 (xem ảnh ngày 2026-12-22): A cặp, B thước, C máy tính, D hộp bút, E com-pa, F bút chì, G tẩy, H gọt bút chì. · GIẢ ĐỊNH: thứ tự 8 từ trong bài nghe (sách không in từ); phải đối chiếu khi có audio thật. · Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2). · Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt.
 
 **Việc chặn xuất bản:** không có
 
@@ -324,12 +324,12 @@ Mọi bài đang gắn cờ giả định (`provisional`); lời sửa ghi `ai_d
 | Câu | Đáp án / nội dung | Gợi ý 3 bậc / ghi chú |
 |---|---|---|
 | 1 | b | 1) Look at picture 1. What is Emma holding?<br>2) Is she using a pen, a pan, or a phone?<br>3) Xem tranh 1: Emma đang cầm gì trên tay? |
-| 2 | b | 1) Look at picture 2. What is on Ben's desk?<br>2) Books and a notebook, a piano, or food?<br>3) Xem tranh 2: trên bàn của Ben có gì? |
-| 3 | a | 1) Look at picture 3. Where are the students?<br>2) Are they moving their bodies, speaking English, or using test tubes?<br>3) Xem tranh 3: các bạn đang vận động, nói tiếng Anh hay làm thí nghiệm? |
-| 4 | a | 1) Look at picture 4. What are the students doing?<br>2) Are they playing between lessons, eating dinner, or sitting in class?<br>3) Xem tranh 4: đó là giờ ra chơi, giờ ăn tối hay giờ học? |
+| 2 | a | 1) Look at picture 2. What is in front of Ben?<br>2) Are his hands on a book, on food, or on piano keys?<br>3) Xem tranh 2: hai tay Ben đang đặt lên vật gì? |
+| 3 | c | 1) Look at picture 3. What is on the table?<br>2) Are they moving their bodies, reading English, or testing something in science class?<br>3) Xem tranh 3: trên bàn có dụng cụ gì? Các bạn đang vận động, học tiếng Anh hay làm thí nghiệm? |
+| 4 | b | 1) Look at picture 4. Who is there, and what is on the table?<br>2) Is it dark outside? Are they at school or at home?<br>3) Xem tranh 4: ngoài cửa sổ là ban ngày hay buổi tối? Mọi người đang ở đâu? |
 | 5 | b | 1) Look at picture 5. Name two things you can see.<br>2) Are they for cooking, for school, or for sports?<br>3) Xem tranh 5: các đồ vật dùng để nấu ăn, đi học hay chơi thể thao? |
 
-**Giả định:** GIẢ ĐỊNH: không xem được tranh trong sách; đáp án đặt tạm theo suy đoán, chủ dự án phải kiểm theo tranh. · Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt.
+**Giả định:** Đáp án theo tranh in trong sách trang 22 (xem ảnh ngày 2026-12-22), chưa đối chiếu đáp án in. · Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt.
 
 **Việc chặn xuất bản:** không có
 
@@ -359,10 +359,10 @@ Mọi bài đang gắn cờ giả định (`provisional`); lời sửa ghi `ai_d
 | Câu | Đáp án / nội dung | Gợi ý 3 bậc / ghi chú |
 |---|---|---|
 | 1 | C | 1) Which picture shows students with brooms or cloths?<br>2) Look for students cleaning the classroom together.<br>3) Tranh nào có các bạn cầm chổi, giẻ lau? |
-| 2 | A | 1) Which picture shows students at their desks with a teacher?<br>2) Look for a board and books.<br>3) Tranh nào các bạn đang ngồi học trong lớp? |
-| 3 | B | 1) Which picture shows food?<br>2) Look for students giving food to their classmates.<br>3) Tranh nào có các bạn chia đồ ăn cho bạn? |
+| 2 | A | 1) Which picture shows students writing at their desks?<br>2) Look for a board behind the students and books on the desks.<br>3) Tranh nào các bạn đang ngồi học trong lớp? |
+| 3 | B | 1) Which picture shows food?<br>2) Look for people in white giving food.<br>3) Tranh nào có đồ ăn và các bạn đang chia bữa trưa? |
 
-**Giả định:** GIẢ ĐỊNH: không xem được tranh trong sách; đáp án đặt tạm theo suy đoán, chủ dự án phải kiểm theo tranh. · Giả định thứ tự tranh theo bài đọc 60182: trong lớp (A), giúp bữa trưa (B), dọn lớp (C). · Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt.
+**Giả định:** Đáp án theo tranh in trong sách trang 24 (xem ảnh ngày 2026-12-22): A trong lớp, B chia bữa trưa, C dọn lớp; chưa đối chiếu đáp án in. · Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt.
 
 **Việc chặn xuất bản:** không có
 

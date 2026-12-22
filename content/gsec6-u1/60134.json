@@ -1,0 +1,91 @@
+{
+  "code": "60134",
+  "title": "Minh's chart: how often",
+  "form": "short.sentence",
+  "intro": {
+    "heading": "Task 4 · Read your sentences about Minh",
+    "body": "Look at Minh's chart and do Task 4 in your book first. Then read or type each sentence."
+  },
+  "introVi": "Xem bảng của Minh và làm Task 4 trong sách trước, rồi đọc hoặc gõ từng câu.",
+  "tag": "Grammar",
+  "sourceRef": {
+    "page": 15,
+    "task": "4",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án theo biểu đồ của Minh in trong sách trang 15 (xem ảnh ngày 2026-12-22): số ngày có ✓ là câu 1: 2, câu 2: 0, câu 3: 4, câu 4: 5, câu 5: 2. Chưa đối chiếu đáp án in.",
+      "Nhận cả \"He …\" và \"Minh …\" (Spec 8.3); câu 3 nhận cách viết Mỹ \"practices\".",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "unit": "Sentence",
+    "items": [
+      {
+        "accept": [
+          "He sometimes cleans the board after class.",
+          "Minh sometimes cleans the board after class."
+        ],
+        "why": "Minh has ticks on two days: <b>sometimes</b>. After \"He\", the verb takes -s.",
+        "h": [
+          "Look at row 1 in the chart. How many ticks are there?",
+          "Some days, but not most days. Which adverb is that? Remember -s after He.",
+          "Đếm số ngày có dấu ✓ ở hàng 1. Chỉ một vài ngày thì dùng trạng từ nào?"
+        ]
+      },
+      {
+        "accept": [
+          "He never arrives late for school.",
+          "Minh never arrives late for school."
+        ],
+        "why": "Minh has ticks on no days: <b>never</b>. After \"He\", the verb takes -s.",
+        "h": [
+          "Look at row 2 in the chart. Is there a tick?",
+          "No ticks at all. Which adverb means \"not on any day\"?",
+          "Hàng 2 không có dấu ✓ nào. Trạng từ nào nghĩa là \"không bao giờ\"?"
+        ]
+      },
+      {
+        "accept": [
+          "He usually practises English with a classmate.",
+          "He usually practices English with a classmate.",
+          "Minh usually practises English with a classmate.",
+          "Minh usually practices English with a classmate."
+        ],
+        "why": "Minh has ticks on four days: <b>usually</b>. After \"He\", the verb takes -s.",
+        "h": [
+          "Look at row 3 in the chart. How many ticks are there?",
+          "Most days, but not every day. Which adverb is that? Remember -s after He.",
+          "Hàng 3 có gần đủ các ngày. Trạng từ nào nghĩa là \"thường xuyên\"?"
+        ]
+      },
+      {
+        "accept": [
+          "He always says hello to his teachers.",
+          "Minh always says hello to his teachers."
+        ],
+        "why": "Minh has ticks on every day: <b>always</b>. After \"He\", the verb takes -s.",
+        "h": [
+          "Look at row 4 in the chart. Is any day missing?",
+          "Every day has a tick. Which adverb is that? Check the verb after He.",
+          "Hàng 4 ngày nào cũng có ✓. Trạng từ nào nghĩa là \"luôn luôn\"?"
+        ]
+      },
+      {
+        "accept": [
+          "He sometimes plays word games at break time.",
+          "Minh sometimes plays word games at break time."
+        ],
+        "why": "Minh has ticks on two days: <b>sometimes</b>. After \"He\", the verb takes -s.",
+        "h": [
+          "Look at row 5 in the chart. How many ticks are there?",
+          "Some days, but not most days. Which adverb is that? Remember -s after He.",
+          "Đếm số ngày có dấu ✓ ở hàng 5. Chỉ một vài ngày thì dùng trạng từ nào?"
+        ]
+      }
+    ]
+  }
+}

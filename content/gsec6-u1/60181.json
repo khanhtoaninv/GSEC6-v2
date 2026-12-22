@@ -16,8 +16,7 @@
   "provisional": {
     "flag": true,
     "notes": [
-      "GIẢ ĐỊNH: không xem được tranh trong sách; đáp án đặt tạm theo suy đoán, chủ dự án phải kiểm theo tranh.",
-      "Giả định thứ tự tranh theo bài đọc 60182: trong lớp (A), giúp bữa trưa (B), dọn lớp (C).",
+      "Đáp án theo tranh in trong sách trang 24 (xem ảnh ngày 2026-12-22): A trong lớp, B chia bữa trưa, C dọn lớp; chưa đối chiếu đáp án in.",
       "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
     ]
   },
@@ -39,8 +38,8 @@
       {
         "key": "A",
         "h": [
-          "Which picture shows students at their desks with a teacher?",
-          "Look for a board and books.",
+          "Which picture shows students writing at their desks?",
+          "Look for a board behind the students and books on the desks.",
           "Tranh nào các bạn đang ngồi học trong lớp?"
         ]
       },
@@ -48,8 +47,8 @@
         "key": "B",
         "h": [
           "Which picture shows food?",
-          "Look for students giving food to their classmates.",
-          "Tranh nào có các bạn chia đồ ăn cho bạn?"
+          "Look for people in white giving food.",
+          "Tranh nào có đồ ăn và các bạn đang chia bữa trưa?"
         ]
       }
     ],

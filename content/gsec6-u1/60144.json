@@ -1,0 +1,121 @@
+{
+  "code": "60144",
+  "title": "Order two conversations",
+  "form": "order.label",
+  "intro": {
+    "heading": "Task 4 · Put the sentences in order",
+    "body": "Do Task 4 in your book first. Then enter your order for each conversation."
+  },
+  "introVi": "Làm Task 4 trong sách trước, rồi nhập thứ tự của em cho từng hội thoại.",
+  "tag": "Everyday English",
+  "sourceRef": {
+    "page": 17,
+    "task": "4",
+    "itemCount": 2
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Thứ tự suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "groups": [
+      {
+        "name": "Conversation A",
+        "labels": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "key": [
+          "b",
+          "c",
+          "d",
+          "a"
+        ],
+        "sentences": {
+          "a": "Thanks! Let’s go.",
+          "b": "Hi, Lan. Are you ready for school?",
+          "c": "Just a minute. I’m looking for my English book.",
+          "d": "Here it is, on your desk."
+        },
+        "placeHints": [
+          [
+            "Which sentence starts a conversation?",
+            "Look for a greeting and a name.",
+            "Câu nào có lời chào để mở đầu?"
+          ],
+          [
+            "Someone asked a question. Which sentence answers it?",
+            "The friend is not ready yet. Look for the reason.",
+            "Bạn ấy chưa sẵn sàng. Câu nào nói lý do?"
+          ],
+          [
+            "Something is missing. Which sentence helps to find it?",
+            "Look for \"it\". What does it refer to?",
+            "Câu nào chỉ ra chỗ của đồ vật đang tìm? Để ý từ \"it\"."
+          ],
+          [
+            "How does the conversation end?",
+            "Look for a thank-you.",
+            "Câu nào là lời cảm ơn để kết thúc?"
+          ]
+        ]
+      },
+      {
+        "name": "Conversation B",
+        "labels": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "key": [
+          "b",
+          "c",
+          "d",
+          "a",
+          "e"
+        ],
+        "sentences": {
+          "a": "English. It’s my favourite subject.",
+          "b": "Do you like your new school?",
+          "c": "Yes, I do. The teachers and students are very friendly.",
+          "d": "That’s great. What subject do you like best?",
+          "e": "Me too. I really like English."
+        },
+        "placeHints": [
+          [
+            "Which question can start the conversation?",
+            "Look for a question about the school, not about a subject.",
+            "Câu hỏi nào về trường học có thể mở đầu?"
+          ],
+          [
+            "The question starts with \"Do you\". How do you answer it?",
+            "Look for a short answer: Yes or No.",
+            "Câu hỏi \"Do you…?\" thường trả lời bằng Yes hoặc No."
+          ],
+          [
+            "What does the friend say after good news?",
+            "Look for a sentence that is happy, then asks a new question.",
+            "Câu nào vừa khen vừa hỏi tiếp?"
+          ],
+          [
+            "The new question is about a subject. Which sentence answers it?",
+            "Look for the name of a subject at the start.",
+            "Câu nào trả lời bằng tên một môn học?"
+          ],
+          [
+            "How does the friend agree?",
+            "Look for \"too\".",
+            "Câu nào thể hiện sự đồng tình, có từ \"too\"?"
+          ]
+        ]
+      }
+    ]
+  }
+}

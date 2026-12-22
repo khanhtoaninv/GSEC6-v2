@@ -727,14 +727,14 @@ Các mã này có bài mẫu chạy được nhưng nội dung **không có tron
 
 | Mã | Cần |
 |---|---|
-| 60112 | 8 từ nghe và tranh A–H (đáp án nối). Bài mẫu HTML chỉ có 7 từ, chữ A–G và thêm bước phát âm không có trong sách: không dùng |
+| 60112 | Thứ tự 8 từ nghe (cần audio). **Tranh A–H đã đối chiếu 2026-12-22** (sách trang 10): A cặp, B thước, C máy tính, D hộp bút, E com-pa, F bút chì, G tẩy, H gọt bút chì. Bài mẫu HTML chỉ có 7 từ, chữ A–G và thêm bước phát âm không có trong sách: không dùng |
 | 60123 | Đáp án 8 từ (thứ tự từ trong bài nghe, cần audio). **Ký hiệu âm đã đối chiếu 2026-12-21:** sách in cột thứ nhất /ɑː/, cột thứ hai /ʌ/, tức nhãn a = /ɑː/, b = /ʌ/ |
-| 60134 | Dữ liệu biểu đồ Minh (số tick mỗi hàng) hoặc đáp án 5 câu. Bài mẫu HTML dùng tên "An" và tự đặt số tick: không dùng |
+| 60134 | **Đã đối chiếu 2026-12-22** (biểu đồ sách trang 15): số ngày 2, 0, 4, 5, 2 → sometimes, never, usually, always, sometimes; còn đối chiếu đáp án in. Bài mẫu HTML dùng tên "An" và tự đặt số tick: không dùng |
 | 60141 | Thứ tự phrase vào chỗ (2)–(4) (chữ trích bị lệch số; cần xem ảnh trang sách). Bài mẫu HTML: (1) this is, (2) Hello, (3) Nice to meet you, (4) Nice to meet you, too — chỉ là giả định |
 | 60144 | Xác nhận thứ tự hội thoại A, B. Số câu đã đối chiếu 2026-12-21: A có 4 câu (a–d), B có 5 câu (a–e) |
 | 60145, 60146 | Thẻ/hồ sơ và thư viện câu trả lời AI Coach |
 | 60161, 60162, 60183 | Audio thật + script chính thức (script mẫu do Claude tự viết) |
-| 60172, 60181 | Tranh và đáp án theo tranh |
+| 60172, 60181 | **Đã đối chiếu tranh 2026-12-22** (sách trang 22, 24): 60172 = b, a, c, b, b; 60181 = C, A, B; còn đối chiếu đáp án in |
 | 60111, 60122, 60132, 60142, 60143, 60152, 60153, 60173, 60182 | Đáp án **suy từ chữ trong PDF**; đối chiếu với đáp án in (60182 thêm ngày 2026-12-21: bài đọc và 5 câu hỏi có đủ trong sách) |
 | 60114 | Đáp án T–F–F–T đọc từ sách; đối chiếu |
 | Toàn bộ audio | Thu thật, tải lên (11.2) |

@@ -1,0 +1,83 @@
+{
+  "code": "60133",
+  "title": "Write again with the adverb",
+  "form": "short.sentence",
+  "intro": {
+    "heading": "Task 3 · Read your new sentences",
+    "body": "Do Task 3 in your book first. Then read or type each new sentence."
+  },
+  "introVi": "Làm Task 3 trong sách trước, rồi đọc hoặc gõ từng câu em đã viết lại.",
+  "tag": "Grammar",
+  "sourceRef": {
+    "page": 15,
+    "task": "3",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Nhận trạng từ \"usually\" đứng đầu câu ở câu 1 và 3 (chốt 2026-12-22, Q5 của GĐ2).",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "unit": "Sentence",
+    "items": [
+      {
+        "accept": [
+          "I usually do my homework after dinner.",
+          "Usually, I do my homework after dinner.",
+          "After dinner, I usually do my homework."
+        ],
+        "why": "<b>usually</b> goes before the main verb.",
+        "h": [
+          "Find the main verb in the sentence.",
+          "Put the adverb before the main verb.",
+          "Tìm động từ chính, rồi đặt trạng từ ngay trước nó."
+        ]
+      },
+      {
+        "accept": [
+          "Lan often uses the computer room at break time.",
+          "At break time, Lan often uses the computer room."
+        ],
+        "why": "<b>often</b> goes between the subject and the main verb.",
+        "h": [
+          "Who does the action? Find the subject and the verb.",
+          "Put the adverb between the subject and the verb. Keep the -s.",
+          "Trạng từ đứng giữa chủ ngữ và động từ; động từ vẫn giữ -s."
+        ]
+      },
+      {
+        "accept": [
+          "We do not usually have lessons on Saturday.",
+          "We don't usually have lessons on Saturday.",
+          "We usually do not have lessons on Saturday.",
+          "We usually don't have lessons on Saturday.",
+          "Usually, we do not have lessons on Saturday.",
+          "Usually, we don't have lessons on Saturday.",
+          "On Saturday, we do not usually have lessons.",
+          "On Saturday, we don't usually have lessons."
+        ],
+        "why": "In a negative sentence, <b>usually</b> goes after <b>do not</b> and before the main verb.",
+        "h": [
+          "This is a negative sentence. Where is the main verb?",
+          "Put the adverb after \"do not\" and before the main verb.",
+          "Câu phủ định: trạng từ đứng sau \"do not\", trước động từ chính."
+        ]
+      },
+      {
+        "accept": [
+          "Does Minh sometimes have lunch at school?"
+        ],
+        "why": "In a question, <b>sometimes</b> goes after the subject and before the main verb.",
+        "h": [
+          "This is a question. Keep \"Does\" at the start.",
+          "Put the adverb after the subject and before the main verb.",
+          "Câu hỏi: giữ \"Does\" ở đầu, trạng từ đứng sau chủ ngữ."
+        ]
+      }
+    ]
+  }
+}
