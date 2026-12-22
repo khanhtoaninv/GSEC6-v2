@@ -40,6 +40,8 @@ export interface BatchGrader {
 export interface SequenceGrader {
   flow: 'sequence';
   init(body: unknown): unknown;
+  /** Đơn vị đang làm; bằng tổng số khi đã xong. */
+  at(state: unknown): number;
   unit(body: unknown, state: unknown, item: number, answer: string, mode: InputMode): { state: unknown; ok: boolean; done: boolean; label: Finish['items'][number]['label'] | null };
   step(body: unknown, state: unknown, t: FormTextsAndParams): UnitStep | null;
   finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
@@ -137,6 +139,7 @@ const blanks = batch<BlanksBody, BlanksState, string[]>({
 const sentences: SequenceGrader = {
   flow: 'sequence',
   init: (b) => initSequence(b as SequenceBody),
+  at: (s) => (s as SequenceState).at,
   unit(b, s, item, answer, mode) {
     const { state, ok } = submitUnit(b as SequenceBody, s as SequenceState, item, answer, mode);
     return { state, ok, done: sequenceDone(state), label: ok ? sequenceLabel(state, item) : null };

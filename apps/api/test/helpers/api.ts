@@ -50,14 +50,15 @@ export async function createHarness() {
     ({ DB: t.d1, ENVIRONMENT: 'dev' as AppEnvName, LIMITER: limiter, ...over }) as unknown as Bindings;
 
   /** Gọi API như trình duyệt cùng nguồn; `cookie` là cookie phiên đã có. */
-  async function call(method: string, path: string, opts: { body?: unknown; cookie?: string; env?: Partial<Bindings>; ip?: string } = {}) {
+  async function call(method: string, path: string, opts: { body?: unknown; raw?: Uint8Array | ReadableStream; cookie?: string; env?: Partial<Bindings>; ip?: string } = {}) {
     const headers: Record<string, string> = { Origin: 'http://localhost' };
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (opts.raw !== undefined) headers['Content-Type'] = 'audio/wav';
     if (opts.cookie) headers.Cookie = opts.cookie;
     if (opts.ip) headers['CF-Connecting-IP'] = opts.ip;
     const res = await app.request(
       `http://localhost${path}`,
-      { method, headers, ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}) },
+      { method, headers, ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}), ...(opts.raw !== undefined ? ({ body: opts.raw, duplex: 'half' } as RequestInit) : {}) },
       env(opts.env),
     );
     const text = await res.text();

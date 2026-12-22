@@ -125,6 +125,10 @@ export const UnitResponse = z.object({
 });
 export type UnitResponse = z.infer<typeof UnitResponse>;
 
+/** Chữ nghe được từ bản ghi; `simulated` thì chữ trống và học sinh tự gõ câu vừa nói. */
+export const TranscribeResponse = z.object({ text: z.string(), simulated: z.boolean() });
+export type TranscribeResponse = z.infer<typeof TranscribeResponse>;
+
 const line = z.string().max(200);
 /** Câu trả lời một câu: một chữ, hoặc một chữ cho mỗi chỗ trống. */
 export const Answer = z.union([line, z.array(line).max(4)]);
@@ -132,7 +136,11 @@ export type Answer = z.infer<typeof Answer>;
 
 /** Yêu cầu từ App. */
 export const FirstRequest = z.object({ answers: z.array(Answer).max(60) });
+/** Thời lượng một bản ghi: App tự dừng ở mức tối đa, API từ chối ngoài khoảng này. */
+export const RECORDING = { minMs: 300, maxMs: 60_000 } as const;
 const itemIndex = z.number().int().min(0).max(59);
 export const RepairRequest = z.object({ item: itemIndex, answer: Answer });
+/** `?item=` trên đường dẫn: chỉ nhận chữ số, để trống không bị hiểu là 0. */
+export const ItemQuery = z.string().regex(/^\d{1,2}$/).transform(Number).pipe(itemIndex);
 export const UnitRequest = z.object({ item: itemIndex, answer: z.string().max(300), mode: InputMode });
 export const SaveRequest = z.object({ choice: z.string().max(200), other: z.string().max(200).optional() });

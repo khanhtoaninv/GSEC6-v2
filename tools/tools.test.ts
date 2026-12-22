@@ -47,6 +47,21 @@ describe('check-file-size', () => {
   });
 });
 
+describe('services', async () => {
+  const { applyChanges, configOf, configSql } = await import('./services');
+  const cur = configOf([{ key: 'limits', value: '{"aiPerDay":50}' }]);
+
+  it('đọc cấu hình đã lưu, phần thiếu lấy mặc định', () => {
+    expect(cur).toEqual({ services: { ai: 'simulated', stt: 'simulated', pronunciation: 'simulated' }, limits: { aiPerTask: 30, aiPerDay: 50, audioSecondsPerDay: 900 } });
+  });
+  it('đổi nguồn và hạn mức; sai tên hoặc giá trị thì báo, không đổi', () => {
+    const next = applyChanges(cur, ['stt=off', 'aiPerTask=5']);
+    expect(next).toMatchObject({ services: { stt: 'off', ai: 'simulated' }, limits: { aiPerTask: 5, aiPerDay: 50 } });
+    if (typeof next !== 'string') expect(configSql(next, 1)).toContain('"stt":"off"');
+    for (const bad of ['stt=azure', 'tts=off', 'aiPerDay=-1', 'aiPerDay=']) expect(typeof applyChanges(cur, [bad])).toBe('string');
+  });
+});
+
 describe('account-create', async () => {
   const { accountSql, parseArgs, tempPassword } = await import('./account-create');
 

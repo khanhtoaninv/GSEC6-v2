@@ -1,4 +1,6 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as schema from '../src/db/schema';
 import { listAdminTasks, publishTask } from '../src/domain/adminTasks';
 import { createHarness, type Harness } from './helpers/api';
 
@@ -93,12 +95,21 @@ describe('xuất bản bài', () => {
     expect(await audits('task.unpublish')).toBe(1);
   });
 
+  it('lời sửa còn là AI nháp: dev xuất bản được, staging chặn (Q3 của GĐ3)', async () => {
+    const t = await taskOf('60115');
+    expect(t).toMatchObject({ status: 'published', issues: [] });
+    expect(await publishTask(h.db, t?.id as string, 'dev', adminId)).toEqual({ ok: true });
+    expect(await publishTask(h.db, t?.id as string, 'staging', adminId)).toMatchObject({ ok: false, error: 'blocked' });
+  });
+
   it('bài còn lỗi kiểm thì không xuất bản được (409 kèm lỗi); bài nháp có giả định bị chặn ở production', async () => {
-    const draft = ((await h.call('GET', '/api/admin/tasks', { cookie: admin })).json.tasks as { id: string; status: string; issues: unknown[] }[]).find(
-      (t) => t.status === 'draft',
-    );
-    expect(draft?.issues.length).toBeGreaterThan(0);
-    const r = await h.call('POST', `/api/admin/tasks/${draft?.id}/publish`, { cookie: admin });
+    // Bản mới của 60116 còn chỗ chưa nhập: dev cũng không xuất bản được.
+    const talk = await h.db.query.task.findFirst({ where: eq(schema.task.code, '60116') });
+    const v1 = await h.db.query.taskVersion.findFirst({ where: eq(schema.taskVersion.taskId, talk?.id as string) });
+    const content = structuredClone(v1?.content) as { body: { prompt: string } };
+    content.body.prompt = '…';
+    await h.db.insert(schema.taskVersion).values({ id: crypto.randomUUID(), taskId: talk?.id as string, version: 2, content, provisional: true, createdAt: 1 });
+    const r = await h.call('POST', `/api/admin/tasks/${talk?.id}/publish`, { cookie: admin });
     expect(r.status).toBe(409);
     expect(r.json.issues.length).toBeGreaterThan(0);
     const t = await taskOf('60113');

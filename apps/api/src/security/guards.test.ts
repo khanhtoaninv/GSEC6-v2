@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
-import { Limiter, RULES, hit, limit, peek, type Bucket } from './limiter';
+import { Limiter, RULES, dailyRule, hit, limit, peek, take, type Bucket } from './limiter';
 import { isAllowedOrigin } from './origin';
 import { MAX_JSON_BYTES, jsonBody } from './validate';
 
@@ -119,5 +119,26 @@ describe('kiểm thân JSON bằng Zod', () => {
     expect((await post('{')).status).toBe(400);
     expect((await post('{}', { 'Content-Length': String(MAX_JSON_BYTES + 1) })).status).toBe(400);
     expect(await (await post('[]')).json()).toMatchObject({ fields: ['(body)'] });
+  });
+});
+
+describe('hạn mức theo ngày', () => {
+  const rule = dailyRule(10);
+  const at = (iso: string) => Date.parse(iso);
+  it('tiêu tới đúng mức; không đủ thì không trừ gì; trả lại được, không âm', () => {
+    const now = at('2026-12-22T03:00:00Z');
+    const a = take(undefined, now, rule, 7);
+    expect(a.verdict).toMatchObject({ allowed: true, remaining: 3 });
+    const b = take(a.bucket, now, rule, 4);
+    expect(b.verdict).toMatchObject({ allowed: false, remaining: 3 });
+    expect(b.bucket.count).toBe(7);
+    expect(take(b.bucket, now, rule, 3).verdict).toMatchObject({ allowed: true, remaining: 0 });
+    expect(take(b.bucket, now, rule, -7).bucket.count).toBe(0);
+    expect(take(undefined, now, rule, -5).bucket.count).toBe(0);
+  });
+  it('đếm lại lúc 0 giờ Việt Nam, không phải 24 giờ sau lần đầu', () => {
+    const night = take(undefined, at('2026-12-22T16:30:00Z'), rule, 10);
+    expect(take(night.bucket, at('2026-12-22T16:59:59Z'), rule, 1).verdict).toMatchObject({ allowed: false, retryAfterMs: 1000 });
+    expect(take(night.bucket, at('2026-12-22T17:00:00Z'), rule, 1).verdict).toMatchObject({ allowed: true, remaining: 9 });
   });
 });

@@ -8,6 +8,7 @@ import { adminRoutes } from './routes/admin';
 import { authRoutes } from './routes/auth';
 import { healthRoutes } from './routes/health';
 import { learningRoutes } from './routes/learning';
+import { speechRoutes } from './routes/speech';
 import { apiError, logError } from './security/errors';
 import { securityHeaders } from './security/headers';
 import { originCheck } from './security/origin';
@@ -26,6 +27,7 @@ export function createApp(): Hono<AppEnv> {
   healthRoutes(app);
   authRoutes(app);
   learningRoutes(app);
+  speechRoutes(app);
   adminRoutes(app);
   app.notFound((c) => apiError(c, 404, 'not_found'));
   app.onError((err, c) => {

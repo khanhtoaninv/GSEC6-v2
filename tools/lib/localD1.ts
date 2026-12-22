@@ -25,6 +25,18 @@ export function toInsertSql(table: Table, rows: Record<string, unknown>[]): stri
   });
 }
 
+/** Đọc D1 cục bộ, trả các dòng. */
+export function queryLocal<T>(sql: string): T[] {
+  const apiDir = join(ROOT, 'apps', 'api');
+  const pkg = createRequire(join(apiDir, 'package.json')).resolve('wrangler/package.json');
+  const out = execFileSync(process.execPath, [join(dirname(pkg), 'bin', 'wrangler.js'), 'd1', 'execute', 'DB', '--local', '--env', 'dev', '--json', `--command=${sql}`], {
+    cwd: apiDir,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  return (JSON.parse(out) as { results: T[] }[])[0]?.results ?? [];
+}
+
 /** Chạy wrangler (gọi bằng Node, không qua shell) trong apps/api. */
 export function wrangler(args: string[], opts: { stdio?: 'inherit' | 'ignore' } = {}): void {
   const apiDir = join(ROOT, 'apps', 'api');

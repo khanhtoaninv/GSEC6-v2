@@ -1,0 +1,32 @@
+// Bản Giả lập của ba dịch vụ (Spec 11.1: nguồn mặc định): kết quả cố định theo nội dung để test và duyệt tay được.
+import type { Adapters, AiJudge, PronunciationAssessor, Reply, SpeechToText } from '../types';
+
+const reply = <T>(value: T): Reply<T> => ({ value, model: 'simulated', promptVersion: 'sim-1', costMicros: 0 });
+
+/** Chấm bằng quy tắc từ khóa của người soạn; tiêu chí không có quy tắc thì coi là đạt. */
+export const simulatedAi: AiJudge = {
+  judge: async (req) => {
+    const criteria = req.criteria.map((c) => ({ id: c.id, met: c.ruleMet ?? true }));
+    // Không tự nghĩ góp ý: App dùng lời sửa của người soạn khi `tips` trống.
+    return reply({ praise: null, criteria, tips: [] });
+  },
+};
+
+/** Không nghe thật: trả trống để học sinh gõ câu vừa nói. */
+export const simulatedStt: SpeechToText = {
+  transcribe: async () => reply({ text: '' }),
+};
+
+const DEFAULT_SCORE = 80;
+const RETRY_BONUS = 12;
+const RETRY_CAP = 95;
+
+/** Điểm của người soạn; mỗi lần đọc lại cộng 12, việc cộng dừng ở 95. */
+export const simulatedPronunciation: PronunciationAssessor = {
+  assess: async ({ sim, retry }) => {
+    const base = sim?.score ?? DEFAULT_SCORE;
+    return reply({ score: Math.max(base, Math.min(RETRY_CAP, base + retry * RETRY_BONUS)), weak: sim?.weak ?? [] });
+  },
+};
+
+export const simulated: Adapters = { ai: simulatedAi, stt: simulatedStt, pronunciation: simulatedPronunciation };

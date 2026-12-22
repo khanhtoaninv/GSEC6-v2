@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Khuôn Từng đơn vị (Spec 5.5, 6.2): từng câu một, sửa trong card, xem lại, Speak giả lập, nhớ cách nhập.
 import { defaultText, formDef, formTextKeys, type Finish, type PublicTask, type UnitResponse } from '@gsec/content';
-import { manualClock, simulatedRecorder } from '@gsec/ui';
+import { RecorderError, manualClock, simulatedRecorder, type Recorder, type StartOptions } from '@gsec/ui';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { firstMode, modesOf, nextViewing, unitCells, type DoneUnit } from './sequence/model';
@@ -30,7 +30,7 @@ function setup(replies: UnitResponse[], over: Partial<TaskCtx> = {}, t: PublicTa
   const c: TaskCtx = {
     texts,
     params: { stepMs: 0, nudgeMs: 2600, modes: ['speak', 'type'], defaultMode: 'type' },
-    api: { first: vi.fn(), repair: vi.fn(), save: vi.fn(), unit } as TaskApi,
+    api: { first: vi.fn(), repair: vi.fn(), save: vi.fn(), transcribe: vi.fn(), unit } as TaskApi,
     recorder: simulatedRecorder(),
     onDone: vi.fn(),
     onReset: vi.fn(),
@@ -244,6 +244,111 @@ describe('Speak giả lập', () => {
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
     fireEvent.click(button('1, correct'));
     expect(screen.getByText('Tap to record')).toBeTruthy();
+  });
+});
+
+describe('Speak bằng micro thật', () => {
+  const take = (durationMs = 2000) => ({ wav: new Blob(['x'], { type: 'audio/wav' }), durationMs });
+  const mic = (over: Partial<Recorder> = {}, heard: () => Promise<unknown> = async () => ({ text: 'I study.', simulated: false })) => {
+    let opts: StartOptions | undefined;
+    const recorder = { start: vi.fn(async (o?: StartOptions) => void (opts = o)), stop: vi.fn(async () => take()), cancel: vi.fn(), ...over };
+    const transcribe = vi.fn(heard);
+    const base = setup([bad(0, 2)], { recorder, params: { stepMs: 0, modes: ['speak', 'type'], defaultMode: 'speak' } });
+    cleanup();
+    const c = { ...base.c, api: { ...base.c.api, transcribe } as unknown as TaskApi };
+    const view = render(<TaskView task={task} ctx={c} />);
+    return { ...view, c, recorder, transcribe, end: (why: 'limit' | 'stopped') => act(async () => opts?.onEnd(why)) };
+  };
+  const record = async () => {
+    fireEvent.click(button('Record'));
+    await screen.findByRole('button', { name: 'Stop' });
+  };
+  const said = () => screen.findByRole<HTMLInputElement>('textbox', { name: 'You said' });
+
+  it('gửi bản thu của đúng câu, điền chữ nghe được để học sinh sửa, có nút nghe lại; chưa chấm', async () => {
+    const { transcribe, c } = mic();
+    await record();
+    fireEvent.click(button('Stop'));
+    expect((await said()).value).toBe('I study.');
+    expect(transcribe).toHaveBeenCalledWith(0, expect.any(Blob));
+    expect(screen.getByText(/fix it if it is wrong/)).toBeTruthy();
+    expect(button('Play my recording')).toBeTruthy();
+    expect(c.api.unit).not.toHaveBeenCalled();
+  });
+
+  it('chuyển giọng nói giả lập: ô trống kèm lời nhắc gõ, vẫn nghe lại được', async () => {
+    mic({}, async () => ({ text: '', simulated: true }));
+    await record();
+    fireEvent.click(button('Stop'));
+    expect((await said()).value).toBe('');
+    expect(screen.getByText(/type what you said/)).toBeTruthy();
+    expect(button('Play my recording')).toBeTruthy();
+  });
+
+  it.each([
+    ['blocked', 'rec.blocked'],
+    ['noMic', 'rec.noMic'],
+    ['busy', 'rec.busy'],
+    ['noBrowser', 'rec.noBrowser'],
+    ['fail', 'rec.fail'],
+  ] as const)('không mở được micro (%s): báo dưới nút mic, bấm lại được', async (kind, key) => {
+    const { recorder } = mic();
+    vi.mocked(recorder.start).mockRejectedValueOnce(new RecorderError(kind));
+    fireEvent.click(button('Record'));
+    await screen.findByText(texts[key] as string);
+    await record();
+    expect(screen.queryByText(texts[key] as string)).toBeNull();
+  });
+
+  it.each([
+    [{ code: 'rate_limited' }, 'input.limit'],
+    [{ code: 'service_down' }, 'input.sttDown'],
+    [{ code: 'offline' }, 'input.sendFail'],
+  ])('gửi bản thu lỗi %j: báo rõ, không tính lượt, thu lại được', async (error, key) => {
+    const { c } = mic({}, async () => Promise.reject(error));
+    await record();
+    fireEvent.click(button('Stop'));
+    await screen.findByText(texts[key] as string);
+    expect(c.api.unit).not.toHaveBeenCalled();
+    expect(button('Record').disabled).toBe(false);
+  });
+
+  it('không nghe thấy gì hoặc thu quá ngắn: nhắc nói lại; quá ngắn thì không gửi', async () => {
+    mic({}, async () => ({ text: '', simulated: false }));
+    await record();
+    fireEvent.click(button('Stop'));
+    await screen.findByText(texts['input.noSpeech'] as string);
+    cleanup();
+    const { transcribe } = mic({ stop: vi.fn(async () => take(100)) });
+    await record();
+    fireEvent.click(button('Stop'));
+    await screen.findByText(texts['input.noSpeech'] as string);
+    expect(transcribe).not.toHaveBeenCalled();
+  });
+
+  it('hết giờ thì tự chuyển thành chữ; bị ngắt thì báo và quay về nút mic', async () => {
+    const { end } = mic();
+    await record();
+    await end('limit');
+    expect((await said()).value).toBe('I study.');
+    fireEvent.click(button('Again'));
+    await screen.findByRole('button', { name: 'Stop' });
+    await end('stopped');
+    expect(screen.getByText(texts['rec.stopped'] as string)).toBeTruthy();
+    expect(button('Record')).toBeTruthy();
+  });
+
+  it('đổi sang Type hoặc rời bài khi đang thu thì tắt micro', async () => {
+    const { recorder, unmount } = mic();
+    await record();
+    vi.mocked(recorder.cancel).mockClear();
+    fireEvent.click(button('Type'));
+    expect(recorder.cancel).toHaveBeenCalled();
+    fireEvent.click(button('Speak'));
+    await record();
+    vi.mocked(recorder.cancel).mockClear();
+    unmount();
+    expect(recorder.cancel).toHaveBeenCalled();
   });
 });
 

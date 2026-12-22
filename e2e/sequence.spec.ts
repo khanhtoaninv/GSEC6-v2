@@ -1,5 +1,5 @@
 // Khuôn Từng đơn vị trên khổ 375×812 (60133, 60134, 60163, 60174): làm sai rồi sửa ngay trong card, xem lại,
-// đổi Speak/Type, Speak giả lập. Đo mép card 26px và cỡ nút ở mọi bước, dò mạng, axe (Kế hoạch v2 12.2.5).
+// đổi Speak/Type, Speak bằng micro (chữ nghe được còn giả lập). Đo mép card 26px và cỡ nút ở mọi bước, dò mạng, axe (Kế hoạch v2 12.2.5).
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
@@ -29,10 +29,16 @@ async function open(page: Page, code: string) {
   return { task, card };
 }
 
-/** Ghi âm giả lập rồi gõ câu vừa nói vào ô You said. */
-async function say(card: Locator, text: string) {
-  await card.getByRole('button', { name: 'Record' }).click();
+/** Thu 1 giây bằng micro (bản thu dưới 0,3 giây bị coi là không nghe thấy). */
+async function take(card: Locator, start = 'Record') {
+  await card.getByRole('button', { name: start }).click();
+  await expect(card.getByText('1 sec · tap to stop')).toBeVisible();
   await card.getByRole('button', { name: 'Stop' }).click();
+}
+
+/** Ghi âm rồi gõ câu vừa nói vào ô You said (chuyển giọng nói thành chữ còn giả lập). */
+async function say(card: Locator, text: string) {
+  await take(card);
   const said = card.getByRole('textbox', { name: 'You said' });
   await expect(said).toHaveValue('');
   await said.fill(text);
@@ -119,7 +125,7 @@ for (const code of SEQUENCE_CODES) {
     }
   });
 
-  test(`${code}: chạy trọn bằng Speak giả lập, mép card đứng yên ở từng bước`, async ({ page }) => {
+  test(`${code}: chạy trọn bằng Speak, mép card đứng yên ở từng bước`, async ({ page }) => {
     const items = itemsOf(code);
     const { task, card } = await open(page, code);
     for (const [i, it] of items.entries()) {
@@ -133,7 +139,7 @@ for (const code of SEQUENCE_CODES) {
   });
 }
 
-test('60133 bằng Speak giả lập: You said trống, chỉ chấm sau That’s right, sai thì sửa trong ô, Again thu lại, đổi cách nhập không mất bước sửa', async ({ page }) => {
+test('60133 bằng Speak: You said trống, chỉ chấm sau That’s right, sai thì sửa trong ô, Again thu lại, đổi cách nhập không mất bước sửa', async ({ page }) => {
   const items = itemsOf('60133');
   const units: string[] = [];
   page.on('request', (r) => {
@@ -166,8 +172,7 @@ test('60133 bằng Speak giả lập: You said trống, chỉ chấm sau That’
   await settled(page, card);
   await card.getByRole('button', { name: 'Speak' }).click();
   await expect(said).toHaveValue('I do my homework');
-  await card.getByRole('button', { name: 'Again' }).click();
-  await card.getByRole('button', { name: 'Stop' }).click();
+  await take(card, 'Again');
   await expect(said).toHaveValue('');
   await said.fill(items[0]?.all[0] as string);
   await right.click();

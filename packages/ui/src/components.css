@@ -90,7 +90,7 @@ button.g-cell[aria-pressed='true'] { border-width: 2px; border-color: currentCol
 .g-mode--on { background: var(--g-surface); border-color: var(--g-border); color: var(--g-text); font-weight: 600; }
 .g-mode:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
 .g-record { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 12px 0 0; }
-.g-record__text { min-height: 20px; margin: 0; font-size: 13px; color: var(--g-text-muted); }
+.g-record__text { min-height: 20px; margin: 0; text-align: center; font-size: 13px; color: var(--g-text-muted); }
 .g-record--on .g-btn { border-color: var(--g-brand); color: var(--g-brand); background: var(--g-brand-tint); }
 .g-said { margin-top: 12px; }
 .g-said__label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--g-text-muted); }

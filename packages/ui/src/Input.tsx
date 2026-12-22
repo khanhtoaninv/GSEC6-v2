@@ -73,6 +73,7 @@ export function SaidBox({
   value,
   maxLength,
   busy = false,
+  replay,
   onChange,
   onAgain,
   onConfirm,
@@ -81,6 +82,8 @@ export function SaidBox({
   value: string;
   maxLength?: number;
   busy?: boolean;
+  /** Nút nghe lại bản thu; không có bản thu thì bỏ. */
+  replay?: ReactNode;
   onChange: (value: string) => void;
   onAgain: () => void;
   onConfirm: () => void;
@@ -97,6 +100,7 @@ export function SaidBox({
         <IconButton surface="phone" tier="main" label={labels.again} disabled={busy} onClick={onAgain}>
           <Reset size={18} aria-hidden="true" />
         </IconButton>
+        {replay}
         <button type="button" className="g-btn g-btn--phone-main" disabled={!ready || busy} aria-busy={busy} onClick={onConfirm}>
           {labels.confirm}
         </button>

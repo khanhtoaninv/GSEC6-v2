@@ -17,6 +17,9 @@ export default defineConfig({
   use: {
     channel: process.env.E2E_CHANNEL ?? 'chrome',
     trace: 'retain-on-failure',
+    // Micro giả của Chrome (tiếng bíp): chạy đúng bộ ghi âm thật, không cần thiết bị.
+    launchOptions: { args: ['--use-fake-device-for-media-stream'] },
+    permissions: ['microphone'],
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 375, height: 812 }, channel: process.env.E2E_CHANNEL ?? 'chrome' }, testIgnore: ['console.spec.ts'] },

@@ -1,5 +1,5 @@
 // Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
-import type { Answer, Finish, FirstResponse, Me, OpenTask, RepairResponse, TaskList, UnitResponse } from '@gsec/content';
+import type { Answer, Finish, FirstResponse, Me, OpenTask, RepairResponse, TaskList, TranscribeResponse, UnitResponse } from '@gsec/content';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -13,13 +13,14 @@ export class ApiError extends Error {
 }
 
 async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+  const audio = body instanceof Blob;
   let res: Response;
   try {
     res = await fetch(path, {
       method,
       credentials: 'same-origin',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      headers: body === undefined ? {} : { 'Content-Type': audio ? 'audio/wav' : 'application/json' },
+      ...(body === undefined ? {} : { body: audio ? body : JSON.stringify(body) }),
     });
   } catch {
     throw new ApiError(0, 'offline');
@@ -40,6 +41,7 @@ export const api = {
   first: (id: string, answers: Answer[]) => call<FirstResponse>('POST', `/api/attempts/${id}/first`, { answers }),
   repair: (id: string, item: number, answer: Answer) => call<RepairResponse>('POST', `/api/attempts/${id}/repair`, { item, answer }),
   unit: (id: string, item: number, answer: string, mode: 'speak' | 'type') => call<UnitResponse>('POST', `/api/attempts/${id}/unit`, { item, answer, mode }),
+  transcribe: (id: string, item: number, wav: Blob) => call<TranscribeResponse>('POST', `/api/attempts/${id}/transcribe?item=${item}`, wav),
   save: (id: string, choice: string, other?: string) =>
     call<Finish>('POST', `/api/attempts/${id}/save`, other === undefined ? { choice } : { choice, other }),
   abandon: (id: string) => call<{ ok: true }>('POST', `/api/attempts/${id}/abandon`),

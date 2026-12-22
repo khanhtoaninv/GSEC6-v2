@@ -16,6 +16,7 @@ export type ErrorCode =
   | 'must_change_password'
   | 'weak_password'
   | 'conflict'
+  | 'service_down'
   | 'internal';
 
 export function apiError<E extends AppEnv>(

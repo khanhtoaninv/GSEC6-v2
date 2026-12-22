@@ -8,6 +8,8 @@ export interface Rule {
   windowMs: number;
   /** Khóa thêm sau khi chạm giới hạn; bỏ trống thì chỉ chờ hết cửa sổ. */
   lockMs?: number;
+  /** Cửa sổ bắt đầu theo mốc cố định, lệch so với UTC (ví dụ theo ngày ở Việt Nam); bỏ trống thì từ lần đầu. */
+  alignMs?: number;
 }
 
 /** Quy tắc đã chốt (Kế hoạch v2 mục 8.1; Spec 10.4a). */
@@ -29,12 +31,19 @@ export interface Verdict {
   retryAfterMs: number;
 }
 
-const fresh = (now: number): Bucket => ({ count: 0, windowStart: now, lockedUntil: 0 });
+/** Hạn mức một ngày, đếm lại lúc 0 giờ Việt Nam (UTC+7). */
+export const dailyRule = (limit: number): Rule => ({ limit, windowMs: 24 * 3_600_000, alignMs: 7 * 3_600_000 });
+
+function fresh(now: number, rule: Rule): Bucket {
+  const { windowMs, alignMs } = rule;
+  const windowStart = alignMs === undefined ? now : Math.floor((now + alignMs) / windowMs) * windowMs - alignMs;
+  return { count: 0, windowStart, lockedUntil: 0 };
+}
 
 function current(b: Bucket | undefined, now: number, rule: Rule): Bucket {
-  if (!b) return fresh(now);
+  if (!b) return fresh(now, rule);
   if (b.lockedUntil > now) return b;
-  if (now - b.windowStart >= rule.windowMs) return fresh(now);
+  if (now - b.windowStart >= rule.windowMs) return fresh(now, rule);
   return b;
 }
 
@@ -60,13 +69,26 @@ export function hit(b: Bucket | undefined, now: number, rule: Rule): { bucket: B
   return { bucket: next, verdict: verdict(next, now, rule) };
 }
 
+/**
+ * Tiêu `amount` của hạn mức nếu còn đủ (không đủ thì không trừ gì). `amount` âm là trả lại phần đã tiêu
+ * khi dịch vụ lỗi.
+ */
+export function take(b: Bucket | undefined, now: number, rule: Rule, amount: number): { bucket: Bucket; verdict: Verdict } {
+  const cur = current(b, now, rule);
+  const count = Math.max(0, cur.count + amount);
+  if (count > rule.limit) {
+    return { bucket: cur, verdict: { allowed: false, remaining: Math.max(0, rule.limit - cur.count), retryAfterMs: cur.windowStart + rule.windowMs - now } };
+  }
+  return { bucket: { ...cur, count }, verdict: { allowed: true, remaining: rule.limit - count, retryAfterMs: 0 } };
+}
+
 interface Storage {
   get<T>(key: string): Promise<T | undefined>;
   put<T>(key: string, value: T): Promise<void>;
   delete(key: string): Promise<boolean>;
 }
 
-/** Durable Object: nhận `POST /peek|/hit|/reset` với thân `{ rule }`. */
+/** Durable Object: nhận `POST /peek|/hit|/take|/reset` với thân `{ rule, amount }`. */
 export class Limiter {
   constructor(
     private readonly state: { storage: Storage },
@@ -76,17 +98,17 @@ export class Limiter {
 
   async fetch(req: Request): Promise<Response> {
     const op = new URL(req.url).pathname.slice(1);
-    if (req.method !== 'POST' || !['peek', 'hit', 'reset'].includes(op)) {
+    if (req.method !== 'POST' || !['peek', 'hit', 'take', 'reset'].includes(op)) {
       return new Response('not found', { status: 404 });
     }
     if (op === 'reset') {
       await this.state.storage.delete('b');
       return Response.json({ allowed: true, remaining: -1, retryAfterMs: 0 } satisfies Verdict);
     }
-    const { rule } = (await req.json()) as { rule: Rule };
+    const { rule, amount } = (await req.json()) as { rule: Rule; amount?: number };
     const b = await this.state.storage.get<Bucket>('b');
     if (op === 'peek') return Response.json(peek(b, this.now(), rule));
-    const r = hit(b, this.now(), rule);
+    const r = op === 'take' ? take(b, this.now(), rule, amount ?? 1) : hit(b, this.now(), rule);
     await this.state.storage.put('b', r.bucket);
     return Response.json(r.verdict);
   }
@@ -96,10 +118,11 @@ export class Limiter {
 export async function limit(
   ns: DurableObjectNamespace,
   key: string,
-  op: 'peek' | 'hit' | 'reset',
+  op: 'peek' | 'hit' | 'take' | 'reset',
   rule: Rule,
+  amount?: number,
 ): Promise<Verdict> {
   const stub = ns.get(ns.idFromName(key));
-  const res = await stub.fetch(`https://limiter/${op}`, { method: 'POST', body: JSON.stringify({ rule }) });
+  const res = await stub.fetch(`https://limiter/${op}`, { method: 'POST', body: JSON.stringify({ rule, amount }) });
   return (await res.json()) as Verdict;
 }

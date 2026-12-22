@@ -1,10 +1,10 @@
 // Vùng nhập Speak/Type của khuôn Từng đơn vị (Spec 6.2): gõ rồi Submit, hoặc ghi âm → You said → That's right.
 // Chỉ gửi chấm khi học sinh bấm Submit hoặc That's right; đổi cách nhập không mất chữ của cách kia.
-import { ModeSwitch, RecordButton, SaidBox, SubmitButton, TextField, realClock, useNudge, type Clock, type EntryMode, type Recorder } from '@gsec/ui';
-import { useEffect, useState } from 'react';
+import { ModeSwitch, SubmitButton, TextField, realClock, useNudge, type Clock, type EntryMode, type Recorder } from '@gsec/ui';
+import { useState } from 'react';
 import { tx, type Texts } from '../common/text';
-
-const MAX_CHARS = 300;
+import type { TaskApi } from '../types';
+import { MAX_CHARS, SpeakEntry } from './SpeakEntry';
 
 export function SpeakType({
   unit,
@@ -13,6 +13,7 @@ export function SpeakType({
   mode,
   onMode,
   recorder,
+  transcribe,
   clock = realClock,
   busy,
   paused,
@@ -30,6 +31,7 @@ export function SpeakType({
   mode: EntryMode;
   onMode: (m: EntryMode) => void;
   recorder: Recorder | undefined;
+  transcribe: TaskApi['transcribe'];
   clock?: Clock | undefined;
   busy: boolean;
   /** Đang xem lại câu khác: dừng lần thu dở. */
@@ -73,7 +75,9 @@ export function SpeakType({
         <div hidden={mode !== 'speak'}>
           <SpeakEntry
             key={unit}
+            unit={unit}
             recorder={recorder}
+            transcribe={transcribe}
             clock={clock}
             active={mode === 'speak' && !paused}
             busy={busy}
@@ -103,95 +107,5 @@ export function SpeakType({
         </div>
       )}
     </>
-  );
-}
-
-type Phase = 'idle' | 'recording' | 'converting' | 'said';
-
-/** Chạm mic → đếm giây → chạm dừng → Converting… → ô You said sửa được. Câu chưa đạt vẫn ở trong ô để sửa hoặc thu lại. */
-function SpeakEntry({
-  recorder,
-  clock,
-  active,
-  busy,
-  texts,
-  onActivity,
-  onSubmit,
-}: {
-  recorder: Recorder;
-  clock: Clock;
-  active: boolean;
-  busy: boolean;
-  texts: Texts;
-  onActivity?: (() => void) | undefined;
-  onSubmit: (said: string) => void;
-}) {
-  const [phase, setPhase] = useState<Phase>('idle');
-  const [sec, setSec] = useState(0);
-  const [said, setSaid] = useState('');
-
-  useEffect(() => {
-    if (phase !== 'recording') return;
-    const from = clock.now();
-    return clock.every(250, () => setSec(Math.floor((clock.now() - from) / 1000)));
-  }, [phase, clock]);
-
-  useEffect(() => {
-    if (phase !== 'converting') return;
-    let live = true;
-    void recorder.stop().then((text) => {
-      if (!live) return;
-      setSaid(text);
-      setPhase('said');
-    });
-    return () => {
-      live = false;
-    };
-  }, [phase, recorder]);
-
-  // Đổi cách nhập, xem lại câu khác hoặc rời bài: bỏ lần thu dở, chữ You said đã có thì giữ.
-  useEffect(() => {
-    if (!active) return;
-    return () => {
-      recorder.cancel();
-      setPhase((p) => (p === 'said' ? p : 'idle'));
-    };
-  }, [active, recorder]);
-
-  const record = () => {
-    onActivity?.();
-    setSec(0);
-    recorder.start();
-    setPhase('recording');
-  };
-
-  if (phase === 'said') {
-    return (
-      <SaidBox
-        labels={{ said: tx(texts, 'input.youSaid'), hint: tx(texts, recorder.simulated ? 'input.simHint' : 'input.fixHint'), again: 'Again', confirm: tx(texts, 'input.confirm') }}
-        value={said}
-        maxLength={MAX_CHARS}
-        busy={busy}
-        onChange={(v) => {
-          if (!busy) setSaid(v);
-        }}
-        onAgain={record}
-        onConfirm={() => onSubmit(said.trim())}
-      />
-    );
-  }
-  const recording = phase === 'recording';
-  return (
-    <RecordButton
-      recording={recording}
-      label={recording ? 'Stop' : 'Record'}
-      text={recording ? tx(texts, 'input.secStop', { sec }) : tx(texts, phase === 'converting' ? 'input.converting' : 'input.tapRecord')}
-      disabled={phase === 'converting'}
-      onClick={() => {
-        if (!recording) return record();
-        onActivity?.();
-        setPhase('converting');
-      }}
-    />
   );
 }

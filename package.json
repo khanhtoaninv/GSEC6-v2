@@ -25,6 +25,7 @@
     "seed": "tsx tools/content-seed.ts",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "account:create": "tsx tools/account-create.ts",
+    "services": "tsx tools/services.ts",
     "dev": "pnpm -r --parallel run dev",
     "format": "prettier --write .",
     "colors": "node tools/check-css-colors.mjs",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "10.0.1",
+    "@gsec/adapters": "workspace:*",
     "@gsec/codes": "workspace:*",
     "@gsec/content": "workspace:*",
     "@playwright/test": "^1.66.1",

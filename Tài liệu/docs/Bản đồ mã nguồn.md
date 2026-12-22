@@ -21,7 +21,9 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/domain/learning.ts` | Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3). |
 | `apps/api/src/domain/links.ts` | Nội dung lưu trong `task_version.content` (ADR 0005): là tệp nội dung bỏ `code`, |
 | `apps/api/src/domain/seed.ts` | Dựng dòng D1 từ tệp nội dung cho lệnh nạp (pnpm seed). |
+| `apps/api/src/domain/services.ts` | Gọi dịch vụ ngoài theo cấu hình (Kế hoạch v2 12.3 bước 3.3): nguồn và hạn mức trong `settings`, trừ hạn mức |
 | `apps/api/src/domain/sessions.ts` | Nghiệp vụ phiên: tạo, tra theo băm token, làm mới, xóa (Kế hoạch v2 mục 8.1). |
+| `apps/api/src/domain/settings.ts` | Cấu hình dịch vụ và hạn mức trong bảng `settings` (lớp 1 của Spec 13.1c); lệnh `pnpm services` dùng chung. |
 | `apps/api/src/domain/tasks.ts` | Nghiệp vụ Task: đổi Task ID, đọc bài thành tệp nội dung. |
 | `apps/api/src/env.ts` | Kiểu binding của Worker và biến theo yêu cầu. |
 | `apps/api/src/policy/index.ts` | Quyền chỉ khai báo ở đây (Kế hoạch v2 mục 2.2, luật 4); mọi route gắn đúng một policy. |
@@ -30,6 +32,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/routes/define.ts` | Khai báo route kèm policy bắt buộc và (tùy chọn) lược đồ thân yêu cầu. |
 | `apps/api/src/routes/health.ts` | Kiểm tra sống; không trả thông tin nội bộ ngoài tên môi trường. |
 | `apps/api/src/routes/learning.ts` | Route học sinh: danh sách mã, mở mã, lượt làm (chấm ở máy chủ, ADR 0002). Cách chấm từng dạng: danh mục |
+| `apps/api/src/routes/speech.ts` | Route nhận âm thanh của lượt làm (Kế hoạch v2 12.3 bước 3.4): kiểm tệp, kiểm đúng đơn vị đang làm, rồi gọi dịch vụ. |
 | `apps/api/src/security/encoding.ts` | Mã hóa base64 / base64url và so sánh hằng thời gian, dùng WebCrypto (chạy trên Workers). |
 | `apps/api/src/security/errors.ts` | Mã lỗi trả cho app; không bao giờ kèm dữ liệu người dùng hay chi tiết nội bộ. |
 | `apps/api/src/security/fieldCrypto.ts` | Mã hóa trường nhạy cảm (ADR 0004): `enc:v1:<iv>:<bản mã>`, AES-256-GCM, IV 96 bit ngẫu nhiên. |
@@ -41,9 +44,11 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/security/sessionMiddleware.ts` | Gắn người dùng của phiên vào yêu cầu (đọc cookie, tra D1). Quyết định quyền nằm ở policy/. |
 | `apps/api/src/security/totp.ts` | TOTP (RFC 6238: HMAC-SHA1, bước 30 giây, 6 chữ số) cho Admin (Kế hoạch v2 mục 8.3; ADR 0003). |
 | `apps/api/src/security/validate.ts` | Kiểm thân yêu cầu JSON bằng Zod. |
+| `apps/api/src/security/wav.ts` | Nhận bản ghi âm (Kế hoạch v2 12.3.3, mô hình đe dọa T7): đếm byte khi đọc, kiểm đầu tệp, đúng một định dạng. |
 | `apps/api/src/worker.ts` | Điểm vào Worker: app API và Durable Object Limiter. |
 | `apps/api/test/helpers/api.ts` | Dựng API thật trên D1 thử (đã nạp nội dung) để test route: Durable Object Limiter chạy trong bộ nhớ. |
 | `apps/api/test/helpers/d1.ts` | D1 thật chạy trong workerd (qua wrangler, đọc chính wrangler.toml, môi trường dev), |
+| `apps/api/test/helpers/wav.ts` | WAV 16 kHz mono 16-bit đúng khuôn App tạo, tiếng im lặng, dài `ms` mili giây. |
 | `apps/console/src/accounts/Accounts.tsx` | Tài khoản (Spec 2.2 U2, 13.1): tạo học sinh/giáo viên/Admin với mật khẩu tạm, đặt lại, khóa/mở. Mọi thao tác ghi audit_log ở API. |
 | `apps/console/src/app/App.tsx` | Console: kiểm phiên → đăng nhập (+ TOTP) → đổi mật khẩu (nếu bắt buộc) → bật TOTP (Admin ngoài dev) → công cụ Admin. |
 | `apps/console/src/app/apiClient.ts` | Nơi duy nhất của console gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
@@ -55,6 +60,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/student/src/app/App.tsx` | App học sinh: kiểm phiên → đăng nhập → đổi mật khẩu (nếu bắt buộc) → chat. |
 | `apps/student/src/app/apiClient.ts` | Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
 | `apps/student/src/app/prefs.ts` | Lựa chọn nhỏ nhớ trên máy (ví dụ cách nhập Speak/Type). Không lưu bài làm hay thông tin cá nhân. |
+| `apps/student/src/app/recorder.ts` | Chọn bộ ghi âm: micro thật ở HTTPS hoặc localhost. Trình duyệt không cho mở micro qua http://<IP mạng LAN>, nên |
 | `apps/student/src/app/ui.ts` | Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (màn đăng nhập, đổi mật khẩu). |
 | `apps/student/src/chat/Chat.tsx` | Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach. |
 | `apps/student/src/chat/Composer.tsx` | Ô nhập "Ask your Coach…" (A2): nút gửi icon máy bay giấy xám; ô chỉ có số thì nút gửi tím. |
@@ -72,6 +78,14 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 
 | Tệp | Mô tả |
 |---|---|
+| `packages/adapters/src/errors.ts` | Dịch vụ không cho kết quả dùng được. API dừng tại đó: trạng thái bài không đổi, không tính là một lần làm, |
+| `packages/adapters/src/index.ts` | Dịch vụ ngoài: nơi duy nhất được gọi mạng ra ngoài hệ thống (luật 6). App học sinh không import gói này. |
+| `packages/adapters/src/mask.ts` | Che tên học sinh trong bài làm trước khi gửi ra ngoài (Kế hoạch v2 12.3.3, mô hình đe dọa T8). |
+| `packages/adapters/src/run.ts` | Gọi một dịch vụ: giới hạn thời gian, thử lại một lần khi mất kết nối, kiểm lược đồ kết quả, báo lại để ghi nhật ký. |
+| `packages/adapters/src/schemas.ts` | Lược đồ kết quả: mọi trả lời của dịch vụ (kể cả bản thật sau này) phải qua đây, sai thì coi là lỗi dịch vụ. |
+| `packages/adapters/src/simulated/index.ts` | Bản Giả lập của ba dịch vụ (Spec 11.1: nguồn mặc định): kết quả cố định theo nội dung để test và duyệt tay được. |
+| `packages/adapters/src/sources.ts` | Chọn nguồn của từng dịch vụ (Spec 11.1): đọc từ `settings`, đổi bằng `pnpm services` (màn Cấu hình ở GĐ4). |
+| `packages/adapters/src/types.ts` | Hợp đồng ba dịch vụ ngoài (Kế hoạch v2 12.3 bước 3.3): giám khảo AI, chuyển giọng nói thành chữ, chấm phát âm. |
 | `packages/codes/src/code.ts` | Mã bài 5 chữ số `G UU L T` (Spec 3.1): khối · Unit (2 số) · Lesson · Task. |
 | `packages/codes/src/index.ts` | Phân tích và ghép mã bài, mã báo cáo. |
 | `packages/codes/src/shortCode.ts` | Nhận 3 số cuối (số cuối của Unit + Lesson + Task, Spec 3.1). |
@@ -159,6 +173,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/task-ui/src/registry.ts` | Danh mục module dạng bài (Kế hoạch v2 bước 1.6): Task Form → module. Dạng chưa có trả null (App báo chat.later). |
 | `packages/task-ui/src/sequence/SentenceSequence.tsx` | Sắp xếp · mảnh từ (60163) và Trả lời ngắn · viết câu (60133, 60134, 60174): đọc hoặc gõ cả câu đã viết |
 | `packages/task-ui/src/sequence/SequenceCard.tsx` | Card của khuôn Từng đơn vị (Spec 5.5, 6.2): một card cho cả bài, thanh ô trên đầu, sửa ngay trong card. |
+| `packages/task-ui/src/sequence/SpeakEntry.tsx` | Cách nhập Speak (Spec 6.2, 11.1): chạm mic → đếm giây → chạm dừng → Converting… → ô You said sửa được. |
 | `packages/task-ui/src/sequence/SpeakType.tsx` | Vùng nhập Speak/Type của khuôn Từng đơn vị (Spec 6.2): gõ rồi Submit, hoặc ghi âm → You said → That's right. |
 | `packages/task-ui/src/sequence/model.ts` | Logic thuần của khuôn Từng đơn vị phía App (Spec 5.5, 6.2): ô trên thanh tiến độ, cách nhập. Không có đáp án. |
 | `packages/task-ui/src/sequence/useEntryMode.ts` | Cách nhập Speak/Type của bài, nhớ lần chọn gần nhất theo dạng bài trên máy (Bộ tiêu chuẩn A3). |
@@ -171,13 +186,16 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/ui/src/Input.tsx` | Vùng nhập dùng chung (Spec 5.2, 6.2): ô chữ 44px, bộ chuyển Speak/Type 32px, nút ghi âm 64px, ô You said. |
 | `packages/ui/src/Keypad.tsx` | Keypad (Spec 4.1; Bộ tiêu chuẩn A2): 5 ô số + bàn phím là chính, hàng chip Lesson là phụ. |
 | `packages/ui/src/Listen.tsx` | Thanh phát bài nghe tổng (Spec 5.4; Bộ tiêu chuẩn A3b) và mục Script ở card kết thúc. |
+| `packages/ui/src/Replay.tsx` | Nghe lại bản vừa thu, từ bộ nhớ máy (Spec 11.1). Không tự phát. |
 | `packages/ui/src/Rich.tsx` | Hiện chữ chỉ cho phép <b>, không dùng innerHTML. |
 | `packages/ui/src/Submit.tsx` | Nút Submit có nhắc "chưa điền đủ" (Spec 5.3): nút đổi nền cam, chữ ngắn trong 2,6 giây rồi trở lại. |
 | `packages/ui/src/anchor.ts` | Bộ neo cuộn chung (Spec 4.2): mép dưới tin/card mới nhất luôn cách ô nhập 26px. |
 | `packages/ui/src/audio.ts` | Bộ phát audio. GĐ1 chỉ có audio GIẢ LẬP (Spec 16.2: chưa có audio thật): đồng hồ chạy theo độ dài bài, |
 | `packages/ui/src/icons.ts` | Icon dùng trong app: chỉ lấy từ Lucide qua tệp này (Spec 5.1, Bộ tiêu chuẩn A2b), nét 2px mặc định. |
 | `packages/ui/src/index.ts` | Gói giao diện dùng chung: token, nút, icon, chữ có <b>, card, ô đáp án, chat, keypad, bộ neo, bài nghe. |
-| `packages/ui/src/recorder.ts` | Bộ ghi âm có chuyển giọng nói thành chữ. GĐ2 chỉ có bộ GIẢ LẬP (Kế hoạch v2 12.2 bước 2.8): không xin |
+| `packages/ui/src/mic.ts` | Bộ ghi âm THẬT (Kế hoạch v2 12.3 bước 3.4): xin quyền lúc bấm, thu PCM qua AudioWorklet, trả WAV 16 kHz mono. |
+| `packages/ui/src/pcm.ts` | Xử lý âm thanh thuần của bộ ghi âm: ghép khối, đổi tần số lấy mẫu, đóng gói WAV 16 kHz mono 16-bit. |
+| `packages/ui/src/recorder.ts` | Giao diện bộ ghi âm và bản GIẢ LẬP. Bản thật: mic.ts. Bản giả lập không xin quyền micro, không thu tiếng; |
 | `packages/ui/src/testClock.ts` | Đồng hồ giả cho test bộ phát audio giả lập (dùng chung cho các gói giao diện). |
 | `packages/ui/src/tokens.ts` | Một nguồn token duy nhất (Kế hoạch v2 mục 7.1; Spec 5; Bộ tiêu chuẩn A7). |
 
@@ -199,4 +217,5 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `tools/lib/localD1.ts` | Chạy SQL vào D1 CỤC BỘ (môi trường dev) qua wrangler, gọi thẳng bằng Node (không qua shell). |
 | `tools/lib/walk.mjs` | Duyệt tệp mã của kho (bỏ thư mục sinh ra và thư viện). |
 | `tools/run-check.mjs` | `pnpm run check` (Mức 2, Kế hoạch v2 mục 6): chạy lần lượt mọi cổng chất lượng, dừng ở lỗi đầu tiên. |
+| `tools/services.ts` | Xem và đổi nguồn dịch vụ, hạn mức mỗi học sinh mỗi ngày, trong D1 CỤC BỘ (môi trường dev) cho tới khi có |
 | `tools/texts-doc.ts` | Sinh `Tài liệu/docs/Danh mục chữ Task Form.md` từ packages/content (chữ mặc định lớp 1 và 2). |

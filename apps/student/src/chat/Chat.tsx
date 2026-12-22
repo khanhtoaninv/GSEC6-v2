@@ -1,10 +1,11 @@
 // Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
 import { resolveChatTexts, type Finish, type Me, type TaskList } from '@gsec/content';
 import { TaskView, isSupported, type TaskCtx } from '@gsec/task-ui';
-import { Bubble, ChipRow, DoneLine, Icons, simulatedRecorder, useChatAnchor } from '@gsec/ui';
+import { Bubble, ChipRow, DoneLine, Icons, useChatAnchor } from '@gsec/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, type Api } from '../app/apiClient';
 import { prefs } from '../app/prefs';
+import { appRecorder } from '../app/recorder';
 import { fill } from '../app/ui';
 import { Composer } from './Composer';
 import { Header } from './Header';
@@ -170,12 +171,13 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     texts: item.texts,
     params: item.params,
     audioRate,
-    recorder: simulatedRecorder(),
+    recorder: appRecorder(),
     prefs,
     api: {
       first: (answers) => api.first(item.attemptId, answers),
       repair: (i, a) => api.repair(item.attemptId, i, a),
       unit: (i, a, mode) => api.unit(item.attemptId, i, a, mode),
+      transcribe: (i, wav) => api.transcribe(item.attemptId, i, wav),
       save: (choice, other) => api.save(item.attemptId, choice, other),
     },
     onDone: (f) => finished(item, f),

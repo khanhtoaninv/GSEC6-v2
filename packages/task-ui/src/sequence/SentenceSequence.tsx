@@ -23,6 +23,7 @@ export function SentenceSequence({ task, ctx }: TaskProps<SentenceTask>) {
           label={`${unit} ${s.at + 1}`}
           {...entry}
           recorder={ctx.recorder}
+          transcribe={ctx.api.transcribe}
           clock={ctx.clock}
           busy={s.busy}
           fixing={s.step !== null}

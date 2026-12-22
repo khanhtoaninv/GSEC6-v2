@@ -38,14 +38,18 @@ test('Admin: tạo học sinh, học sinh đăng nhập bị buộc đổi mật
   await ctx.close();
 
   await page.getByRole('button', { name: 'Kho Task' }).click();
-  await expect(page.getByText(/Kho Task \(37 bài, 34 đã xuất bản\)/)).toBeVisible();
+  await expect(page.getByText(/Kho Task \(47 bài, 47 đã xuất bản\)/)).toBeVisible();
   page.on('dialog', (d) => void d.accept());
   const row = page.getByRole('row').filter({ hasText: '60113' });
   await row.getByRole('button', { name: 'Gỡ xuất bản', exact: true }).click();
   await expect(page.getByText('60113: đã gỡ xuất bản.')).toBeVisible();
   await row.getByRole('button', { name: 'Xuất bản', exact: true }).click();
   await expect(page.getByText('60113: đã xuất bản.')).toBeVisible();
+  // Bản dev xuất bản được cả lời sửa AI nháp (Q3 của GĐ3); ở đây giả lập câu trả lời của staging để xem lời báo.
+  await page.route('**/api/admin/tasks/*/publish', (r) => r.fulfill({ status: 409, json: { error: 'conflict', issues: ['Lời sửa còn là AI nháp, cần duyệt.'] } }));
   const draft = page.getByRole('row').filter({ hasText: '60115' });
+  await draft.getByRole('button', { name: 'Gỡ xuất bản', exact: true }).click();
+  await expect(page.getByText('60115: đã gỡ xuất bản.')).toBeVisible();
   await draft.getByRole('button', { name: 'Xuất bản', exact: true }).click();
   await expect(page.getByText(/60115: Chưa xuất bản được/)).toBeVisible();
   for (const b of await heights(page)) expect([36, 28]).toContain(b.h);
