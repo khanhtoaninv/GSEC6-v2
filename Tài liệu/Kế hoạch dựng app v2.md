@@ -151,6 +151,8 @@ Theo Spec 14.2, với các điểm chốt cho v2:
 
 ## 6. Ngưỡng chất lượng (CI chặn) **[Đề xuất: con số]**
 
+CI chỉ chạy tay, khi có lệnh **[Chốt 2026-12-22]**: push và pull request không tự kiểm tra.
+
 | Kiểm tra | Công cụ | Chặn khi |
 |---|---|---|
 | Kiểu | `tsc --noEmit` (strict) | Có lỗi |

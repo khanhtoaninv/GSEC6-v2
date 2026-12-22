@@ -1,9 +1,8 @@
-# CI (Kế hoạch v2 mục 6). Chạy khi có kho GitHub riêng tư (đề xuất mở khi đóng GĐ0, K5).
+# CI (Kế hoạch v2 mục 6). Chỉ chạy tay [Chốt 2026-12-22]: tab Actions → ci → Run workflow,
+# hoặc `gh workflow run ci.yml --ref khanhtoan`. Push và pull request không tự chạy.
 name: ci
 on:
-  push:
-    branches: [main, khanhtoan]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

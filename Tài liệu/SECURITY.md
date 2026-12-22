@@ -22,7 +22,7 @@ Cột "Trạng thái" cho biết lớp nào đã có mã (GĐ0, 2026-12-21) và 
 | Dữ liệu cá nhân | SĐT phụ huynh và bí mật TOTP mã hóa `enc:v1:` AES-256-GCM; ngoài dev thiếu `DATA_KEY` là lỗi (ADR 0004); log lỗi không có dữ liệu cá nhân; AI chỉ nhận mã ẩn danh | `apps/api/src/security/fieldCrypto.ts`, `errors.ts` | Có khối; AI ở GĐ3 |
 | Nhật ký | `audit_log` cho thao tác Admin (đã dùng khi đổi Task ID) và mọi lần nghe ghi âm | `apps/api/src/domain/audit.ts` | Có |
 | Gọi dịch vụ ngoài | Chỉ `packages/adapters` được gọi mạng; app giao diện chỉ gọi API cùng nguồn qua `apiClient.ts` (luật ESLint) | `eslint.config.js` | Có luật; adapter ở GĐ3 |
-| Chuỗi cung ứng | Lockfile; chỉ `esbuild`, `workerd` được chạy bước build khi cài; `pnpm audit`; quét bí mật (gitleaks) ở CI | `pnpm-workspace.yaml`, `.github/workflows/ci.yml` | Có; CI chạy khi có kho GitHub |
+| Chuỗi cung ứng | Lockfile; chỉ `esbuild`, `workerd` được chạy bước build khi cài; `pnpm audit`; quét bí mật (gitleaks) ở CI | `pnpm-workspace.yaml`, `.github/workflows/ci.yml` | Có; CI chỉ chạy tay [Chốt 2026-12-22] |
 
 ## Bí mật và cấu hình
 
