@@ -15,8 +15,8 @@ import {
 import { resolveChatTexts, resolveFormTexts, resolveParams } from './resolve';
 
 describe('danh mục chữ', () => {
-  it('có 236 khóa chữ dạng bài và 64 câu Coach chung', () => {
-    expect(Object.keys(FORM_TEXTS)).toHaveLength(236);
+  it('có 238 khóa chữ dạng bài và 64 câu Coach chung', () => {
+    expect(Object.keys(FORM_TEXTS)).toHaveLength(238);
     expect(Object.keys(CHAT_TEXTS)).toHaveLength(64);
   });
   it('mọi chữ mặc định tự hợp lệ', () => {
@@ -33,20 +33,20 @@ describe('danh mục chữ', () => {
   it('số khóa chữ của mỗi Task Form khớp danh mục', () => {
     const counts = Object.fromEntries(FORM_DEFS.map((d) => [d.id, formTextKeys(d.textGroups).length]));
     expect(counts).toEqual({
-      'choose.matrix': 60,
-      'choose.bank': 60,
-      'choose.noKey': 48,
-      'order.label': 54,
-      'order.pieces': 68,
-      'short.blanks': 50,
-      'short.sentence': 68,
-      repeat: 77,
-      'open.write': 84,
-      'open.talk': 97,
-      'open.form': 101,
-      'open.para': 82,
-      'open.dialog': 80,
-      'open.ask': 84,
+      'choose.matrix': 62,
+      'choose.bank': 62,
+      'choose.noKey': 49,
+      'order.label': 55,
+      'order.pieces': 69,
+      'short.blanks': 51,
+      'short.sentence': 69,
+      repeat: 78,
+      'open.write': 85,
+      'open.talk': 98,
+      'open.form': 102,
+      'open.para': 83,
+      'open.dialog': 81,
+      'open.ask': 85,
     });
   });
   it('không còn chữ trái Spec v2 (Show answer, Tap, điểm bài mở)', () => {
@@ -103,7 +103,7 @@ describe('ghép 3 lớp', () => {
   it('bỏ khóa không thuộc nhóm của form', () => {
     const t = resolveFormTexts(def, { texts: { 'talk.good': 'x' } });
     expect(t).not.toHaveProperty('talk.good');
-    expect(Object.keys(t)).toHaveLength(60);
+    expect(Object.keys(t)).toHaveLength(62);
   });
   it('tham số ghép theo lớp, chỉ tham số form có', () => {
     expect(resolveParams(def, { params: { nudgeMs: 3000 } }, { params: { stepMs: 500, minWords: 9 } })).toEqual({
