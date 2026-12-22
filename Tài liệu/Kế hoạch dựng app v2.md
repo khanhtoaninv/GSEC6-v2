@@ -768,3 +768,143 @@ Route nhận WAV: tối đa 2,2 MB, đếm byte khi đọc (không tin `Content-
 | Q7 | Hạn mức mỗi học sinh mỗi ngày | **30 lần AI một mã, 100 lần AI tất cả các mã, 15 phút âm thanh.** Làm trọn một lượt cả 12 mã Rubric tốn khoảng 28 lần AI, nên mức này đủ rộng. Chỉnh được trong `settings` |
 | Q8 | Chấm phát âm theo giọng và ngưỡng nào? | **Giọng Anh-Anh `en-GB`** theo sách (F3); giữ ngưỡng 70 và 65 (O4); chant chấm từng dòng như câu, không chấm nhịp (O6) |
 | Q9 | Coach trả lời câu hỏi tự do bằng AI (Q5 của 12.1 đã hẹn GĐ3) | **Làm sau cùng, khi 47 mã và Rubric thật đã ổn.** Phạm vi: cách làm bài và nội dung Unit; không cho đáp án, không trò chuyện ngoài bài học; 20 câu một ngày; lưu nhật ký. Muốn gọn GĐ3 thì dời sang GĐ4 |
+
+---
+
+### 12.4. GĐ4 — Admin, Giáo viên, Vào lớp **[Đề xuất 2026-12-22, chờ duyệt]**
+
+**Căn cứ:** Spec 3.2a–3.3, 7.3, 10, 11.2, 12, 13, 14, 15, 17; Bộ tiêu chuẩn (keypad, menu, chuẩn nút máy tính); Kế hoạch v1 mục 9 (Kho Task, Task Form, B1–B8); ADR 0004, 0005; mô hình đe dọa T6, T11, T14, T15; kết quả GĐ3 phần 3A. Mốc phiên bản: **0.5.x**. Cỡ: L.
+
+#### 12.4.1. Mục tiêu
+
+Một lớp dùng thử được trọn vòng: Admin tạo tài khoản → giáo viên tạo lớp và gửi mã → học sinh chấp nhận vào lớp → làm bài → giáo viên xem tiến độ, nghe bản ghi → học sinh xem báo cáo, phụ huynh nhận tin (Giả lập). Admin tự sửa và tạo bài trên giao diện, không sửa tệp.
+
+**Chia bốn phần, mỗi phần duyệt một lần (Q1):**
+
+| Phần | Nội dung | Bản |
+|---|---|---|
+| **4A** Lớp học | Tài khoản đầy đủ, lớp, vào lớp, menu ☰, trang Giáo viên, CSV | 0.5.0 |
+| **4B** Báo cáo và phụ huynh | Mã báo cáo, hoàn thành Lesson, huy hiệu, lưu ghi âm, Zalo (Giả lập), việc nền | 0.5.1 |
+| **4C** Soạn bài | Kho Task, "+ Task", trình soạn 14 dạng, audio, lời sửa, xuất bản | 0.5.2 |
+| **4D** Cấu hình và giám sát | Task Form, Cấu hình, Giám sát, danh sách kiểm thử tay viết lại | 0.5.3 |
+
+4A đứng trước vì 47 mã đã nạp sẵn: thử lớp không cần trình soạn.
+
+**Không làm ở GĐ4:** dịch vụ thật (3B); Coach trả lời tự do (3.19); trang phụ huynh; điểm thưởng (O7); nhập hàng loạt (Spec 13.1b); giáo viên sửa kết quả; audio thật, dữ liệu thật (GĐ5).
+
+#### 12.4.2. Phát hiện khi chuẩn bị (2026-12-22)
+
+| # | Phát hiện | Hệ quả | Xử lý |
+|---|---|---|---|
+| F1 | Bảng `class`, `invite`, `enrollment`, `report`, `notification`, `audio_asset`, `stored_content` đã có từ GĐ0 | Phần lớn GĐ4 không đổi lược đồ | Chỉ thêm migration cho F2, F3 |
+| F2 | `recording` bắt buộc trỏ `attempt_unit`, nhưng dòng này chỉ ghi khi **kết thúc** bài (F4 của GĐ3) | Không lưu được bản ghi lúc đang làm | Tạo lại bảng `recording` (đang trống): trỏ `attempt_id` + số đơn vị |
+| F3 | `notification` chưa có khóa chống trùng | Có thể gửi phụ huynh hai tin cho một Lesson | Thêm cột khóa duy nhất (học sinh, Lesson) |
+| F4 | Học sinh nhận phiên bản **đã xuất bản** mới nhất, bản chưa xuất bản không lộ ra. `task.title`, `task.optional` lại nằm ngoài phiên bản | Sửa nháp mà đổi tên là đổi ngay trên bản đang chạy | Trình soạn giữ tên và cờ trong nội dung nháp, chỉ chép ra `task` lúc xuất bản |
+| F5 | `audio_asset` gắn theo phiên bản bài | Xuất bản bản mới thì mất audio | Bản mới chép dòng audio, dùng lại tệp trên R2; chỉ xóa tệp khi không còn dòng nào trỏ tới |
+| F6 | Câu Coach chung (`chat.*`) đang nằm trong `packages/content` | Cấu hình chưa sửa được | Giữ bản trong mã làm mặc định; Cấu hình ghi đè vào `settings` |
+| F7 | Spec nhắc phác thảo `Phác thảo Giáo viên/`, `Vào lớp/`, `Admin/`; kho v2 không có | Không có mẫu màn để bám | Thiết kế theo chữ của Spec; chụp ảnh mỗi phần để duyệt |
+| F8 | "Báo lỗi" trong menu ☰ chưa được Spec mô tả | Chưa biết gửi gì, ai đọc | Q6 |
+| F9 | Khen thưởng (Spec 12) nằm trong GĐ4 ở Spec 17.2 nhưng không có ở mục 4 của kế hoạch này | Dễ bị sót | Đưa vào 4B (Q5) |
+| F10 | "Bản thử một lớp" cần máy học sinh mở được App qua HTTPS | Không thử lớp thật được nếu chưa có staging | Viết và kiểm trên máy trước; thử lớp thật sau bước 3.15 |
+
+#### 12.4.3. Thiết kế chính
+
+- **Quyền** vẫn chỉ ở `policy/`: thêm `teacherPolicy` (giáo viên, Admin). Mọi truy vấn của giáo viên đi qua một hàm "học sinh này đang ở lớp của tôi"; sai thì trả 404, không lộ là có hay không (T6).
+- **Mã lớp** 6 ký tự, bỏ ký tự dễ nhầm (0 O 1 I L). Nhập sai 5 lần thì khóa nhập mã 15 phút theo tài khoản, đếm bằng `Limiter`; lời mời theo username vẫn nhận được.
+- **Số liệu giáo viên** tính trực tiếp từ `attempt`, `attempt_unit`; chưa lập bảng tổng hợp. Bài mở chỉ hiện nhãn và tiêu chí.
+- **Báo cáo** `G UU L 0`, `G UU 0 0` tính lúc xem. Bản học sinh khích lệ, không so sánh; bản giáo viên đầy đủ.
+- **Ghi âm:** chỉ lưu khi hồ sơ có đồng ý của phụ huynh; mặc định không lưu. R2 không công khai; nghe qua API có kiểm quyền; mỗi lần giáo viên hoặc Admin nghe ghi `audit_log`; hết hạn sau 1 năm.
+- **Việc nền:** thêm `apps/jobs` chạy theo giờ (Cron): gửi thông báo đang chờ, xóa ghi âm quá hạn. Hàng đợi là bảng `notification`, chưa dùng Cloudflare Queues (Q7).
+- **Zalo:** adapter `zalo` trong `packages/adapters`, bản Giả lập ghi nhật ký thay vì gửi. Chỉ gửi khi có đồng ý và số điện thoại.
+- **Trình soạn:** mỗi Task Form một tệp biểu mẫu dựng từ lược đồ riêng của dạng; bảng nhập và ô chip dùng chung. Xem trước dùng `packages/task-ui`, chấm qua API chế độ nháp (luật phụ thuộc 5).
+
+#### 12.4.4. Các bước
+
+**4A — Lớp học (0.5.0)**
+
+| Bước | Việc | Xong khi |
+|---|---|---|
+| 4.1 | Tài khoản: tạo giáo viên, hồ sơ học sinh (họ tên, SĐT phụ huynh mã hóa, hai ô đồng ý kèm thời điểm), sửa hồ sơ, tìm và lọc | Admin tạo đủ tài khoản cho một lớp |
+| 4.2 | API lớp và lời mời: tạo lớp theo khối, mã lớp, mời theo username, hủy, chấp nhận, từ chối, rời, bỏ khỏi lớp; giới hạn T11 | Test 403/404 cho từng route |
+| 4.3 | App học sinh: menu ☰ thay nút đăng xuất, màn "Lớp học" (lời mời, nhập mã, thẻ xem trước, lớp của em), chấm báo, chip "Xem lời mời", câu nhắc mỗi phiên | Đủ 5 mục a–e của Spec 10.4a |
+| 4.4 | Trang Giáo viên: Lớp của tôi, Tiến độ lớp, Câu sai nhiều, Chi tiết học sinh; bộ chọn Unit | Nút 36/28; chỉ thấy lớp mình |
+| 4.5 | Xuất CSV (chặn ô bắt đầu bằng `= + - @`), e2e một lớp, tài liệu, ảnh duyệt | Mức 3 đạt khi có lệnh |
+
+**4B — Báo cáo và phụ huynh (0.5.1)**
+
+| Bước | Việc | Xong khi |
+|---|---|---|
+| 4.6 | "Hoàn thành Lesson" (10.2, bỏ mã `optional`); báo cáo Lesson và Unit: card ở App học sinh, màn thứ năm của trang Giáo viên | `60110`, `60100` trả báo cáo thay cho `chat.later` |
+| 4.7 | Khen thưởng nhẹ: hiệu ứng khi xong mã và xong Lesson, huy hiệu, chuỗi ngày học trong báo cáo | Không điểm, không so sánh |
+| 4.8 | Lưu ghi âm (migration F2), nghe lại ở Chi tiết học sinh, xóa quá hạn (`apps/jobs`) | Không đồng ý thì không có tệp nào; test quyền nghe |
+| 4.9 | Zalo Giả lập: xếp hàng khi hoàn thành Lesson, thử lại, hủy nhận tin, nhật ký | Đúng một tin cho một Lesson |
+
+**4C — Soạn bài (0.5.2)**
+
+| Bước | Việc | Xong khi |
+|---|---|---|
+| 4.10 | Kho Task theo Khối, Unit, Lesson; đổi Task ID, ẩn, khôi phục, xóa hẳn; tên Unit và Lesson | Quy tắc 13.3 về xóa và lưu trữ có test |
+| 4.11 | Khung trình soạn: nháp, xuất bản, xem trước 400 ms chạy thử được; 3 dạng Chọn làm mẫu | Sửa nháp không đổi bản đang chạy |
+| 4.12 | 11 dạng còn lại; ghi đè chữ, tham số theo bài; "Dữ liệu giả lập" | Mở rồi lưu không sửa thì JSON giống hệt, đủ 47 mã |
+| 4.13 | "+ Task" (trang riêng, khung bài rỗng, dấu "…" chặn xuất bản) | Tạo được bài mới ở cả 14 dạng |
+| 4.14 | Lời sửa: AI nháp (Giả lập) → duyệt; cặp liên kết, Xuất bản cả cặp, "Cần rà lại" | 6 mã còn nháp duyệt được trên giao diện |
+| 4.15 | Audio: tải lên, chia đoạn, chọn nguồn; App phát tệp thật khi có | Kiểm loại và cỡ tệp (T7) |
+| 4.16 | `coverage:doc`: bảng phủ mọi trường của 14 dạng | Không còn trường thiếu ô, trừ ngoại lệ đã duyệt |
+
+**4D — Cấu hình và giám sát (0.5.3)**
+
+| Bước | Việc | Xong khi |
+|---|---|---|
+| 4.17 | Trang Task Form: chữ, tham số, nháp, xuất bản, "Về mặc định", xem trước | Chưa chỉnh thì học sinh không thấy khác |
+| 4.18 | Cấu hình: nguồn dịch vụ, hạn mức, câu Coach chung, mẫu Zalo; Kho nội dung phụ (chỉ xem) | Thay được lệnh `pnpm services` |
+| 4.19 | Giám sát: nhật ký Zalo, lỗi AI, hàng đợi, ghi âm sắp hết hạn, `audit_log` | |
+| 4.20 | Viết lại Danh sách kiểm thử tay theo Spec hiện hành (K6); mô hình đe dọa; runbook | Nghiệm thu GĐ4 bằng một danh sách duy nhất |
+
+#### 12.4.5. Điều kiện trước khi viết mã
+
+1. Chủ dự án duyệt kế hoạch và trả lời Q1–Q8; ra lệnh viết mã.
+2. Phần 3A đã được kiểm (gồm bản sửa mất chữ) và duyệt tay, để lỗi cũ không lẫn vào phần mới.
+
+#### 12.4.6. Xong khi
+
+1. Kịch bản một lớp ở 12.4.1 chạy trọn trong e2e.
+2. Giáo viên không xem được học sinh ngoài lớp mình; học sinh rời lớp thì giáo viên mất quyền ngay.
+3. Bài Mở không hiện số điểm ở báo cáo, trang Giáo viên, CSV, tin Zalo.
+4. Không đồng ý ghi âm thì không lưu; không đồng ý Zalo thì không gửi.
+5. Admin sửa, tạo, xuất bản được bài ở cả 14 dạng; ma trận phủ đủ.
+6. `pnpm run check` và `pnpm e2e` đạt (khi có lệnh test).
+7. Chủ dự án duyệt tay từng phần và ảnh chụp.
+
+#### 12.4.7. Kiểm thử
+
+Viết cùng mã, chạy khi có lệnh.
+
+- **Đơn vị:** hoàn thành Lesson, tính báo cáo, câu sai nhiều, mã lớp, huy hiệu và chuỗi ngày (mốc 0 giờ Việt Nam), thoát ô CSV.
+- **API:** 403/404 cho mọi route mới; khóa mã lớp; chống gửi trùng; xóa quá hạn; xuất bản và phiên bản.
+- **E2E:** một lớp (Admin, giáo viên, học sinh); tạo một bài mới rồi học sinh làm; axe; nút 36/28 và 44/32/64.
+
+#### 12.4.8. Rủi ro và giải pháp (cao xuống thấp)
+
+| # | Rủi ro | Giải pháp |
+|---|---|---|
+| R1 | Lộ dữ liệu học sinh cho giáo viên khác | Một hàm kiểm quyền duy nhất; test 404 cho mỗi route; CSV và ghi âm đi cùng đường kiểm đó |
+| R2 | Trình soạn 14 dạng quá lớn, lâu mới duyệt được | Làm 3 dạng mẫu và duyệt trước (4.11) rồi mới làm 11 dạng |
+| R3 | Lưu rồi mở lại làm mất hoặc đổi trường của bài đang chạy | Test giống hệt JSON trên 47 mã; `coverage:doc` |
+| R4 | Ghi âm và Zalo khi pháp lý chưa rõ (O9) | Mặc định tắt; chỉ chạy Giả lập; hỏi pháp lý trước pilot |
+| R5 | Đoán mã lớp, dò username bằng lời mời | Khóa 5 lần sai; 30 lời mời/giờ; phản hồi giống nhau dù username có hay không |
+| R6 | Trang Giáo viên chậm khi lớp đông, nhiều lượt | Chỉ mục theo học sinh và bài; đo với dữ liệu mẫu 40 học sinh × 47 mã |
+
+Mô hình đe dọa thêm: đoán mã lớp; công thức trong tệp CSV; nghe ghi âm trái quyền; SĐT phụ huynh lộ qua danh sách (chỉ hiện 3 số cuối).
+
+#### 12.4.9. Câu hỏi trước khi viết mã
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| Q1 | Chia 4 phần và làm Lớp học trước trình soạn? | **Có.** Thử lớp được sớm; 47 mã đã có sẵn |
+| Q2 | Giáo viên thấy kết quả nào của học sinh trong lớp? | Kết quả **thuộc khối của lớp**, kể cả làm trước khi vào lớp; thẻ xem trước nói rõ điều này |
+| Q3 | "Câu sai nhiều" tính thế nào? | Tỉ lệ học sinh **không đúng ngay lần đầu** của mỗi câu, lấy lượt hoàn thành đầu tiên của từng em |
+| Q4 | Lưu bản ghi nào? | Chỉ **bản cuối của mỗi câu** trong một lượt, khi có đồng ý. Ít dữ liệu trẻ em hơn lưu mọi lần thu |
+| Q5 | Khen thưởng (Spec 12) làm ở GĐ4? | **Có,** mức nhẹ ở 4B |
+| Q6 | "Báo lỗi" trong menu làm gì? | Một ô gõ tối đa 500 ký tự, kèm mã bài đang mở; Admin đọc ở Giám sát; 5 lần mỗi ngày. Thêm một bảng mới |
+| Q7 | Hàng đợi gửi tin dùng gì? | Bảng `notification` + việc chạy theo giờ; chuyển sang Cloudflare Queues khi nhiều lớp. Khác Spec 14.1 (đang là đề xuất) |
+| Q8 | Nút "Sinh lời sửa" khi chưa có khóa Claude? | Bản Giả lập điền chữ mẫu có dấu "…", bị chặn xuất bản cho tới khi người soạn sửa |
