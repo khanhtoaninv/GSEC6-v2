@@ -1,5 +1,5 @@
-// Ảnh chụp khổ 375×812 để chủ dự án duyệt (Kế hoạch v2 12.1 Q6, 12.2 bước 2.11). Chỉ chạy khi E2E_SCREENS=1:
-//   $env:E2E_SCREENS=1; pnpm e2e screens.spec.ts --project=mobile -g "GĐ2"
+// Ảnh chụp khổ 375×812 để chủ dự án duyệt (Kế hoạch v2 12.1 Q6, 12.2 bước 2.11, 12.3 bước 3.14). Chỉ chạy khi E2E_SCREENS=1:
+//   $env:E2E_SCREENS=1; pnpm e2e screens.spec.ts --project=mobile -g "GĐ3"
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -147,4 +147,65 @@ test('chụp các màn GĐ2', async ({ page }) => {
   await finish().getByRole('button', { name: 'See details' }).click();
   await finish().scrollIntoViewIfNeeded();
   await shot(page, '11-tung-cau-ket-thuc');
+});
+
+/** Gõ câu trả lời vào card đang làm rồi gửi. */
+async function answer(card: Locator, text: string) {
+  await card.locator('.t-entry').getByRole('textbox').fill(text);
+  await card.getByRole('button', { name: 'Submit' }).click();
+}
+
+// Ảnh 01–11 (micro, Nói theo mẫu, Hỏi–đáp) đã chụp ở bước 3.4–3.8; đây là 12 mã bài mở của bước 3.9–3.11.
+test('chụp các màn GĐ3', async ({ page }) => {
+  test.slow();
+  const shot = album('Ảnh GĐ3');
+  const finish = () => lastTask(page).getByTestId('finish-card');
+  await login(page, E2E.student.username, E2E.student.password);
+
+  // Viết theo khung: góp ý, giữ câu, card kết thúc.
+  const write = (await open(page, '60115')).getByTestId('unit-card');
+  await write.getByRole('button', { name: 'Type' }).click();
+  await shot(page, '12-viet-theo-khung');
+  await answer(write, 'Big school');
+  await expect(write.getByText('One thing to check.')).toBeVisible();
+  await shot(page, '13-gop-y-va-giu-cau');
+  const lines = ['My school is big.', 'In my school bag, I have a pen.', 'I also have a ruler.', 'I feel happy at school.'];
+  for (const [i, text] of lines.entries()) {
+    await expect(write.locator('.g-card__title')).toHaveText(`Sentence ${i + 1}`);
+    await answer(write, text);
+  }
+  await finish().getByRole('button', { name: 'See details' }).click();
+  await finish().scrollIntoViewIfNeeded();
+  await shot(page, '14-viet-ket-thuc');
+
+  // Study with AI với bài vừa lưu: card nguồn, câu hỏi.
+  await send(page, '60116');
+  await expect(lastTask(page).getByTestId('source-card')).toContainText('Saved by you');
+  await shot(page, '15-the-nguon-da-luu');
+  await lastTask(page).getByRole('button', { name: /Start speaking/ }).click();
+  await expect(lastTask(page).getByTestId('unit-card')).toBeVisible();
+  await shot(page, '16-study-with-ai');
+
+  // Đoạn văn: dải tiêu chí.
+  const para = (await open(page, '60165')).getByTestId('unit-card');
+  await para.getByRole('button', { name: 'Type' }).click();
+  await answer(para, 'I like my school.');
+  await expect(para.locator('.g-criteria .g-cell--fixed')).toHaveCount(2);
+  await shot(page, '17-doan-van-tieu-chi');
+
+  // Biểu mẫu: sai một dòng rồi sửa.
+  const form = await open(page, '60154');
+  const work = form.getByTestId('work-card');
+  await work.getByRole('button', { name: 'Pine Hill School' }).click();
+  for (const [i, text] of ['It has smart boards', 'I like English.', 'play basketball'].entries()) await work.getByRole('textbox').nth(i).fill(text);
+  await shot(page, '18-bieu-mau');
+  await work.getByRole('button', { name: 'Submit' }).click();
+  await expect(form.getByTestId('try-again-card')).toBeVisible();
+  await shot(page, '19-bieu-mau-sua-dong');
+  await form.getByRole('button', { name: 'Keep it' }).click();
+  await finish().getByRole('button', { name: 'See details' }).click();
+  await finish().scrollIntoViewIfNeeded();
+  await shot(page, '20-bieu-mau-ket-thuc');
+  await open(page, '60175');
+  await shot(page, '21-bieu-mau-7-dong');
 });

@@ -56,6 +56,72 @@ Viết theo Kế hoạch v2 mục 12.2.5 (mục 7). GĐ2 thêm 7 mã: Sắp xế
 | G2.16 | Nội dung đợt 3 | Đọc `docs/Nội dung đợt 3.md` (60133, 60134, 60144), so với sách: đáp án, các cách viết được nhận, gợi ý 3 bậc |
 | G2.17 | Đáp án đợt 2 đã sửa theo tranh: 60112, 60172 | 60112: tranh A–H = cặp, thước, máy tính, hộp bút, com-pa, bút chì, tẩy, gọt bút chì; 60172 = b, a, c, b, b |
 
+## GĐ3 phần 3A (App v2, bản 0.4.x) — duyệt tay của chủ dự án
+
+Viết theo Kế hoạch v2 mục 12.3.6 và 12.3.7. GĐ3 thêm 17 mã, App mở đủ **47 mã**: Nói theo mẫu 60124, 60125, 60126; Hỏi–đáp 60145, 60146; Viết theo khung 60115, 60135, 60184; Đoạn văn 60165; Biểu mẫu 60154, 60175; Study with AI 60116, 60136, 60155, 60166, 60176, 60185. Ảnh các màn: `docs/Ảnh GĐ3/`.
+
+**Chuẩn bị:** lấy bản mới nhất, chạy `pnpm install`, `pnpm db:migrate` (có migration mới 0002), `pnpm seed` (xóa nội dung và **lượt làm cũ** của D1 cục bộ rồi nạp lại; tài khoản thử giữ nguyên), rồi `pnpm dev`. Thử trên Chrome máy tính có micro, khổ 375×812.
+
+**Cái gì là giả lập:** micro thu thật, nhưng chưa có gì gửi ra ngoài. Chuyển thành chữ luôn trả trống nên học sinh tự gõ câu vừa nói; điểm phát âm là số đặt sẵn, mỗi lần đọc lại cộng 12; AI xét bài bằng từ khóa. Vì vậy **chưa đánh giá được chấm đúng hay sai**, chỉ duyệt luồng, chữ và giao diện.
+
+**Đổi dịch vụ để thử lỗi:** `pnpm services` xem cấu hình; `pnpm services ai=off` tắt AI, `ai=simulated` bật lại; `stt`, `pronunciation` làm tương tự; `audioSecondsPerDay=5` để hết thời lượng nhanh (mặc định 900), `aiPerTask=1` để hết lượt AI nhanh (mặc định 30).
+
+### Micro
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G3.1 | 60163, Speak: bấm mic lần đầu | Trình duyệt chỉ xin quyền **lúc bấm mic**, không xin khi mở App hay mở bài; đếm giây; bấm dừng thì biểu tượng micro của trình duyệt tắt |
+| G3.2 | Thu xong, bấm nút tròn nghe lại giữa Again và That's right | Nghe đúng tiếng vừa thu; Again thì bản cũ mất |
+| G3.3 | Chặn micro trong trình duyệt rồi bấm mic | "The microphone is blocked. Allow it in your browser, then tap the mic again."; đổi sang Type làm tiếp được |
+| G3.4 | Đang thu thì: xem lại câu khác; gõ mã khác rồi Switch; chuyển sang app khác | Lần thu bị bỏ, micro tắt; trường hợp cuối báo "Recording stopped. Tap the mic to start again." |
+| G3.5 | `audioSecondsPerDay=5`, thu quá 5 giây | "You have used all your recording time for today…"; không tính là một lần làm |
+
+### Nói theo mẫu và Hỏi–đáp
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G3.6 | 60125: mở bài | Card "Listen to the model" ở trên (giả lập, chưa có tiếng); card dưới ghi "Read sentence 1 from your book.", **không in câu luyện đọc** |
+| G3.7 | 60125: đọc cả bốn câu | Câu 1 được 84; câu 2 được 66, dưới mức 70 nên "Not yet." và gợi ý 1/3; đọc lại được 78 thì qua. Card kết thúc "Average score 83/100 · simulated"; See details mới hiện chữ của từng câu |
+| G3.8 | 60124: thanh ô | Tám ô xếp hai hàng, có điểm và dấu; chạm ô đã đọc để xem lại điểm |
+| G3.9 | `pronunciation=off`, đọc một câu ở 60125 | "Scoring is not working right now…"; nút Move on hiện ngay; đơn vị bỏ qua ghi "Not checked", không kéo điểm trung bình xuống |
+| G3.10 | 60145: trả lời "Nam", rồi "His name is Nam." | Lần đầu nhắc "Use a full sentence."; lần sau đạt, cặp Coach/You nằm phía trên card. Nút nghe câu hỏi dùng giọng của máy; máy không có giọng tiếng Anh thì không có nút |
+| G3.11 | 60145: sai ba lần liền ở câu 2 | Move on chỉ hiện cùng gợi ý 3/3; bấm thì hiện câu mẫu màu vàng, nhãn Example |
+| G3.12 | 60146: hỏi "What's your friend's name?" | Coach trả lời bằng chữ sau khi câu hỏi đạt; nhắc ghi vào sách; bấm Next question sang câu sau. Bấm Move on thì Coach vẫn trả lời câu hỏi mẫu |
+
+### Bài mở
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G3.13 | 60115: câu 1 gõ "Big school" | "One thing to check." và một góp ý; "Keep my sentence" có **ngay lần đầu**; sửa đạt thì nhãn "Improved ✓", giữ thì "Kept, with a note" |
+| G3.14 | 60115: một câu gửi bốn lần không đạt | Lần sau chỉ còn "Keep my sentence", không gửi lại được nữa |
+| G3.15 | 60165: gõ "I like my school." rồi viết đủ ý | Dải ba tiêu chí: có ý nào sáng ý đó; dòng đếm từ chỉ nhắc 40–50, viết ngắn hơn không bị tính sai |
+| G3.16 | 60154: chọn Pine Hill School, Reason 1 ghi "It has smart boards", các dòng khác ghi đúng | First try "1 to check"; góp ý nói đây không phải chi tiết về Pine Hill School; "Keep it" giữ nguyên được |
+| G3.17 | 60154, 60175: thiếu một dòng rồi Submit; mic nhỏ cạnh ô | "Fill in every line first", card không đổi chiều cao; mỗi lúc chỉ một mic chạy |
+| G3.18 | 60175: "library and garden" ở Three facilities | "This line needs 3 items."; "library, garden, pool" thì đạt |
+| G3.19 | 60175: vừa mở, khổ 375×812 | Card 7 dòng cao hơn khung chat nên hiện từ đỉnh (Spec 4.2), nút **Submit bị che một phần**, phải cuộn. Ghi ý kiến: để vậy hay thu gọn |
+| G3.20 | `ai=off`, gửi một câu 60115 và nộp 60154 | "The AI checker is not working right now…", chữ không mất; giữ được bài, nhãn "Not checked"; biểu mẫu có "Save without a check". `ai=simulated` lại thì gửi bình thường |
+| G3.21 | Card kết thúc của cả 12 bài mở | "4 sentences saved for 60116", "Paragraph saved for 60166", "Saved for 60155"; chỉ có nhãn, **không có con số điểm nào** |
+| G3.22 | Mạng chậm (Chrome DevTools → 3G): gửi câu 1 của 60115 rồi gõ ngay câu 2 | Chữ gõ trong lúc chờ có thể mất khi card sang câu mới. Lỗi đã biết, chưa sửa; ghi mức độ khó chịu |
+
+### Study with AI và dữ liệu liên kết
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G3.23 | 60136 khi chưa làm 60135 | Coach nhắc bằng hai câu (Anh, Việt); card nguồn ghi "Demo notes"; vẫn làm được |
+| G3.24 | Làm xong 60115 rồi mở 60116 | Card nguồn ghi "Saved by you" và đúng các câu vừa viết |
+| G3.25 | 60116: Start speaking, trả lời Question 1 và 2 bằng mic | Không gõ thay được khi micro chạy tốt; bốn tiêu chí ở See details chỉ có nhãn |
+| G3.26 | 60116 với micro bị chặn | Có ô "Or type what you said here."; tiêu chí phát âm ghi "Not checked" |
+| G3.27 | Gõ lại 60115 nhưng chưa làm xong, mở 60116; sau đó làm xong 60115, bấm **Reset**, mở 60116 | Lần đầu vẫn thấy bài cũ; sau Reset thì về "Demo notes" |
+| G3.28 | Năm cặp còn lại: 60135→60136, 60154→60155, 60165→60166, 60175→60176, 60184→60185 | Đúng bài vừa lưu; ba kiểu card nguồn: danh sách, thẻ, đoạn văn |
+
+### Điện thoại và nội dung
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G3.29 | **Điện thoại thật** (iPhone Safari, Android Chrome) qua mạng LAN: 60175, 60165, 60115 bằng Type | Bàn phím ảo không che ô đang gõ; ô nhiều dòng cuộn được; card không nhảy. Micro **không chạy** qua địa chỉ `http://`; App báo trình duyệt không thu được âm thanh. Micro trên điện thoại thử ở bước 3.15 (HTTPS) |
+| G3.30 | Nội dung đợt 4 | Đọc `docs/Nội dung đợt 4.md`, so với sách: lời sửa nháp của 6 mã (60115, 60135, 60154, 60165, 60175, 60184), câu hỏi thêm, Demo notes và tiêu chí của 6 bài Study with AI |
+| G3.31 | Các mục **[Đề xuất, chờ duyệt]** của GĐ3 ở Spec v2 mục 18.3 | Ghi duyệt hay đổi từng mục |
+
 ## 0. Chuẩn bị
 
 | # | Việc |
