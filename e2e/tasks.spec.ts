@@ -31,7 +31,7 @@ test('tạo bài mới, chạy thử, xuất bản, học sinh làm; sửa nháp
   page.on('dialog', (d) => void d.accept());
   await openLibrary(page);
   await page.getByRole('button', { name: '+ Task' }).click();
-  await page.getByLabel('Khối', { exact: true }).selectOption('9');
+  await page.getByRole('combobox', { name: 'Khối' }).selectOption('9');
   await page.getByLabel('Unit', { exact: true }).fill('98');
   await expect(page.getByText(/Task ID: 99811/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Lưu và xuất bản' })).toBeDisabled();
@@ -40,7 +40,7 @@ test('tạo bài mới, chạy thử, xuất bản, học sinh làm; sửa nháp
   await form(page).getByLabel('Lời dẫn · tiêu đề').fill('Task 1 · Choose');
   await form(page).getByLabel('Lời dẫn · nội dung').fill('Choose the best answer.');
   await form(page).getByLabel('Lời dẫn tiếng Việt').fill('Chọn đáp án đúng.');
-  await form(page).getByLabel('Đáp án').selectOption('b');
+  await form(page).getByRole('combobox', { name: /^Đáp án/ }).selectOption('b');
   await form(page).getByLabel('Câu đầy đủ').fill('The answer is b.');
   for (const [i, h] of ['Read again.', 'Look at the verb.', 'Đọc lại động từ.'].entries()) await form(page).getByLabel(/^Bậc/).nth(i).fill(h);
   await expect(page.getByText('Đủ điều kiện xuất bản.')).toBeVisible();
@@ -69,14 +69,14 @@ test('tạo bài mới, chạy thử, xuất bản, học sinh làm; sửa nháp
 
   // Nháp: đổi tên và thêm audio, học sinh vẫn thấy bản cũ cho tới khi xuất bản.
   await form(page).getByLabel('Tên bài').fill('E2E renamed');
-  await form(page).getByLabel('Nguồn audio').selectOption('file');
+  await form(page).getByRole('combobox', { name: /^Nguồn audio/ }).selectOption('file');
   await form(page).getByLabel(/^Tệp MP3/).setInputFiles({ name: 'listen.wav', mimeType: 'audio/wav', buffer: Buffer.from(wavOf(2000)) });
   await expect(form(page).getByLabel('Nghe tệp audio của bài')).toBeVisible();
   await form(page).getByLabel('Kết thúc (giây)').fill('2');
   await form(page).getByLabel('Chữ của đoạn 1').fill('The answer is b.');
   await page.getByRole('button', { name: 'Lưu nháp' }).click();
   await expect(page.getByText(/Đã lưu nháp/)).toBeVisible();
-  const seen = async () => (await (await hs.request.get('/api/tasks/99811')).json()) as { task: { title: string; body: { audio?: { file?: string } } } };
+  const seen = async () => (await (await hs.request.get(`${STUDENT}/api/tasks/99811`)).json()) as { task: { title: string; body: { audio?: { file?: string } } } };
   expect((await seen()).task).toMatchObject({ title: 'E2E new task' });
   await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
   await expect(page.getByText(/^Đã xuất bản/)).toBeVisible();

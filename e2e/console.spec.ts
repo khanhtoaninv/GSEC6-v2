@@ -52,6 +52,10 @@ test('Admin: tạo học sinh, học sinh đăng nhập bị buộc đổi mật
   await expect(page.getByText('60115: đã gỡ xuất bản.')).toBeVisible();
   await draft.getByRole('button', { name: 'Xuất bản', exact: true }).click();
   await expect(page.getByText(/60115: Chưa xuất bản được/)).toBeVisible();
+  // Trả 60115 về đã xuất bản: báo cáo Lesson 1 ở các spec sau đếm đủ mã.
+  await page.unroute('**/api/admin/tasks/*/publish');
+  await draft.getByRole('button', { name: 'Xuất bản', exact: true }).click();
+  await expect(page.getByText('60115: đã xuất bản.')).toBeVisible();
   for (const b of await heights(page)) expect([36, 28]).toContain(b.h);
   await axe(page);
 });

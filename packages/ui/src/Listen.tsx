@@ -52,7 +52,7 @@ export function ListenBar({ player, pass, segments, onFirstDone, labels }: Liste
       </button>
       <div className="g-listen__track">
         {pass === 'first' ? (
-          <div className="g-listen__bar" role="progressbar" aria-valuemin={0} aria-valuemax={Math.round(player.duration)} aria-valuenow={Math.round(t)}>
+          <div className="g-listen__bar" role="progressbar" aria-label={labels.seek} aria-valuemin={0} aria-valuemax={Math.round(player.duration)} aria-valuenow={Math.round(t)}>
             <div className="g-listen__fill" style={{ width: `${pct}%` }} />
           </div>
         ) : (
