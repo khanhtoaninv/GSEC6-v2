@@ -490,3 +490,104 @@ Học sinh đăng nhập trên điện thoại, mở mã bằng keypad hoặc ô
 - Tham số `?audio=fast` (audio giả lập chạy nhanh 40 lần) chỉ để e2e; bỏ khi có audio thật.
 - Chưa đo "chấm < 300 ms phía Worker" (Spec 14.4); đo ở staging khi có tài khoản Cloudflare (C3).
 - `pnpm audit`: 1 lỗ hổng mức trung bình ở esbuild cũ trong `drizzle-kit` (chỉ chạy khi sinh migration), dưới ngưỡng chặn "high".
+
+### 12.2. GĐ2 — Sắp xếp, Trả lời ngắn **[Chốt 2026-12-22: chủ dự án duyệt kế hoạch và cả 6 đề xuất Q1–Q6]**
+
+**Căn cứ:** Spec 4.2–4.3, 5.2–5.5, 6.1–6.2, 7, 8.2–8.3, 9, 13.3, 16.2; Bộ tiêu chuẩn A3–A5, B1–B2, D2–D3 và các mục "Cập nhật", "Câu tuần tự", "Quy chuẩn nút"; ADR 0002, 0005; kết quả GĐ1 (12.1.7); sách trang 14, 15, 17, 20, 21, 23. Mốc phiên bản: **0.3.x**. Cỡ: M.
+
+#### 12.2.1. Mục tiêu
+
+Học sinh làm trọn thêm **7 mã** trên khung đã có, đưa tổng số lên **30 mã**:
+
+| Task Form | Mã | Khuôn | Nội dung |
+|---|---|---|---|
+| `order.label` | 60144 (2 dãy), 60164 (câu đầu cố định) | Cả bài | 60164 có từ đợt 1; 60144 soạn ở GĐ2 |
+| `order.pieces` | 60163 | Từng đơn vị | có từ đợt 1 |
+| `short.blanks` | 60131 | Cả bài | có từ đợt 1 |
+| `short.sentence` | 60133, 60134, 60174 | Từng đơn vị | 60174 có từ đợt 1; 60133, 60134 soạn ở GĐ2 |
+
+Phần dùng lại lâu dài là **khuôn Từng đơn vị** (dải ô, sửa ngay trong card, xem lại, card ở lại sau câu cuối) và **bộ nhập Speak/Type**. GĐ3 dựng Nói theo mẫu và Sản phẩm mở trên đúng hai phần này.
+
+**Không làm ở GĐ2:** ghi âm thật và xin quyền micro, chuyển giọng nói thành chữ thật, `packages/adapters`, AI, các dạng Nói và Mở (GĐ3); trình soạn của Admin (GĐ4). **Không đổi lược đồ D1** (không có migration mới): `attempt.state`, `attempt_unit.answers` và `input_mode` đã đủ chỗ.
+
+#### 12.2.2. Phát hiện khi đọc sách bằng ảnh (2026-12-22)
+
+Trước đây chỉ trích được chữ của `GSEC6-U1.pdf`, nay xem được cả tranh và biểu đồ. Vì vậy một số chỗ "giả định" ở Spec 16.2 có câu trả lời, và **hai bài đợt 2 đang sai đáp án**:
+
+| Mã | Trong sách | Dữ liệu hiện tại | Việc |
+|---|---|---|---|
+| 60134 | Số ngày Minh làm: câu 1 = 2 (Tue, Thu); 2 = 0; 3 = 4; 4 = 5; 5 = 2 (Mon, Fri) → sometimes, never, usually, always, sometimes | chưa soạn | Soạn theo biểu đồ, không còn là giả định |
+| **60112** | A cặp, B thước, C máy tính, D hộp bút, E com-pa, **F bút chì**, G tẩy, H gọt bút chì. Không có tranh quyển vở | **Sai:** 7/8 cặp từ–tranh không khớp; có từ "notebook" không có tranh | Sửa từ và cặp ghép. **Thứ tự 8 từ** vẫn giả định cho tới khi có audio |
+| **60172** | 1 b (writing), 2 **a** (playing the piano), 3 **c** (a physics experiment), 4 **b** (dinner time), 5 b | **Sai 3/5 câu:** đang ghi 2 b, 3 a, 4 a | Sửa đáp án, câu đầy đủ, gợi ý |
+| 60181 | 1 C, 2 A, 3 B | Đúng | Bỏ ghi chú giả định |
+| 60141 | 1 d, 2 b, 3 c, 4 a hợp nghĩa với đoạn in | Đúng | Giữ, chờ đối chiếu đáp án in |
+
+Việc sửa nằm ở bước 2.0 (câu hỏi Q1).
+
+#### 12.2.3. Các bước
+
+| Bước | Việc | Sản phẩm |
+|---|---|---|
+| **2.0 Sửa nội dung đợt 2** (theo Q1) | Sửa 60112, 60172; bỏ ghi chú giả định ở 60181; cập nhật `docs/Nội dung đợt 2.md` và Spec 16.2 | Đáp án khớp tranh trong sách |
+| **2.1 Nội dung đợt 3** | Soạn 60133, 60134, 60144 với cờ `provisional`. 60144: A = b–c–d–a, B = b–c–d–a–e. 60133 và 60134 liệt kê mọi cách viết đúng (`do not`/`don't`; `He`/`Minh`). Gợi ý 3 bậc cho từng câu hoặc từng vị trí. Bảng tóm tắt `docs/Nội dung đợt 3.md`. Làm song song với các bước sau | 37 tệp qua `content:check` |
+| **2.2 Tách phần chung khỏi dạng Chọn** | Hiện route và danh sách dạng đã hỗ trợ viết riêng cho Chọn. Chuyển thành **danh mục bộ chấm** theo Task Form (`init`, `submit`, `step`, `finish`), route chỉ tra danh mục. `SUPPORTED_FORMS` suy từ danh mục, không viết tay. Tách khung bậc thang (hàng đợi câu sai, đếm lượt, chọn gợi ý) ra dùng chung. **Chỉ đổi cấu trúc, 23 mã Chọn chạy y như cũ** | Test GĐ1 đạt mà không phải sửa; lõi không có nhánh `if (form === …)` (mục 2.2) |
+| **2.3 Bộ chấm mới** (`packages/grading`) | (a) **So câu trả lời**: bỏ qua hoa thường, khoảng trắng thừa, dấu câu; đổi nháy cong `’` thành `'`; coi `7.15` và `7:15` như nhau; **không** tự sửa chính tả. (b) `order.label`: mỗi nhãn dùng một lần; sửa từng vị trí; khóa nhãn đã đúng chỗ và nhãn đã thử sai. (c) `short.blanks`: đúng khi mọi chỗ trống của câu đều đúng. (d) `order.pieces`, `short.sentence`: dùng chung bộ chấm câu, đáp án = `key` + `accept` | Độ phủ ≥ 90% dòng, ≥ 85% nhánh |
+| **2.4 API** | Khuôn Cả bài dùng lại `/first` và `/repair` với lược đồ thân bài theo dạng. Khuôn Từng đơn vị thêm `POST /api/attempts/:id/unit` (câu, câu trả lời, cách nhập). Máy chủ giữ thứ tự câu: gửi câu chưa tới lượt hoặc đã xong thì 400. Ghi `input_mode` thật (nay đang ghi cứng `tap`). Mọi phản hồi lọc qua lược đồ công khai | Test 401/403/404; test không có đáp án trước card kết thúc |
+| **2.5 Thành phần `packages/ui`** | Dải ô bấm được (thêm trạng thái khóa nét đứt), ô nhập chữ 44px, bộ chuyển Speak/Type 32px, nút ghi âm tròn 64px, ô You said sửa được + Again / That's right, bảng xem lại, hàng ô vị trí cho bài sắp xếp | Test hiển thị và cỡ 44/32/64 |
+| **2.6 Hai module Cả bài** (`packages/task-ui`) | `order.label`: hàng ô vị trí + hàng nhãn đứng yên, câu cố định là ô xám, nhiều dãy chung một Submit; card sửa ghi "Conversation A · Place 2", chạm là nộp. `short.blanks`: 1–2 ô mỗi câu; First try lưới 2 cột; sửa bằng gõ + Submit; từ lần sửa 3 có dòng "Open your book…" | 60131, 60144, 60164 chạy trọn |
+| **2.7 Khuôn Từng đơn vị** (`flows/sequence`) | Một card cho cả bài, tiêu đề "Sentence 2 · 2/5", dải ô trên đầu. Đúng: chuyển câu sau 0,7 giây. Sai: **chính card đó** chuyển sang bước sửa. Bấm ô đã xong để xem lại, chỉ xem. Sau câu cuối card ở lại với dòng "Tap a number…", card kết thúc hiện bên dưới. Đổi Speak/Type tại chỗ, nhớ lựa chọn theo dạng bài trên máy | Một khuôn cho 4 mã, chỉ khác dữ liệu; GĐ3 dùng lại được |
+| **2.8 Speak giả lập** (theo Q2) | Chạm mic → đếm giây → chạm dừng → "Converting…" → ô You said **trống**, học sinh gõ câu vừa nói → That's right → mới chấm. Không xin quyền micro, không thu tiếng. Bộ ghi âm truyền qua `ctx`, GĐ3 chỉ thay bộ thật | Đủ các bước giao diện của bài nói |
+| **2.9 Card kết thúc** | Thêm dòng "Order 4 – 2 – 5 – 1 – 3" và các câu theo thứ tự đúng, tách theo dãy; câu đúng của bài viết câu; lời giải thích (`why`) theo Q4 | Khớp Spec 8.2–8.3 |
+| **2.10 E2E và phép đo** | 30 mã chạy trọn, có câu sai rồi sửa. Dò mạng: không phản hồi nào trước card kết thúc chứa `key`, `accept`, `sentences`, `fullLines`, `why`. Đo mép card 26px ở **mọi bước** của khuôn Từng đơn vị (đổi Speak/Type, You said, bước sửa, xem lại, sau câu cuối). axe cho các card mới | `pnpm e2e` đạt |
+| **2.11 Tài liệu** | Mục "GĐ2" trong Danh sách kiểm thử tay; ghi quyết định vào Spec; bản đồ mã, README, Lịch sử phiên bản 0.3.0; ảnh màn hình `docs/Ảnh GĐ2/` | |
+
+**Thứ tự:** 2.0 → 2.2 → 2.3 → 2.4 → 2.5 → 2.6 → 2.7 → 2.8 → 2.9 → 2.10 → 2.11. Bước 2.1 chạy song song, xong trước 2.10. Bước 2.2 đứng trước mọi dạng mới để không phải chép luồng của Chọn thêm bốn lần.
+
+#### 12.2.4. Điều kiện trước khi viết mã
+
+1. Chủ dự án duyệt kế hoạch này và trả lời Q1–Q6 (xong 2026-12-22); ra lệnh viết mã.
+2. **Thử GĐ1 trên điện thoại thật (G1.15)**, ít nhất phần bàn phím ảo. GĐ2 là lần đầu có ô gõ **nằm trong card**; nếu bộ neo cuộn đã lỗi trên iPhone từ GĐ1 thì phải sửa trước bước 2.7.
+3. Làm trên nhánh `khanhtoan` (đã có sách và bài mẫu).
+
+#### 12.2.5. Xong khi
+
+1. **30 mã chạy trọn** trên khổ 375×812 (23 mã Chọn không đổi hành vi), từ nhập mã tới card kết thúc, kể cả sửa, Reset và Switch.
+2. **Mép card đứng yên** (26px) ở mọi bước của cả hai khuôn; nút đúng 44/32/64.
+3. **Không lộ đáp án** trong bản build và trong mọi phản hồi trước card kết thúc.
+4. Khuôn Từng đơn vị: không bấm được câu chưa tới lượt; xem lại được mọi câu đã xong; đang sửa mà xem lại rồi quay về thì bước sửa còn nguyên.
+5. Không có bước nào tự chấm lời nói trước khi học sinh bấm That's right.
+6. `pnpm run check` (Mức 2) và `pnpm e2e` (Mức 3) đạt.
+7. Chủ dự án duyệt nội dung đợt 3 và chạy thử theo danh sách "GĐ2", gồm gõ chữ trên điện thoại thật.
+
+#### 12.2.6. Kiểm thử
+
+- **Đơn vị:**
+  - So câu: nháy cong, `7.15`/`7:15`, thiếu dấu chấm, thừa khoảng trắng, `don't`/`do not`, sai chính tả thì vẫn sai.
+  - Sắp xếp: thiếu nhãn, trùng nhãn, dãy có câu cố định, hai dãy cùng sai.
+  - Điền chỗ trống: câu hai chỗ đúng một nửa.
+  - Lối nhắc mở sách từ lần sửa 3; nhãn lượt.
+- **API (D1 thật):** thứ tự câu ở `/unit`; hai yêu cầu gửi trùng; lượt làm ghim phiên bản; `input_mode` được ghi.
+- **Giao diện:** đổi Speak/Type giữa bước sửa không mất trạng thái; chữ gõ dở khi xem lại câu trước vẫn còn.
+- **E2E và phép đo:** như bước 2.10.
+- **Duyệt tay:** mục "GĐ2" của Danh sách kiểm thử tay.
+
+#### 12.2.7. Rủi ro và giải pháp (cao xuống thấp)
+
+| # | Rủi ro | Giải pháp |
+|---|---|---|
+| R1 | Bàn phím ảo che ô gõ hoặc làm card nhảy, nhất là Safari iOS; Playwright không giả lập được bàn phím ảo | Thử máy thật trước (12.2.4) và lại ngay sau 2.6, khi mới có ô gõ đầu tiên (60131); không để tới cuối |
+| R2 | Học sinh viết đúng nhưng bị chấm sai vì thiếu cách viết trong `accept` | Quy tắc so câu ở 2.3; bảng đợt 3 liệt kê mọi cách được nhận để chủ dự án bổ sung; câu trả lời thô vẫn lưu ở `attempt_unit` để rà sau |
+| R3 | Bước 2.2 làm hỏng 23 mã Chọn | Đổi cấu trúc riêng một bước, chạy đủ test GĐ1 trước khi thêm dạng mới |
+| R4 | Gợi ý hoặc `why` lộ gần hết đáp án trước card kết thúc (ví dụ 60163 câu 3: "Does + your school + have + …?") | Máy chủ chỉ trả gợi ý đúng bậc; `why` xử lý theo Q4; chủ dự án duyệt gợi ý bậc 2 |
+| R5 | Speak giả lập bắt học sinh gõ lại câu vừa nói, dễ gây khó hiểu khi duyệt | Chữ nhỏ cạnh You said đã có sẵn: "speech-to-text is simulated: type what you said"; ghi rõ trong danh sách kiểm thử tay |
+
+#### 12.2.8. Câu hỏi trước khi viết mã (đã chốt 2026-12-22 theo cột Đề xuất)
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| Q1 | Sửa đáp án 60112 và 60172 theo tranh trong sách (12.2.2) ngay ở đầu GĐ2? | **Có.** Hai bài đang chấm sai học sinh. 60112 giữ cờ giả định riêng cho thứ tự từ |
+| Q2 | Speak giả lập hoạt động thế nào khi chưa có chuyển giọng nói thật? | **Ô You said để trống, học sinh gõ câu vừa nói.** Không tự điền câu mẫu, vì như vậy phải gửi đáp án xuống máy học sinh. Speak vẫn là cách nhập mặc định, đúng Spec |
+| Q3 | Bài sắp xếp đếm "x of y on the first try" theo gì? Spec và Bộ tiêu chuẩn chưa nói rõ | **Dòng kết quả đếm theo vị trí** (60164: "2 of 4", không tính câu cố định), vì đếm theo dãy thì 60164 sai một chỗ đã thành "0 of 1". Nhãn lượt ở See details ghi **theo dãy** như Bộ tiêu chuẩn |
+| Q4 | Lời giải thích lỗi (`why`) hiện ở đâu? Spec có trường này nhưng không ghi chỗ hiện | **Chỉ ở See details** của card kết thúc, dưới câu đúng. Hiện sớm hơn sẽ trùng với gợi ý và dễ lộ đáp án |
+| Q5 | 60133 có nhận trạng từ đứng đầu câu ("Usually, I do my homework…") không? | **Có**, trừ `often` ở câu 2 và câu hỏi 4. Đúng ngữ pháp, và 60163 đã nhận kiểu đảo tương tự. Muốn chặt theo bài học thì chỉ nhận vị trí trước động từ chính |
+| Q6 | Làm trên nhánh nào? | **`khanhtoan`** như CLAUDE.md. Phiên cloud này được cấu hình ở nhánh khác, nên cần chủ dự án xác nhận trước khi đẩy lên |
