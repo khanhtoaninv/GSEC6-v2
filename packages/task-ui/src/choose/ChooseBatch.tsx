@@ -7,7 +7,7 @@ import { ListenCard } from '../common/ListenCard';
 import { tx } from '../common/text';
 import type { TaskProps } from '../types';
 import { WorkCard, FirstTryCard, TryAgainCard } from './Cards';
-import { missingOf, nextEmpty, viewOf } from './model';
+import { missingOf, nextEmpty, putChoice, viewOf } from './model';
 
 type ChooseTask = Extract<TaskProps['task'], { form: 'choose.matrix' | 'choose.bank' }>;
 
@@ -31,7 +31,7 @@ export function ChooseBatch({ task, ctx }: TaskProps<ChooseTask>) {
   const pick = (row: number, value: string) => {
     ctx.onActivity?.();
     setAnswers((prev) => {
-      const next = prev.map((a, i) => (i === row ? value : a));
+      const next = putChoice(view, prev, row, value);
       if (view.display === 'box') setCurrent(nextEmpty(next, row));
       return next;
     });

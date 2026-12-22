@@ -51,7 +51,18 @@ export function usedCount(answers: (string | null)[], choice: string, except?: n
   return answers.reduce((n, a, i) => (a === choice && i !== except ? n + 1 : n), 0);
 }
 
-/** Ô lựa chọn ở card làm bài: ngân hàng khóa chữ đã dùng đủ `reuse` lần (trừ chữ của chính ô đang chọn). */
+/**
+ * Đặt chữ vào ô `at`. Chữ ngân hàng đã dùng đủ `reuse` lần ở ô khác thì chuyển sang (ô cũ thành trống);
+ * dùng được nhiều lần thì lấy từ ô có số lớn nhất.
+ */
+export function putChoice(v: ChooseView, answers: (string | null)[], at: number, choice: string): (string | null)[] {
+  const next = answers.map((a, i) => (i === at ? choice : a));
+  if (usedCount(answers, choice, at) < v.reuse) return next;
+  const from = next.findLastIndex((a, i) => a === choice && i !== at);
+  return next.map((a, i) => (i === from ? null : a));
+}
+
+/** Ô lựa chọn ở card làm bài: chữ ngân hàng đã dùng đủ `reuse` lần ở ô khác nền xám, vẫn bấm được để chuyển chỗ. */
 export function workOptions(v: ChooseView, answers: (string | null)[], current: number): OptionCell[] {
   return v.choices.map((c) => {
     const used = usedCount(answers, c, current);
@@ -60,7 +71,7 @@ export function workOptions(v: ChooseView, answers: (string | null)[], current: 
       value: c,
       label: c,
       selected: answers[current] === c,
-      locked: Number.isFinite(v.reuse) && left <= 0,
+      used: left <= 0,
       sub: Number.isFinite(v.reuse) && v.reuse > 1 ? `×${Math.max(0, left)}` : v.labelSub?.[v.choices.indexOf(c)],
     };
   });

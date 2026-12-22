@@ -54,25 +54,33 @@ export function revealOffset(box: { top: number; bottom: number }, field: { top:
 export function useChatAnchor(scroller: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>, gap = 26) {
   const state = useRef<AnchorState>({ pinned: true });
   const lastChild = useRef<Element | null>(null);
+  /** Chiều cao khung và nội dung ở lần bù gần nhất. */
+  const seen = useRef({ frame: 0, content: 0 });
 
   useEffect(() => {
     const sc = scroller.current;
     const ct = content.current;
     if (!sc || !ct) return;
     const apply = () => {
+      const shrunk = sc.clientHeight < seen.current.frame;
+      seen.current = { frame: sc.clientHeight, content: ct.offsetHeight };
       const last = ct.lastElementChild as HTMLElement | null;
       const isNew = last !== lastChild.current;
       lastChild.current = last;
       const r = nextScroll(sc, state.current.pinned, last ? { top: last.offsetTop - 8, height: last.offsetHeight, isNew } : null, gap);
-      if (!r) return;
-      state.current.pinned = r.pinned;
-      sc.scrollTo({ top: r.top, behavior: 'instant' });
+      if (r) {
+        state.current.pinned = r.pinned;
+        sc.scrollTo({ top: r.top, behavior: 'instant' });
+      } else if (!shrunk) return;
+      // Vừa dính đáy, hoặc khung vừa thấp lại (bàn phím ảo mở) dù học sinh đã cuộn lên: ô đang gõ phải thấy được.
       const field = document.activeElement;
       if (!(field instanceof HTMLInputElement) || !ct.contains(field)) return;
       const by = revealOffset(sc.getBoundingClientRect(), field.getBoundingClientRect());
       if (by) sc.scrollBy({ top: by, behavior: 'instant' });
     };
     const onScroll = () => {
+      // Nội dung hay khung vừa đổi cỡ mà chưa bù (sự kiện cuộn chạy trước ResizeObserver): không phải học sinh cuộn.
+      if (sc.clientHeight !== seen.current.frame || ct.offsetHeight !== seen.current.content) return;
       state.current.pinned = atBottom(sc);
     };
     const ro = new ResizeObserver(apply);

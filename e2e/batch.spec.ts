@@ -1,9 +1,9 @@
-// Bài Cả bài của GĐ2 trên khổ 375×812: Sắp xếp theo nhãn (60144, 60164), Điền chỗ trống (60131).
+// Đổi đáp án ở bài Chọn ngân hàng (60112) và bài Cả bài của GĐ2 trên khổ 375×812: Sắp xếp theo nhãn (60144, 60164), Điền chỗ trống (60131).
 // Làm sai rồi sửa, đo mép card và cỡ nút, dò mạng không lộ đáp án, axe (Kế hoạch v2 12.2.5).
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
-import { ALLOWED, axe, buttonHeights, gapToComposer, lastTask, login, send, sniff } from './helpers';
+import { ALLOWED, CHOOSE, axe, buttonHeights, firstAnswers, gapToComposer, lastTask, listenThrough, login, pick, send, sniff } from './helpers';
 
 interface Doc {
   code: string;
@@ -34,6 +34,33 @@ function noSecrets(bodies: { url: string; text: string }[], secrets: string[]) {
     for (const s of secrets) expect(b.text, `${b.url} lộ "${s}"`).not.toContain(s);
   }
 }
+
+test('60112: bài ghép ngân hàng 1–1 đã điền đủ ô vẫn hoán đổi được đáp án trước khi nộp', async ({ page }) => {
+  const d = CHOOSE.find((x) => x.code === '60112') as (typeof CHOOSE)[number];
+  const keys = (d.body.items ?? []).map((x) => x.key);
+  const { answers, wrong } = firstAnswers(d);
+  await login(page, E2E.student.username, E2E.student.password);
+  await send(page, d.code);
+  const task = lastTask(page);
+  await expect(task).toBeVisible();
+  await listenThrough(task);
+  const work = task.getByTestId('work-card');
+  for (const [i, a] of answers.entries()) await pick(work, d, i, a);
+  const h0 = (await work.boundingBox())?.height;
+
+  // Lấy chữ đang ở ô khác: ô đó thành trống và được chọn, Submit nhắc còn thiếu; điền nốt thì đúng hết.
+  const [one, two] = wrong as [number, number];
+  await pick(work, d, one, keys[one] as string);
+  const freed = work.locator('.g-strip .g-cell').nth(two);
+  await expect(freed).toHaveAttribute('aria-current', 'true');
+  await work.getByRole('button', { name: 'Submit' }).click();
+  await expect(work.locator('.g-submit')).toHaveText(`Answer all ${keys.length} items first`);
+  expect((await work.boundingBox())?.height).toBe(h0);
+  await measure(page, work);
+  await pick(work, d, two, keys[two] as string);
+  await work.getByRole('button', { name: 'Submit' }).click();
+  await expect(task.getByTestId('finish-card')).toContainText('Perfect');
+});
 
 for (const code of ['60144', '60164']) {
   test(`${code}: sắp xếp theo nhãn, sai ba vị trí rồi sửa`, async ({ page }) => {
@@ -153,4 +180,37 @@ test('60131: khung thấp như khi mở bàn phím ảo, ô đang gõ vẫn nằ
       })
       .toBe(true);
   }
+});
+
+test('60131: đã cuộn lên một chút rồi chạm ô, bàn phím ảo mở ra thì ô đó vẫn thấy được', async ({ page }) => {
+  await login(page, E2E.student.username, E2E.student.password);
+  await send(page, '60131');
+  const work = lastTask(page).getByTestId('work-card');
+  await expect(work).toBeVisible();
+  await measure(page, work);
+  const chat = page.locator('.chat');
+  await chat.evaluate((el) => el.scrollBy(0, -60));
+  const box = work.getByRole('textbox').nth(6);
+  await box.click();
+  await page.setViewportSize({ width: 375, height: 460 });
+  await expect
+    .poll(async () => {
+      const b = await box.boundingBox();
+      const v = await chat.boundingBox();
+      return Boolean(b && v && b.y >= v.y && b.y + b.height <= v.y + v.height);
+    })
+    .toBe(true);
+});
+
+test('card mới hiện trùng lúc có sự kiện cuộn thì vẫn neo đáy', async ({ page }) => {
+  await login(page, E2E.student.username, E2E.student.password);
+  await expect(page.getByRole('textbox', { name: 'Ask your Coach…' })).toBeVisible();
+  // Máy chậm: sự kiện cuộn cũ chạy sau khi React thêm card, trước ResizeObserver.
+  await page.evaluate(() => {
+    const chat = document.querySelector('.chat') as HTMLElement;
+    new MutationObserver(() => chat.dispatchEvent(new Event('scroll'))).observe(chat, { childList: true, subtree: true });
+  });
+  await send(page, '60131');
+  await expect(lastTask(page)).toBeVisible();
+  await expect.poll(async () => Math.abs((await gapToComposer(page, lastTask(page))) - 26)).toBeLessThanOrEqual(1);
 });

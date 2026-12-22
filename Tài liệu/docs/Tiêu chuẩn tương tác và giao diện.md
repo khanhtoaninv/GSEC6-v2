@@ -315,7 +315,7 @@ Mỗi dạng chỉ khai báo 5 mục. Mọi thứ khác lấy từ Phần A–C.
 - Card First try chia 4 cột khi số câu chia hết cho 4 (8 câu → 4 cột × 2 hàng); các bài khác giữ 3 cột (2 cột với bank nhiều câu lẻ).
 - Card sửa có dải câu ở đầu: câu đang sửa nổi bật (hồng), câu đã đúng hoặc đã sửa xong xám lại kèm chữ đáp án, câu chưa sửa để trắng.
 - Chữ đã thuộc về câu khác (đúng sẵn hoặc vừa sửa xong) bị khóa (xám, gạch ngang), học sinh chỉ còn chọn trong số chữ chưa dùng.
-- Card làm bài của bài ghép 1–1 dùng chữ ngắn (A–H) cùng khuôn với First try và card sửa: dải ô số (4 cột; ô đang chọn hồng, ô đã điền hiện chữ) + lưới chữ cùng 4 cột, ô số và ô chữ cùng độ rộng. Chữ đã dùng khóa xám. Bài dùng từ dài (60171, 60121) giữ dạng danh sách.
+- Card làm bài của bài ghép 1–1 dùng chữ ngắn (A–H) cùng khuôn với First try và card sửa: dải ô số (4 cột; ô đang chọn hồng, ô đã điền hiện chữ) + lưới chữ cùng 4 cột, ô số và ô chữ cùng độ rộng. Chữ đã dùng nền xám, vẫn bấm được để chuyển sang ô đang chọn [Chốt 2026-12-22, thay "khóa xám"; Spec v2 8.1]. Bài dùng từ dài (60171, 60121) giữ dạng danh sách.
 - Card sửa: ô đã đúng/đã sửa xong xám, có dấu ✓ cạnh chữ đáp án.
 - Mọi bài ghép từ ngân hàng (bank) đều dùng lưới ô: chữ ngắn (A–H) 4 cột; từ dài (60171) 2 cột; 60121 (từ ngắn, 8 câu) 4 cột. Ô số và ô từ cùng số cột, ở cả ba card (làm bài, First try, sửa).
 - Bài nghe tổng (60112, 60123): khi vào bước sửa, card Listen được chuyển xuống ngay trên card làm lại gần nhất và đi theo từng câu sửa, để học sinh nghe lại mà không phải cuộn. Vẫn là một card Listen duy nhất, giữ nguyên trạng thái thanh phát.

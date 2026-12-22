@@ -7,7 +7,7 @@ import { finishLine } from './common/FinishCard';
 import { MODULES, isSupported, moduleFor } from './registry';
 import { TaskView } from './TaskView';
 import type { TaskApi, TaskCtx } from './types';
-import { doneValue, missingOf, nextEmpty, optionColumns, repairCells, repairRows, stripColumns, viewOf, workCells, workOptions } from './choose/model';
+import { doneValue, missingOf, nextEmpty, optionColumns, putChoice, repairCells, repairRows, stripColumns, viewOf, workCells, workOptions } from './choose/model';
 
 afterEach(cleanup);
 
@@ -72,12 +72,23 @@ describe('logic Chọn phía App', () => {
     expect(optionColumns(mv)).toBe(3);
     expect(optionColumns(viewOf(bank as never, {}))).toBe(3);
   });
-  it('ngân hàng khóa chữ đã dùng đủ, trừ chữ của ô đang chọn', () => {
+  it('ngân hàng: chữ đã dùng đủ ở ô khác nền xám, không khóa', () => {
     const v = viewOf({ ...bank, body: { ...bank.body, reuse: 2 } } as never, {});
     const o = workOptions(v, ['play', 'play'], 0);
-    expect(o[0]).toMatchObject({ locked: false, selected: true, sub: '×1' });
-    expect(workOptions(v, ['play', 'play', null], 2)[0]?.locked).toBe(true);
-    expect(workOptions(mv, ['a', null, null], 1)[0]?.locked).toBe(false);
+    expect(o[0]).toMatchObject({ used: false, selected: true, sub: '×1' });
+    expect(workOptions(v, ['play', 'play', null], 2)[0]).toMatchObject({ used: true, sub: '×0' });
+    expect(workOptions(v, ['play', 'play', null], 2)[0]?.locked).toBeFalsy();
+    expect(workOptions(mv, ['a', null, null], 1)[0]?.used).toBe(false);
+  });
+  it('đặt chữ: hết số lần thì chuyển từ ô số lớn nhất; còn lần dùng hoặc ma trận thì giữ các ô khác', () => {
+    const one = viewOf(bank as never, {});
+    const two = { ...one, reuse: 2 };
+    expect(putChoice(one, ['play', 'do'], 0, 'do')).toEqual(['do', null]);
+    expect(putChoice(one, ['play', 'do'], 0, 'play')).toEqual(['play', 'do']);
+    expect(putChoice(two, ['play', null, 'do'], 1, 'play')).toEqual(['play', 'play', 'do']);
+    expect(putChoice(two, ['play', 'play', 'do'], 2, 'play')).toEqual(['play', null, 'play']);
+    expect(putChoice(two, ['play', 'do', 'play'], 2, 'play')).toEqual(['play', 'do', 'play']);
+    expect(putChoice(mv, ['a', 'a', 'b'], 2, 'a')).toEqual(['a', 'a', 'a']);
   });
   it('ô trống, ô kế tiếp, ô của các dải', () => {
     expect(missingOf(['a', null, null])).toEqual([1, 2]);
@@ -181,17 +192,20 @@ describe('khuôn Cả bài · ma trận', () => {
 });
 
 describe('khuôn Cả bài · ngân hàng (hộp)', () => {
-  it('chạm chữ điền ô đang chọn rồi sang ô trống kế; chữ dùng đủ bị khóa; chạm ô số để đổi', async () => {
+  it('chạm chữ điền ô đang chọn rồi sang ô trống kế; đủ ô rồi vẫn hoán đổi được', async () => {
     const c = ctx({
       first: vi.fn().mockResolvedValue({ results: [{ n: 1, answer: 'play', ok: false }, { n: 2, answer: 'do', ok: false }], step: step(0, 2, ['play']), finish: null }),
       repair: vi.fn().mockResolvedValue({ ok: true, item: 0, step: null, finish: finish() }),
     });
     render(<TaskView task={bank} ctx={c} />);
-    fireEvent.click(screen.getByRole('button', { name: 'play' }));
-    expect((screen.getByRole('button', { name: 'play' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'do' }));
-    fireEvent.click(screen.getByRole('button', { name: '1 play, answered' }));
-    expect((screen.getByRole('button', { name: 'do' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'play' }));
+    // Đã đủ ô: chọn lại ô 1 rồi lấy chữ của ô 2; ô 2 trống và được chọn, còn thiếu nên chưa nộp được.
+    fireEvent.click(screen.getByRole('button', { name: '1 do, answered' }));
+    fireEvent.click(screen.getByRole('button', { name: 'play' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(c.api.first).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'do' }));
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     await screen.findByTestId('try-again-card');
     expect(c.api.first).toHaveBeenCalledWith(['play', 'do']);

@@ -78,7 +78,7 @@ export interface OptionCell {
   sub?: string | undefined;
   selected?: boolean;
   locked?: boolean;
-  /** Đang dùng ở chỗ khác: nền xám nhưng vẫn bấm được để chuyển chỗ (bài sắp xếp). */
+  /** Đang dùng ở chỗ khác: nền xám nhưng vẫn bấm được để chuyển chỗ (Chọn ngân hàng, Sắp xếp). */
   used?: boolean;
   /** Đánh dấu đúng (ô đã xong ở bước sửa). */
   ok?: boolean;
