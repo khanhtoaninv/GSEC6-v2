@@ -10,6 +10,18 @@ export const simulatedAi: AiJudge = {
     // Không tự nghĩ góp ý: App dùng lời sửa của người soạn khi `tips` trống.
     return reply({ praise: null, criteria, tips: [] });
   },
+  /** Chữ mẫu từ điều kiện của người soạn, luôn có dấu "…" nên không xuất bản được tới khi người soạn viết lại (Q8 của GĐ4). */
+  suggest: async ({ items }) =>
+    reply(
+      items.map(({ prompt, expect }) => {
+        const [first] = expect;
+        const phrase = first?.phrases[0];
+        const about = (first?.label ?? prompt).slice(0, 120);
+        return phrase
+          ? { en: `Check "${about}". Try using "${phrase.slice(0, 80)}": …`, vi: `Xem lại phần "${about}". Thử dùng "${phrase.slice(0, 80)}": …` }
+          : { en: `Check this part again: "${about}". …`, vi: `Xem lại phần này: "${about}". …` };
+      }),
+    ),
 };
 
 /** Không nghe thật: trả trống để học sinh gõ câu vừa nói. */

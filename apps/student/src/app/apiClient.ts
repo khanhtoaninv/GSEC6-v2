@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+async function send(method: 'GET' | 'POST', path: string, body?: unknown): Promise<Response> {
   const audio = body instanceof Blob;
   let res: Response;
   try {
@@ -25,10 +25,12 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Pr
   } catch {
     throw new ApiError(0, 'offline');
   }
+  if (res.ok) return res;
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok) throw new ApiError(res.status, typeof data.error === 'string' ? data.error : 'http', data);
-  return data as T;
+  throw new ApiError(res.status, typeof data.error === 'string' ? data.error : 'http', data);
 }
+
+const call = async <T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> => (await send(method, path, body)).json().catch(() => ({})) as Promise<T>;
 
 export const api = {
   me: () => call<Me>('GET', '/api/me'),
@@ -47,6 +49,8 @@ export const api = {
   keep: (id: string, item: number, unchecked: boolean, work?: { answer: string; mode: 'speak' | 'type' }) => call<KeepResponse>('POST', `/api/attempts/${id}/keep`, { item, unchecked, ...work }),
   save: (id: string, choice: string, other?: string) =>
     call<Finish>('POST', `/api/attempts/${id}/save`, other === undefined ? { choice } : { choice, other }),
+  /** Tệp audio của bài nghe. */
+  audio: async (file: string) => (await send('GET', `/api/audio/${encodeURIComponent(file)}`)).blob(),
   report: (code: string) => call<Report>('GET', `/api/reports/${encodeURIComponent(code)}`),
   classes: () => call<MyClasses>('GET', '/api/my/classes'),
   previewClass: (code: string) => call<ClassPreview>('POST', '/api/my/classes/preview', { code }),

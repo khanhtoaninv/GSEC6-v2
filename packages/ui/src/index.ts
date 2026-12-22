@@ -18,6 +18,7 @@ export { Keypad } from './Keypad';
 export type { KeypadProps, LessonChip } from './Keypad';
 export { PIN_SLACK, atBottom, nextScroll, useChatAnchor } from './anchor';
 export { formatTime, realClock, simulatedPlayer } from './audio';
+export { filePlayer } from './filePlayer';
 export type { Clock, Player } from './audio';
 export { RecorderError, simulatedRecorder } from './recorder';
 export type { Recorder, RecorderFailure, StartOptions, Take } from './recorder';

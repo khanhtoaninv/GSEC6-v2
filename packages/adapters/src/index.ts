@@ -4,7 +4,7 @@ export type { ServiceFailure } from './errors';
 export { NAME_MARK, maskNames } from './mask';
 export { TIMEOUT_MS, runService } from './run';
 export type { CallRecord, RunOptions } from './run';
-export { PronunciationSchema, SentSchema, TranscriptSchema, judgeSchema } from './schemas';
+export { PronunciationSchema, SentSchema, TranscriptSchema, judgeSchema, suggestSchema } from './schemas';
 export { simulated } from './simulated';
 export { SERVICE_SOURCES, ServiceSource, ServiceSources, adapterFor } from './sources';
 export type {
@@ -21,4 +21,6 @@ export type {
   Reply,
   ServiceName,
   SpeechToText,
+  SuggestRequest,
+  Suggestions,
 } from './types';

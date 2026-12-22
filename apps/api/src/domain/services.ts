@@ -8,12 +8,15 @@ import {
   judgeSchema,
   maskNames,
   runService,
+  suggestSchema,
   type AudioInput,
   type CallRecord,
   type PronunciationRequest,
   type Reply,
   type RunOptions,
   type ServiceSources,
+  type SuggestRequest,
+  type Suggestions,
 } from '@gsec/adapters';
 import type { Reading, RubricAsk, Verdict } from '@gsec/grading';
 import { eq } from 'drizzle-orm';
@@ -168,6 +171,19 @@ export async function judge(ctx: ServiceCtx, target: { anonId: string; taskId: s
   const giveBack = await takeQuota(ctx.limiter, aiQuota(limits, ctx.userId, target.taskId), 'ai');
   const r = await runService({ service: 'ai', schema: judgeSchema(req) }, async (signal) => adapterFor('ai', sources).judge(req, signal));
   await log(ctx.db, target.anonId, r.record, r.ok ? r.value : {});
+  if (!r.ok) {
+    await giveBack();
+    throw r.error;
+  }
+  return r.value;
+}
+
+/** Sinh bản nháp lời sửa cho người soạn: tính vào hạn mức AI trong ngày của người đó, nhật ký không ghi nội dung bài. */
+export async function suggestCorrections(ctx: ServiceCtx, req: SuggestRequest): Promise<Suggestions> {
+  const { sources, limits } = await serviceConfig(ctx.db);
+  const giveBack = await takeQuota(ctx.limiter, [{ key: `ai:${ctx.userId}`, limit: limits.aiPerDay, amount: 1 }], 'ai');
+  const r = await runService({ service: 'ai', schema: suggestSchema(req) }, async (signal) => adapterFor('ai', sources).suggest(req, signal));
+  await log(ctx.db, 'authoring', r.record, { suggested: r.ok ? r.value.length : 0 });
   if (!r.ok) {
     await giveBack();
     throw r.error;

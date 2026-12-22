@@ -1,7 +1,8 @@
 // Card kết thúc (Spec 4.3; Bộ tiêu chuẩn A5): "xxxxx complete ✓", Congratulations!/Saved!, See details, Script, Reset.
 import type { Finish } from '@gsec/content';
-import { Card, Disclosure, Icons, Rich, ScriptView, simulatedPlayer, type Clock } from '@gsec/ui';
-import { useMemo } from 'react';
+import { Card, Disclosure, Icons, Rich, ScriptView } from '@gsec/ui';
+import { useEffect, useMemo } from 'react';
+import { playerOf, type PlayerCtx } from './player';
 import { Tag } from './Tag';
 import { tx, type Texts } from './text';
 
@@ -94,26 +95,27 @@ function GroupDetails({ group, texts }: { group: NonNullable<Finish['groups']>[n
   );
 }
 
+const NO_SOUND: PlayerCtx = {};
+
 export function FinishCard({
   code,
   finish,
   texts,
   onReset,
-  clock,
-  audioRate,
+  file,
+  sound = NO_SOUND,
 }: {
   code: string;
   finish: Finish;
   texts: Texts;
   onReset: () => void;
-  clock?: Clock | undefined;
-  audioRate?: number | undefined;
+  /** Tệp audio của bài nghe, để phát kèm script. */
+  file?: string | undefined;
+  sound?: PlayerCtx;
 }) {
   const script = finish.script;
-  const player = useMemo(
-    () => (script && script.length ? simulatedPlayer(Math.max(...script.map((s) => s.end)), clock, audioRate) : null),
-    [script, clock, audioRate],
-  );
+  const player = useMemo(() => playerOf(script, file, sound), [script, file, sound]);
+  useEffect(() => () => player?.dispose(), [player]);
   return (
     <Card
       tone="done"

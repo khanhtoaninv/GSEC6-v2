@@ -17,7 +17,8 @@ export const securityHeaders = createMiddleware<AppEnv>(async (c, next) => {
   h.set('Cross-Origin-Opener-Policy', 'same-origin');
   h.set('Cross-Origin-Resource-Policy', 'same-origin');
   h.set('Permissions-Policy', 'camera=(), geolocation=(), payment=()');
-  h.set('Cache-Control', 'no-store');
+  // Chỉ tệp audio bài nghe tự khai cách giữ lại; mọi phản hồi khác không được lưu.
+  if (!h.has('Cache-Control')) h.set('Cache-Control', 'no-store');
   if (c.env.ENVIRONMENT !== 'dev') {
     h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }

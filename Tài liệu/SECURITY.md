@@ -18,11 +18,12 @@ Cột "Trạng thái" cho biết lớp nào đã có mã (GĐ0, 2026-12-21) và 
 | Khóa đăng nhập | 5 lần sai/15 phút theo tên, 100 lần/15 phút theo IP, mã lớp sai 5 lần khóa 15 phút; bộ đếm ở Durable Objects | `apps/api/src/security/limiter.ts` | Có bộ đếm; nối vào đăng nhập ở GĐ1 |
 | Phiên | Token 256 bit, D1 chỉ lưu SHA-256; cookie HttpOnly, SameSite=Lax, Secure, tiền tố `__Host-` ngoài dev; hết hạn khi rảnh theo vai trò | `apps/api/src/security/session.ts` | Có khối; dùng ở GĐ1 |
 | Trình duyệt | CSP chặt, `nosniff`, chống nhúng khung, HSTS (ngoài dev), Referrer-Policy, Permissions-Policy; kiểm `Origin` cho mọi yêu cầu ghi | `apps/api/src/security/headers.ts`, `origin.ts`, `apps/*/public/_headers` | Có |
-| Dữ liệu vào | Zod kiểm mọi thân JSON, giới hạn 64 KB; lỗi chỉ báo tên trường, không lặp giá trị | `apps/api/src/security/validate.ts` | Có |
+| Dữ liệu vào | Zod kiểm mọi thân JSON, giới hạn 64 KB (route nhận cả một bài: 512 KB, chỉ Admin); lỗi chỉ báo tên trường, không lặp giá trị | `apps/api/src/security/validate.ts` | Có |
 | Dữ liệu cá nhân | SĐT phụ huynh và bí mật TOTP mã hóa `enc:v1:` AES-256-GCM; ngoài dev thiếu `DATA_KEY` là lỗi (ADR 0004); log lỗi không có dữ liệu cá nhân; AI chỉ nhận mã ẩn danh, họ tên trong bài làm bị che | `apps/api/src/security/fieldCrypto.ts`, `errors.ts`, `packages/adapters/src/mask.ts` | Có |
 | Nhật ký | `audit_log` cho thao tác Admin (đã dùng khi đổi Task ID) và mọi lần nghe ghi âm | `apps/api/src/domain/audit.ts` | Có |
 | Gọi dịch vụ ngoài | Chỉ `packages/adapters` được gọi mạng; app giao diện chỉ gọi API cùng nguồn qua `apiClient.ts` (luật ESLint) | `eslint.config.js` | Có luật và adapter Giả lập (0.4.0); Azure, Claude ở bước 3.16, 3.17 |
 | Âm thanh | Kiểm đầu tệp WAV, tối đa 2,2 MB và 60 giây; hạn mức thời lượng mỗi ngày; chỉ lưu khi phụ huynh đồng ý, bản cuối của mỗi câu, tối đa 1 năm; nghe qua API có kiểm quyền và nhật ký | `apps/api/src/security/wav.ts`, `apps/api/src/routes/speech.ts`, `apps/api/src/domain/recordings.ts` | Có; lưu và nghe từ 0.5.1 (chưa kiểm tra) |
+| Audio bài nghe | Chỉ Admin tải lên; nhận loại theo byte đầu tệp (MP3, M4A, WAV), tối đa 10 MB; học sinh chỉ mở được tệp của bản đã xuất bản | `apps/api/src/security/audioFile.ts`, `apps/api/src/domain/audioAssets.ts` | Đã viết ở 0.5.2, chưa kiểm tra |
 | Chuỗi cung ứng | Lockfile; chỉ `esbuild`, `workerd` được chạy bước build khi cài; `pnpm audit`; quét bí mật (gitleaks) ở CI | `pnpm-workspace.yaml`, `.github/workflows/ci.yml` | Có; CI chỉ chạy tay [Chốt 2026-12-22] |
 
 ## Bí mật và cấu hình

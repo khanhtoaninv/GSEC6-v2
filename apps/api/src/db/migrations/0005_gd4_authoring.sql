@@ -1,0 +1,1 @@
+ALTER TABLE `task` ADD `needs_review` integer DEFAULT false NOT NULL;

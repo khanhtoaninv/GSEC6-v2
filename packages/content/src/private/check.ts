@@ -4,9 +4,10 @@ import { paramsSchemaOf } from '../public/formDef';
 import { formDef } from '../public/forms';
 import { formTextKeys, validateText } from '../public/texts/catalog';
 import { formModule } from './forms';
-import { Report, type Issue } from './report';
+import type { PrivateAudio } from '../common/private';
+import { Report, isPlaceholder, type Issue } from './report';
 import { TaskDoc } from './task';
-import { aiDraftPaths, droppedKeys, placeholderPaths } from './walk';
+import { aiDraftPaths, droppedKeys, placeholderPaths, unfinishedCorrections } from './walk';
 
 export interface CheckContext {
   /** Mã của mọi Task hiện có, để kiểm mã liên kết tồn tại. Bỏ trống thì không kiểm. */
@@ -44,9 +45,11 @@ export function checkTask(input: unknown, ctx: CheckContext = {}): CheckResult {
   checkOverrides(task, r);
   checkLinks(task, ctx, r);
   formModule(task.form).check(task.body, r);
+  checkAudio(task, r);
 
   const holes = placeholderPaths(task);
   if (holes.length > 0) r.block(holes[0] as string, `Còn ${holes.length} chỗ chưa nhập.`);
+  for (const p of unfinishedCorrections(task)) r.block(p, 'Lời sửa còn dấu "…", cần viết lại.');
   if (ctx.target !== 'dev') {
     for (const p of aiDraftPaths(task)) r.block(p, 'Lời sửa còn là AI nháp, cần duyệt.');
   }
@@ -88,6 +91,17 @@ function checkLinks(task: TaskDoc, ctx: CheckContext, r: Report): void {
   if (task.form === 'open.talk' && !task.link?.from) {
     r.block('link.from', 'Nói với AI chưa có mã nguồn.');
   }
+}
+
+/** Audio phải chia đoạn; bài nghe phải có chữ từng đoạn (Spec 13.3). Bài Nói theo mẫu lấy chữ ở từng đơn vị. */
+function checkAudio(task: TaskDoc, r: Report): void {
+  const audio = (task.body as { audio?: PrivateAudio }).audio;
+  if (!audio) return;
+  if (audio.segments.length === 0) r.block('body.audio', 'Audio chưa chia đoạn.');
+  audio.segments.forEach((s, i) => {
+    if (s.end <= s.start) r.block(`body.audio.segments.${i}`, `Đoạn ${i + 1}: mốc kết thúc phải sau mốc bắt đầu.`);
+    if (task.form !== 'repeat' && isPlaceholder(s.script)) r.block(`body.audio.segments.${i}`, `Đoạn ${i + 1} chưa có chữ (script).`);
+  });
 }
 
 function finish(r: Report, task?: TaskDoc): CheckResult {

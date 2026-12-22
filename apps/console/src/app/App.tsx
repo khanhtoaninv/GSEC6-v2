@@ -1,7 +1,7 @@
 // Console: kiểm phiên → đăng nhập (+ TOTP) → đổi mật khẩu (nếu bắt buộc) → bật TOTP (Admin ngoài dev) → công cụ Admin.
 import type { Me } from '@gsec/content';
 import { Button } from '@gsec/ui';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
 import { Accounts } from '../accounts/Accounts';
 import { ClassesPage } from '../classes/ClassesPage';
@@ -22,6 +22,9 @@ export function App({ api = realApi }: { api?: Api }) {
       .then((me) => setSession(me.role === 'student' ? { kind: 'out' } : { kind: 'in', me }))
       .catch(() => setSession({ kind: 'out' }));
   }, [api]);
+  // Trang đang có phần chưa lưu đặt hàm hỏi vào đây.
+  const guard = useRef<(() => boolean) | null>(null);
+  const mayLeave = () => guard.current?.() ?? true;
   const signOut = useCallback(() => {
     api
       .logout()
@@ -48,18 +51,18 @@ export function App({ api = realApi }: { api?: Api }) {
         {me.role === 'admin' && (
           <nav className="tabs" aria-label="Công cụ">
             {(['accounts', 'classes', 'tasks'] as Page[]).map((p) => (
-              <button key={p} type="button" className={page === p ? 'tab tab--on' : 'tab'} aria-current={page === p ? 'page' : undefined} onClick={() => setPage(p)}>
+              <button key={p} type="button" className={page === p ? 'tab tab--on' : 'tab'} aria-current={page === p ? 'page' : undefined} onClick={() => p !== page && mayLeave() && setPage(p)}>
                 {UI.nav[p]}
               </button>
             ))}
           </nav>
         )}
-        <Button surface="desktop" tier="main" variant="ghost" onClick={signOut}>
+        <Button surface="desktop" tier="main" variant="ghost" onClick={() => mayLeave() && signOut()}>
           {UI.signOut}
         </Button>
       </header>
       {me.role === 'admin' && page === 'accounts' && <Accounts api={api} meId={me.id} />}
-      {me.role === 'admin' && page === 'tasks' && <Tasks api={api} />}
+      {me.role === 'admin' && page === 'tasks' && <Tasks api={api} guard={guard} />}
       {(me.role === 'teacher' || page === 'classes') && <ClassesPage api={api} admin={me.role === 'admin'} />}
     </div>
   );

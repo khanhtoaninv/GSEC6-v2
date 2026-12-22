@@ -43,11 +43,22 @@ export function placeholderPaths(value: unknown): string[] {
   return out;
 }
 
+const isCorrection = (v: unknown): v is { en: string; vi: string; status: string } => isObject(v) && 'status' in v && typeof v.en === 'string' && typeof v.vi === 'string';
+
+/** Lời sửa còn dấu "…" ở bất kỳ chỗ nào: chữ mẫu của bản Giả lập chưa được viết lại (Q8 của GĐ4). */
+export function unfinishedCorrections(value: unknown): string[] {
+  const out: string[] = [];
+  walk(value, (v, p) => {
+    if (isCorrection(v) && `${v.en}${v.vi}`.includes(PLACEHOLDER)) out.push(p);
+  });
+  return out;
+}
+
 /** Đường dẫn các lời sửa còn ở trạng thái AI nháp (Spec 13.1b). */
 export function aiDraftPaths(value: unknown): string[] {
   const out: string[] = [];
   walk(value, (v, p) => {
-    if (isObject(v) && v.status === 'ai_draft' && 'en' in v && 'vi' in v) out.push(p);
+    if (isCorrection(v) && v.status === 'ai_draft') out.push(p);
   });
   return out;
 }

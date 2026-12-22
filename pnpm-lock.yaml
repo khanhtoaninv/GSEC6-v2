@@ -291,6 +291,9 @@ importers:
       '@gsec/content':
         specifier: workspace:*
         version: link:../../packages/content
+      '@gsec/task-ui':
+        specifier: workspace:*
+        version: link:../../packages/task-ui
       '@gsec/ui':
         specifier: workspace:*
         version: link:../../packages/ui

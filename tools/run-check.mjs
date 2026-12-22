@@ -14,6 +14,7 @@ export const STEPS = [
   ['Không lộ đáp án trong bản build học sinh', 'secrets:bundle'],
   ['Bản đồ mã khớp', 'codemap', '--check'],
   ['Danh mục chữ khớp', 'texts:doc', '--check'],
+  ['Ma trận phủ trường khớp', 'coverage:doc', '--check'],
 ];
 
 if (import.meta.main) {

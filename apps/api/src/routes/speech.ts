@@ -2,13 +2,14 @@
 import { AttemptApi } from '@gsec/content';
 import type { Context, Hono } from 'hono';
 import { saveState } from '../domain/learning';
+import { FLOWS, playRead } from '../domain/play';
 import { keepRecording } from '../domain/recordings';
 import { anonIdOf, assessReading, assessTalk, transcribe } from '../domain/services';
 import type { AppEnv } from '../env';
 import { learnerPolicy } from '../policy';
 import { apiError, logError } from '../security/errors';
 import { MAX_WAV_BYTES, readLimited, splitWav, wavDuration } from '../security/wav';
-import { finishWith, serviceCtx, withGrader, type Loaded } from './attempt';
+import { playOf, serviceCtx, settle, withGrader, type Loaded } from './attempt';
 import { defineRoute } from './define';
 
 /** Bài có nhận câu trả lời bằng giọng nói không: dữ liệu bài thắng tham số Task Form. */
@@ -66,7 +67,7 @@ export function speechRoutes(app: Hono<AppEnv>): void {
     path: '/api/attempts/:id/read',
     policy: learnerPolicy,
     handler: (c) =>
-      withGrader(c, ['scale'], async (l, g) => {
+      withGrader(c, FLOWS.read, async (l, g) => {
         const item = itemOf(c);
         if (item === undefined || g.at(l.attempt.state) !== item) return badItem(c);
         const audio = await audioOf(c, l, AttemptApi.RECORDING.readMaxMs);
@@ -74,11 +75,7 @@ export function speechRoutes(app: Hono<AppEnv>): void {
         const { body } = l.doc;
         const reading = await assessReading(serviceCtx(c), { ...audio, ...g.plan(body, l.attempt.state, item) });
         await keep(c, l, item, audio);
-        const { state, ok, done, label, score } = g.apply(body, l.attempt.state, item, reading, l);
-        const step = ok ? null : g.step(body, state, l);
-        const finish = done ? await finishWith(c, l, g.finish(body, state)) : null;
-        if (!done) await saveState(c.get('db'), l.attempt, state);
-        return c.json(AttemptApi.ReadResponse.parse({ ok, item, score, label, step, finish, simulated: reading.simulated }));
+        return c.json(AttemptApi.ReadResponse.parse(await settle(c, l, playRead(playOf(l), g, item, reading))));
       }),
   });
 }

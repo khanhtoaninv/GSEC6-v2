@@ -1,5 +1,5 @@
-// Bộ phát audio. GĐ1 chỉ có audio GIẢ LẬP (Spec 16.2: chưa có audio thật): đồng hồ chạy theo độ dài bài,
-// không phát tiếng. Khi có tệp audio thật sẽ thêm bộ phát dùng thẻ <audio> cùng giao diện này.
+// Giao diện bộ phát audio và bản GIẢ LẬP cho bài chưa có tệp (Spec 16.2): đồng hồ chạy theo độ dài bài, không phát tiếng.
+// Bản phát tệp thật: filePlayer.ts.
 export interface Player {
   readonly duration: number;
   readonly simulated: boolean;

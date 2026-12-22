@@ -1,13 +1,15 @@
 // Route học sinh: danh sách mã, mở mã, lượt làm (chấm ở máy chủ, ADR 0002). Cách chấm từng dạng: danh mục
 // GRADERS của @gsec/grading; ở đây không có nhánh theo tên dạng.
 import { AttemptApi, SessionApi } from '@gsec/content';
-import { GradingError, graderFor } from '@gsec/grading';
+import { graderFor } from '@gsec/grading';
 import type { Hono } from 'hono';
-import { abandonAttempt, listTasks, openTask, saveState, startAttempt } from '../domain/learning';
+import { openAudio } from '../domain/audioAssets';
+import { abandonAttempt, listTasks, openTask, startAttempt } from '../domain/learning';
+import { FLOWS, playFirst, playKeep, playRepair, playUnit } from '../domain/play';
 import type { AppEnv } from '../env';
 import { learnerPolicy } from '../policy';
 import { apiError } from '../security/errors';
-import { askJudge, finishWith, withGrader } from './attempt';
+import { askJudge, finishWith, playOf, settle, withGrader } from './attempt';
 import { defineRoute } from './define';
 
 export function learningRoutes(app: Hono<AppEnv>): void {
@@ -31,6 +33,18 @@ export function learningRoutes(app: Hono<AppEnv>): void {
     },
   });
 
+  // Audio bài nghe (T7): học sinh chỉ tải được tệp của bản đã xuất bản. Tệp không đổi sau khi tải lên nên máy giữ lại được.
+  defineRoute(app, {
+    method: 'get',
+    path: '/api/audio/:file',
+    policy: learnerPolicy,
+    handler: async (c) => {
+      const f = await openAudio(c.get('db'), c.env.MEDIA, c.req.param('file') as string, c.get('user')?.role === 'admin');
+      if (!f) return apiError(c, 404, 'not_found');
+      return c.body(f.body, 200, { 'Content-Type': f.type, 'Cache-Control': 'private, max-age=31536000, immutable' });
+    },
+  });
+
   defineRoute(app, {
     method: 'post',
     path: '/api/attempts',
@@ -50,16 +64,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
     policy: learnerPolicy,
     body: AttemptApi.FirstRequest,
     handler: (c, body) =>
-      withGrader(c, ['batch', 'form'], async (l, g) => {
-        const { body: doc } = l.doc;
-        // Biểu mẫu: `unchecked` là AI không dùng được nên học sinh xin nộp luôn; bài khác không có AI.
-        const verdict = g.flow === 'form' && !body.unchecked ? await askJudge(c, l, g.plan(doc, l.attempt.state, body.answers)) : null;
-        const { state, results } = g.flow === 'form' ? g.first(doc, l.attempt.state, body.answers, verdict) : g.first(doc, l.attempt.state, body.answers);
-        const step = g.step(l.doc.body, state, l);
-        const finish = step ? null : await finishWith(c, l, g.finish(l.doc.body, state));
-        if (step) await saveState(c.get('db'), l.attempt, state);
-        return c.json(AttemptApi.FirstResponse.parse({ results, step, finish }));
-      }),
+      withGrader(c, FLOWS.first, async (l, g) => c.json(AttemptApi.FirstResponse.parse(await settle(c, l, await playFirst(playOf(l), g, body, (ask) => askJudge(c, l, ask)))))),
   });
 
   defineRoute(app, {
@@ -68,14 +73,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
     policy: learnerPolicy,
     body: AttemptApi.RepairRequest,
     handler: (c, body) =>
-      withGrader(c, ['batch', 'form'], async (l, g) => {
-        const args = [l.doc.body, l.attempt.state, body.item, body.answer] as const;
-        const { state, ok } = g.flow === 'form' ? g.repair(...args, await askJudge(c, l, g.planRepair(...args))) : g.repair(...args);
-        const step = g.step(l.doc.body, state, l);
-        const finish = step ? null : await finishWith(c, l, g.finish(l.doc.body, state));
-        if (step) await saveState(c.get('db'), l.attempt, state);
-        return c.json(AttemptApi.RepairResponse.parse({ ok, item: body.item, step, finish }));
-      }),
+      withGrader(c, FLOWS.repair, async (l, g) => c.json(AttemptApi.RepairResponse.parse(await settle(c, l, await playRepair(playOf(l), g, body, (ask) => askJudge(c, l, ask)))))),
   });
 
   defineRoute(app, {
@@ -84,16 +82,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
     policy: learnerPolicy,
     body: AttemptApi.UnitRequest,
     handler: (c, body) =>
-      withGrader(c, ['sequence', 'rubric'], async (l, g) => {
-        if (body.answer.length > (g.flow === 'rubric' ? g.maxChars : AttemptApi.TEXT_MAX.line)) throw new GradingError('Câu trả lời quá dài.');
-        const args = [l.doc.body, l.attempt.state, body.item, body.answer] as const;
-        const r = g.flow === 'rubric' ? g.apply(...args, body.mode, await askJudge(c, l, g.plan(...args))) : g.unit(...args, body.mode, l);
-        const { state, ok, done } = r;
-        const step = ok ? null : g.step(l.doc.body, state, l);
-        const finish = done ? await finishWith(c, l, g.finish(l.doc.body, state)) : null;
-        if (!done) await saveState(c.get('db'), l.attempt, state);
-        return c.json(AttemptApi.UnitResponse.parse({ ...r, item: body.item, step, finish }));
-      }),
+      withGrader(c, FLOWS.unit, async (l, g) => c.json(AttemptApi.UnitResponse.parse(await settle(c, l, await playUnit(playOf(l), g, body, (ask) => askJudge(c, l, ask)))))),
   });
 
   defineRoute(app, {
@@ -102,23 +91,9 @@ export function learningRoutes(app: Hono<AppEnv>): void {
     policy: learnerPolicy,
     body: AttemptApi.KeepRequest,
     handler: (c, body) =>
-      withGrader(c, ['sequence', 'scale', 'rubric', 'form'], async (l, g) => {
-        const { body: doc } = l.doc;
-        const { item, unchecked } = body;
-        if (g.flow === 'form') {
-          const state = g.keep(l.attempt.state, item);
-          const step = g.step(doc, state, l);
-          const finish = step ? null : await finishWith(c, l, g.finish(doc, state));
-          if (step) await saveState(c.get('db'), l.attempt, state);
-          return c.json(AttemptApi.KeepResponse.parse({ item, label: 'kept', step, finish }));
-        }
-        if (!g.moveOn) return apiError(c, 404, 'not_found');
-        if (g.flow === 'rubric' && (body.answer?.length ?? 0) > g.maxChars) throw new GradingError('Câu trả lời quá dài.');
-        const skip = unchecked ? { answer: body.answer ?? '', mode: body.mode ?? 'type' } : null;
-        const { state, done, ...r } = g.flow === 'rubric' ? g.moveOn(doc, l.attempt.state, item, skip) : g.moveOn(doc, l.attempt.state, item, unchecked);
-        const finish = done ? await finishWith(c, l, g.finish(doc, state)) : null;
-        if (!done) await saveState(c.get('db'), l.attempt, state);
-        return c.json(AttemptApi.KeepResponse.parse({ ...r, item, finish }));
+      withGrader(c, FLOWS.keep, async (l, g) => {
+        const o = playKeep(playOf(l), g, body);
+        return o ? c.json(AttemptApi.KeepResponse.parse(await settle(c, l, o))) : apiError(c, 404, 'not_found');
       }),
   });
 
@@ -128,7 +103,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
     policy: learnerPolicy,
     body: AttemptApi.SaveRequest,
     handler: (c, body) =>
-      withGrader(c, ['save'], async (l, g) => c.json(await finishWith(c, l, g.save(l.doc.body, body.choice, body.other)))),
+      withGrader(c, FLOWS.save, async (l, g) => c.json(await finishWith(c, l, g.save(l.doc.body, body.choice, body.other)))),
   });
 
   defineRoute(app, {

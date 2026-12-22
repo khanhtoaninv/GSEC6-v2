@@ -1,8 +1,7 @@
-// Route Admin: tài khoản, hồ sơ (Spec 13.1) và xuất bản bài. Mọi thao tác ghi audit_log.
+// Route Admin: tài khoản và hồ sơ (Spec 13.1). Mọi thao tác ghi audit_log.
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { createAccount, getUser, listAccounts, resetPassword, setStatus, updateProfile } from '../domain/accounts';
-import { listAdminTasks, publishTask, unpublishTask } from '../domain/adminTasks';
 import type { AppEnv } from '../env';
 import { adminPolicy } from '../policy';
 import { apiError } from '../security/errors';
@@ -95,34 +94,6 @@ export function adminRoutes(app: Hono<AppEnv>): void {
       const id = c.req.param('id') as string;
       if (id === c.get('user')?.id) return apiError(c, 400, 'invalid');
       const ok = await setStatus(c.get('db'), id, body.status, c.get('user')?.id as string);
-      return ok ? c.json({ ok: true }) : apiError(c, 404, 'not_found');
-    },
-  });
-
-  defineRoute(app, {
-    method: 'get',
-    path: '/api/admin/tasks',
-    policy: adminPolicy,
-    handler: async (c) => c.json({ tasks: await listAdminTasks(c.get('db'), c.env.ENVIRONMENT) }),
-  });
-
-  defineRoute(app, {
-    method: 'post',
-    path: '/api/admin/tasks/:id/publish',
-    policy: adminPolicy,
-    handler: async (c) => {
-      const r = await publishTask(c.get('db'), c.req.param('id') as string, c.env.ENVIRONMENT, c.get('user')?.id as string);
-      if (r.ok) return c.json({ ok: true });
-      return r.error === 'not_found' ? apiError(c, 404, 'not_found') : apiError(c, 409, 'conflict', { issues: r.issues });
-    },
-  });
-
-  defineRoute(app, {
-    method: 'post',
-    path: '/api/admin/tasks/:id/unpublish',
-    policy: adminPolicy,
-    handler: async (c) => {
-      const ok = await unpublishTask(c.get('db'), c.req.param('id') as string, c.get('user')?.id as string);
       return ok ? c.json({ ok: true }) : apiError(c, 404, 'not_found');
     },
   });

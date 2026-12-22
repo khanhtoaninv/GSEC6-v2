@@ -140,6 +140,24 @@ Viết theo Kế hoạch v2 mục 12.3.6 và 12.3.7. GĐ3 thêm 17 mã, App mở
 | G4.31 | Em có số và đồng ý Zalo xong một Lesson, rồi gọi việc chạy theo giờ | Bảng `notification` có một dòng `sent`, `source = simulated`; không có tin thật nào được gửi |
 | G4.32 | Các mục **[Đề xuất, chờ duyệt]** của 4B ở Spec v2 mục 18.3 và ADR 0006 | Ghi duyệt hay đổi từng mục; trả lời hai câu cần chốt trước khi nối Zalo thật |
 
+## GĐ4 phần 4C (App v2, bản 0.5.2) — duyệt tay của chủ dự án
+
+**Chuẩn bị:** `pnpm install`, `pnpm db:migrate` (migration 0005), rồi `pnpm dev`. Không cần chạy lại `pnpm seed`. Mở Console bằng tài khoản Admin, vào Kho Task. Phần 10 bên dưới là của bản v1; chỗ nào khác thì theo bảng này.
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G4.33 | Kho Task: lọc Khối, Unit, tìm theo tên; "Sửa tên" ở một Lesson | Bài chia theo Unit và Lesson, đúng thứ tự Task ID; tên Lesson mới hiện ngay |
+| G4.34 | **Ba dạng mẫu:** Soạn 60113 (ma trận), 60121 (ngân hàng), 60186 (không khóa) | Biểu mẫu dễ hiểu, đủ ô; panel xem trước đổi theo sau khoảng nửa giây và chạy thử được tới card kết thúc |
+| G4.35 | Sửa tên và một đáp án của 60113 → Lưu nháp; mở mã đó bằng tài khoản học sinh; rồi Xuất bản | Trước khi xuất bản học sinh vẫn thấy bản cũ; sau đó thấy bản mới |
+| G4.36 | Lướt 11 dạng còn lại: 60164, 60163, 60131, 60133, 60124, 60115, 60116, 60154, 60165, 60145, 60146 | Ô nào khó hiểu, thiếu, hoặc thừa |
+| G4.37 | "+ Task": tạo một bài ở Khối 9 Unit 98, chọn vài Task Form khác nhau | Danh sách "việc cần sửa" rõ; nút "Lưu và xuất bản" chỉ sáng khi đủ; thoát giữa chừng không để lại bài rỗng |
+| G4.38 | Soạn 60165: "Thử câu", sửa một lời sửa, "Duyệt tất cả" | Thấy cụm nào khớp; trạng thái lời sửa đúng |
+| G4.39 | Xuất bản bản mới của 60115, rồi mở 60116 | 60116 có dấu "Cần rà lại"; bấm "Đã rà lại" thì hết |
+| G4.40 | Soạn 60111: Nguồn audio "Tải lên", chọn một tệp MP3, nghe và lấy mốc cho vài đoạn, xuất bản, mở bằng máy học sinh (cả iPhone nếu có) | Tiếng thật; thanh phát, mốc đoạn và Script chạy đúng |
+| G4.41 | Đổi Task ID một bài; Ẩn rồi Khôi phục; thử Xóa hẳn bài đã có người làm và bài chưa ai làm | Hộp hỏi nêu đủ ảnh hưởng; bài đã có người làm thì không xóa được |
+| G4.42 | "Chữ và tham số riêng của bài": ghi đè chữ nút Submit của một bài, rồi "Về theo Task Form" | Chỉ bài đó đổi chữ |
+| G4.43 | Các mục **[Đề xuất, chờ duyệt]** của 4C ở Spec v2 mục 18.3 | Ghi duyệt hay đổi từng mục |
+
 ## GĐ4 phần 4A (App v2, bản 0.5.0) — duyệt tay của chủ dự án
 
 Viết theo Kế hoạch v2 mục 12.4. Phần 4A thêm: hồ sơ tài khoản, lớp học, vào lớp, menu ☰, trang Giáo viên, xuất CSV.

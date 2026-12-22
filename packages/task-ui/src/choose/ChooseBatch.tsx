@@ -1,9 +1,10 @@
 // Khuôn Cả bài cho Chọn ma trận và ngân hàng (Spec 6.1, 7.2): làm bài → First try → Try again → kết thúc.
-import { Bubble, simulatedPlayer } from '@gsec/ui';
+import { Bubble } from '@gsec/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useBatch } from '../batch/useBatch';
 import { FinishCard } from '../common/FinishCard';
 import { ListenCard } from '../common/ListenCard';
+import { playerOf } from '../common/player';
 import { tx } from '../common/text';
 import type { TaskProps } from '../types';
 import { WorkCard, FirstTryCard, TryAgainCard } from './Cards';
@@ -15,10 +16,9 @@ export function ChooseBatch({ task, ctx }: TaskProps<ChooseTask>) {
   const { texts, params } = ctx;
   const view = useMemo(() => viewOf(task, params), [task, params]);
   const audio = task.body.audio;
-  const player = useMemo(
-    () => (audio && audio.segments.length ? simulatedPlayer(Math.max(...audio.segments.map((s) => s.end)), ctx.clock, ctx.audioRate) : null),
-    [audio, ctx.clock, ctx.audioRate],
-  );
+  const { clock, audioRate, loadAudio } = ctx;
+  const sound = useMemo(() => ({ clock, audioRate, loadAudio }), [clock, audioRate, loadAudio]);
+  const player = useMemo(() => playerOf(audio?.segments, audio?.file, sound), [audio, sound]);
   useEffect(() => () => player?.dispose(), [player]);
 
   const [heard, setHeard] = useState(!player);
@@ -88,7 +88,7 @@ export function ChooseBatch({ task, ctx }: TaskProps<ChooseTask>) {
           onPick={(v) => void b.repair(v, v)}
         />
       )}
-      {finish && <FinishCard code={task.code} finish={finish} texts={texts} onReset={ctx.onReset} clock={ctx.clock} audioRate={ctx.audioRate} />}
+      {finish && <FinishCard code={task.code} finish={finish} texts={texts} onReset={ctx.onReset} file={audio?.file} sound={sound} />}
     </div>
   );
 }

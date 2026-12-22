@@ -317,3 +317,29 @@ test('chụp các màn GĐ4B', async ({ page, browser }) => {
   await shot(gv, '06-gv-bao-cao-lesson');
   await gv.context().close();
 });
+
+test('chụp các màn GĐ4C', async ({ browser }) => {
+  test.slow();
+  const shot = album('Ảnh GĐ4C');
+  const ad = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await login(ad, E2E.admin.username, E2E.admin.password, CONSOLE);
+  await ad.getByRole('button', { name: 'Kho Task' }).click();
+  await expect(ad.getByRole('heading', { name: /^Kho Task/ })).toBeVisible();
+  await shot(ad, '01-kho-task');
+  await ad.getByRole('button', { name: '+ Task' }).click();
+  await expect(ad.locator('.preview__phone [data-testid="work-card"]')).toBeVisible();
+  await shot(ad, '02-tao-task');
+  await ad.getByRole('button', { name: '← Kho Task' }).click();
+  // Ba dạng Chọn là mẫu của trình soạn, rồi mỗi nhóm dạng khác một màn.
+  for (const [i, code] of ['60113', '60121', '60186', '60164', '60124', '60154', '60165'].entries()) {
+    await ad.getByRole('button', { name: `Soạn ${code}` }).click();
+    await expect(ad.locator('.preview__phone > *').nth(1)).toBeVisible();
+    await ad.getByRole('heading', { name: /^Nội dung/ }).scrollIntoViewIfNeeded();
+    await shot(ad, `${String(i + 3).padStart(2, '0')}-soan-${code}`);
+    await ad.getByRole('button', { name: '← Kho Task' }).click();
+  }
+  await ad.getByRole('button', { name: 'Soạn 60116' }).click();
+  await ad.getByText('Dữ liệu liên kết').scrollIntoViewIfNeeded();
+  await shot(ad, '10-cap-lien-ket');
+  await ad.context().close();
+});

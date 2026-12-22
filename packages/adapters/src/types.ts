@@ -43,8 +43,15 @@ export interface JudgeResult {
   criteria: { id: string; met: boolean }[];
   tips: string[];
 }
+/** Sinh bản nháp lời sửa cho người soạn duyệt (Spec 13.1a). Chỉ có đề bài, không có dữ liệu học sinh. */
+export interface SuggestRequest {
+  items: { prompt: string; expect: { label: string; phrases: string[] }[] }[];
+}
+/** Gợi ý bậc 2 (tiếng Anh) và bậc 3 (tiếng Việt) của từng mục, cùng thứ tự. */
+export type Suggestions = { en: string; vi: string }[];
 export interface AiJudge {
   judge(req: JudgeRequest, signal: AbortSignal): Promise<Reply<JudgeResult>>;
+  suggest(req: SuggestRequest, signal: AbortSignal): Promise<Reply<Suggestions>>;
 }
 
 export interface SpeechToText {

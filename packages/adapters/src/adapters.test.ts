@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SentSchema, ServiceError, ServiceSources, TranscriptSchema, adapterFor, judgeSchema, maskNames, runService, simulated, type JudgeRequest, type Reply } from './index';
+import { SentSchema, ServiceError, ServiceSources, TranscriptSchema, adapterFor, judgeSchema, maskNames, runService, simulated, suggestSchema, type JudgeRequest, type Reply } from './index';
 
 const signal = new AbortController().signal;
 const reply = (text: string): Reply<{ text: string }> => ({ value: { text }, model: 'm1', promptVersion: 'p1', costMicros: 7 });
@@ -53,6 +53,16 @@ describe('Giả lập', () => {
     const r = await simulated.ai.judge(judge, signal);
     expect(r.value).toEqual({ praise: null, tips: [], criteria: [{ id: 'c1', met: true }, { id: 'c2', met: false }, { id: 'c3', met: true }] });
     expect(judgeSchema(judge).safeParse(r.value).success).toBe(true);
+  });
+  it('sinh đủ một lời sửa cho mỗi mục, dùng cụm từ đầu tiên của người soạn', async () => {
+    const req = { items: [{ prompt: 'My school is in ___.', expect: [{ label: 'Place', phrases: ['is in'] }] }, { prompt: 'One activity', expect: [] }] };
+    const { value } = await simulated.ai.suggest(req, signal);
+    expect(suggestSchema(req).safeParse(value).success).toBe(true);
+    expect(suggestSchema(req).safeParse(value.slice(1)).success).toBe(false);
+    expect(value[0]?.en).toContain('is in');
+    // Chữ mẫu phải bị chặn xuất bản tới khi người soạn viết lại (Q8 của GĐ4).
+    expect(value.every((v) => v.en.includes('…') && v.vi.includes('…'))).toBe(true);
+    expect(value[1]?.vi).toContain('One activity');
   });
   it('Zalo không gửi gì, trả mã giả lập theo mã tin', async () => {
     const r = await simulated.zalo.send({ trackingId: 't1', phone: '0900000000', params: { student: 'An', lesson: 'Lesson 1', progress: '6/6', highlight: '' } }, signal);

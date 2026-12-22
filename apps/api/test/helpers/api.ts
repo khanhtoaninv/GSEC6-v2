@@ -76,7 +76,7 @@ export async function createHarness() {
       { method, headers, ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}), ...(opts.raw !== undefined ? ({ body: opts.raw, duplex: 'half' } as RequestInit) : {}) },
       env(opts.env),
     );
-    const audio = res.headers.get('Content-Type') === 'audio/wav';
+    const audio = res.headers.get('Content-Type')?.startsWith('audio/') ?? false;
     const text = await res.text();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- thân JSON tùy route, test tự kiểm
     return { status: res.status, headers: res.headers, text, json: (text && !audio ? JSON.parse(text) : null) as Record<string, any> };

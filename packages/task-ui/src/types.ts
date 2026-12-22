@@ -47,7 +47,9 @@ export interface TaskCtx {
   prefs?: { get(key: string): string | null; set(key: string, value: string): void };
   /** Đồng hồ cho audio giả lập (test thay được). */
   clock?: Clock;
-  /** Tốc độ audio giả lập (e2e đặt nhanh hơn). */
+  /** Tải tệp audio của bài; không có thì bài nghe phát giả lập. */
+  loadAudio?: ((file: string) => Promise<Blob>) | undefined;
+  /** Tốc độ audio (e2e đặt nhanh hơn). */
   audioRate?: number;
 }
 

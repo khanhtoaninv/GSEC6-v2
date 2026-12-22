@@ -27,16 +27,18 @@ function splitLabel(note: string): SavedLine {
   return at < 0 ? { text: note } : { label: note.slice(0, at), text: note.slice(at + 2) };
 }
 
-/** Card nguồn của bài có `link.from`: bản đã lưu của chính học sinh, chưa có thì ghi chú mẫu (D6). */
-export async function sourceOf(db: Db, studentId: string, doc: TaskDoc, fromId: string | undefined): Promise<Source | undefined> {
+/** Ghi chú mẫu của người soạn ("Demo notes"), khi học sinh chưa làm mã nguồn (D6). */
+export function demoSource(doc: TaskDoc): Source | undefined {
   if (doc.form !== 'open.talk') return undefined;
   const { demoNotes, sourceStyle } = doc.body;
-  const row =
-    fromId === undefined
-      ? undefined
-      : await db.query.storedContent.findFirst({ where: and(eq(schema.storedContent.studentId, studentId), eq(schema.storedContent.sourceTaskId, fromId)) });
-  const code = doc.link?.from ?? null;
+  return { code: doc.link?.from ?? null, saved: false, lines: demoNotes.map((n) => (sourceStyle === 'cards' ? splitLabel(n) : { text: n })) };
+}
+
+/** Card nguồn của bài có `link.from`: bản đã lưu của chính học sinh, chưa có thì ghi chú mẫu. */
+export async function sourceOf(db: Db, studentId: string, doc: TaskDoc, fromId: string | undefined): Promise<Source | undefined> {
+  const demo = demoSource(doc);
+  if (!demo || fromId === undefined) return demo;
+  const row = await db.query.storedContent.findFirst({ where: and(eq(schema.storedContent.studentId, studentId), eq(schema.storedContent.sourceTaskId, fromId)) });
   const saved = Saved.safeParse(row?.content);
-  if (saved.success) return { code, saved: true, lines: saved.data.lines };
-  return { code, saved: false, lines: demoNotes.map((n) => (sourceStyle === 'cards' ? splitLabel(n) : { text: n })) };
+  return saved.success ? { code: demo.code, saved: true, lines: saved.data.lines } : demo;
 }

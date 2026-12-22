@@ -2,6 +2,7 @@
 import type { Audio } from '@gsec/content';
 import { Card, ListenBar, type Player } from '@gsec/ui';
 import { useCallback, useEffect, useState } from 'react';
+import { useSimulated } from './player';
 import { tx, type Texts } from './text';
 
 export function ListenCard({
@@ -19,6 +20,7 @@ export function ListenCard({
 }) {
   const [stopped, setStopped] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const simulated = useSimulated(player);
   useEffect(
     () =>
       player.subscribe((e) => {
@@ -31,7 +33,7 @@ export function ListenCard({
   const done = useCallback(() => onHeard(), [onHeard]);
   const help = heard ? tx(texts, 'listen.pass2') : playing ? tx(texts, 'listen.listening') : stopped ? tx(texts, 'listen.stopped') : tx(texts, 'listen.help');
   return (
-    <Card title={tx(texts, 'listen.title')} aside={player.simulated ? tx(texts, 'listen.simulated') : undefined} data-testid="listen-card">
+    <Card title={tx(texts, 'listen.title')} aside={simulated ? tx(texts, 'listen.simulated') : undefined} data-testid="listen-card">
       <ListenBar
         player={player}
         pass={heard ? 'free' : 'first'}

@@ -1,6 +1,6 @@
 // Luật phụ thuộc (Kế hoạch v2 mục 2.3). Luật 5 (xem trước của Admin chấm qua API) và
 // luật 6–7 (gọi mạng) kiểm bằng test và ESLint, không kiểm được bằng đồ thị import.
-const PRIVATE_CONTENT = '^packages/content/src/(private/|common/private|forms/[^/]+/private)';
+const PRIVATE_CONTENT = '^packages/content/src/(private/|common/private|forms/[^/]+/(private|editor))';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {

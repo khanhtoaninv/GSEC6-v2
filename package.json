@@ -1,7 +1,7 @@
 {
   "name": "gsec6",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
@@ -20,6 +20,7 @@
     "secrets:bundle": "tsx tools/check-bundle-secrets.ts",
     "codemap": "tsx tools/codemap.ts",
     "texts:doc": "tsx tools/texts-doc.ts",
+    "coverage:doc": "tsx tools/coverage-doc.ts",
     "content:summary": "tsx tools/content-summary.ts",
     "db:migrate": "pnpm --filter @gsec/api run db:migrate",
     "seed": "tsx tools/content-seed.ts",

@@ -15,16 +15,20 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/db/schema/learning.ts` | Một lượt làm: ghim phiên bản bài và phiên bản Task Form (Spec 14.3). |
 | `apps/api/src/db/schema/ops.ts` | Bảng vận hành: thông báo Zalo, nhật ký AI, nhật ký thao tác. |
 | `apps/api/src/domain/accounts.ts` | Nghiệp vụ tài khoản: tìm theo tên hoặc email, tạo, đặt lại mật khẩu, khóa (Spec 2.2, 13.1). |
-| `apps/api/src/domain/adminTasks.ts` | Nghiệp vụ Kho Task tối thiểu của Admin (GĐ1): danh sách theo Task ID, xuất bản / gỡ xuất bản (Spec 13.3). |
+| `apps/api/src/domain/adminTasks.ts` | Kho Task của Admin: danh sách theo Task ID, xuất bản, xuất bản cả cặp, gỡ xuất bản, "Đã rà lại" (Spec 13.1a, 13.1c, 13.3). |
+| `apps/api/src/domain/audioAssets.ts` | Audio bài nghe trên R2 (Spec 11.2, F5 của GĐ4). Dòng `audio_asset` gắn phiên bản bài; nhiều phiên bản dùng chung một tệp, |
 | `apps/api/src/domain/audit.ts` | Ghi nhật ký thao tác (audit_log). |
 | `apps/api/src/domain/classes.ts` | Nghiệp vụ lớp học phía giáo viên (Spec 10.4a): lớp, mã lớp, học sinh trong lớp, lời mời. |
 | `apps/api/src/domain/db.ts` | Kiểu kết nối D1 dùng chung cho tầng domain. |
+| `apps/api/src/domain/drafts.ts` | Soạn bài: mở, tạo, lưu nháp (Spec 13.1b, 13.1c; F4, F5 của GĐ4). Bản đã xuất bản không bao giờ bị sửa: lưu là ghi vào |
 | `apps/api/src/domain/jobs.ts` | Việc nền chạy theo giờ (Kế hoạch v2 12.4.3; ADR 0006): xóa ghi âm, gửi tin phụ huynh. `apps/jobs` gọi vào đây. |
 | `apps/api/src/domain/joinClass.ts` | Nghiệp vụ vào lớp phía học sinh (Spec 10.4a): lời mời, mã lớp, chấp nhận, từ chối. Chỉ học sinh tự chấp nhận mới vào lớp. |
 | `apps/api/src/domain/learning.ts` | Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3). |
 | `apps/api/src/domain/lessons.ts` | "Hoàn thành Lesson" (Spec 10.2): tới card kết thúc ít nhất một lần ở mọi mã bắt buộc của Lesson. |
 | `apps/api/src/domain/links.ts` | Nội dung lưu trong `task_version.content` (ADR 0005): là tệp nội dung bỏ `code`, |
 | `apps/api/src/domain/notifications.ts` | Tin Zalo cho phụ huynh (Spec 10.5; Q7 của GĐ4): xếp hàng khi học sinh xong Lesson, việc chạy theo giờ gửi và thử lại. |
+| `apps/api/src/domain/play.ts` | Các bước làm bài, tách khỏi nơi lưu: lượt làm của học sinh ghi vào D1, xem trước của Admin trả trạng thái về console |
+| `apps/api/src/domain/preview.ts` | Xem trước của Admin (luật 5; Spec 13.1b): chấm bằng đúng bộ chấm của học sinh nhưng không ghi lượt làm nào. Trạng thái nằm |
 | `apps/api/src/domain/recordings.ts` | Bản ghi âm của học sinh (Spec 11.1, 15; T5; Q4 của GĐ4): chỉ lưu khi phụ huynh đồng ý, bản cuối của mỗi câu, tối đa 1 năm. |
 | `apps/api/src/domain/reports.ts` | Báo cáo Lesson và Unit (Spec 10.3): tính lúc xem từ các lượt đã làm, không lưu (ADR 0005). |
 | `apps/api/src/domain/results.ts` | Kết quả của một lớp cho giáo viên (Spec 10.4; Q2, Q3 của GĐ4): chỉ học sinh đang ở lớp, chỉ bài thuộc khối của lớp. |
@@ -34,13 +38,16 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/domain/services.ts` | Gọi dịch vụ ngoài theo cấu hình (Kế hoạch v2 12.3 bước 3.3): nguồn và hạn mức trong `settings`, trừ hạn mức |
 | `apps/api/src/domain/sessions.ts` | Nghiệp vụ phiên: tạo, tra theo băm token, làm mới, xóa (Kế hoạch v2 mục 8.1). |
 | `apps/api/src/domain/settings.ts` | Cấu hình dịch vụ và hạn mức trong bảng `settings` (lớp 1 của Spec 13.1c); lệnh `pnpm services` dùng chung. |
+| `apps/api/src/domain/taskArchive.ts` | Ẩn, khôi phục, xóa hẳn Task và tên Unit, Lesson (Spec 3.2a, 13.1c, 13.3). |
+| `apps/api/src/domain/taskLoad.ts` | Đọc bài cho Admin: mọi Task kèm phiên bản mới nhất, kiểm theo Spec 13.3 và quy tắc cặp liên kết (13.1a). |
 | `apps/api/src/domain/tasks.ts` | Nghiệp vụ Task: đổi Task ID, đọc bài thành tệp nội dung. |
 | `apps/api/src/env.ts` | Kiểu binding của Worker và biến theo yêu cầu. |
 | `apps/api/src/policy/classes.ts` | Quyền theo lớp (T6): nơi duy nhất quyết định giáo viên này được xem lớp nào, học sinh nào. |
 | `apps/api/src/policy/index.ts` | Quyền chỉ khai báo ở đây (Kế hoạch v2 mục 2.2, luật 4); mọi route gắn đúng một policy. |
-| `apps/api/src/routes/admin.ts` | Route Admin: tài khoản, hồ sơ (Spec 13.1) và xuất bản bài. Mọi thao tác ghi audit_log. |
+| `apps/api/src/routes/admin.ts` | Route Admin: tài khoản và hồ sơ (Spec 13.1). Mọi thao tác ghi audit_log. |
 | `apps/api/src/routes/attempt.ts` | Khung chung của mọi route chấm bài: tải lượt đang mở, chọn bộ chấm, đổi lỗi thành mã HTTP, kết thúc lượt. |
 | `apps/api/src/routes/auth.ts` | Route đăng nhập, đăng xuất, thông tin mình, đổi mật khẩu, bật TOTP (Spec 2.2; Kế hoạch v2 mục 8.1). |
+| `apps/api/src/routes/authoring.ts` | Route soạn bài của Admin (Spec 13.1b, 13.1c, 13.3): Kho Task, nháp, xuất bản, audio, lời sửa, xem trước. Thao tác ghi đều có audit_log. |
 | `apps/api/src/routes/classes.ts` | Route lớp học của giáo viên và Admin (Spec 10.4, 10.4a). Quyền theo lớp nằm ở policy/classes. |
 | `apps/api/src/routes/define.ts` | Khai báo route kèm policy bắt buộc và (tùy chọn) lược đồ thân yêu cầu. |
 | `apps/api/src/routes/health.ts` | Kiểm tra sống; không trả thông tin nội bộ ngoài tên môi trường. |
@@ -48,6 +55,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/routes/learning.ts` | Route học sinh: danh sách mã, mở mã, lượt làm (chấm ở máy chủ, ADR 0002). Cách chấm từng dạng: danh mục |
 | `apps/api/src/routes/reports.ts` | Route báo cáo Lesson và Unit (Spec 10.3): bản học sinh theo mã báo cáo, bản đầy đủ cho giáo viên của lớp. |
 | `apps/api/src/routes/speech.ts` | Route nhận âm thanh của lượt làm (Kế hoạch v2 12.3 bước 3.4, 3.7): kiểm tệp, kiểm đúng đơn vị đang làm, rồi gọi dịch vụ. |
+| `apps/api/src/security/audioFile.ts` | Nhận tệp audio bài nghe (mô hình đe dọa T7): nhận loại theo byte đầu tệp, không tin tên hay `Content-Type` người gửi khai. |
 | `apps/api/src/security/encoding.ts` | Mã hóa base64 / base64url và so sánh hằng thời gian, dùng WebCrypto (chạy trên Workers). |
 | `apps/api/src/security/errors.ts` | Mã lỗi trả cho app; không bao giờ kèm dữ liệu người dùng hay chi tiết nội bộ. |
 | `apps/api/src/security/fieldCrypto.ts` | Mã hóa trường nhạy cảm (ADR 0004): `enc:v1:<iv>:<bản mã>`, AES-256-GCM, IV 96 bit ngẫu nhiên. |
@@ -88,7 +96,25 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/console/src/classes/labels.ts` | Chữ của kết quả ở trang Giáo viên. Bài mở chỉ có nhãn, không có con số (B7). |
 | `apps/console/src/main.tsx` | Điểm vào Console (Giáo viên + Admin). |
 | `apps/console/src/session/Auth.tsx` | Đăng nhập, đổi mật khẩu bắt buộc, bật TOTP của console (Spec 2.2; Kế hoạch v2 8.3, 12.1 Q4). |
-| `apps/console/src/tasks/Tasks.tsx` | Kho Task tối thiểu (Spec 13.1c, 13.3): danh sách theo Task ID, Xuất bản / Gỡ xuất bản (API chạy checkTask, ghi audit_log). |
+| `apps/console/src/tasks/Names.tsx` | Tên Unit, ghi chú cho AI và tên Lesson (Spec 3.2a): thông tin tùy chọn, để trống thì App hiện "Unit N", "Lesson N". |
+| `apps/console/src/tasks/TaskList.tsx` | Kho Task (Spec 13.1c, 13.3): mọi bài theo Task ID, chia theo Unit và Lesson; lọc, xuất bản, mở trình soạn. |
+| `apps/console/src/tasks/Tasks.tsx` | Trang Kho Task: danh sách, trình soạn một bài, hoặc trang tạo bài mới. |
+| `apps/console/src/tasks/editor/Authored.tsx` | Lời sửa AI nháp → người duyệt, và ô "Thử câu" cho từ khóa (Spec 13.1a). |
+| `apps/console/src/tasks/editor/EditorForm.tsx` | Biểu mẫu nội dung của một bài: phần chung, các ô theo Task Form, lời sửa, liên kết, chữ riêng, dữ liệu giả định. |
+| `apps/console/src/tasks/editor/Links.tsx` | Dữ liệu liên kết giữa hai mã (Spec 13.1a): khai liên kết, xem trạng thái đầu kia, xuất bản cả cặp, "Đã rà lại". |
+| `apps/console/src/tasks/editor/Manage.tsx` | Quản lý bài: đổi Task ID, gỡ xuất bản, ẩn, khôi phục, xóa hẳn (Spec 13.1c, 13.3). Việc nào cũng hỏi và nêu ảnh hưởng trước. |
+| `apps/console/src/tasks/editor/NewTask.tsx` | "+ Task" (Spec 13.1 mục 2, 13.1c): trang tạo bài riêng. Chọn Khối, Unit, Lesson, Task và Task Form rồi nhập nội dung; |
+| `apps/console/src/tasks/editor/Overrides.tsx` | Chữ và tham số riêng của bài (lớp 3, Spec 13.1c): mặc định theo Task Form, bấm "Ghi đè" mới có ô sửa. |
+| `apps/console/src/tasks/editor/Preview.tsx` | Panel xem trước: đúng module và khổ điện thoại của học sinh, chạy thử được từ đầu tới card kết thúc. |
+| `apps/console/src/tasks/editor/TaskEditor.tsx` | Trình soạn của một bài đã có (Spec 13.1b, 13.1c): lưu nháp không đổi bản học sinh đang làm; xuất bản tự lưu trước. |
+| `apps/console/src/tasks/editor/fields/AudioBox.tsx` | Audio và script của bài (Spec 13.1b, 11.2): nguồn, tải tệp, chia đoạn. Tệp tải lên gắn vào bản nháp; học sinh chỉ nghe |
+| `apps/console/src/tasks/editor/fields/Chips.tsx` | Ô nhiều giá trị bằng thẻ chip (Spec 13.1b): Enter để thêm, chạm chip để sửa tại chỗ, × để bỏ. |
+| `apps/console/src/tasks/editor/fields/Fields.tsx` | Dựng biểu mẫu từ khai báo ô của Task Form (packages/content, `forms/<dạng>/editor.ts`). Mỗi ô nhận giá trị và trả giá trị |
+| `apps/console/src/tasks/editor/fields/basic.tsx` | Ô đơn: chữ, số, bật tắt, chọn một, cách nhập, gợi ý 3 bậc, lời sửa. |
+| `apps/console/src/tasks/editor/fields/env.ts` | Thứ mọi ô nhập cần biết ngoài giá trị của mình: thân bài đang soạn, lỗi kiểm, và nơi tải audio. |
+| `apps/console/src/tasks/editor/fields/tables.tsx` | Ô ghép: bảng từ → chữ, dữ liệu giả lập, dãy câu theo thứ tự đúng, đáp án theo chỗ trống. |
+| `apps/console/src/tasks/editor/usePreview.ts` | Phiên xem trước (Spec 13.1b, luật 5): chờ 400 ms sau lần sửa cuối rồi mở lại bài qua API; chấm từng bước cũng qua API, |
+| `apps/console/src/tasks/editor/useUnsaved.ts` | Hỏi trước khi bỏ phần chưa lưu: đóng thẻ trình duyệt, đổi trang trong console, hoặc bấm quay lại. |
 | `apps/console/vite.config.ts` | Console (Giáo viên + Admin): gọi API cùng nguồn qua /api (ADR 0001); khi dev, Vite chuyển /api sang wrangler dev. |
 | `apps/jobs/src/worker.ts` | Worker hẹn giờ: mỗi giờ nhờ API xóa ghi âm quá hạn và gửi tin phụ huynh (Kế hoạch v2 12.4.3; ADR 0006). |
 | `apps/student/src/app/App.tsx` | App học sinh: kiểm phiên → đăng nhập → đổi mật khẩu (nếu bắt buộc) → chat. |
@@ -131,35 +157,55 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/codes/src/shortCode.ts` | Nhận 3 số cuối (số cuối của Unit + Lesson + Task, Spec 3.1). |
 | `packages/content/src/common/private.ts` | Mảnh lược đồ dùng chung, phần RIÊNG (chỉ ở máy chủ và Admin). |
 | `packages/content/src/common/public.ts` | Mảnh lược đồ dùng chung, phần CÔNG KHAI (được gửi xuống máy học sinh). |
+| `packages/content/src/forms/choose-bank/editor.ts` | Ô soạn của Chọn · ngân hàng (Spec 13.1b). |
 | `packages/content/src/forms/choose-bank/private.ts` | Task Form choose-bank: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/choose-bank/public.ts` | Task Form choose-bank: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/choose-matrix/editor.ts` | Ô soạn của Chọn · ma trận (Spec 13.1b). |
 | `packages/content/src/forms/choose-matrix/private.ts` | Task Form choose-matrix: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/choose-matrix/public.ts` | Task Form choose-matrix: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/choose-noKey/editor.ts` | Ô soạn của Chọn không khóa (Spec 13.1b). |
 | `packages/content/src/forms/choose-noKey/private.ts` | Task Form choose-noKey: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/choose-noKey/public.ts` | Task Form choose-noKey: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/open-ask/editor.ts` | Ô soạn của Học sinh hỏi AI (Spec 13.1b). |
 | `packages/content/src/forms/open-ask/private.ts` | Task Form open-ask: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/open-ask/public.ts` | Task Form open-ask: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/open-dialog/editor.ts` | Ô soạn của Hỏi–đáp theo thẻ (Spec 13.1b). |
 | `packages/content/src/forms/open-dialog/private.ts` | Task Form open-dialog: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/open-dialog/public.ts` | Task Form open-dialog: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/open-form/editor.ts` | Ô soạn của Biểu mẫu thẻ (Spec 13.1b). |
 | `packages/content/src/forms/open-form/private.ts` | Task Form open-form: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/open-form/public.ts` | Task Form open-form: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/open-para/editor.ts` | Ô soạn của Đoạn văn có checklist (Spec 13.1b). |
 | `packages/content/src/forms/open-para/private.ts` | Task Form open-para: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/open-para/public.ts` | Task Form open-para: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/open-talk/editor.ts` | Ô soạn của Nói với AI (Spec 13.1b). Thời lượng câu 2 nằm ở tham số `q2Sec`. |
 | `packages/content/src/forms/open-talk/private.ts` | Task Form open-talk: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/open-talk/public.ts` | Task Form open-talk: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/open-write/editor.ts` | Ô soạn của Viết theo khung (Spec 13.1b). |
 | `packages/content/src/forms/open-write/private.ts` | Task Form open-write: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/open-write/public.ts` | Task Form open-write: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/order-label/editor.ts` | Ô soạn của Sắp xếp · theo nhãn (Spec 13.1b). |
 | `packages/content/src/forms/order-label/private.ts` | Task Form order-label: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/order-label/public.ts` | Task Form order-label: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/order-pieces/editor.ts` | Ô soạn của Sắp xếp · mảnh từ (Spec 13.1b). |
 | `packages/content/src/forms/order-pieces/private.ts` | Task Form order-pieces: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/order-pieces/public.ts` | Task Form order-pieces: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/repeat/editor.ts` | Ô soạn của Nói theo mẫu (Spec 13.1b). |
 | `packages/content/src/forms/repeat/private.ts` | Task Form repeat: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/repeat/public.ts` | Task Form repeat: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/short-blanks/editor.ts` | Ô soạn của Trả lời ngắn · điền chỗ trống (Spec 13.1b). |
 | `packages/content/src/forms/short-blanks/private.ts` | Task Form short-blanks: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/short-blanks/public.ts` | Task Form short-blanks: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/forms/short-sentence/editor.ts` | Ô soạn của Trả lời ngắn · viết câu (Spec 13.1b). |
 | `packages/content/src/forms/short-sentence/private.ts` | Task Form short-sentence: lược đồ đầy đủ (có đáp án) và kiểm tra riêng. |
 | `packages/content/src/forms/short-sentence/public.ts` | Task Form short-sentence: lược đồ công khai và khai báo (chữ, tham số). |
+| `packages/content/src/private/authoring.ts` | Hợp đồng API soạn bài của Admin (Spec 13.1b, 13.1c): dùng chung cho API và console, có đáp án nên thuộc phần riêng. |
 | `packages/content/src/private/check.ts` | Kiểm Task trước khi lưu và xuất bản (Spec 13.3). |
+| `packages/content/src/private/editor/authored.ts` | Lời sửa và từ khóa của một bài, gom về một hình cho việc sinh lời sửa và ô "Thử câu" (Spec 13.1a). |
+| `packages/content/src/private/editor/coverage.ts` | So lược đồ Task với các ô của trình soạn: trường nào chưa có ô thì hiện ra ở bảng phủ (`pnpm coverage:doc`). |
+| `packages/content/src/private/editor/fields.ts` | Khai báo ô nhập của trình soạn (Spec 13.1b): mỗi Task Form một danh sách ô, console dựng giao diện từ đó. |
+| `packages/content/src/private/editor/index.ts` | Danh mục phần soạn của 14 Task Form và khung bài mới. |
+| `packages/content/src/private/editor/path.ts` | Đọc và sửa một trường theo đường dẫn (`words.min`), không đổi đối tượng cũ. Dùng cho trạng thái của trình soạn. |
 | `packages/content/src/private/formModule.ts` | Kiểu phần riêng của một Task Form. |
 | `packages/content/src/private/forms.ts` | Danh mục phần riêng của 14 Task Form. |
 | `packages/content/src/private/index.ts` | Phần RIÊNG của @gsec/content (có đáp án): chỉ dùng ở API, công cụ và console Admin. |
@@ -218,6 +264,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/task-ui/src/common/ListenCard.tsx` | Card Listen của bài nghe tổng (Spec 5.4): lượt 1 nghe hết mới hiện bảng đáp án; lượt 2 kéo được, có mốc. |
 | `packages/task-ui/src/common/Tag.tsx` | Nhãn lượt của một câu (Spec 7.1): 1st try ✓ xanh, 2nd–3rd cam, từ 4 đỏ nhạt, Kept/Practise xám. |
 | `packages/task-ui/src/common/focusNext.ts` | Phím Enter trong card nhiều ô chữ (Spec 8.3). |
+| `packages/task-ui/src/common/player.ts` | Bộ phát của một bài: có tệp audio và App tải được thì phát tệp thật, không thì giả lập theo mốc các đoạn. |
 | `packages/task-ui/src/common/text.ts` | Đọc chữ Task Form: lấy theo khóa, điền biến {tên}. |
 | `packages/task-ui/src/common/useRecording.ts` | Một lần thu bằng micro (Spec 11.1): chạm bắt đầu → đếm giây → chạm dừng → gửi đi. Mọi lỗi thành khóa chữ để báo dưới nút mic. |
 | `packages/task-ui/src/dialog/AskSequence.tsx` | Học sinh hỏi Coach (60146; Spec 8.5): câu hỏi đạt thì Coach trả lời bằng chữ, học sinh ghi vào sách rồi bấm Next question. |
@@ -260,7 +307,8 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/ui/src/TextArea.tsx` | Ô nhiều dòng của đoạn văn và bài nói (Spec 8.5): tắt trợ giúp bàn phím như ô một dòng, đếm từ chỉ để nhắc. |
 | `packages/ui/src/Writing.tsx` | Thành phần của bài mở (Spec 8.5; Bộ tiêu chuẩn D5): ô nhiều dòng có đếm từ, mic nhỏ 32px, dải tiêu chí, card nguồn. |
 | `packages/ui/src/anchor.ts` | Bộ neo cuộn chung (Spec 4.2): mép dưới tin/card mới nhất luôn cách ô nhập 26px. |
-| `packages/ui/src/audio.ts` | Bộ phát audio. GĐ1 chỉ có audio GIẢ LẬP (Spec 16.2: chưa có audio thật): đồng hồ chạy theo độ dài bài, |
+| `packages/ui/src/audio.ts` | Giao diện bộ phát audio và bản GIẢ LẬP cho bài chưa có tệp (Spec 16.2): đồng hồ chạy theo độ dài bài, không phát tiếng. |
+| `packages/ui/src/filePlayer.ts` | Bộ phát tệp audio thật (Spec 11.2), cùng giao diện với bộ giả lập. Tải cả tệp một lần rồi phát từ bộ nhớ máy, nên kéo tới |
 | `packages/ui/src/icons.ts` | Icon dùng trong app: chỉ lấy từ Lucide qua tệp này (Spec 5.1, Bộ tiêu chuẩn A2b), nét 2px mặc định. |
 | `packages/ui/src/index.ts` | Gói giao diện dùng chung: token, nút, icon, chữ có <b>, card, ô đáp án, chat, keypad, bộ neo, bài nghe. |
 | `packages/ui/src/mic.ts` | Bộ ghi âm THẬT (Kế hoạch v2 12.3 bước 3.4): xin quyền lúc bấm, thu PCM qua AudioWorklet, trả WAV 16 kHz mono. |
@@ -282,6 +330,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `tools/content-check.ts` | Kiểm mọi tệp nội dung qua lược đồ và Spec 13.3 (Kế hoạch v2 mục 6: chặn khi có lỗi cấu trúc). |
 | `tools/content-seed.ts` | Nạp tệp nội dung vào D1 CỤC BỘ (môi trường dev) — Kế hoạch v2 bước 0.7. |
 | `tools/content-summary.ts` | Sinh bảng tóm tắt nội dung để chủ dự án duyệt (Kế hoạch v2 mục 9.2, 12.0 bước 0.5). |
+| `tools/coverage-doc.ts` | Sinh `Tài liệu/docs/Ma trận phủ trường Task Form.md` (Spec 13.1c): mọi trường của lược đồ 14 Task Form so với ô trong |
 | `tools/lib/bundleSecrets.ts` | Dò dấu hiệu lộ đáp án trong bản build. |
 | `tools/lib/content.ts` | Đọc tệp nội dung trong content/. |
 | `tools/lib/docfile.ts` | Ghi hoặc so tệp tài liệu sinh tự động. |

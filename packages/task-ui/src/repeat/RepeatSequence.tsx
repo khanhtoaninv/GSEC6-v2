@@ -1,9 +1,10 @@
 // Nói theo mẫu (60124–60126; Spec 8.4): nghe mẫu, đọc từng từ, câu hoặc dòng trong sách, chấm phát âm.
 // Card không hiện chữ luyện đọc: API không gửi xuống trước card kết thúc (Spec 3.4).
-import { Guide, ReviewPanel, realClock, simulatedPlayer } from '@gsec/ui';
+import { Guide, ReviewPanel, realClock } from '@gsec/ui';
 import { useEffect, useMemo } from 'react';
 import { FinishCard } from '../common/FinishCard';
 import { Tag } from '../common/Tag';
+import { playerOf } from '../common/player';
 import { tx } from '../common/text';
 import { SequenceCard } from '../sequence/SequenceCard';
 import type { DoneUnit } from '../sequence/model';
@@ -15,11 +16,11 @@ import { ReadEntry } from './ReadEntry';
 type RepeatTask = Extract<TaskProps['task'], { form: 'repeat' }>;
 
 export function RepeatSequence({ task, ctx }: TaskProps<RepeatTask>) {
-  const { texts, clock, audioRate } = ctx;
+  const { texts, clock, audioRate, loadAudio } = ctx;
   const { unitName, focusLabel, units, audio } = task.body;
   const noun = unitName.toLowerCase();
   const s = useSequence(ctx, { okText: 'repeat.passed' });
-  const player = useMemo(() => (audio?.segments.length ? simulatedPlayer(Math.max(...audio.segments.map((x) => x.end)), clock, audioRate) : null), [audio, clock, audioRate]);
+  const player = useMemo(() => playerOf(audio?.segments, audio?.file, { clock, audioRate, loadAudio }), [audio, clock, audioRate, loadAudio]);
   useEffect(() => () => player?.dispose(), [player]);
   const review = (d: DoneUnit) => (
     <ReviewPanel rows={[{ label: <Tag label={d.label} texts={texts} />, value: d.score === undefined ? '' : tx(texts, 'repeat.score', { score: d.score }) }]} />

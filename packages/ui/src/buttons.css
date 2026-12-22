@@ -28,6 +28,8 @@
 .g-btn--desktop-main { height: var(--g-h-desktop-main); padding: 0 14px; font-size: 14px; }
 .g-btn--desktop-sm { height: var(--g-h-desktop-sm); padding: 0 10px; font-size: 13px; }
 .g-btn--round { border-radius: 999px; padding: 0; width: var(--g-btn-size); }
+.g-btn--desktop-main.g-btn--round { --g-btn-size: var(--g-h-desktop-main); }
+.g-btn--desktop-sm.g-btn--round { --g-btn-size: var(--g-h-desktop-sm); }
 .g-btn--phone-secondary.g-btn--round { --g-btn-size: var(--g-h-phone-secondary); }
 .g-btn--phone-main.g-btn--round { --g-btn-size: var(--g-h-phone-main); }
 .g-btn--phone-record.g-btn--round { --g-btn-size: var(--g-h-phone-record); }

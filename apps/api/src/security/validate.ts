@@ -6,15 +6,17 @@ import { apiError } from './errors';
 
 /** Giới hạn thân yêu cầu JSON (byte) trước khi đọc. */
 export const MAX_JSON_BYTES = 64 * 1024;
+/** Route nhận cả một bài (soạn, xem trước) cần rộng hơn. */
+export const MAX_TASK_BYTES = 512 * 1024;
 
 /**
  * Kiểm thân JSON bằng Zod (Kế hoạch v2 mục 8.1). Sai thì 400 kèm đường dẫn trường lỗi,
  * không lặp lại giá trị người dùng gửi.
  */
-export function jsonBody<S extends z.ZodType>(schema: S) {
+export function jsonBody<S extends z.ZodType>(schema: S, max = MAX_JSON_BYTES) {
   return createMiddleware<AppEnv & { Variables: { body: z.infer<S> } }>(async (c, next) => {
     const len = Number(c.req.header('Content-Length') ?? '0');
-    if (len > MAX_JSON_BYTES) return apiError(c, 400, 'invalid', { fields: ['(body)'] });
+    if (len > max) return apiError(c, 400, 'invalid', { fields: ['(body)'] });
     let raw: unknown;
     try {
       raw = await c.req.json();

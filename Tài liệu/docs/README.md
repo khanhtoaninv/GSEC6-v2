@@ -7,7 +7,7 @@
 | [Bản đồ mã nguồn](<Bản đồ mã nguồn.md>) | Tìm mã theo tính năng (tự sinh bằng `pnpm codemap`) |
 | [Danh sách kiểm thử tay](<Danh sách kiểm thử tay.md>) | Kiểm tay trước khi bàn giao/pilot |
 | [Danh mục chữ Task Form](<Danh mục chữ Task Form.md>) | Chữ cố định học sinh thấy ở từng Task Form (tự sinh) |
-| [Ma trận phủ trường Task Form](<Ma trận phủ trường Task Form.md>) | Mọi trường của 14 dạng có ô trong trình soạn (tự sinh từ e2e) |
+| [Ma trận phủ trường Task Form](<Ma trận phủ trường Task Form.md>) | Mọi trường của 14 dạng có ô trong trình soạn (tự sinh từ lược đồ bằng `pnpm coverage:doc`) |
 | [Lịch sử phiên bản](<Lịch sử phiên bản.md>) | Số phiên bản, thay đổi và mức test từng đợt |
 | [`security/`](security/mo-hinh-moi-de-doa.md) | Mô hình mối đe dọa và rủi ro dư |
 | [`adr/`](adr/) | Quyết định kiến trúc/bảo mật đã chốt và lý do (0001–0006) |

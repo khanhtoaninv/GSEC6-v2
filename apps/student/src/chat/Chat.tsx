@@ -243,6 +243,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     source: item.source,
     aiSimulated: item.aiSimulated,
     audioRate,
+    loadAudio: api.audio,
     recorder: appRecorder(),
     voice: browserVoice(),
     prefs,

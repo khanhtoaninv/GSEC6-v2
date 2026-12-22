@@ -13,6 +13,8 @@ export interface RouteSpec<S extends z.ZodType = z.ZodType> {
   policy: Policy;
   /** Lược đồ thân JSON; có thì thân đã kiểm nằm ở tham số thứ hai của handler. */
   body?: S;
+  /** Cỡ thân tối đa (byte) khi khác mức chung. */
+  maxBytes?: number;
   handler: (c: Context<AppEnv>, body: z.infer<S>) => Response | Promise<Response>;
 }
 
@@ -25,7 +27,7 @@ export function defineRoute<S extends z.ZodType>(app: Hono<AppEnv>, spec: RouteS
   }
   const run = (c: Context<AppEnv>) => spec.handler(c, (c as unknown as Context<{ Variables: { body: z.infer<S> } }>).get('body'));
   if (spec.body) {
-    app.on(spec.method.toUpperCase(), spec.path, spec.policy.handler, jsonBody(spec.body) as never, run);
+    app.on(spec.method.toUpperCase(), spec.path, spec.policy.handler, jsonBody(spec.body, spec.maxBytes) as never, run);
   } else {
     app.on(spec.method.toUpperCase(), spec.path, spec.policy.handler, run);
   }

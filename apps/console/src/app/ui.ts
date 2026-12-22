@@ -58,6 +58,8 @@ export function errorText(e: unknown): string {
     if (e.code === 'conflict' && Array.isArray(e.body.issues)) return `Chưa xuất bản được: ${(e.body.issues as string[]).join('; ')}`;
     if (e.code === 'conflict') return 'Bị trùng hoặc không còn phù hợp (tên đăng nhập/email đã có?).';
     if (e.code === 'weak_password') return 'Mật khẩu tạm quá ngắn (học sinh ≥ 8, nhân viên ≥ 12 ký tự) hoặc quá phổ biến.';
+    if (e.code === 'invalid' && Array.isArray(e.body.issues) && e.body.issues.length) return `Chưa lưu được: ${(e.body.issues as { message: string }[]).map((i) => i.message).join('; ')}`;
+    if (e.code === 'service_down') return 'Dịch vụ AI đang tắt hoặc không trả lời.';
     if (e.code === 'invalid') return 'Dữ liệu chưa hợp lệ.';
     if (e.code === 'not_found') return 'Không còn dữ liệu này. Tải lại trang.';
     if (e.code === 'rate_limited') return `Đã tới giới hạn. Thử lại sau ${Math.max(1, Math.ceil(Number(e.body.retryAfterMs ?? 0) / 60_000))} phút.`;

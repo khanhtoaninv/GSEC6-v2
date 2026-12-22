@@ -43,6 +43,8 @@ export const task = sqliteTable(
     optional: bool('optional').notNull().default(false),
     status: text('status', { enum: ['draft', 'published'] }).notNull(),
     archivedAt: ms('archived_at'),
+    /** Mã nguồn đã xuất bản bản mới: card nguồn của bài này cần người soạn xem lại (Spec 13.1a). */
+    needsReview: bool('needs_review').notNull().default(false),
     createdAt: ms('created_at').notNull(),
     updatedAt: ms('updated_at').notNull(),
   },

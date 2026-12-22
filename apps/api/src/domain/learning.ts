@@ -5,7 +5,7 @@ import { GRADERS, type UnitRecord } from '@gsec/grading';
 import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import * as schema from '../db/schema';
-import type { Db } from './db';
+import { failsGuard, type Db } from './db';
 import { fromStored, type StoredContent } from './links';
 import { sourceOf, storeOps, type SavedLine } from './saved';
 import { serviceConfig } from './settings';
@@ -206,11 +206,6 @@ export async function saveState(db: Db, attempt: { id: string; rev: number }, st
 /** `rev` mới, hoặc NULL khi lượt đã bị ghi trước: cột NOT NULL làm hỏng và hoàn tác cả batch. */
 const guardedRev = (rev: number) => sql<number>`CASE WHEN ${schema.attempt.rev} = ${rev} AND ${schema.attempt.status} = 'open' THEN ${rev + 1} ELSE NULL END`;
 
-function isGuardFailure(e: unknown): boolean {
-  for (let x = e; x instanceof Error; x = x.cause) if (x.message.includes('NOT NULL constraint failed: attempt.rev')) return true;
-  return false;
-}
-
 /** Mã kế tiếp trong cùng Unit theo Task ID (B10); hết Unit thì null. */
 export async function nextCode(db: Db, t: TaskRow) {
   const rows = await db.query.task.findMany({
@@ -253,7 +248,7 @@ export async function finishAttempt(
     ...extra,
   ]);
   await work.catch((e: unknown) => {
-    throw isGuardFailure(e) ? new ConflictError() : e;
+    throw failsGuard(e, 'attempt.rev') ? new ConflictError() : e;
   });
 }
 

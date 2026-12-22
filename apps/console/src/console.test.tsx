@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { matches } from './accounts/Accounts';
 import { phoneOk } from './accounts/ProfileFields';
-import { ApiError, type Account, type AdminTask, type Api } from './app/apiClient';
+import type { TaskRow } from '@gsec/content/private';
+import { ApiError, type Account, type Api } from './app/apiClient';
 import { App } from './app/App';
 import { errorText, fill, tempPassword } from './app/ui';
 import { changeErrorText, loginErrorText } from './session/Auth';
@@ -27,15 +28,18 @@ const acc = (over: Partial<Account>): Account => ({
   createdAt: 0,
   ...over,
 });
-const task = (over: Partial<AdminTask>): AdminTask => ({
+const task = (over: Partial<TaskRow>): TaskRow => ({
   id: 't1',
   code: '60113',
   title: 'School things',
   formId: 'choose.matrix',
   status: 'published',
   archived: false,
+  optional: false,
   version: 1,
+  draft: false,
   provisional: true,
+  needsReview: false,
   issues: [],
   ...over,
 });
@@ -54,7 +58,7 @@ function fakeApi(over: Partial<Api> = {}): Api {
     classes: vi.fn().mockResolvedValue({ classes: [] }),
     resetPassword: vi.fn().mockResolvedValue({ ok: true }),
     setStatus: vi.fn().mockResolvedValue({ ok: true }),
-    tasks: vi.fn().mockResolvedValue({ tasks: [task({}), task({ id: 't2', code: '60115', status: 'draft', issues: [{ level: 'error', message: 'Thiếu câu mẫu' }] })] }),
+    tasks: vi.fn().mockResolvedValue({ tasks: [task({}), task({ id: 't2', code: '60115', status: 'draft', issues: [{ level: 'error', path: 'body', message: 'Thiếu câu mẫu' }] })], units: [], lessons: [] }),
     publish: vi.fn().mockResolvedValue({ ok: true }),
     unpublish: vi.fn().mockResolvedValue({ ok: true }),
     ...over,

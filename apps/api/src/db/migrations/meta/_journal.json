@@ -36,6 +36,13 @@
       "when": 1797951354495,
       "tag": "0004_gd4_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797952463317,
+      "tag": "0005_gd4_authoring",
+      "breakpoints": true
     }
   ]
 }

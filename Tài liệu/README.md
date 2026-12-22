@@ -59,13 +59,13 @@ Máy tính và điện thoại cùng mạng Wi-Fi. Chạy `pnpm dev`; dòng `Net
 
 | Lệnh | Việc |
 |---|---|
-| `pnpm run check` | Mức 2: kiểu, lint (0 cảnh báo), độ dài tệp ≤ 450 dòng, màu chỉ ở `packages/ui`, luật phụ thuộc, test + độ phủ, nội dung qua lược đồ, build, không lộ đáp án trong bản build học sinh, bản đồ mã và danh mục chữ khớp mã |
+| `pnpm run check` | Mức 2: kiểu, lint (0 cảnh báo), độ dài tệp ≤ 450 dòng, màu chỉ ở `packages/ui`, luật phụ thuộc, test + độ phủ, nội dung qua lược đồ, build, không lộ đáp án trong bản build học sinh, bản đồ mã, danh mục chữ và ma trận phủ trường khớp mã |
 | `pnpm test` | Chỉ test (không đo độ phủ) |
 | `pnpm content:check` | Kiểm tệp nội dung; in việc chặn xuất bản (`--target=production` để kiểm như production) |
 | `pnpm content:summary <mã,mã,…> --out=… --title=…` | Sinh bảng tóm tắt nội dung để duyệt (`docs/Nội dung đợt 1.md`, `docs/Nội dung đợt 2.md`, `docs/Nội dung đợt 3.md`); không có danh sách mã thì lấy mọi tệp |
-| `pnpm e2e` | Mức 3: Playwright trên Chrome cài sẵn, khổ 375×812 và máy tính; tự dựng API riêng (cổng 8890, D1 riêng ở `apps/api/.wrangler/e2e`, nạp lại mỗi lần, có tài khoản thử trong `e2e/accounts.ts`) và bản build của hai app (cổng 5280, 5281). Gồm: chạy trọn 47 mã kể cả bước sửa, micro giả của Chrome, dữ liệu liên kết, dịch vụ lỗi, micro bị chặn, dò mạng không lộ đáp án trước card kết thúc, đăng nhập sai 5 lần bị khóa, đổi mật khẩu bắt buộc, Switch/Reset, đo cỡ nút, mép card 26px ở mọi bước, nhắc Submit 2,6 giây, axe (WCAG 2.1 AA), Console tạo tài khoản và xuất bản, một lớp học trọn vòng (giáo viên và học sinh), báo cáo Lesson/Unit và nghe ghi âm. Chụp lại ảnh duyệt: đặt `E2E_SCREENS=1` rồi `pnpm e2e screens.spec.ts --project=mobile -g "GĐ4B"` |
+| `pnpm e2e` | Mức 3: Playwright trên Chrome cài sẵn, khổ 375×812 và máy tính; tự dựng API riêng (cổng 8890, D1 riêng ở `apps/api/.wrangler/e2e`, nạp lại mỗi lần, có tài khoản thử trong `e2e/accounts.ts`) và bản build của hai app (cổng 5280, 5281). Gồm: chạy trọn 47 mã kể cả bước sửa, micro giả của Chrome, dữ liệu liên kết, dịch vụ lỗi, micro bị chặn, dò mạng không lộ đáp án trước card kết thúc, đăng nhập sai 5 lần bị khóa, đổi mật khẩu bắt buộc, Switch/Reset, đo cỡ nút, mép card 26px ở mọi bước, nhắc Submit 2,6 giây, axe (WCAG 2.1 AA), Console tạo tài khoản và xuất bản, một lớp học trọn vòng (giáo viên và học sinh), báo cáo Lesson/Unit và nghe ghi âm, soạn bài (tạo, chạy thử, xuất bản, audio, mở đủ 14 dạng). Chụp lại ảnh duyệt: đặt `E2E_SCREENS=1` rồi `pnpm e2e screens.spec.ts --project=mobile -g "GĐ4C"` |
 | `pnpm audit` | Lỗ hổng thư viện mức cao trở lên |
-| `pnpm codemap`, `pnpm texts:doc` | Sinh lại `docs/Bản đồ mã nguồn.md`, `docs/Danh mục chữ Task Form.md` |
+| `pnpm codemap`, `pnpm texts:doc`, `pnpm coverage:doc` | Sinh lại `docs/Bản đồ mã nguồn.md`, `docs/Danh mục chữ Task Form.md`, `docs/Ma trận phủ trường Task Form.md` |
 
 Chỉ chạy test và kiểm tra khi được lệnh (CLAUDE.md).
 
