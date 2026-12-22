@@ -771,7 +771,7 @@ Route nhận WAV: tối đa 2,2 MB, đếm byte khi đọc (không tin `Content-
 
 ---
 
-### 12.4. GĐ4 — Admin, Giáo viên, Vào lớp **[Đề xuất 2026-12-22, chờ duyệt]**
+### 12.4. GĐ4 — Admin, Giáo viên, Vào lớp **[Chốt 2026-12-22: chủ dự án duyệt kế hoạch và cả 8 đề xuất Q1–Q8]**
 
 **Căn cứ:** Spec 3.2a–3.3, 7.3, 10, 11.2, 12, 13, 14, 15, 17; Bộ tiêu chuẩn (keypad, menu, chuẩn nút máy tính); Kế hoạch v1 mục 9 (Kho Task, Task Form, B1–B8); ADR 0004, 0005; mô hình đe dọa T6, T11, T14, T15; kết quả GĐ3 phần 3A. Mốc phiên bản: **0.5.x**. Cỡ: L.
 
@@ -862,7 +862,7 @@ Một lớp dùng thử được trọn vòng: Admin tạo tài khoản → giá
 
 #### 12.4.5. Điều kiện trước khi viết mã
 
-1. Chủ dự án duyệt kế hoạch và trả lời Q1–Q8; ra lệnh viết mã.
+1. Chủ dự án duyệt kế hoạch và trả lời Q1–Q8 (**đã duyệt 2026-12-22**); ra lệnh viết mã.
 2. Phần 3A đã được kiểm (gồm bản sửa mất chữ) và duyệt tay, để lỗi cũ không lẫn vào phần mới.
 
 #### 12.4.6. Xong khi
@@ -896,7 +896,7 @@ Viết cùng mã, chạy khi có lệnh.
 
 Mô hình đe dọa thêm: đoán mã lớp; công thức trong tệp CSV; nghe ghi âm trái quyền; SĐT phụ huynh lộ qua danh sách (chỉ hiện 3 số cuối).
 
-#### 12.4.9. Câu hỏi trước khi viết mã
+#### 12.4.9. Câu hỏi trước khi viết mã (đã chốt 2026-12-22 theo cột Đề xuất)
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
