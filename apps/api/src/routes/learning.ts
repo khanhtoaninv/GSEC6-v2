@@ -4,7 +4,7 @@ import { AttemptApi, SessionApi } from '@gsec/content';
 import { graderFor } from '@gsec/grading';
 import type { Hono } from 'hono';
 import { openAudio } from '../domain/audioAssets';
-import { abandonAttempt, listTasks, openTask, startAttempt } from '../domain/learning';
+import { abandonAttempt, currentAttempt, listTasks, openTask, startAttempt } from '../domain/learning';
 import { FLOWS, playFirst, playKeep, playRepair, playUnit } from '../domain/play';
 import type { AppEnv } from '../env';
 import { learnerPolicy } from '../policy';
@@ -43,6 +43,14 @@ export function learningRoutes(app: Hono<AppEnv>): void {
       if (!f) return apiError(c, 404, 'not_found');
       return c.body(f.body, 200, { 'Content-Type': f.type, 'Cache-Control': 'private, max-age=31536000, immutable' });
     },
+  });
+
+  // Mở lại App: bài làm dở kèm phần đã nộp (Spec 4.5). Qua lược đồ công khai nên không có đáp án.
+  defineRoute(app, {
+    method: 'get',
+    path: '/api/attempts/current',
+    policy: learnerPolicy,
+    handler: async (c) => c.json(SessionApi.CurrentAttempt.parse({ attempt: await currentAttempt(c.get('db'), c.get('user')?.id as string) })),
   });
 
   defineRoute(app, {

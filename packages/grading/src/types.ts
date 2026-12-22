@@ -1,5 +1,5 @@
 // Giao diện của các bộ chấm: mỗi khuôn luồng một kiểu, route chọn theo `flow`.
-import type { Answer, Finish, InputMode, ItemResult, RepairStep, UnitStep } from '@gsec/content';
+import type { Answer, Finish, InputMode, ItemResult, RepairStep, Resume, UnitStep } from '@gsec/content';
 import type { RubricAsk, Verdict } from './rubric';
 import type { planReading, Reading } from './scale';
 
@@ -29,6 +29,8 @@ export interface BatchGrader {
   first(body: unknown, state: unknown, answers: Answer[]): { state: unknown; results: ItemResult[] };
   repair(body: unknown, state: unknown, item: number, answer: Answer): { state: unknown; ok: boolean };
   step(body: unknown, state: unknown, t: FormTextsAndParams): RepairStep | null;
+  /** Phần đã nộp để mở tiếp bài làm dở; chưa nộp gì thì null. */
+  resume(body: unknown, state: unknown, t: FormTextsAndParams): Resume | null;
   finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
 }
 /** Bài làm từng câu (khuôn Từng đơn vị, Spec 6.2). */
@@ -41,6 +43,7 @@ export interface SequenceGrader {
   /** Bỏ qua đơn vị đang làm; dạng không có lối ra thì không khai báo. */
   moveOn?(body: unknown, state: unknown, item: number, unchecked: boolean): MoveOn;
   step(body: unknown, state: unknown, t: FormTextsAndParams): UnitStep | null;
+  resume(body: unknown, state: unknown, t: FormTextsAndParams): Resume | null;
   finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
 }
 export interface UnitVerdict {
@@ -72,6 +75,7 @@ export interface ScaleGrader {
   apply(body: unknown, state: unknown, item: number, reading: Reading, t: FormTextsAndParams): UnitVerdict & { score: number };
   moveOn(body: unknown, state: unknown, item: number, unchecked: boolean): MoveOn;
   step(body: unknown, state: unknown, t: FormTextsAndParams): UnitStep | null;
+  resume(body: unknown, state: unknown, t: FormTextsAndParams): Resume | null;
   finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
 }
 /** Bài mở từng phần do AI xét (câu theo khung, đoạn, bài nói). API gọi AI giữa `plan` và `apply` (Kế hoạch v2 12.3.3). */
@@ -86,6 +90,7 @@ export interface RubricGrader {
   /** Giữ bài kèm góp ý; `skip` là bài chưa chấm được vì AI không dùng được. */
   moveOn(body: unknown, state: unknown, item: number, skip: { answer: string; mode: InputMode } | null): MoveOn;
   step(body: unknown, state: unknown, t: FormTextsAndParams): UnitStep | null;
+  resume(body: unknown, state: unknown, t: FormTextsAndParams): Resume | null;
   finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
   /** Bài nói: phần nào cần chấm phát âm, và ghi điểm vừa chấm vào trạng thái (không gửi về App). */
   sound?: { needs(body: unknown, item: number): boolean; note(state: unknown, score: number | null): unknown };
@@ -108,6 +113,7 @@ export interface FormGrader {
   /** Dòng này đang nhận chữ (dòng chữ lúc chưa nộp, hoặc dòng đang sửa) nên được dùng mic. */
   hears(body: unknown, state: unknown, item: number): boolean;
   step(body: unknown, state: unknown, t: FormTextsAndParams): RepairStep | null;
+  resume(body: unknown, state: unknown, t: FormTextsAndParams): Resume | null;
   finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
 }
 /** Bài chỉ ghi nhận lựa chọn, không chấm. */

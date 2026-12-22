@@ -44,9 +44,9 @@ export function RubricSequence({ config: c, ctx, above }: { config: RubricConfig
   const { texts } = ctx;
   const s = useSequence(ctx, { okText: c.text.ok });
   /** Lần gửi gần nhất đã được xét mà chưa đạt. */
-  const [said, setSaid] = useState('');
-  const [praise, setPraise] = useState<string | null>(null);
-  const [met, setMet] = useState<boolean[] | null>(null);
+  const [said, setSaid] = useState(s.resumed?.answer ?? '');
+  const [praise, setPraise] = useState<string | null>(s.resumed?.praise ?? null);
+  const [met, setMet] = useState<boolean[] | null>(s.resumed?.met ?? null);
   /** Bài vừa gửi mà AI không xét được. */
   const [stuck, setStuck] = useState<Work | null>(null);
 

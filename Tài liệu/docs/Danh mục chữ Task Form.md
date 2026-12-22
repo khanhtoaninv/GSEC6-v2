@@ -5,7 +5,7 @@ Tệp sinh tự động bằng `pnpm texts:doc` từ `packages/content/src/publi
 Chữ mặc định lấy từ danh mục của v1, rà theo Spec v2 ngày 2026-12-21. Admin sửa ở Task Form (lớp 2) hoặc ghi đè
 theo bài (lớp 3); câu Coach chung sửa ở Cấu hình (lớp 1). Chữ sửa phải giữ đủ biến `{…}` và chỉ dùng thẻ `<b>`.
 
-Tổng: 238 khóa chữ dạng bài, 64 câu Coach chung.
+Tổng: 238 khóa chữ dạng bài, 66 câu Coach chung.
 
 ## Task Form dùng nhóm chữ nào
 
@@ -392,9 +392,11 @@ Tổng: 238 khóa chữ dạng bài, 64 câu Coach chung.
 | `chat.sourceMissingVi` | Em chưa làm {code} nên Coach hiện ghi chú mẫu. Làm {code} trước để dùng ý của em. | `{code}` | Dòng tiếng Việt của lời nhắc chưa làm mã nguồn. |
 | `chat.restart` | Start <b>{code}</b> again? Your progress on this task will be lost. | `{code}` | Hỏi trước khi làm lại chính mã đang làm dở ({code}). |
 | `chat.switch` | Leave <b>{cur}</b> and open <b>{code}</b>? Your progress on {cur} will be lost. | `{code}`, `{cur}` | Hỏi trước khi bỏ mã đang làm ({cur}) để mở mã khác ({code}). |
-| `chat.keepGoing` | Keep going | — | Chip ở lại bài đang làm. |
+| `chat.keepGoing` | Keep going | — | Chip ở lại bài đang làm, hoặc làm tiếp bài dở khi mở lại App. |
 | `chat.startAgain` | Start again | — | Chip làm lại từ đầu. |
 | `chat.switchBtn` | Switch | — | Chip chuyển sang mã khác. |
+| `chat.resume` | You didn't finish <b>{code}</b> last time. Keep going or start again? | `{code}` | Hỏi khi mở lại App mà còn bài làm dở ({code}). |
+| `chat.resumeVi` | Lần trước em làm dở {code}. Em làm tiếp hay làm lại từ đầu? | `{code}` | Dòng tiếng Việt của câu hỏi làm tiếp bài dở. |
 | `chat.lessonDone` | Lesson {lesson} complete! | `{lesson}` | Lời mừng xong Lesson ({lesson}). |
 | `chat.wellDone` | Well done. | — | Câu khen ngay sau lời mừng xong Lesson. |
 | `chat.lessonDoneVi` | Em đã hoàn thành Lesson {lesson}. Xem báo cáo bằng mã {rc}. | `{lesson}`, `{rc}` | Dòng tiếng Việt của lời mừng ({lesson}, {rc} = mã báo cáo). |

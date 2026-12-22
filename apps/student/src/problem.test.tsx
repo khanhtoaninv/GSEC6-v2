@@ -26,6 +26,7 @@ const me: Me = { id: 'u1', username: 'an', role: 'student', displayName: 'An', m
 const chatApi = (over: Partial<Api> = {}) =>
   ({
     me: vi.fn().mockResolvedValue(me),
+    current: vi.fn().mockResolvedValue(null),
     tasks: vi.fn().mockResolvedValue({ grade: 6, unit: 1, unitName: null, tasks: [] }),
     classes: vi.fn().mockResolvedValue({ classes: [], invites: [] }),
     ...over,

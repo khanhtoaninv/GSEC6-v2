@@ -126,7 +126,7 @@ export function FormBatch({ task, ctx }: TaskProps<FormTask>) {
             key={step.item}
             field={fields[step.item] as Field}
             index={step.item}
-            start={results[step.item]?.answer ?? ''}
+            start={b.latest(step.item)}
             canRetry={step.canRetry ?? true}
             busy={b.busy}
             nudge={b.nudge}

@@ -38,7 +38,7 @@ export function TalkSequence({ task, ctx }: TaskProps<TalkTask>) {
   const { texts, params, voice } = ctx;
   const { body } = task;
   const { time } = body;
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(ctx.resume !== undefined);
   const questions = [body.prompt, body.followUp];
   const source = <Source body={body} source={ctx.source} texts={texts} />;
   const title = (n: number) => tx(texts, 'talk.title', { n });

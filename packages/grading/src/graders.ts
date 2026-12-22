@@ -1,7 +1,7 @@
 // Danh mục bộ chấm theo Task Form (Kế hoạch v2 12.2 bước 2.2). Thêm dạng mới = thêm một dòng ở GRADERS;
 // route và lượt làm chỉ tra danh mục, không có nhánh theo tên dạng.
-import type { Answer, FormId, ItemResult, RepairStep } from '@gsec/content';
-import { finishBlanks, firstBlanks, initBlanks, repairBlanks, stepBlanks, type BlanksBody, type BlanksState } from './blanks';
+import { placesOf, type Answer, type FormId, type ItemResult, type RepairStep } from '@gsec/content';
+import { finishBlanks, firstBlanks, initBlanks, joinBlanks, repairBlanks, stepBlanks, type BlanksBody, type BlanksState } from './blanks';
 import { currentStep, finishChoose, firstTry, initChoose, repair, type ChooseBody, type ChooseState } from './choose';
 import { GradingError } from './errors';
 import type { LadderState, StepTexts } from './ladder';
@@ -9,6 +9,7 @@ import { tryLabel } from './labels';
 import { finishNoKey, saveChoice, type NoKeyBody } from './noKey';
 import { form, para, talk, write } from './openGraders';
 import { finishOrder, firstOrder, initOrder, repairOrder, stepOrder, type OrderBody, type OrderState } from './order';
+import { resumeBatch, resumeUnits } from './resume';
 import { applyReading, bestScore, finishScale, initScale, moveOnScale, passOf, planReading, scaleDone, scaleLabel, stepScale, type ScaleBody, type ScaleState } from './scale';
 import { finishSequence, initSequence, sequenceDone, sequenceLabel, stepUnit, submitUnit, type SequenceBody, type SequenceState } from './sequence';
 import type { BatchGrader, FinishCore, FormTextsAndParams, Grader, SaveGrader, ScaleGrader, SequenceGrader, UnitRecord } from './types';
@@ -32,6 +33,10 @@ interface BatchParts<B, S extends LadderState<A>, A extends Answer> {
   repair(b: B, s: S, item: number, answer: A): { state: S; ok: boolean };
   step(b: B, s: S, t: StepTexts): RepairStep | null;
   finish(b: B, s: S): FinishCore;
+  /** Câu trả lời hiện thành một dòng chữ. */
+  show(a: A): string;
+  /** Số ghi trên ô thứ `i`; bỏ trống thì là số thứ tự. */
+  place?(b: B, i: number): number;
 }
 
 /** Bọc các hàm thuần có kiểu của một dạng thành bộ chấm chung; kiểm kiểu câu trả lời ở một chỗ. */
@@ -46,6 +51,7 @@ function batch<B, S extends LadderState<A>, A extends Answer>(p: BatchParts<B, S
     first: (b, s, answers) => p.first(b as B, s as S, answers.map(check)),
     repair: (b, s, item, a) => p.repair(b as B, s as S, item, check(a)),
     step: (b, s, t) => p.step(b as B, s as S, stepTexts(t, p.group)),
+    resume: (b, s, t) => resumeBatch(s as S, p.step(b as B, s as S, stepTexts(t, p.group)), p.show, p.place && ((i) => p.place?.(b as B, i) ?? i + 1)),
     finish(b, state) {
       const s = state as S;
       return {
@@ -72,6 +78,7 @@ const choose = batch<ChooseBody, ChooseState, string>({
   repair,
   step: currentStep,
   finish: finishChoose,
+  show: (a) => a,
 });
 
 const order = batch<OrderBody, OrderState, string>({
@@ -83,6 +90,8 @@ const order = batch<OrderBody, OrderState, string>({
   repair: repairOrder,
   step: stepOrder,
   finish: finishOrder,
+  show: (a) => a,
+  place: (b, i) => placesOf(b.groups)[i]?.place ?? i + 1,
 });
 
 const blanks = batch<BlanksBody, BlanksState, string[]>({
@@ -94,6 +103,7 @@ const blanks = batch<BlanksBody, BlanksState, string[]>({
   repair: repairBlanks,
   step: stepBlanks,
   finish: finishBlanks,
+  show: joinBlanks,
 });
 
 const sentences: SequenceGrader = {
@@ -105,6 +115,11 @@ const sentences: SequenceGrader = {
     return { state, ok, done: sequenceDone(state), label: ok ? sequenceLabel(state, item) : null };
   },
   step: (b, s, t) => stepUnit(b as SequenceBody, s as SequenceState, stepTexts(t, 'seq')),
+  resume(b, state, t) {
+    const s = state as SequenceState;
+    const said = (i: number) => s.log[i]?.at(-1)?.text ?? '';
+    return resumeUnits(s.at, (i) => ({ answer: said(i), label: sequenceLabel(s, i) }), sentences.step(b, s, t), { answer: said(s.at) });
+  },
   finish(b, state) {
     const s = state as SequenceState;
     const core = finishSequence(b as SequenceBody, s);
@@ -146,6 +161,17 @@ function soft(read: (body: never) => SoftBody, group: string): SequenceGrader {
       return { state, done: softDone(state), label: softLabel(state, item), example: u?.model, reply: u?.reply };
     },
     step: (b, s, t) => stepSoft(of(b), s as SoftState, stepTexts(t, group)),
+    resume(b, state, t) {
+      const s = state as SoftState;
+      const { units } = of(b);
+      const said = (i: number) => s.log[i]?.at(-1)?.text ?? '';
+      const unit = (i: number) => ({
+        ...(s.moved.includes(i) ? { answer: '', example: units[i]?.model } : { answer: said(i) }),
+        label: softLabel(s, i),
+        reply: units[i]?.reply,
+      });
+      return resumeUnits(s.at, unit, stepSoft(of(b), s, stepTexts(t, group)), { answer: said(s.at) });
+    },
     finish(b, state) {
       const s = state as SoftState;
       const core = finishSoft(of(b), s);
@@ -179,6 +205,10 @@ const repeat: ScaleGrader = {
     return { state, done: scaleDone(state), label: scaleLabel(state, item), score: bestScore(state, item) };
   },
   step: (b, s, t) => stepScale(b as ScaleBody, s as ScaleState, stepTexts(t, 'repeat')),
+  resume(b, state, t) {
+    const s = state as ScaleState;
+    return resumeUnits(s.at, (i) => ({ answer: '', label: scaleLabel(s, i), score: bestScore(s, i) }), repeat.step(b, s, t));
+  },
   finish(b, state) {
     const s = state as ScaleState;
     const core = finishScale(b as ScaleBody, s);

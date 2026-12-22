@@ -22,10 +22,11 @@ export interface SequenceOptions {
 
 export function useSequence(ctx: TaskCtx, { okText = 'common.correct', hold = false }: SequenceOptions = {}) {
   const { texts, params } = ctx;
+  const from = ctx.resume?.flow === 'sequence' ? ctx.resume : null;
   /** Đơn vị đang làm; bằng tổng số khi đã xong. */
-  const [at, setAt] = useState(0);
-  const [done, setDone] = useState<DoneUnit[]>([]);
-  const [step, setStep] = useState<UnitStep | null>(null);
+  const [at, setAt] = useState(from?.done.length ?? 0);
+  const [done, setDone] = useState<DoneUnit[]>(from?.done ?? []);
+  const [step, setStep] = useState<UnitStep | null>(from?.step ?? null);
   const [status, setStatus] = useState<{ kind: StatusKind; text?: string }>({ kind: 'none' });
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState<number | null>(null);
@@ -113,5 +114,5 @@ export function useSequence(ctx: TaskCtx, { okText = 'common.correct', hold = fa
   /** Xóa dòng trạng thái khi bắt đầu lần làm mới. */
   const clearStatus = () => setStatus({ kind: 'none' });
 
-  return { at, done, step, status, busy, viewing, finish, waiting: waiting !== null, last: Boolean(waiting?.finish), attempt, report, sendFailed, moveOn, next, pick, clearStatus };
+  return { resumed: from?.last ?? null, at, done, step, status, busy, viewing, finish, waiting: waiting !== null, last: Boolean(waiting?.finish), attempt, report, sendFailed, moveOn, next, pick, clearStatus };
 }

@@ -1,5 +1,5 @@
 // Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
-import type { Answer, ClassPreview, Finish, FirstResponse, KeepResponse, Me, MyClasses, OpenTask, ReadResponse, RepairResponse, Report, TaskList, TranscribeResponse, UnitResponse } from '@gsec/content';
+import type { Answer, ClassPreview, CurrentAttempt, Finish, FirstResponse, KeepResponse, Me, MyClasses, OpenTask, ReadResponse, RepairResponse, Report, TaskList, TranscribeResponse, UnitResponse } from '@gsec/content';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -39,6 +39,8 @@ export const api = {
   changePassword: (current: string, next: string) => call<Me>('POST', '/api/auth/password', { current, next }),
   tasks: () => call<TaskList>('GET', '/api/tasks'),
   open: (code: string) => call<OpenTask>('GET', `/api/tasks/${encodeURIComponent(code)}`),
+  /** Bài làm dở để mở tiếp khi vào lại App; không có thì null. */
+  current: async () => (await call<CurrentAttempt>('GET', '/api/attempts/current')).attempt,
   /** `reset`: học sinh bấm Reset, máy chủ xóa bài đã lưu cho mã sau. */
   start: (code: string, reset = false) => call<{ attemptId: string }>('POST', '/api/attempts', { code, reset }),
   first: (id: string, answers: Answer[], unchecked = false) => call<FirstResponse>('POST', `/api/attempts/${id}/first`, { answers, unchecked }),

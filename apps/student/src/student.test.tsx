@@ -47,6 +47,7 @@ function fakeApi(over: Partial<Api> = {}): Api {
     login: vi.fn().mockResolvedValue(me),
     logout: vi.fn().mockResolvedValue({ ok: true }),
     changePassword: vi.fn().mockResolvedValue(me),
+    current: vi.fn().mockResolvedValue(null),
     tasks: vi.fn().mockResolvedValue(list),
     open: vi.fn().mockImplementation(async (code: string) => ready(code)),
     start: vi.fn().mockResolvedValue({ attemptId: 'at1' }),

@@ -4,6 +4,7 @@ import { AttemptApi, type Answer } from '@gsec/content';
 import { GradingError } from './errors';
 import { applyForm, applyFormRepair, finishForm, initForm, keepForm, planForm, planFormRepair, stepForm, type FormBody, type FormState } from './form';
 import type { StepTexts } from './ladder';
+import { resumeBatch, resumeUnits } from './resume';
 import { applyRubric, finishRubric, fromPara, fromTalk, fromWrite, initRubric, keepRubric, keptEntry, planRubric, rubricDone, rubricLabel, skipRubric, stepRubric, type RubricSpec, type RubricState } from './rubric';
 import type { FinishCore, FormGrader, FormTextsAndParams, RubricGrader } from './types';
 
@@ -35,7 +36,12 @@ interface RubricParts<S extends RubricState> {
 
 function rubric<S extends RubricState>(p: RubricParts<S>): RubricGrader {
   const plain = (b: unknown) => p.spec(b, null, false);
-  return {
+  /** Từng tiêu chí của một phần có hay thiếu ở lần chấm gần nhất. */
+  const metIn = (spec: RubricSpec, s: S, item: number) => {
+    const missing = s.log[item]?.at(-1)?.missing ?? [];
+    return (spec.units[item]?.criteria ?? []).map((c) => !missing.includes(c.id));
+  };
+  const grader: RubricGrader = {
     flow: 'rubric',
     maxChars: p.maxChars,
     init: (b) => p.init(plain(b)),
@@ -44,13 +50,12 @@ function rubric<S extends RubricState>(p: RubricParts<S>): RubricGrader {
     apply(b, s, item, answer, mode, verdict) {
       const spec = p.spec(b, s as S, mode === 'speak');
       const { state, ok } = applyRubric(spec, s as S, item, answer, mode, verdict);
-      const missing = state.log[item]?.at(-1)?.missing ?? [];
       return {
         state,
         ok,
         done: rubricDone(state),
         label: ok ? rubricLabel(state, item) : null,
-        met: (spec.units[item]?.criteria ?? []).map((c) => !missing.includes(c.id)),
+        met: metIn(spec, state as S, item),
         praise: verdict.praise,
       };
     },
@@ -65,6 +70,17 @@ function rubric<S extends RubricState>(p: RubricParts<S>): RubricGrader {
       const missing = log[at]?.at(-1)?.missing ?? [];
       const onlySound = missing.length > 0 && missing.every((id) => spec.units[at]?.criteria.find((c) => c.id === id)?.fixed);
       return stepRubric(spec, s as S, rubricTexts(t, (onlySound && p.soundFallback) || p.fallback));
+    },
+    resume(b, state, t) {
+      const s = state as S;
+      const spec = plain(b);
+      const last = s.log[s.at]?.at(-1);
+      return resumeUnits(
+        s.at,
+        (i) => ({ answer: keptEntry(spec, s, i)?.text ?? '', label: rubricLabel(s, i) }),
+        grader.step(b, s, t),
+        last ? { answer: last.text, praise: last.praise, met: metIn(spec, s, s.at) } : null,
+      );
     },
     finish(b, state) {
       const s = state as S;
@@ -84,6 +100,7 @@ function rubric<S extends RubricState>(p: RubricParts<S>): RubricGrader {
     },
     ...(p.sound ? { sound: p.sound } : {}),
   };
+  return grader;
 }
 
 /** Mỗi câu đã có nhãn riêng nên không cần bảng tiêu chí. */
@@ -143,6 +160,7 @@ export const form: FormGrader = {
     return (b as FormBody).fields[item]?.kind === 'text' && (first === null || queue[0] === item);
   },
   step: (b, s, t) => stepForm(b as FormBody, s as FormState, formTexts(t)),
+  resume: (b, s, t) => resumeBatch(s as FormState, stepForm(b as FormBody, s as FormState, formTexts(t)), (a) => a),
   finish(b, state) {
     const s = state as FormState;
     const core = finishForm(b as FormBody, s);

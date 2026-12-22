@@ -19,7 +19,7 @@ export type { ChatTextKey, FormTextKey, TextGroup, TextProblem } from './texts/c
 export { resolveChatTexts, resolveFormTexts, resolveParams } from './texts/resolve';
 export type { Layer } from './texts/resolve';
 export * as AttemptApi from './api/attempt';
-export type { Answer, Finish, FirstResponse, ItemResult, KeepResponse, ReadResponse, RepairResponse, RepairStep, TranscribeResponse, TryLabel, UnitResponse, UnitStep } from './api/attempt';
+export type { Answer, Finish, FirstResponse, ItemResult, KeepResponse, ReadResponse, RepairResponse, RepairStep, Resume, TranscribeResponse, TryLabel, UnitResponse, UnitStep } from './api/attempt';
 export { placesOf } from './places';
 export type { Place } from './places';
 export * as ClassApi from './api/classes';
@@ -29,4 +29,4 @@ export type { Report } from './api/reports';
 export * as ProblemApi from './api/problems';
 export { SKILLS, SKILL_NAMES } from './skills';
 export * as SessionApi from './api/session';
-export type { Me, OpenTask, Source, TaskList } from './api/session';
+export type { CurrentAttempt, Me, OpenTask, ReadyTask, Source, TaskList } from './api/session';

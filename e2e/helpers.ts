@@ -44,8 +44,10 @@ export function secretsOf(d: ChooseDoc): string[] {
   return s.filter((x) => x.length >= 12);
 }
 
-export async function login(page: Page, username: string, password: string, url = `${STUDENT}/?audio=fast`) {
+/** `resume`: để Coach hỏi làm tiếp bài dở. Mặc định tắt vì các ca dùng chung tài khoản, ca trước hay để lại bài dở. */
+export async function login(page: Page, username: string, password: string, url = `${STUDENT}/?audio=fast`, resume = false) {
   const student = url.startsWith(STUDENT);
+  if (student && !resume) await page.route('**/api/attempts/current', (r) => r.fulfill({ json: { attempt: null } }));
   await page.goto(url);
   await page.getByLabel(student ? 'Username or email' : 'Tên đăng nhập hoặc email').fill(username);
   await page.getByLabel(student ? 'Password' : 'Mật khẩu', { exact: true }).fill(password);

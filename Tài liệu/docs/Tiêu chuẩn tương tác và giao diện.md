@@ -21,7 +21,7 @@ Cấu trúc:
 1. **App không thay sách.** Học sinh làm bài trong sách rồi nhập mã 5 số để được kiểm tra và hỗ trợ. App không hiện lại đề. **[Chốt]**
 2. **Card là nơi hiển thị sự thật; chat là nơi Coach nói chuyện.** Card hiện đúng/sai, gợi ý, đáp án, điểm, số lần. Chat chỉ có một câu ngắn về cảm xúc hoặc bước kế tiếp, không nhắc lại điều card đã hiện. **[Chốt]**
 3. **Chọn ở đâu thì dấu vết ở đó.** Chọn bằng chip trong chat thì hiện bong bóng học sinh. Trả lời trong card thì ở lại trong card. **[Chốt]**
-4. **Bài làm dở không lưu.** Bỏ giữa chừng thì làm lại từ đầu. **[Chốt]**
+4. **Mở lại App thì làm tiếp được bài dở.** Coach hỏi Keep going / Start again; phần đã nộp được giữ, chữ chưa nộp thì mất (Spec v2 B2, 4.5). **[Chốt 2026-12-22]**
 5. **Không lộ đáp án khi chưa làm xong.** **Không có nút Show answer ở bất kỳ bài nào.** Đáp án hoàn chỉnh chỉ có ở card kết thúc. Với bài chọn, lựa chọn đã sai bị khóa dần để loại trừ. **[Chốt]**
 6. **Học sinh tự xác nhận.** App không tự điền, không tự nộp (kể cả ô cuối). Lời nói được chuyển thành chữ thì học sinh xác nhận "That's right" rồi mới chấm. **[Chốt]**
 7. **Hạn chế màu tím.** Tím chỉ để nhấn (viền ô số, ô đang làm, tiêu đề). Nút hành động màu xám. **[Chốt]**

@@ -1,6 +1,7 @@
 // Hợp đồng API tài khoản, phiên và danh sách bài.
 import { z } from 'zod';
 import { PublicTask } from '../task';
+import { Resume } from './attempt';
 
 export const Role = z.enum(['student', 'teacher', 'admin']);
 
@@ -52,17 +53,21 @@ export const Source = z.object({
 });
 export type Source = z.infer<typeof Source>;
 
+/** Bài chạy được: bản công khai kèm chữ và tham số đã ghép. */
+export const ReadyTask = z.object({
+  status: z.literal('ready'),
+  task: PublicTask,
+  texts: z.record(z.string(), z.string()),
+  params: z.record(z.string(), z.unknown()),
+  source: Source.optional(),
+  /** AI chấm bài này đang là bản giả lập (chữ nhỏ "AI is simulated"). */
+  aiSimulated: z.boolean().optional(),
+});
+export type ReadyTask = z.infer<typeof ReadyTask>;
+
 /** Mở một mã: bài chạy được, hoặc dạng chưa có ở bản App này (`later`). */
 export const OpenTask = z.discriminatedUnion('status', [
-  z.object({
-    status: z.literal('ready'),
-    task: PublicTask,
-    texts: z.record(z.string(), z.string()),
-    params: z.record(z.string(), z.unknown()),
-    source: Source.optional(),
-    /** AI chấm bài này đang là bản giả lập (chữ nhỏ "AI is simulated"). */
-    aiSimulated: z.boolean().optional(),
-  }),
+  ReadyTask,
   z.object({ status: z.literal('later'), code: z.string(), title: z.string() }),
 ]);
 export type OpenTask = z.infer<typeof OpenTask>;
@@ -70,3 +75,9 @@ export type OpenTask = z.infer<typeof OpenTask>;
 /** `reset`: học sinh bấm Reset, bài đã lưu cho mã sau bị xóa (Spec 3.3). */
 export const StartRequest = z.object({ code: z.string().regex(/^\d{5}$/), reset: z.boolean().default(false) });
 export const StartAttempt = z.object({ attemptId: z.string() });
+
+/** Lượt làm dở để mở tiếp khi vào lại App (Spec 4.5); chưa nộp gì hoặc không có thì null. */
+export const CurrentAttempt = z.object({
+  attempt: z.object({ attemptId: z.string(), open: ReadyTask, progress: Resume }).nullable(),
+});
+export type CurrentAttempt = z.infer<typeof CurrentAttempt>;

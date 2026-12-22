@@ -32,6 +32,9 @@ Danh sách duy nhất để nghiệm thu bằng tay, viết lại ngày 2026-12-
 | A10 | 2 | Menu ☰: chạm ra ngoài, phím Escape | Đóng menu; có Lớp học, Báo lỗi, Đăng xuất, số phiên bản |
 | A11 | 2 | Màn đổi mật khẩu: nhập sai mật khẩu tạm 5 lần, rồi nhập đúng | Lần thứ 6 báo "Too many tries…" kèm số phút (Console: "Nhập sai mật khẩu tạm nhiều lần…") |
 | A12 | 2 | Bật trình đọc màn hình (VoiceOver hoặc TalkBack), gõ `999` rồi mở `60113` | Câu trả lời của Coach được đọc lên; dòng tiếng Việt đọc bằng giọng Việt; chọn đáp án trong card không bị đọc lại cả card |
+| A13 | 1 | 60113: nộp lượt đầu có câu sai, tải lại trang; bấm Keep going | Coach hỏi có dòng tiếng Việt; vào lại đúng câu đang sửa, First try và lựa chọn đã khóa còn nguyên |
+| A14 | 1 | Lặp lại A13 với 60133 (đang ở câu 2), 60145, 60154, 60116; và bấm Start again ở một bài | Các câu đã xong còn xem lại được, "You said" là câu gần nhất; Start again thì làm từ đầu |
+| A15 | 2 | Mở một bài mà chưa nộp gì rồi tải lại; có bài dở nhưng gõ mã khác | Không hỏi; mở mã khác luôn, lần tải lại sau không hỏi bài cũ nữa |
 
 ## B. Làm bài: khóa đáp án
 

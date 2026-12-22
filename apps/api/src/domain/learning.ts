@@ -1,8 +1,8 @@
 // Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3).
-import { formDef, resolveFormTexts, resolveParams, type FormId, type Source } from '@gsec/content';
+import { formDef, resolveFormTexts, resolveParams, type FormId, type Resume, type Source } from '@gsec/content';
 import { toPublic, type TaskDoc } from '@gsec/content/private';
-import { GRADERS, type UnitRecord } from '@gsec/grading';
-import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { GRADERS, graderFor, type UnitRecord } from '@gsec/grading';
+import { and, asc, desc, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import * as schema from '../db/schema';
 import { failsGuard, type Db } from './db';
@@ -127,10 +127,22 @@ export async function assemble(
   };
 }
 
-export type OpenResult =
-  | { status: 'ready'; task: ReturnType<typeof toPublic>; texts: Record<string, string>; params: Record<string, unknown>; source?: Source | undefined; aiSimulated?: boolean | undefined }
-  | { status: 'later'; code: string; title: string }
-  | null;
+interface Ready {
+  status: 'ready';
+  task: ReturnType<typeof toPublic>;
+  texts: Record<string, string>;
+  params: Record<string, unknown>;
+  source?: Source | undefined;
+  aiSimulated?: boolean | undefined;
+}
+export type OpenResult = Ready | { status: 'later'; code: string; title: string } | null;
+
+/** Bản công khai của một phiên bản đã ghép, kèm card nguồn và dấu AI giả lập. */
+async function readyTask(db: Db, userId: string, a: Awaited<ReturnType<typeof assemble>>, version: typeof schema.taskVersion.$inferSelect): Promise<Ready> {
+  const source = await sourceOf(db, userId, a.doc, (version.content as StoredContent).link?.from);
+  const aiSimulated = formDef(a.doc.form).grading === 'rubric' ? (await serviceConfig(db)).sources.ai === 'simulated' : undefined;
+  return { status: 'ready', task: toPublic(a.doc), texts: a.texts, params: a.params, source, aiSimulated };
+}
 
 export async function openTask(db: Db, userId: string, code: string): Promise<OpenResult> {
   const t = await findVisibleTask(db, code);
@@ -138,13 +150,10 @@ export async function openTask(db: Db, userId: string, code: string): Promise<Op
   if (!SUPPORTED_FORMS.includes(t.formId as FormId)) return { status: 'later', code: t.code, title: t.title };
   const pinned = await pinnedVersions(db, t);
   if (!pinned) return null;
-  const a = await assemble(db, t.code, pinned.version, pinned.form);
-  const source = await sourceOf(db, userId, a.doc, (pinned.version.content as StoredContent).link?.from);
-  const aiSimulated = formDef(a.doc.form).grading === 'rubric' ? (await serviceConfig(db)).sources.ai === 'simulated' : undefined;
-  return { status: 'ready', task: toPublic(a.doc), texts: a.texts, params: a.params, source, aiSimulated };
+  return readyTask(db, userId, await assemble(db, t.code, pinned.version, pinned.form), pinned.version);
 }
 
-/** Bắt đầu lượt mới: bỏ dở các lượt đang mở của học sinh (B2), ghim phiên bản bài và Task Form. `reset` xóa bài đã lưu cho mã sau (Spec 3.3). */
+/** Bắt đầu lượt mới: đóng các lượt đang mở của học sinh (B2), ghim phiên bản bài và Task Form. `reset` xóa bài đã lưu cho mã sau (Spec 3.3). */
 export async function startAttempt(db: Db, userId: string, code: string, initialState: (doc: TaskDoc) => unknown, reset = false) {
   const t = await findVisibleTask(db, code);
   if (!t || !SUPPORTED_FORMS.includes(t.formId as FormId)) return null;
@@ -172,20 +181,32 @@ export async function startAttempt(db: Db, userId: string, code: string, initial
   return id;
 }
 
-/** Lượt đang mở của chính học sinh, kèm nội dung đúng phiên bản đã ghim. */
-export async function loadAttempt(db: Db, attemptId: string, userId: string) {
+/** Lượt đang mở mới nhất của học sinh, kèm nội dung đúng phiên bản đã ghim. */
+async function loadOpen(db: Db, userId: string, where: SQL | undefined) {
   const row = await db
     .select({ a: schema.attempt, v: schema.taskVersion, f: schema.taskFormVersion, t: schema.task })
     .from(schema.attempt)
     .innerJoin(schema.taskVersion, eq(schema.taskVersion.id, schema.attempt.taskVersionId))
     .innerJoin(schema.taskFormVersion, eq(schema.taskFormVersion.id, schema.attempt.formVersionId))
     .innerJoin(schema.task, eq(schema.task.id, schema.taskVersion.taskId))
-    .where(and(eq(schema.attempt.id, attemptId), eq(schema.attempt.studentId, userId), eq(schema.attempt.status, 'open')))
+    .where(and(eq(schema.attempt.studentId, userId), eq(schema.attempt.status, 'open'), where))
+    .orderBy(desc(schema.attempt.startedAt))
     .limit(1);
   const r = row[0];
   if (!r) return null;
   const a = await assemble(db, r.t.code, r.v, r.f);
-  return { attempt: r.a, task: r.t, ...a };
+  return { attempt: r.a, version: r.v, task: r.t, ...a };
+}
+
+export const loadAttempt = (db: Db, attemptId: string, userId: string) => loadOpen(db, userId, eq(schema.attempt.id, attemptId));
+
+/** Lượt làm dở để mở tiếp (Spec 4.5). Chưa nộp gì, bài đã ẩn hoặc gỡ thì null: không có gì để làm tiếp. */
+export async function currentAttempt(db: Db, userId: string): Promise<{ attemptId: string; open: Ready; progress: Resume } | null> {
+  const l = await loadOpen(db, userId, visible);
+  const g = l && graderFor(l.doc.form);
+  if (!l || !g || g.flow === 'save') return null;
+  const progress = g.resume(l.doc.body, l.attempt.state, l);
+  return progress && { attemptId: l.attempt.id, open: await readyTask(db, userId, l, l.version), progress };
 }
 
 /** Lượt đã bị yêu cầu khác ghi trước (API trả 409); không ghi gì. */

@@ -38,8 +38,8 @@ export const UI = {
   /** Màn thay thế khi App hỏng lúc đang vẽ. */
   crash: {
     title: 'Something went wrong',
-    lead: 'Load the App again to keep learning. The task you were doing will start from the beginning.',
-    leadVi: 'App gặp lỗi. Em tải lại để học tiếp; bài đang làm dở sẽ bắt đầu lại từ đầu.',
+    lead: 'Load the App again to keep learning. You can keep going with the task you were doing.',
+    leadVi: 'App gặp lỗi. Em tải lại để học tiếp; phần em đã nộp vẫn còn.',
     reload: 'Load again',
   },
   chatLog: 'Chat with your Coach',

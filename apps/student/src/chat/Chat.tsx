@@ -1,5 +1,5 @@
 // Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
-import type { Finish, Me, MyClasses, Source, TaskList } from '@gsec/content';
+import type { Finish, Me, MyClasses, ReadyTask, Resume, TaskList } from '@gsec/content';
 import { TaskView, isSupported, type TaskCtx } from '@gsec/task-ui';
 import { Bubble, ChipRow, DoneLine, Icons, browserVoice, useChatAnchor } from '@gsec/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,12 +18,7 @@ import { KeypadPanel } from './KeypadPanel';
 import { MenuPanel } from './MenuPanel';
 import { activeTask, closeOldChips, collapseTasks, newId, type ChipAction, type ChipSpec, type Item, type TaskItem } from './model';
 import { resolveInput } from './resolve';
-
-/** Chưa có bài lưu ở mã nguồn: Coach nhắc mã đó, App vẫn cho làm với ghi chú mẫu (D6). */
-function missingSource(source: Source | undefined): Item[] {
-  if (!source || source.saved || !source.code) return [];
-  return [{ id: newId(), kind: 'coach', text: t('chat.sourceMissing', { code: source.code }), vi: t('chat.sourceMissingVi', { code: source.code }) }];
-}
+import { resumeAsk, taskIntro } from './resume';
 
 /** Lời Coach về lớp học lúc mở App (Spec 10.4a mục 7): báo lời mời, hoặc nhắc một lần khi chưa ở lớp nào. */
 function classNotes(mine: MyClasses): Item[] {
@@ -63,6 +58,9 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
   const { pinToBottom } = useChatAnchor(scroller, content);
   const itemsRef = useRef(items);
   itemsRef.current = items;
+  /** Mã làm dở của lần trước, chưa chọn làm tiếp hay làm lại; `began` khi đã mở một bài ở lần này. */
+  const unfinished = useRef<string | null>(null);
+  const began = useRef(false);
 
   const fail = useCallback(
     (e: unknown) => {
@@ -86,14 +84,20 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
   }, [api, me.role]);
   useEffect(() => {
     let live = true;
-    void loadClasses().then((r) => {
+    // Không hỏi được bài dở thì thôi: học sinh vẫn mở mã như thường.
+    void Promise.all([api.current().catch(() => null), loadClasses()]).then(([cur, r]) => {
+      if (!live) return;
+      const code = !began.current && cur && isSupported(cur.open.task.form) ? cur.open.task.code : null;
+      if (code) unfinished.current = code;
+      // Bài làm dở quan trọng hơn lời nhắc về lớp; lời mời vẫn có dấu ở nút ☰.
+      const notes = code ? resumeAsk(code) : r ? classNotes(r) : [];
       // Học sinh đã bắt đầu gõ hoặc mở bài thì không chen thêm lời nhắc.
-      if (live && r) setItems((xs) => (xs.every((x) => x.kind === 'coach') ? [...xs, ...classNotes(r)] : xs));
+      if (notes.length) setItems((xs) => (xs.every((x) => x.kind === 'coach') ? [...xs, ...notes] : xs));
     });
     return () => {
       live = false;
     };
-  }, [loadClasses]);
+  }, [api, loadClasses]);
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeMenu = useCallback(() => {
     setMenu(false);
@@ -116,6 +120,14 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
 
   const add = (...more: Item[]) => setItems((xs) => [...closeOldChips(xs), ...more]);
 
+  const taskItem = (open: ReadyTask, attemptId: string, run: number, resume?: Resume): TaskItem => {
+    const { task, texts, params, source, aiSimulated } = open;
+    began.current = true;
+    unfinished.current = null;
+    setLastLesson(Number(task.code[3]));
+    return { id: newId(), kind: 'task', code: task.code, title: task.title, task, texts, params, source, aiSimulated, attemptId, resume, run, done: false };
+  };
+
   const startTask = async (code: string, run = 0) => {
     const open = await api.open(code);
     // API có thể mới hơn bản App: dạng chưa có module ở máy này cũng báo chat.later.
@@ -125,19 +137,23 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
       return;
     }
     const { attemptId } = await api.start(code, run > 0);
-    const task = open.task;
-    setLastLesson(Number(code[3]));
-    const item: TaskItem = { id: newId(), kind: 'task', code, title: task.title, task, texts: open.texts, params: open.params, source: open.source, aiSimulated: open.aiSimulated, attemptId, run, done: false };
+    const item = taskItem(open, attemptId, run);
     if (run > 0) {
       setItems((xs) => xs.map((x) => (x.kind === 'task' && x.code === code ? item : x)));
       return;
     }
-    add(
-      { id: newId(), kind: 'coach', text: `<b>${code}</b> · ${task.title}` },
-      { id: newId(), kind: 'coach', text: task.intro.body, vi: task.introVi || undefined },
-      ...missingSource(open.source),
-      item,
-    );
+    add(...taskIntro(open), item);
+  };
+
+  /** Làm tiếp bài dở. Hỏi lại máy chủ vì bài có thể đã làm tiếp hoặc xong ở máy khác; không còn thì mở như mã mới. */
+  const resumeTask = async (code: string) => {
+    try {
+      const cur = await api.current();
+      if (cur?.open.task.code === code) add(...taskIntro(cur.open), taskItem(cur.open, cur.attemptId, 0, cur.progress));
+      else await doOpen(code);
+    } catch (e) {
+      fail(e);
+    }
   };
 
   const openCode = async (code: string) => {
@@ -159,7 +175,9 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
       );
       return;
     }
-    await doOpen(code);
+    // Gõ lại đúng mã đang dở của lần trước: hỏi, không lặng lẽ bỏ phần đã nộp.
+    if (unfinished.current === code) add(...resumeAsk(code));
+    else await doOpen(code);
   };
 
   const doOpen = async (code: string) => {
@@ -223,6 +241,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     add({ id: newId(), kind: 'me', text: label });
     // Chip ở báo cáo có thể bấm khi đang làm dở một bài: hỏi trước như khi gõ mã (Spec 4.4).
     if (action.kind === 'open') void openCode(action.code);
+    else if (action.kind === 'resume') void resumeTask(action.code);
     else if (action.kind === 'switch' || action.kind === 'restart') void doOpen(action.code);
     else if (action.kind === 'report') void openReport(action.code);
   };
@@ -252,6 +271,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     params: item.params,
     source: item.source,
     aiSimulated: item.aiSimulated,
+    resume: item.resume,
     audioRate,
     loadAudio: api.audio,
     recorder: appRecorder(),

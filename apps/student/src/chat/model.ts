@@ -1,11 +1,13 @@
 // Mô hình luồng chat (Spec 4): tin Coach, tin học sinh, hàng chip, card bài, dòng thu gọn.
-import type { PublicTask, Report, Source } from '@gsec/content';
+import type { PublicTask, Report, Resume, Source } from '@gsec/content';
 
 export type ChipAction =
   | { kind: 'switch'; code: string }
   | { kind: 'keep' }
   | { kind: 'restart'; code: string }
   | { kind: 'open'; code: string }
+  /** Làm tiếp bài dở của lần mở App trước. */
+  | { kind: 'resume'; code: string }
   | { kind: 'report'; code: string }
   | { kind: 'keypad' }
   | { kind: 'classes' };
@@ -35,6 +37,8 @@ export type Item =
       source?: Source | undefined;
       aiSimulated?: boolean | undefined;
       attemptId: string;
+      /** Phần đã nộp khi mở tiếp bài làm dở. */
+      resume?: Resume | undefined;
       /** Lần mở thứ mấy (Reset dựng lại module). */
       run: number;
       done: boolean;

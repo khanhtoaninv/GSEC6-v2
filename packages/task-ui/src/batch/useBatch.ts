@@ -15,17 +15,18 @@ export interface BatchOptions {
 
 export function useBatch(ctx: TaskCtx, opts: BatchOptions) {
   const { texts, params } = ctx;
+  const from = ctx.resume?.flow === 'batch' ? ctx.resume : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** AI không xét được lần nộp vừa rồi. */
   const [aiDown, setAiDown] = useState(false);
-  const [results, setResults] = useState<ItemResult[] | null>(null);
-  const [step, setStep] = useState<RepairStep | null>(null);
-  const [fixed, setFixed] = useState<Record<number, string>>({});
+  const [results, setResults] = useState<ItemResult[] | null>(from?.results ?? null);
+  const [step, setStep] = useState<RepairStep | null>(from?.step ?? null);
+  const [fixed, setFixed] = useState<Record<number, string>>(() => Object.fromEntries((from?.fixed ?? []).flatMap((x, i) => (x === null ? [] : [[i, x]]))));
   const [status, setStatus] = useState<{ kind: StatusKind; text?: string }>({ kind: 'none' });
   const [finish, setFinish] = useState<Finish | null>(null);
   /** Lời Coach sau First try có câu sai (A6), đặt ngay dưới card First try. */
-  const [coach, setCoach] = useState<string | null>(null);
+  const [coach, setCoach] = useState<string | null>(from ? opts.coachFix : null);
   const { text: nudge, nudge: showNudge, clear: clearNudge } = useNudge(numParam(params, 'nudgeMs', 2600));
   const wait = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
@@ -109,5 +110,8 @@ export function useBatch(ctx: TaskCtx, opts: BatchOptions) {
     setBusy(false);
   };
 
-  return { busy, error, aiDown, results, step, fixed, status, finish, coach, nudge, clearNudge, remind, submit, repair, keep };
+  /** Chữ mới nhất của một câu: lần sửa gần nhất khi mở tiếp bài dở, còn lại là lượt đầu. */
+  const latest = (item: number) => (from?.step.item === item ? from.last : null) ?? results?.[item]?.answer ?? '';
+
+  return { latest, busy, error, aiDown, results, step, fixed, status, finish, coach, nudge, clearNudge, remind, submit, repair, keep };
 }

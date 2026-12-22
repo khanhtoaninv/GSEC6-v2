@@ -25,7 +25,7 @@ const INVITED: MyClasses = { classes: [], invites: [{ ...card, id: 'i1' }] };
 const IN: MyClasses = { classes: [{ ...card, id: 'c1' }], invites: [] };
 
 function chatApi(over: Partial<Api>): Api {
-  return { tasks: vi.fn().mockResolvedValue({ grade: 6, unit: 1, unitName: null, tasks: [] }), classes: vi.fn().mockResolvedValue(NONE), ...over } as unknown as Api;
+  return { current: vi.fn().mockResolvedValue(null), tasks: vi.fn().mockResolvedValue({ grade: 6, unit: 1, unitName: null, tasks: [] }), classes: vi.fn().mockResolvedValue(NONE), ...over } as unknown as Api;
 }
 const chat = (api: Api, who: Me = me) => render(<Chat api={api} me={who} onSignOut={vi.fn()} onExpired={vi.fn()} />);
 

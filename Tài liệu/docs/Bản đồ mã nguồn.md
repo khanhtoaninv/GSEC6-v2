@@ -154,6 +154,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/student/src/chat/MenuPanel.tsx` | Menu ☰ (Spec 10.4a mục 7): Lớp học, Báo lỗi, Đăng xuất. |
 | `apps/student/src/chat/model.ts` | Mô hình luồng chat (Spec 4): tin Coach, tin học sinh, hàng chip, card bài, dòng thu gọn. |
 | `apps/student/src/chat/resolve.ts` | Hiểu chữ học sinh gõ ở ô Ask your Coach hoặc keypad (Bộ tiêu chuẩn "Cách chọn bài"; Kế hoạch v2 12.1 Q5). |
+| `apps/student/src/chat/resume.ts` | Bài làm dở khi mở lại App (Spec 4.5): câu hỏi của Coach và lời mở bài dùng chung với lúc mở mã mới. |
 | `apps/student/src/classes/ClassesScreen.tsx` | Màn "Lớp học" của học sinh (Spec 10.4a mục 7): lời mời đang chờ, nhập mã lớp kèm thẻ xem trước, lớp của em. |
 | `apps/student/src/classes/CodeInput.tsx` | Ô nhập mã lớp 6 ký tự (Spec 10.4a mục 7b): một ô nhập thật phủ lên 6 ô vẽ, nên dán cả mã và bàn phím máy đều chạy. |
 | `apps/student/src/main.tsx` | Điểm vào App học sinh. |
@@ -277,6 +278,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/grading/src/openGraders.ts` | Bộ chấm của các bài mở do AI xét (Spec 8.5; Kế hoạch v2 12.3 bước 3.9–3.11): viết theo khung, đoạn văn, bài nói, biểu mẫu. |
 | `packages/grading/src/order.ts` | Chấm Sắp xếp · theo nhãn (Spec 8.2): mỗi vị trí là một câu của bậc thang, tính phẳng qua mọi dãy. |
 | `packages/grading/src/phrases.ts` | So cụm từ khóa (Kế hoạch v2 12.3.2 F7; Spec 13.1b "chip"): khớp NGUYÊN TỪ, mở dạng rút gọn (it's = it is), đọc số viết |
+| `packages/grading/src/resume.ts` | Dựng lại phần học sinh đã nộp từ trạng thái lượt làm, để App mở lại đúng chỗ (Spec 4.5). Chỉ gồm những gì App đã được |
 | `packages/grading/src/rubric.ts` | Chấm Rubric AI khuôn Từng đơn vị (Spec 7.1, 8.5; Kế hoạch v2 12.3.3 và bước 3.5): câu theo khung, đoạn văn, bài nói. |
 | `packages/grading/src/scale.ts` | Chấm Thang điểm của Nói theo mẫu (Spec 7.1, 8.4; Kế hoạch v2 12.3 bước 3.5): so điểm phát âm với ngưỡng theo tên đơn vị, |
 | `packages/grading/src/sequence.ts` | Chấm khuôn Từng đơn vị kiểu Khóa (Spec 6.2, 8.2 mảnh từ, 8.3 viết câu): từng câu một, máy chủ giữ thứ tự. |

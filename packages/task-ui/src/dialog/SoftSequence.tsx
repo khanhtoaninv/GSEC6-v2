@@ -43,7 +43,7 @@ export function SoftSequence({ config: c, ctx }: { config: SoftConfig; ctx: Task
   const s = useSequence(ctx, { okText: c.text.ok, hold: c.after !== undefined });
   const entry = useEntryMode(c.form, c.body, ctx);
   /** Câu chưa đạt gần nhất của đơn vị đang làm. */
-  const [said, setSaid] = useState('');
+  const [said, setSaid] = useState(s.resumed?.answer ?? '');
   const turnsOf = (d: DoneUnit, i: number) =>
     c.turns(i, d.example === undefined ? { who: 'me', text: d.answer } : { who: 'me', text: d.example, example: tx(texts, c.text.example) }, d);
   const submit = async (answer: string, mode: EntryMode) => {

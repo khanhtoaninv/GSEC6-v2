@@ -73,7 +73,7 @@ describe('mã báo cáo trong chat', () => {
   const me: Me = { id: 'u1', username: 'an', role: 'student', displayName: 'An', mustChangePassword: false, totpRequired: false };
   const list: TaskList = { grade: 6, unit: 1, unitName: null, tasks: [] };
   const show = (report: Api['report']) => {
-    const api = { tasks: vi.fn().mockResolvedValue(list), classes: vi.fn().mockResolvedValue({ classes: [], invites: [] }), open: vi.fn().mockRejectedValue(new ApiError(404, 'not_found')), report } as unknown as Api;
+    const api = { current: vi.fn().mockResolvedValue(null), tasks: vi.fn().mockResolvedValue(list), classes: vi.fn().mockResolvedValue({ classes: [], invites: [] }), open: vi.fn().mockRejectedValue(new ApiError(404, 'not_found')), report } as unknown as Api;
     render(<Chat api={api} me={me} onSignOut={() => undefined} onExpired={() => undefined} />);
     return api;
   };

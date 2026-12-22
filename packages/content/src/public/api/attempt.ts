@@ -173,6 +173,33 @@ export type KeepResponse = z.infer<typeof KeepResponse>;
 export const TranscribeResponse = z.object({ text: z.string(), simulated: z.boolean() });
 export type TranscribeResponse = z.infer<typeof TranscribeResponse>;
 
+/** Đơn vị đã qua, để hiện lại khi mở tiếp bài làm dở. */
+export const ResumeUnit = z.object({
+  answer: z.string(),
+  label: TryLabel,
+  score: z.number().int().min(0).max(100).optional(),
+  /** Câu mẫu, chỉ khi học sinh đã Move on. */
+  example: z.string().optional(),
+  reply: z.string().optional(),
+});
+/** Lần chưa đạt gần nhất của đơn vị đang làm. */
+export const ResumeLast = z.object({ answer: z.string(), praise: z.string().nullable().optional(), met: z.array(z.boolean()).optional() });
+
+/** Phần đã nộp của lượt làm dở (Spec 4.5): đủ để App dựng lại màn đang làm, không có đáp án. */
+export const Resume = z.discriminatedUnion('flow', [
+  z.object({
+    flow: z.literal('batch'),
+    results: z.array(ItemResult),
+    /** Chữ của câu đã sửa đúng; câu khác thì null. */
+    fixed: z.array(z.string().nullable()),
+    /** Câu trả lời mới nhất ở chỗ đang sửa. */
+    last: z.string().nullable(),
+    step: RepairStep,
+  }),
+  z.object({ flow: z.literal('sequence'), done: z.array(ResumeUnit), step: UnitStep.nullable(), last: ResumeLast.nullable() }),
+]);
+export type Resume = z.infer<typeof Resume>;
+
 const line = z.string().max(200);
 /** Câu trả lời một câu: một chữ, hoặc một chữ cho mỗi chỗ trống. */
 export const Answer = z.union([line, z.array(line).max(4)]);

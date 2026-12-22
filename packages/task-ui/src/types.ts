@@ -1,6 +1,6 @@
 // Hợp đồng giữa App và module dạng bài (Kế hoạch v2 bước 1.6): mount(task, ctx) → onDone(kết thúc).
 // task-ui không gọi mạng (luật 6): mọi lần gửi đi qua ctx.api do App cung cấp.
-import type { Answer, Finish, FirstResponse, KeepResponse, PublicTask, ReadResponse, RepairResponse, Source, TranscribeResponse, UnitResponse } from '@gsec/content';
+import type { Answer, Finish, FirstResponse, KeepResponse, PublicTask, ReadResponse, RepairResponse, Resume, Source, TranscribeResponse, UnitResponse } from '@gsec/content';
 import type { Clock, EntryMode, Recorder, Voice } from '@gsec/ui';
 
 export interface Work {
@@ -29,6 +29,8 @@ export interface TaskCtx {
   /** Tham số Task Form đã ghép 3 lớp. */
   params: Record<string, unknown>;
   api: TaskApi;
+  /** Mở tiếp bài làm dở: phần học sinh đã nộp. Chỉ đọc lúc dựng module. */
+  resume?: Resume | undefined;
   /** Card nguồn của Study with AI: bài đã lưu hoặc ghi chú mẫu. */
   source?: Source | undefined;
   /** AI chấm bài đang là bản giả lập. */

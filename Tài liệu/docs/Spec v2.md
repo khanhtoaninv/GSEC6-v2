@@ -72,7 +72,7 @@ Bản dựng kế tiếp gồm: App học sinh (mobile web, giao diện chat v�
 | # | Quyết định | Nhãn |
 |---|---|---|
 | B1 | **Card là nơi hiển thị sự thật** (đúng/sai, gợi ý, kết quả); **chat là nơi Coach nói chuyện** (một câu ngắn, bước kế tiếp). Chat không lặp lại điều card đã hiện. | [Chốt] |
-| B2 | **Bài làm dở không lưu.** Bỏ giữa chừng thì làm lại từ đầu. Đổi mã khi đang làm: Coach hỏi Keep going / Switch. | [Chốt] |
+| B2 | **Mở lại App thì làm tiếp được bài dở.** Phần đã nộp được giữ; chữ đang gõ mà chưa nộp thì mất. Coach hỏi Keep going / Start again (4.5). Đổi mã khi đang làm: Coach hỏi Keep going / Switch; Switch thì bỏ bài cũ. | [Chốt] **[Điều chỉnh 2026-12-22]** Bản trước: bài làm dở không lưu, bỏ giữa chừng thì làm lại từ đầu |
 | B3 | **Không có nút Show answer ở bất kỳ bài nào.** Đáp án hoàn chỉnh chỉ có ở card kết thúc. Với bài chọn, lựa chọn đã sai bị khóa dần. Bài Nói/Mở có lối ra mềm (Move on, Keep my…). | [Chốt] — thay đề xuất "Show answer (Guided)" của câu 2.1 |
 | B4 | **Không hiện lại câu hỏi** khi sửa lỗi; chỉ nhắc số câu và gợi ý. | [Chốt] (đề xuất 2.2, đã áp dụng trong phác thảo) |
 | B5 | Học sinh **tự xác nhận**: App không tự điền, không tự nộp. Lời nói đổi thành chữ thì học sinh xác nhận "That's right" **rồi mới chấm** (✓ chỉ hiện sau xác nhận). | [Chốt] |
@@ -185,12 +185,21 @@ Quy tắc: mã nhận dùng bản **đã lưu gần nhất** của học sinh đ
 
 ### 4.4. Đổi mã khi đang làm; làm lại
 
-- Đang làm dở mà nhập mã khác: Coach hỏi, hai chip **Keep going / Switch**. Switch dừng audio, micro, hẹn giờ bài cũ; bài cũ không lưu (B2).
+- Đang làm dở mà nhập mã khác: Coach hỏi, hai chip **Keep going / Switch**. Switch dừng audio, micro, hẹn giờ bài cũ; bài cũ bị bỏ, không làm tiếp được nữa (B2).
 - Bài đã xong: đổi mã hoặc Reset **không hỏi**. Reset = làm lại từ đầu; kết quả mới ghi đè trạng thái hiện hành, **lịch sử các lần làm vẫn được giữ cho báo cáo** [Quyết định v2].
 
 ### 4.5. Bài đang dở và nhắc nhở
 
-Bài làm dở không lưu, nên "bài đang dở" chỉ là cảnh báo khi đổi mã. Coach có thể nhắc: bài chưa xong của Lesson (liệt kê mã), bài nguồn thiếu cho mã đang mở (D6), nhắc làm tiếp mã kế tiếp. Mọi nhắc đều trong chat.
+**[Chốt 2026-12-22]** App bị tải lại hoặc đóng giữa chừng thì lần mở sau làm tiếp được:
+
+- Lúc mở App, nếu còn bài dở **đã nộp ít nhất một lần**, Coach hỏi bằng một câu tiếng Anh kèm dòng tiếng Việt, hai chip **Keep going / Start again**. App không tự mở bài. Chưa nộp gì thì không hỏi, vì không có gì để giữ.
+- **Keep going:** vào lại đúng chỗ, gồm kết quả First try, các câu đã xong, gợi ý và câu trả lời gần nhất của câu đang sửa. Số lần thử và nhãn tính tiếp, không làm mới. Chữ đang gõ mà chưa nộp thì mất. Bài nghe đã nộp lượt đầu thì không bắt nghe lại.
+- **Start again:** làm lại từ đầu, bỏ bài dở.
+- Nhập mã khác thay vì chọn chip: mở mã đó luôn và bỏ bài dở. Nhập lại chính mã đang dở: Coach hỏi lại câu trên.
+- Mỗi học sinh có nhiều nhất một bài dở, là bài mở gần nhất, làm tiếp được ở máy khác. Bài bị ẩn hoặc gỡ thì không hỏi. Bài được xuất bản bản mới thì bài dở vẫn theo bản cũ.
+- Câu hỏi này thay cho lời nhắc về lớp học ở lần mở App đó. Đáp án vẫn chỉ có ở card kết thúc.
+
+Coach có thể nhắc: bài chưa xong của Lesson (liệt kê mã), bài nguồn thiếu cho mã đang mở (D6), nhắc làm tiếp mã kế tiếp. Mọi nhắc đều trong chat.
 
 ---
 
@@ -840,4 +849,5 @@ Dùng danh sách `Danh sách kiểm thử tay.md` làm gốc, bổ sung:
 | 2026-12-22 | **GĐ4 phần 4C Soạn bài, bản 0.5.2 (đã qua Mức 3 2026-12-22).** Theo 13.1–13.3 và Q8 đã chốt: Kho Task chia theo Unit và Lesson, đổi Task ID, ẩn, khôi phục, xóa hẳn; trình soạn đủ 14 dạng, nháp và xuất bản, xem trước chạy thử; "+ Task"; lời sửa AI nháp (Giả lập điền chữ mẫu có dấu "…") rồi duyệt; cặp liên kết; tải audio và chia đoạn; bảng phủ trường tự sinh từ lược đồ. **[Chốt 2026-12-22: chủ dự án duyệt]** các chỗ Spec trước đó chưa ghi: bấm Xuất bản thì phần chưa lưu được lưu trước; hai người cùng sửa một bài thì người lưu sau được báo, không ghi đè; mở rồi lưu mà không sửa thì không sinh bản mới; ghi âm và AI trong xem trước **luôn là giả lập**, không ghi lượt làm, không tốn hạn mức; khôi phục bài ẩn thì về trạng thái nháp, phải xuất bản lại; lượt làm thử của Admin không cản việc xóa hẳn; xuất bản cả cặp thì bỏ dấu "Cần rà lại" của mã nhận; **audio nhận MP3, M4A, WAV, tối đa 10 MB**, "Gen AI" chưa chọn được; tệp tải lên ở bản nháp thì học sinh chưa nghe được; không tải được tệp thì App chuyển sang phát giả lập và ghi rõ; bài nghe thiếu mốc hoặc thiếu chữ của đoạn thì chưa xuất bản được; đổi Task Form khi đang tạo bài thì xóa nội dung đã nhập nhưng giữ tên và lời dẫn; danh sách Kho Task mặc định hiện mọi khối, giấu bài đang ẩn |
 | 2026-12-22 | **Chỉnh giao diện 4B, 4C sau khi xem ảnh [Chốt 2026-12-22] (đã qua Mức 3 2026-12-22).** (1) Khi xong Lesson, chip **See report** ở một hàng, **Enter code** và mũi tên → cùng ở hàng dưới. (2) Trình soạn: các ô trong cùng một khối có khoảng cách. (3) Bài chỉ có một câu ghi "1 item" và nhắc "Answer the item first" (hai chữ mới `common.oneItem`, `choose.nudgeOne`) |
 | 2026-12-22 | **GĐ4 phần 4D Cấu hình và giám sát, bản 0.5.3 (đã qua Mức 3 2026-12-22, chưa thử tay).** Theo 13.1 mục 4, 5, 7, 13.1c và Q6 đã chốt: trang Task Form, Kho nội dung phụ chỉ xem, Cấu hình, Giám sát, "Báo lỗi" (500 ký tự, 5 lần mỗi ngày, kèm mã bài đang mở). **[Chốt 2026-12-22: chủ dự án duyệt]** các chỗ Spec trước đó chưa ghi: bấm Xuất bản ở Task Form thì phần chưa lưu được lưu trước; Task Form chỉ lưu mục khác mặc định, nên mục chưa sửa luôn theo chữ của App bản mới; xem trước Task Form chạy trên một bài thật của dạng đó, chọn được bài; Cấu hình **có hiệu lực ngay khi lưu, không có bản nháp**, riêng câu Coach thì học sinh thấy ở lần mở App kế tiếp; tắt một dịch vụ phải xác nhận; ở mẫu tin Zalo Admin chỉ sửa được chữ điền vào bốn ô (tối đa 100 ký tự mỗi ô), khung tin do Zalo duyệt và tên học sinh do App điền; Giám sát chỉ hiện tên đăng nhập, không hiện nội dung tin, số điện thoại hay đầu ra thô của AI, không nghe ghi âm ở đây; tin chờ quá 2 giờ thì cảnh báo việc chạy theo giờ có thể đang dừng; Admin đánh dấu báo lỗi "Đã xử lý" và mở lại được, học sinh không nhận trả lời. **Cần chốt trước khi thử lớp thật:** thời hạn giữ báo lỗi, `audit_log` và `ai_log` |
-| 2026-12-22 | **Sửa theo đợt tự rà soát, bản 0.5.4 [Chốt 2026-12-22: chủ dự án ra lệnh viết mã nhóm A] (đã viết, chưa kiểm tra).** (1) App hoặc Console hỏng lúc đang vẽ thì hiện màn báo lỗi có nút tải lại. (2) Lần thử đăng nhập và mã lớp được đếm trước khi kiểm; kiểm đúng, hoặc chỉ thiếu mã xác thực, thì trả lại. (3) Đổi mật khẩu: sai mật khẩu hiện tại 5 lần trong 15 phút thì khóa việc đổi 15 phút, đăng nhập không bị khóa theo. (4) Tin mới của Coach được trình đọc màn hình đọc. **Chưa làm, chờ quyết:** mở lại bài làm dở khi App bị tải lại, vì trái B2; đổi màu để đạt tương phản WCAG AA. |
+| 2026-12-22 | **Sửa theo đợt tự rà soát, bản 0.5.4 [Chốt 2026-12-22: chủ dự án ra lệnh viết mã nhóm A] (đã viết, chưa kiểm tra).** (1) App hoặc Console hỏng lúc đang vẽ thì hiện màn báo lỗi có nút tải lại. (2) Lần thử đăng nhập và mã lớp được đếm trước khi kiểm; kiểm đúng, hoặc chỉ thiếu mã xác thực, thì trả lại. (3) Đổi mật khẩu: sai mật khẩu hiện tại 5 lần trong 15 phút thì khóa việc đổi 15 phút, đăng nhập không bị khóa theo. (4) Tin mới của Coach được trình đọc màn hình đọc. Mở lại bài làm dở: xem dòng 0.5.5 ngay dưới. **Chưa làm, chờ quyết:** đổi màu để đạt tương phản WCAG AA. |
+| 2026-12-22 | **Làm tiếp bài dở, bản 0.5.5 [Chốt 2026-12-22: chủ dự án đổi B2, cho làm tiếp] (đã viết, chưa kiểm tra).** Mở lại App mà còn bài đã nộp dở thì Coach hỏi Keep going / Start again (4.5). Thay cho "Bài làm dở không lưu". |

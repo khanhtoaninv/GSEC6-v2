@@ -21,7 +21,8 @@ export function ChooseBatch({ task, ctx }: TaskProps<ChooseTask>) {
   const player = useMemo(() => playerOf(audio?.segments, audio?.file, sound), [audio, sound]);
   useEffect(() => () => player?.dispose(), [player]);
 
-  const [heard, setHeard] = useState(!player);
+  // Mở tiếp bài dở thì lượt đầu đã nộp, tức là đã nghe hết lượt 1.
+  const [heard, setHeard] = useState(!player || ctx.resume !== undefined);
   const [answers, setAnswers] = useState<(string | null)[]>(() => Array(view.n).fill(null));
   const [current, setCurrent] = useState(0);
   const [missing, setMissing] = useState<number[]>([]);
