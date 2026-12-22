@@ -1,6 +1,6 @@
 # ADR 0006 — Việc nền ở `apps/jobs` gọi vào API, không tự đọc cơ sở dữ liệu
 
-**Trạng thái:** đề xuất (2026-12-22, GĐ4 phần 4B), chờ chủ dự án duyệt.
+**Trạng thái:** đã chốt 2026-12-22 (đề xuất ở GĐ4 phần 4B, chủ dự án duyệt).
 
 **Bối cảnh:** Kế hoạch v2 mục 12.4.3 (Q7) đặt việc nền ở `apps/jobs`, chạy theo giờ: xóa ghi âm quá hạn, gửi tin Zalo. Các việc này cần D1, R2, `DATA_KEY` (giải mã SĐT phụ huynh) và mã nghiệp vụ nằm trong `apps/api`, trong khi luật phụ thuộc 3 cấm hai app import nhau.
 
