@@ -5,26 +5,26 @@ Tệp sinh tự động bằng `pnpm texts:doc` từ `packages/content/src/publi
 Chữ mặc định lấy từ danh mục của v1, rà theo Spec v2 ngày 2026-12-21. Admin sửa ở Task Form (lớp 2) hoặc ghi đè
 theo bài (lớp 3); câu Coach chung sửa ở Cấu hình (lớp 1). Chữ sửa phải giữ đủ biến `{…}` và chỉ dùng thẻ `<b>`.
 
-Tổng: 221 khóa chữ dạng bài, 43 câu Coach chung.
+Tổng: 224 khóa chữ dạng bài, 43 câu Coach chung.
 
 ## Task Form dùng nhóm chữ nào
 
 | Task Form | Mã dạng | Khuôn · chấm | Nhóm chữ | Số khóa | Tham số |
 |---|---|---|---|---|---|
-| Chọn · ma trận | `choose.matrix` | batch · key | common, finish, tag, listen, script, choose | 58 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = table |
-| Chọn · ngân hàng | `choose.bank` | batch · key | common, finish, tag, listen, script, choose | 58 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = box |
-| Chọn không khóa | `choose.noKey` | batch · none | common, finish, tag, noKey | 46 | — |
-| Sắp xếp · theo nhãn | `order.label` | batch · key | common, finish, tag, order | 52 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Sắp xếp · mảnh từ | `order.pieces` | sequence · key | common, finish, tag, rec, input, seq | 64 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Trả lời ngắn · điền chỗ trống | `short.blanks` | batch · key | common, finish, tag, blanks | 48 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Trả lời ngắn · viết câu | `short.sentence` | sequence · key | common, finish, tag, rec, input, seq | 64 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Nói theo mẫu | `repeat` | sequence · scale | common, finish, tag, listen, rec, repeat | 73 | stepMs = 900; viFromTry = 2; pass = {"Word":70,"Sentence":70,"Line":65,"default":70} |
-| Viết theo khung | `open.write` | sequence · rubric | common, finish, tag, rec, input, open, write | 80 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Nói với AI | `open.talk` | sequence · rubric | common, finish, tag, rec, input, open, talk | 87 | stepMs = 800; viFromTry = 2; q2Sec = [5,15] |
-| Biểu mẫu thẻ | `open.form` | batch · rubric | common, finish, tag, form | 65 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Đoạn văn có checklist | `open.para` | sequence · rubric | common, finish, tag, rec, input, open, para | 78 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Hỏi–đáp theo thẻ | `open.dialog` | sequence · softKey | common, finish, tag, rec, input, open, soft, dialog | 76 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
-| Học sinh hỏi AI | `open.ask` | sequence · softKey | common, finish, tag, rec, input, open, soft, ask | 80 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
+| Chọn · ma trận | `choose.matrix` | batch · key | common, finish, tag, listen, script, choose | 59 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = table |
+| Chọn · ngân hàng | `choose.bank` | batch · key | common, finish, tag, listen, script, choose | 59 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = box |
+| Chọn không khóa | `choose.noKey` | batch · none | common, finish, tag, noKey | 47 | — |
+| Sắp xếp · theo nhãn | `order.label` | batch · key | common, finish, tag, order | 53 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Sắp xếp · mảnh từ | `order.pieces` | sequence · key | common, finish, tag, rec, input, seq | 67 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Trả lời ngắn · điền chỗ trống | `short.blanks` | batch · key | common, finish, tag, blanks | 49 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Trả lời ngắn · viết câu | `short.sentence` | sequence · key | common, finish, tag, rec, input, seq | 67 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Nói theo mẫu | `repeat` | sequence · scale | common, finish, tag, listen, rec, repeat | 75 | stepMs = 900; viFromTry = 2; pass = {"Word":70,"Sentence":70,"Line":65,"default":70} |
+| Viết theo khung | `open.write` | sequence · rubric | common, finish, tag, rec, input, open, write | 83 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Nói với AI | `open.talk` | sequence · rubric | common, finish, tag, rec, input, open, talk | 90 | stepMs = 800; viFromTry = 2; q2Sec = [5,15] |
+| Biểu mẫu thẻ | `open.form` | batch · rubric | common, finish, tag, form | 66 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Đoạn văn có checklist | `open.para` | sequence · rubric | common, finish, tag, rec, input, open, para | 81 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Hỏi–đáp theo thẻ | `open.dialog` | sequence · softKey | common, finish, tag, rec, input, open, soft, dialog | 79 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
+| Học sinh hỏi AI | `open.ask` | sequence · softKey | common, finish, tag, rec, input, open, soft, ask | 83 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
 
 ## Chữ dạng bài (lớp 2, Task Form)
 
@@ -82,6 +82,7 @@ Tổng: 221 khóa chữ dạng bài, 43 câu Coach chung.
 | `tag.improved` | Improved ✓ | — | Nhãn See details: sản phẩm đạt sau khi sửa. |
 | `tag.kept` | Kept, with a note | — | Nhãn See details: học sinh giữ bản của mình kèm góp ý. |
 | `tag.practise` | Practise later | — | Nhãn See details: chọn Move on, luyện sau. |
+| `tag.notChecked` | Not checked | — | Nhãn See details: chưa chấm được vì dịch vụ lỗi hoặc máy không có micro; không tính là sai. |
 
 ### Nhóm `listen` · Bài nghe
 
@@ -113,6 +114,7 @@ Tổng: 221 khóa chữ dạng bài, 43 câu Coach chung.
 | `rec.noMic` | No microphone found. Plug one in, then tap the mic again. | — | Báo không tìm thấy micro. |
 | `rec.busy` | The microphone is busy. Close other apps that use it, then try again. | — | Báo micro đang bận. |
 | `rec.fail` | Could not start recording. Try again. | — | Báo lỗi bắt đầu ghi âm. |
+| `rec.stopped` | Recording stopped. Tap the mic to start again. | — | Báo lần ghi bị ngắt (chuyển app, micro bị rút hoặc bị app khác chiếm). |
 
 ### Nhóm `input` · Cách nhập Speak / Type
 
@@ -130,6 +132,7 @@ Tổng: 221 khóa chữ dạng bài, 43 câu Coach chung.
 | `input.converting` | Converting… | — | Trạng thái đang chuyển giọng nói thành chữ. |
 | `input.noSpeech` | I could not hear you. Tap the mic and say it again. | — | Báo không nghe thấy tiếng. |
 | `input.sttDown` | Speech-to-text is not working right now. Try again, or switch to Type. | — | Báo dịch vụ chuyển giọng nói đang lỗi. |
+| `input.limit` | You have used all your recording time for today. Switch to Type, or come back tomorrow. | — | Báo đã dùng hết thời lượng ghi âm trong ngày. |
 | `input.sendFail` | Could not send your recording. Try again, or switch to Type. | — | Báo lỗi gửi bản ghi âm. |
 
 ### Nhóm `choose` · Chọn

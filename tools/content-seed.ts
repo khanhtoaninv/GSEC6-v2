@@ -23,7 +23,7 @@ const RESET = [
 
 function main(): void {
   const docs = loadContent().map((f) => TaskDoc.parse(f.data));
-  const rows = buildSeed(docs, Date.now());
+  const rows = buildSeed(docs, Date.now(), 'dev');
   for (const w of rows.warnings) console.warn(`• ${w}`);
   const sql = [
     ...RESET.map((t) => `DELETE FROM "${t}";`),

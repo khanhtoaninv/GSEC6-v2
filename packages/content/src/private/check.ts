@@ -11,7 +11,7 @@ import { aiDraftPaths, droppedKeys, placeholderPaths } from './walk';
 export interface CheckContext {
   /** Mã của mọi Task hiện có, để kiểm mã liên kết tồn tại. Bỏ trống thì không kiểm. */
   codes?: ReadonlySet<string>;
-  /** Nơi xuất bản: production chặn nội dung giả định (Spec 13.3). */
+  /** Nơi xuất bản: production chặn nội dung giả định (Spec 13.3); dev nhận cả lời sửa AI nháp (Q3 của GĐ3). */
   target?: 'dev' | 'staging' | 'production';
 }
 
@@ -47,7 +47,9 @@ export function checkTask(input: unknown, ctx: CheckContext = {}): CheckResult {
 
   const holes = placeholderPaths(task);
   if (holes.length > 0) r.block(holes[0] as string, `Còn ${holes.length} chỗ chưa nhập.`);
-  for (const p of aiDraftPaths(task)) r.block(p, 'Lời sửa còn là AI nháp, cần duyệt.');
+  if (ctx.target !== 'dev') {
+    for (const p of aiDraftPaths(task)) r.block(p, 'Lời sửa còn là AI nháp, cần duyệt.');
+  }
   if (task.provisional.flag && ctx.target === 'production') {
     r.block('provisional.flag', 'Nội dung giả định không được xuất bản lên production.');
   }

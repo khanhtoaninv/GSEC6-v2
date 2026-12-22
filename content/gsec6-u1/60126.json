@@ -1,0 +1,149 @@
+{
+  "code": "60126",
+  "title": "After School Chant",
+  "form": "repeat",
+  "intro": {
+    "heading": "Task 6 · Chant aloud",
+    "body": "Listen to the chant. Then chant each line from your book aloud."
+  },
+  "introVi": "Nghe bài chant, rồi đọc to từng dòng trong sách theo nhịp.",
+  "tag": "Study with AI",
+  "sourceRef": {
+    "page": 13,
+    "task": "6",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Chưa có audio mẫu thật (Spec 16.2); App dùng audio giả lập, mốc thời gian do Claude đặt.",
+      "Điểm giả lập (sim) do Claude đặt.",
+      "Mẹo âm và dòng tiếng Việt do Claude viết, chờ duyệt.",
+      "Chấm từng dòng như câu, không chấm nhịp (chốt 2026-12-22, Q8 của GĐ3)."
+    ]
+  },
+  "body": {
+    "unitName": "Line",
+    "focusLabel": "/ɑː/ and /ʌ/",
+    "units": [
+      {
+        "text": "In the school yard — jump, jump, run!",
+        "focus": [
+          "yard",
+          "jump",
+          "run"
+        ],
+        "vi": "/ɑː/ dài trong yard; /ʌ/ ngắn trong jump, run.",
+        "sim": {
+          "score": 78
+        }
+      },
+      {
+        "text": "Pack your bag — the bus will come!",
+        "focus": [
+          "bus",
+          "come"
+        ],
+        "vi": "/ʌ/ ngắn trong bus, come. Chữ o trong come đọc là /ʌ/.",
+        "sim": {
+          "score": 60,
+          "weak": [
+            "come"
+          ]
+        }
+      },
+      {
+        "text": "After school — laugh and talk!",
+        "focus": [
+          "After",
+          "laugh"
+        ],
+        "vi": "/ɑː/ dài trong after, laugh. Chữ gh trong laugh đọc là /f/.",
+        "sim": {
+          "score": 72
+        }
+      },
+      {
+        "text": "Come with us — walk to the park!",
+        "focus": [
+          "Come",
+          "us",
+          "park"
+        ],
+        "vi": "/ʌ/ ngắn trong come, us; /ɑː/ dài trong park.",
+        "sim": {
+          "score": 81
+        }
+      },
+      {
+        "text": "What a fun day — run, run, run!",
+        "focus": [
+          "fun",
+          "run"
+        ],
+        "vi": "/ʌ/ ngắn trong fun, run. Giữ nhịp đều.",
+        "sim": {
+          "score": 87
+        }
+      }
+    ],
+    "sounds": {
+      "/ɑː/": [
+        "yard",
+        "after",
+        "laugh",
+        "park"
+      ],
+      "/ʌ/": [
+        "jump",
+        "run",
+        "bus",
+        "come",
+        "us",
+        "fun"
+      ]
+    },
+    "tips": {
+      "yard": "Long /ɑː/: yaaard.",
+      "jump": "Short /ʌ/: j-u-mp.",
+      "run": "Short /ʌ/: r-u-n.",
+      "bus": "Short /ʌ/, then a clear \"s\": b-u-s.",
+      "come": "The \"o\" sounds like /ʌ/, short: k-u-m.",
+      "After": "Long /ɑː/ at the start: aaafter.",
+      "laugh": "Long /ɑː/, then \"f\": laaaf.",
+      "Come": "The \"o\" sounds like /ʌ/, short: k-u-m.",
+      "us": "Short /ʌ/: us.",
+      "park": "Long /ɑː/, then a clear \"k\": paaark.",
+      "fun": "Short /ʌ/: f-u-n."
+    },
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "label": "2",
+          "start": 5,
+          "end": 9
+        },
+        {
+          "label": "3",
+          "start": 10,
+          "end": 14
+        },
+        {
+          "label": "4",
+          "start": 15,
+          "end": 19
+        },
+        {
+          "label": "5",
+          "start": 20,
+          "end": 24
+        }
+      ]
+    }
+  }
+}

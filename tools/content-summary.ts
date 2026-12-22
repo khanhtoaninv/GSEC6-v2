@@ -39,7 +39,7 @@ function rows(t: TaskDoc): string[][] {
     case 'short.sentence':
       return t.body.items.map((it, i) => [String(i + 1), it.accept.map(esc).join('<br>'), hint(it.h ?? b.h)]);
     case 'repeat':
-      return t.body.units.map((u, i) => [String(i + 1), esc(u.text), `Trọng tâm: ${u.focus.join(', ')}${u.vi ? `<br>VI: ${esc(u.vi)}` : ''}`]);
+      return t.body.units.map((u, i) => [String(i + 1), esc(u.text), [`Trọng tâm: ${u.focus.join(', ')}`, ...u.focus.filter((w) => t.body.tips[w]).map((w) => `Mẹo ${w}: ${esc(t.body.tips[w] as string)}`), ...(u.vi ? [`VI: ${esc(u.vi)}`] : [])].join('<br>')]);
     case 'open.write':
       return t.body.frames.map((f) => [
         esc(f.stem),

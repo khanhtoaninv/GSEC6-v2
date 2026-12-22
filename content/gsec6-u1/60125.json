@@ -16,7 +16,7 @@
   "provisional": {
     "flag": true,
     "notes": [
-      "Chưa có audio mẫu thật (Spec 16.2); App dùng audio giả lập.",
+      "Chưa có audio mẫu thật (Spec 16.2); App dùng audio giả lập, mốc thời gian do Claude đặt.",
       "Điểm giả lập (sim) do Claude đặt.",
       "Mẹo âm và dòng tiếng Việt do Claude viết, chờ duyệt."
     ]
@@ -105,6 +105,30 @@
       "Monday": "Short /ʌ/ in the first part: MUN-day.",
       "lunch": "Short /ʌ/: l-u-nch.",
       "subject": "Short /ʌ/ in the first part: SUB-ject."
+    },
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "label": "2",
+          "start": 5,
+          "end": 9
+        },
+        {
+          "label": "3",
+          "start": 10,
+          "end": 14
+        },
+        {
+          "label": "4",
+          "start": 15,
+          "end": 19
+        }
+      ]
     }
   }
 }

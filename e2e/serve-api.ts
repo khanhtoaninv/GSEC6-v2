@@ -42,6 +42,7 @@ async function main(): Promise<void> {
   const rows = buildSeed(
     loadContent().map((f) => TaskDoc.parse(f.data)),
     now,
+    'dev',
   );
   const sql = [
     ...toInsertSql(schema.unit, rows.units),

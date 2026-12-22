@@ -15,6 +15,13 @@
       "when": 1797849349909,
       "tag": "0001_gd1_auth_attempt",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797933173705,
+      "tag": "0002_gd3_rev_ai_log",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,118 @@
+{
+  "code": "60135",
+  "title": "Sentences about your school week",
+  "form": "open.write",
+  "intro": {
+    "heading": "Task 5 · Read your sentences",
+    "body": "Do Task 5 in your book first. Then read or type each sentence you wrote."
+  },
+  "introVi": "Làm Task 5 trong sách trước, rồi đọc hoặc gõ từng câu em đã viết.",
+  "tag": "Writing",
+  "sourceRef": {
+    "page": 15,
+    "task": "5",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Quy tắc kiểm tra và lời sửa do Claude viết (AI nháp), chờ duyệt."
+    ]
+  },
+  "link": {
+    "saveFor": "60136"
+  },
+  "body": {
+    "frames": [
+      {
+        "stem": "Before school, I ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "before school"
+            ]
+          },
+          {
+            "label": "Talks about you",
+            "phrases": [
+              "i"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say what you do before school: \"Before school, I ...\". Use a verb after \"I\".",
+          "vi": "Nói em làm gì trước giờ học: \"Before school, I ...\". Sau \"I\" là một động từ.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "In class, I ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "in class"
+            ]
+          },
+          {
+            "label": "Talks about you",
+            "phrases": [
+              "i"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say what you do in class: \"In class, I ...\". Use a verb after \"I\".",
+          "vi": "Nói em làm gì trong giờ học: \"In class, I ...\". Sau \"I\" là một động từ.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "At break time, I ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "at break time",
+              "at break"
+            ]
+          },
+          {
+            "label": "Talks about you",
+            "phrases": [
+              "i"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say what you do at break time: \"At break time, I ...\". Use a verb after \"I\".",
+          "vi": "Nói em làm gì giờ ra chơi: \"At break time, I ...\". Sau \"I\" là một động từ.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "After school, I ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "after school"
+            ]
+          },
+          {
+            "label": "Talks about you",
+            "phrases": [
+              "i"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say what you do after school: \"After school, I ...\". Use a verb after \"I\".",
+          "vi": "Nói em làm gì sau giờ học: \"After school, I ...\". Sau \"I\" là một động từ.",
+          "status": "ai_draft"
+        }
+      }
+    ]
+  }
+}

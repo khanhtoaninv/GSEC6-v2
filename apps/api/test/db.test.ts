@@ -89,7 +89,7 @@ describe('nạp nội dung đợt 1', () => {
   });
 
   it('báo liên kết tới mã chưa có (60155, 60166) và bỏ khỏi nội dung nạp', () => {
-    const rows = buildSeed(docs, NOW);
+    const rows = buildSeed(docs.filter((d) => !['60155', '60166'].includes(d.code)), NOW);
     expect(rows.warnings).toEqual([
       '60154: liên kết tới 60155 chưa có, bỏ khỏi nội dung nạp.',
       '60165: liên kết tới 60166 chưa có, bỏ khỏi nội dung nạp.',

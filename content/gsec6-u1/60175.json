@@ -1,0 +1,97 @@
+{
+  "code": "60175",
+  "title": "My Dream School Card",
+  "form": "open.form",
+  "intro": {
+    "heading": "Task 5 · Your Dream School Card",
+    "body": "Do Task 5 in your book first. Then enter your ideas. Words, phrases or full sentences are all fine."
+  },
+  "introVi": "Làm Task 5 trong sách trước, rồi nhập ý của em. Từ, cụm từ hay câu đầy đủ đều được.",
+  "tag": "Project",
+  "sourceRef": {
+    "page": 23,
+    "task": "5",
+    "itemCount": 7
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Lời sửa do Claude viết (AI nháp), chờ duyệt.",
+      "Word Help trong sách chỉ là gợi ý: App không bắt chọn đúng từ."
+    ]
+  },
+  "link": {
+    "saveFor": "60176"
+  },
+  "body": {
+    "cardTitle": "My Dream School Card",
+    "help": "Use Word Help in your book, or your own ideas.",
+    "checkNote": "Dòng \"Three facilities\" đếm đủ 3 mục; các dòng còn lại chỉ cần đúng loại ý.",
+    "fields": [
+      {
+        "label": "School name",
+        "kind": "text",
+        "correction": {
+          "en": "Give your dream school a name.",
+          "vi": "Đặt tên cho ngôi trường mơ ước của em.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "label": "Place",
+        "kind": "text",
+        "correction": {
+          "en": "Say where your school is: in a town, in the country, near the sea ...",
+          "vi": "Nói trường ở đâu: in a town, in the country, near the sea ...",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "label": "School type",
+        "kind": "text",
+        "correction": {
+          "en": "Say what kind of school it is: lower secondary, boarding, international ...",
+          "vi": "Nói loại trường: lower secondary, boarding, international ...",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "label": "Three facilities",
+        "kind": "text",
+        "count": 3,
+        "correction": {
+          "en": "Write three facilities. Look at Word Help for one more, for example a library or a garden.",
+          "vi": "Viết đủ ba cơ sở vật chất. Xem Word Help để thêm một mục, ví dụ library hoặc garden.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "label": "One school activity",
+        "kind": "text",
+        "correction": {
+          "en": "Write one thing students can do: play sports, draw pictures, grow plants ...",
+          "vi": "Viết một hoạt động học sinh làm được: play sports, draw pictures, grow plants ...",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "label": "One good thing students do",
+        "kind": "text",
+        "correction": {
+          "en": "Write one good thing students do: help friends, share books, keep the school clean ...",
+          "vi": "Viết một việc tốt học sinh làm: help friends, share books, keep the school clean ...",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "label": "Why I like it",
+        "kind": "text",
+        "correction": {
+          "en": "Give one reason: \"It is friendly / beautiful / fun / interesting.\"",
+          "vi": "Nêu một lý do: \"It is friendly / beautiful / fun / interesting.\"",
+          "status": "ai_draft"
+        }
+      }
+    ]
+  }
+}

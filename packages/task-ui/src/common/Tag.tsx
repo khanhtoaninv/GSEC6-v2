@@ -7,8 +7,11 @@ const TAG_TONE: Record<TryLabel, string> = {
   second: 'fixed',
   third: 'fixed',
   fourthPlus: 'late',
+  ready: 'ok',
+  improved: 'fixed',
   kept: 'kept',
   practise: 'kept',
+  notChecked: 'kept',
 };
 
 export function Tag({ label, texts }: { label: TryLabel; texts: Texts }) {

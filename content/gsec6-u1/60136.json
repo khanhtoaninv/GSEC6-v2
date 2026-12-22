@@ -1,0 +1,52 @@
+{
+  "code": "60136",
+  "title": "Talk about your school week",
+  "form": "open.talk",
+  "intro": {
+    "heading": "Task 6 · Talk about your school week",
+    "body": "Use your sentences from Task 5. Talk about your school week."
+  },
+  "introVi": "Dùng các câu ở Task 5, nói về tuần học của em.",
+  "tag": "Study with AI",
+  "sourceRef": {
+    "page": 15,
+    "task": "6",
+    "itemCount": 2
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Câu hỏi thêm (Question 2), Demo notes và tiêu chí do Claude viết, chờ duyệt."
+    ]
+  },
+  "link": {
+    "from": "60135"
+  },
+  "body": {
+    "time": "30–45 seconds",
+    "prompt": "Use your sentences in Task 5. Talk about your school week.",
+    "followUp": "Which school day do you like best? Why?",
+    "sourceStyle": "list",
+    "demoNotes": [
+      "Before school, I always check my school bag.",
+      "In class, I often work with my friends.",
+      "At break time, I sometimes play chess.",
+      "After school, I usually play football."
+    ],
+    "rubric": [
+      {
+        "criterion": "Main ideas: uses the ideas from Task 5"
+      },
+      {
+        "criterion": "Language: full sentences, correct verb forms"
+      },
+      {
+        "criterion": "Pronunciation: clear words"
+      },
+      {
+        "criterion": "Answers the follow-up question"
+      }
+    ],
+    "aiInstructions": "The student is in grade 6 (A1–A2). Praise one thing. Give at most one or two short tips."
+  }
+}

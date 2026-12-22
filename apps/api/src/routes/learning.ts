@@ -5,6 +5,7 @@ import { GradingError, graderFor, type FinishCore, type Grader, type UnitRecord 
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import {
+  ConflictError,
   abandonAttempt,
   finishAttempt,
   listTasks,
@@ -31,11 +32,12 @@ async function finishWith(c: Context<AppEnv>, l: Loaded, { core, units }: { core
   const next = await nextCode(c.get('db'), l.task);
   const finish = AttemptApi.Finish.parse({ ...core, ...(script ? { script } : {}), next, unitDone: next === null });
   const result = core.kind === 'saved' ? { kind: core.kind, choice: core.choice } : { kind: core.kind, firstCount: core.firstCount, total: core.total };
-  await finishAttempt(c.get('db'), l.attempt.id, result, units);
+  await finishAttempt(c.get('db'), l.attempt, result, units);
   return finish;
 }
 
-/** Tải lượt đang mở của chính học sinh, chỉ khi dạng bài đúng khuôn của route; chấm sai thể thức trả 400. */
+/** Tải lượt đang mở của chính học sinh, chỉ khi dạng bài đúng khuôn của route; chấm sai thể thức trả 400,
+ * lượt vừa bị yêu cầu khác ghi trả 409. */
 async function withGrader<F extends Grader['flow']>(
   c: Context<AppEnv>,
   flow: F,
@@ -48,6 +50,7 @@ async function withGrader<F extends Grader['flow']>(
     return await run(l, g as Extract<Grader, { flow: F }>);
   } catch (e) {
     if (e instanceof GradingError) return apiError(c, 400, 'invalid');
+    if (e instanceof ConflictError) return apiError(c, 409, 'conflict');
     throw e;
   }
 }
@@ -97,7 +100,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
         const { state, results } = g.first(l.doc.body, l.attempt.state, body.answers);
         const step = g.step(l.doc.body, state, l);
         const finish = step ? null : await finishWith(c, l, g.finish(l.doc.body, state));
-        if (step) await saveState(c.get('db'), l.attempt.id, state);
+        if (step) await saveState(c.get('db'), l.attempt, state);
         return c.json(AttemptApi.FirstResponse.parse({ results, step, finish }));
       }),
   });
@@ -112,7 +115,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
         const { state, ok } = g.repair(l.doc.body, l.attempt.state, body.item, body.answer);
         const step = g.step(l.doc.body, state, l);
         const finish = step ? null : await finishWith(c, l, g.finish(l.doc.body, state));
-        if (step) await saveState(c.get('db'), l.attempt.id, state);
+        if (step) await saveState(c.get('db'), l.attempt, state);
         return c.json(AttemptApi.RepairResponse.parse({ ok, item: body.item, step, finish }));
       }),
   });
@@ -127,7 +130,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
         const { state, ok, done, label } = g.unit(l.doc.body, l.attempt.state, body.item, body.answer, body.mode);
         const step = ok ? null : g.step(l.doc.body, state, l);
         const finish = done ? await finishWith(c, l, g.finish(l.doc.body, state)) : null;
-        if (!done) await saveState(c.get('db'), l.attempt.id, state);
+        if (!done) await saveState(c.get('db'), l.attempt, state);
         return c.json(AttemptApi.UnitResponse.parse({ ok, item: body.item, label, step, finish }));
       }),
   });

@@ -1,0 +1,53 @@
+{
+  "code": "60155",
+  "title": "Talk about the school you choose",
+  "form": "open.talk",
+  "intro": {
+    "heading": "Task 5 · Talk about the school you choose",
+    "body": "Use your notes from Task 4. Talk about the school you choose."
+  },
+  "introVi": "Dùng ghi chú ở Task 4, nói về ngôi trường em chọn.",
+  "tag": "Study with AI",
+  "sourceRef": {
+    "page": 19,
+    "task": "5",
+    "itemCount": 2
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Câu hỏi thêm (Question 2), Demo notes và tiêu chí do Claude viết, chờ duyệt.",
+      "Demo notes lấy ý từ bài đọc 60151 về Green World School."
+    ]
+  },
+  "link": {
+    "from": "60154"
+  },
+  "body": {
+    "time": "30–45 seconds",
+    "prompt": "Use your notes in Task 4. Talk about the school you choose.",
+    "followUp": "What would you like to do first at this school? Why?",
+    "sourceStyle": "cards",
+    "demoNotes": [
+      "The school I choose: Green World School",
+      "Reason 1: one fact from the text: Students learn many subjects in English.",
+      "Reason 2: why it is good for me: I can practise English with friends from other countries.",
+      "One activity I would like to do: join the art club"
+    ],
+    "rubric": [
+      {
+        "criterion": "Main ideas: the school, two reasons and one activity"
+      },
+      {
+        "criterion": "Language: full sentences, correct verb forms"
+      },
+      {
+        "criterion": "Pronunciation: clear words"
+      },
+      {
+        "criterion": "Answers the follow-up question"
+      }
+    ],
+    "aiInstructions": "The student is in grade 6 (A1–A2). Praise one thing. Give at most one or two short tips. Language Help in the book: \"I'd like to go to ... because ...\", \"I'd like to ...\", \"It has ...\", \"Students can ...\"."
+  }
+}

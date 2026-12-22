@@ -1,0 +1,49 @@
+{
+  "code": "60166",
+  "title": "Talk about your school",
+  "form": "open.talk",
+  "intro": {
+    "heading": "Task 6 · Talk about your school",
+    "body": "Use your paragraph from Task 5. Talk about your school."
+  },
+  "introVi": "Dùng đoạn văn ở Task 5, nói về trường của em.",
+  "tag": "Study with AI",
+  "sourceRef": {
+    "page": 21,
+    "task": "6",
+    "itemCount": 2
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Câu hỏi thêm (Question 2), Demo notes và tiêu chí do Claude viết, chờ duyệt."
+    ]
+  },
+  "link": {
+    "from": "60165"
+  },
+  "body": {
+    "time": "30–45 seconds",
+    "prompt": "Use your paragraph from Task 5. Talk about your school.",
+    "followUp": "What is your favourite place at school? Why?",
+    "sourceStyle": "paragraph",
+    "demoNotes": [
+      "I study at Le Loi Secondary School. It is in Da Nang. It has a big library and a large playground. Students can read books and play badminton there. I like my school because the teachers are friendly and my classmates are fun."
+    ],
+    "rubric": [
+      {
+        "criterion": "Main ideas: uses the ideas from Task 5"
+      },
+      {
+        "criterion": "Language: full sentences, correct verb forms"
+      },
+      {
+        "criterion": "Pronunciation: clear words"
+      },
+      {
+        "criterion": "Answers the follow-up question"
+      }
+    ],
+    "aiInstructions": "The student is in grade 6 (A1–A2). Praise one thing. Give at most one or two short tips."
+  }
+}

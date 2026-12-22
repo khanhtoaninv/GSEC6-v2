@@ -8,7 +8,7 @@ export interface DoneUnit {
   label: TryLabel;
 }
 
-const MARK: Record<TryLabel, Mark> = { first: 'ok', second: 'fixed', third: 'fixed', fourthPlus: 'late', kept: 'kept', practise: 'kept' };
+const MARK: Record<TryLabel, Mark> = { first: 'ok', second: 'fixed', third: 'fixed', fourthPlus: 'late', ready: 'ok', improved: 'fixed', kept: 'kept', practise: 'kept', notChecked: 'kept' };
 
 /** Ô đã xong mang dấu và bấm được; ô đang làm viền hồng; ô chưa tới lượt nét đứt và khóa. */
 export function unitCells(total: number, done: DoneUnit[], at: number, viewing: number | null): StripCell[] {

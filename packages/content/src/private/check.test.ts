@@ -54,6 +54,13 @@ describe('việc chặn xuất bản chung (Spec 13.3)', () => {
     });
     expect(blocks).toContain('Lời sửa còn là AI nháp, cần duyệt.');
   });
+  it('dev mở được bài còn lời sửa AI nháp (Q3 của GĐ3); staging vẫn chặn', () => {
+    const edit = (d: Doc) => {
+      (d.body.frames as Record<string, unknown>[])[0]!.correction = { en: 'x', vi: 'y', status: 'ai_draft' };
+    };
+    expect(run('open.write', edit, { target: 'dev' }).r.publishable).toBe(true);
+    expect(run('open.write', edit, { target: 'staging' }).r.publishable).toBe(false);
+  });
   it('nội dung giả định chỉ chặn khi xuất bản production', () => {
     const edit = (d: Doc) => (d.provisional = { flag: true, notes: [] });
     expect(run('choose.noKey', edit, { target: 'production' }).blocks).toHaveLength(1);

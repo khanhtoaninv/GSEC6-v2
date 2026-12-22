@@ -2,7 +2,7 @@
 import { formDef, resolveFormTexts, resolveParams, type FormId } from '@gsec/content';
 import { toPublic, type TaskDoc } from '@gsec/content/private';
 import { GRADERS, type UnitRecord } from '@gsec/grading';
-import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import * as schema from '../db/schema';
 import type { Db } from './db';
 import { fromStored, type StoredContent } from './links';
@@ -164,8 +164,27 @@ export async function loadAttempt(db: Db, attemptId: string, userId: string) {
   return { attempt: r.a, task: r.t, ...a };
 }
 
-export async function saveState(db: Db, attemptId: string, state: unknown) {
-  await db.update(schema.attempt).set({ state }).where(eq(schema.attempt.id, attemptId));
+/** Lượt đã bị yêu cầu khác ghi trước (API trả 409); không ghi gì. */
+export class ConflictError extends Error {
+  override name = 'ConflictError';
+}
+
+/** Ghi trạng thái, chỉ khi lượt còn mở và chưa ai ghi từ lúc đọc (`rev`). */
+export async function saveState(db: Db, attempt: { id: string; rev: number }, state: unknown) {
+  const r = await db
+    .update(schema.attempt)
+    .set({ state, rev: attempt.rev + 1 })
+    .where(and(eq(schema.attempt.id, attempt.id), eq(schema.attempt.rev, attempt.rev), eq(schema.attempt.status, 'open')))
+    .run();
+  if (r.meta.changes !== 1) throw new ConflictError();
+}
+
+/** `rev` mới, hoặc NULL khi lượt đã bị ghi trước: cột NOT NULL làm hỏng và hoàn tác cả batch. */
+const guardedRev = (rev: number) => sql<number>`CASE WHEN ${schema.attempt.rev} = ${rev} AND ${schema.attempt.status} = 'open' THEN ${rev + 1} ELSE NULL END`;
+
+function isGuardFailure(e: unknown): boolean {
+  for (let x = e; x instanceof Error; x = x.cause) if (x.message.includes('NOT NULL constraint failed: attempt.rev')) return true;
+  return false;
 }
 
 /** Mã kế tiếp trong cùng Unit theo Task ID (B10); hết Unit thì null. */
@@ -179,14 +198,17 @@ export async function nextCode(db: Db, t: TaskRow) {
 }
 
 /** Kết thúc lượt: ghi kết quả tổng và dữ liệu thô từng đơn vị (Spec 10.1). */
-export async function finishAttempt(db: Db, attemptId: string, result: unknown, units: UnitRecord[]) {
+export async function finishAttempt(db: Db, attempt: { id: string; rev: number }, result: unknown, units: UnitRecord[]) {
   const now = Date.now();
-  await db.batch([
-    db.update(schema.attempt).set({ status: 'finished', finishedAt: now, result, state: null }).where(eq(schema.attempt.id, attemptId)),
+  const work = db.batch([
+    db
+      .update(schema.attempt)
+      .set({ rev: guardedRev(attempt.rev), status: 'finished', finishedAt: now, result, state: null })
+      .where(eq(schema.attempt.id, attempt.id)),
     ...units.map((u) =>
       db.insert(schema.attemptUnit).values({
         id: crypto.randomUUID(),
-        attemptId,
+        attemptId: attempt.id,
         unitIndex: u.index,
         answers: u.answers,
         tries: u.tries,
@@ -196,6 +218,9 @@ export async function finishAttempt(db: Db, attemptId: string, result: unknown, 
       }),
     ),
   ]);
+  await work.catch((e: unknown) => {
+    throw isGuardFailure(e) ? new ConflictError() : e;
+  });
 }
 
 export async function abandonAttempt(db: Db, attemptId: string, userId: string) {

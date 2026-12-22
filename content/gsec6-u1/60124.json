@@ -1,0 +1,184 @@
+{
+  "code": "60124",
+  "title": "Pronunciation: /ɑː/ and /ʌ/ in words",
+  "form": "repeat",
+  "intro": {
+    "heading": "Task 4 · Listen and repeat each word",
+    "body": "Listen to the model. Then read each word from your book aloud."
+  },
+  "introVi": "Nghe mẫu, rồi đọc to từng từ trong sách.",
+  "tag": "Pronunciation",
+  "sourceRef": {
+    "page": 13,
+    "task": "4",
+    "itemCount": 8
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Chưa có audio mẫu thật (Spec 16.2); App dùng audio giả lập, mốc thời gian do Claude đặt.",
+      "Điểm giả lập (sim) do Claude đặt.",
+      "Mẹo âm và dòng tiếng Việt do Claude viết, chờ duyệt."
+    ]
+  },
+  "body": {
+    "unitName": "Word",
+    "focusLabel": "/ɑː/ and /ʌ/",
+    "units": [
+      {
+        "text": "art",
+        "focus": [
+          "art"
+        ],
+        "vi": "Âm /ɑː/ dài: mở miệng rộng, kéo dài \"aaa\".",
+        "sim": {
+          "score": 88
+        }
+      },
+      {
+        "text": "class",
+        "focus": [
+          "class"
+        ],
+        "vi": "Âm /ɑː/ dài trong class, kết thúc bằng âm s.",
+        "sim": {
+          "score": 81
+        }
+      },
+      {
+        "text": "start",
+        "focus": [
+          "start"
+        ],
+        "vi": "Âm /ɑː/ dài trong start, bật rõ âm t cuối.",
+        "sim": {
+          "score": 62,
+          "weak": [
+            "start"
+          ]
+        }
+      },
+      {
+        "text": "smart",
+        "focus": [
+          "smart"
+        ],
+        "vi": "Âm /ɑː/ dài trong smart, bật rõ âm t cuối.",
+        "sim": {
+          "score": 79
+        }
+      },
+      {
+        "text": "subject",
+        "focus": [
+          "subject"
+        ],
+        "vi": "Âm /ʌ/ ngắn ở phần đầu: SUB-ject.",
+        "sim": {
+          "score": 84
+        }
+      },
+      {
+        "text": "study",
+        "focus": [
+          "study"
+        ],
+        "vi": "Âm /ʌ/ ngắn ở phần đầu: STU-dy.",
+        "sim": {
+          "score": 76
+        }
+      },
+      {
+        "text": "Monday",
+        "focus": [
+          "Monday"
+        ],
+        "vi": "Chữ o trong Monday đọc là /ʌ/ ngắn, không đọc là \"o\".",
+        "sim": {
+          "score": 58,
+          "weak": [
+            "Monday"
+          ]
+        }
+      },
+      {
+        "text": "lunch",
+        "focus": [
+          "lunch"
+        ],
+        "vi": "Âm /ʌ/ ngắn, rồi khép lại bằng âm \"nch\".",
+        "sim": {
+          "score": 90
+        }
+      }
+    ],
+    "sounds": {
+      "/ɑː/": [
+        "art",
+        "class",
+        "start",
+        "smart"
+      ],
+      "/ʌ/": [
+        "subject",
+        "study",
+        "Monday",
+        "lunch"
+      ]
+    },
+    "tips": {
+      "art": "Open your mouth wide and make the /ɑː/ long: aaart.",
+      "class": "Long /ɑː/: claaass.",
+      "start": "Long /ɑː/, then a clear \"t\" at the end: staaart.",
+      "smart": "Long /ɑː/, then a clear \"t\" at the end: smaaart.",
+      "subject": "Short /ʌ/ in the first part: SUB-ject.",
+      "study": "Short, relaxed /ʌ/: STU-dy.",
+      "Monday": "The \"o\" sounds like /ʌ/, short: MUN-day.",
+      "lunch": "Short /ʌ/, then \"nch\": l-u-nch."
+    },
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "label": "2",
+          "start": 3,
+          "end": 5
+        },
+        {
+          "label": "3",
+          "start": 6,
+          "end": 8
+        },
+        {
+          "label": "4",
+          "start": 9,
+          "end": 11
+        },
+        {
+          "label": "5",
+          "start": 12,
+          "end": 14
+        },
+        {
+          "label": "6",
+          "start": 15,
+          "end": 17
+        },
+        {
+          "label": "7",
+          "start": 18,
+          "end": 20
+        },
+        {
+          "label": "8",
+          "start": 21,
+          "end": 23
+        }
+      ]
+    }
+  }
+}

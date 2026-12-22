@@ -40,7 +40,9 @@
         "q": "What class is he in?",
         "field": "Class",
         "keywords": [
-          "6a"
+          "6a",
+          "6 a",
+          "six a"
         ],
         "model": "He is in class 6A.",
         "h": [

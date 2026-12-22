@@ -40,7 +40,10 @@
           [
             "is in",
             "it is in",
-            "located in"
+            "located in",
+            "is near",
+            "is at",
+            "is on"
           ]
         ],
         "example": "I study at Le Loi Secondary School. It is in Da Nang.",
@@ -57,16 +60,30 @@
         "keywords": [
           [
             "it has",
+            "school has",
+            "we have",
             "there is",
             "there are"
           ],
           [
             "students can",
+            "we can",
+            "i can",
             "i often",
             "we often",
             "students often",
+            "i usually",
+            "we usually",
+            "students usually",
+            "i sometimes",
+            "we sometimes",
+            "students sometimes",
             "i play",
-            "we play"
+            "we play",
+            "students play",
+            "i read",
+            "we read",
+            "students read"
           ]
         ],
         "example": "It has a big library. Students can read books there.",
@@ -83,8 +100,10 @@
         "keywords": [
           [
             "i like",
+            "i love",
+            "i enjoy",
             "my favourite",
-            "i love"
+            "my favorite"
           ]
         ],
         "example": "I like my school because the teachers are friendly.",

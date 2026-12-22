@@ -1,0 +1,124 @@
+{
+  "code": "60184",
+  "title": "Sentences about your school day",
+  "form": "open.write",
+  "intro": {
+    "heading": "Task 4 · Read your sentences",
+    "body": "Do Task 4 in your book first. Then read or type each sentence you wrote."
+  },
+  "introVi": "Làm Task 4 trong sách trước, rồi đọc hoặc gõ từng câu em đã viết.",
+  "tag": "Writing",
+  "sourceRef": {
+    "page": 25,
+    "task": "4",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Quy tắc kiểm tra và lời sửa do Claude viết (AI nháp), chờ duyệt."
+    ]
+  },
+  "link": {
+    "saveFor": "60185"
+  },
+  "body": {
+    "frames": [
+      {
+        "stem": "I go to school ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "i go to school"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say how you go to school: \"I go to school by bike.\" or \"I go to school on foot.\"",
+          "vi": "Nói em đến trường bằng cách nào: \"I go to school by bike.\" hoặc \"I go to school on foot.\"",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "I have lunch at ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "i have lunch at",
+              "i have lunch"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say when you have lunch: \"I have lunch at ...\" and a time.",
+          "vi": "Nói em ăn trưa lúc mấy giờ: \"I have lunch at ...\" rồi thêm giờ.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "I finish school at ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "i finish school at",
+              "i finish school"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say when you finish school: \"I finish school at ...\" and a time.",
+          "vi": "Nói em tan học lúc mấy giờ: \"I finish school at ...\" rồi thêm giờ.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "At break time, I ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "at break time",
+              "at break"
+            ]
+          },
+          {
+            "label": "Talks about you",
+            "phrases": [
+              "i"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say what you do at break time: \"At break time, I ...\". Use a verb after \"I\".",
+          "vi": "Nói em làm gì giờ ra chơi: \"At break time, I ...\". Sau \"I\" là một động từ.",
+          "status": "ai_draft"
+        }
+      },
+      {
+        "stem": "After school, I ___.",
+        "rules": [
+          {
+            "label": "Uses the frame",
+            "phrases": [
+              "after school"
+            ]
+          },
+          {
+            "label": "Talks about you",
+            "phrases": [
+              "i"
+            ]
+          }
+        ],
+        "correction": {
+          "en": "Say what you do after school: \"After school, I ...\". Use a verb after \"I\".",
+          "vi": "Nói em làm gì sau giờ học: \"After school, I ...\". Sau \"I\" là một động từ.",
+          "status": "ai_draft"
+        }
+      }
+    ]
+  }
+}

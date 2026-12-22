@@ -21,9 +21,11 @@ const KNOWN_UNITS: Record<string, string> = { '6-1': 'My New School' };
 /**
  * Dựng các dòng D1 từ tệp nội dung (Kế hoạch v2 bước 0.7):
  * sinh `id` cho mỗi Task, đổi liên kết sang `task.id`, nạp chữ Task Form làm phiên bản 1.
- * Bài xuất bản được (Spec 13.3, đích staging) thì `published`, còn lại `draft`.
+ * Bài xuất bản được theo Spec 13.3 ở môi trường `target` thì `published`, còn lại `draft`
+ * (`dev` nhận cả lời sửa AI nháp, Q3 của GĐ3).
  */
-export function buildSeed(docs: TaskDoc[], now: number, newId: () => string = () => crypto.randomUUID()): SeedRows {
+export function buildSeed(docs: TaskDoc[], now: number, target: 'dev' | 'staging' = 'staging'): SeedRows {
+  const newId = () => crypto.randomUUID();
   const rows: SeedRows = { units: [], tasks: [], versions: [], formVersions: [], warnings: [] };
   const idByCode = new Map(docs.map((d) => [d.code, newId()]));
   const codes = new Set(idByCode.keys());
@@ -32,7 +34,7 @@ export function buildSeed(docs: TaskDoc[], now: number, newId: () => string = ()
   for (const doc of docs) {
     const addr = parseTaskCode(doc.code);
     if (!addr) throw new Error(`Mã không hợp lệ: ${doc.code}`);
-    const check = checkTask(doc, { codes, target: 'staging' });
+    const check = checkTask(doc, { codes, target });
     if (!check.valid) throw new Error(`${doc.code} có lỗi cấu trúc; chạy pnpm content:check.`);
     const taskId = idByCode.get(doc.code) as string;
     const { content, unresolved } = toStored(doc, idByCode);

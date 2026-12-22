@@ -1,0 +1,53 @@
+{
+  "code": "60185",
+  "title": "Talk about your school day",
+  "form": "open.talk",
+  "intro": {
+    "heading": "Task 5 · Talk about your school day",
+    "body": "Use your sentences from Task 4. Talk about your school day."
+  },
+  "introVi": "Dùng các câu ở Task 4, nói về một ngày học của em.",
+  "tag": "Study with AI",
+  "sourceRef": {
+    "page": 25,
+    "task": "5",
+    "itemCount": 2
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Câu hỏi thêm (Question 2), Demo notes và tiêu chí do Claude viết, chờ duyệt."
+    ]
+  },
+  "link": {
+    "from": "60184"
+  },
+  "body": {
+    "time": "30–45 seconds",
+    "prompt": "Use your sentences from Task 4. Talk about your school day.",
+    "followUp": "Which part of your school day do you like best? Why?",
+    "sourceStyle": "list",
+    "demoNotes": [
+      "I go to school by bike.",
+      "I have lunch at half past eleven.",
+      "I finish school at four o'clock.",
+      "At break time, I play with my friends.",
+      "After school, I do my homework."
+    ],
+    "rubric": [
+      {
+        "criterion": "Main ideas: uses the ideas from Task 4"
+      },
+      {
+        "criterion": "Language: full sentences, correct verb forms"
+      },
+      {
+        "criterion": "Pronunciation: clear words"
+      },
+      {
+        "criterion": "Answers the follow-up question"
+      }
+    ],
+    "aiInstructions": "The student is in grade 6 (A1–A2). Praise one thing. Give at most one or two short tips."
+  }
+}

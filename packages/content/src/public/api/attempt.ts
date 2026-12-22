@@ -29,7 +29,11 @@ export const RepairStep = z.object({
 });
 export type RepairStep = z.infer<typeof RepairStep>;
 
-export const TryLabel = z.enum(['first', 'second', 'third', 'fourthPlus', 'kept', 'practise']);
+/**
+ * Nhãn một đơn vị (Spec 7.1): lượt làm (bài có khóa), `ready`/`improved`/`kept` (Rubric AI), `practise` (Move on),
+ * `notChecked` khi dịch vụ chấm không dùng được (Q4 của GĐ3), không tính là sai.
+ */
+export const TryLabel = z.enum(['first', 'second', 'third', 'fourthPlus', 'ready', 'improved', 'kept', 'practise', 'notChecked']);
 export type TryLabel = z.infer<typeof TryLabel>;
 
 export const FinishItem = z.object({
@@ -42,6 +46,10 @@ export const FinishItem = z.object({
   fullLine: z.string().optional(),
   /** Lời giải thích của người soạn (Q4 của GĐ2: chỉ ở See details). */
   why: z.string().optional(),
+  /** Điểm phát âm (chỉ bài Nói theo mẫu). */
+  score: z.number().int().min(0).max(100).optional(),
+  /** Câu mẫu của người soạn khi học sinh Move on (nhãn Example). */
+  example: z.string().optional(),
 });
 
 /** Một dãy của bài sắp xếp theo nhãn ở See details: thứ tự đúng, câu theo thứ tự, nhãn lượt của cả dãy. */
@@ -55,8 +63,15 @@ export const FinishGroup = z.object({
 
 export const NextCode = z.object({ code: z.string(), title: z.string() });
 
-export const Finish = z.object({
-  kind: z.enum(['scored', 'saved']),
+/** Tiêu chí của bài chấm Rubric AI ở card kết thúc: chỉ có nhãn, không có số (B7). */
+export const FinishCriterion = z.object({
+  text: z.string(),
+  label: TryLabel.extract(['ready', 'improved', 'kept', 'notChecked']),
+});
+
+const FinishShape = z.object({
+  /** `scored` có khóa · `saved` không chấm · `scale` thang điểm · `open` sản phẩm mở, chỉ hiện nhãn. */
+  kind: z.enum(['scored', 'saved', 'scale', 'open']),
   items: z.array(FinishItem),
   groups: z.array(FinishGroup).optional(),
   firstCount: z.number().int(),
@@ -65,8 +80,19 @@ export const Finish = z.object({
   script: z.array(z.object({ label: z.string(), start: z.number(), end: z.number(), text: z.string() })).optional(),
   /** Lựa chọn đã lưu của bài không chấm. */
   choice: z.string().optional(),
+  /** Điểm trung bình của bài thang điểm. */
+  average: z.number().int().min(0).max(100).optional(),
+  criteria: z.array(FinishCriterion).optional(),
+  /** Sản phẩm vừa lưu: số câu và mã sẽ dùng lại ("4 sentences saved for 60116"). */
+  saved: z.object({ count: z.number().int(), code: z.string().nullable() }).optional(),
+  /** Kết quả lấy từ dịch vụ giả lập. */
+  simulated: z.boolean().optional(),
   next: NextCode.nullable(),
   unitDone: z.boolean(),
+});
+/** Chỉ bài thang điểm được mang điểm: bài mở không bao giờ gửi con số điểm xuống máy (B7). */
+export const Finish = FinishShape.refine((f) => f.kind === 'scale' || (f.average === undefined && f.items.every((i) => i.score === undefined)), {
+  message: 'Chỉ bài thang điểm có điểm.',
 });
 export type Finish = z.infer<typeof Finish>;
 

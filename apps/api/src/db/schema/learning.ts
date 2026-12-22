@@ -21,6 +21,8 @@ export const attempt = sqliteTable(
     /** Trạng thái chấm đang làm (bậc thang, lựa chọn đã khóa); chỉ máy chủ đọc. */
     state: json('state'),
     result: json('result'),
+    /** Tăng một mỗi lần ghi: hai yêu cầu cùng lúc thì chỉ một yêu cầu ghi được (409). */
+    rev: int('rev').notNull().default(0),
     startedAt: ms('started_at').notNull(),
     finishedAt: ms('finished_at'),
   },

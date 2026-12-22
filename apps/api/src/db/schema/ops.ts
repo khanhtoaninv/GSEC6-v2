@@ -19,7 +19,7 @@ export const notification = sqliteTable(
   (t) => [index('notification_status_idx').on(t.status, t.createdAt)],
 );
 
-/** Nhật ký AI: chỉ mã ẩn danh, không tên học sinh (Spec 15). */
+/** Nhật ký dịch vụ AI, chuyển giọng nói, chấm phát âm: chỉ mã ẩn danh, không tên học sinh (Spec 15). */
 export const aiLog = sqliteTable(
   'ai_log',
   {
@@ -27,6 +27,9 @@ export const aiLog = sqliteTable(
     role: text('role').notNull(),
     anonId: text('anon_id').notNull(),
     promptVersion: text('prompt_version').notNull(),
+    /** `ok` hoặc loại lỗi (down, timeout, invalid, refused). */
+    status: text('status').notNull().default('ok'),
+    model: text('model'),
     output: json('output'),
     latencyMs: int('latency_ms'),
     costMicros: int('cost_micros'),

@@ -1,0 +1,55 @@
+{
+  "code": "60176",
+  "title": "Talk about your dream school",
+  "form": "open.talk",
+  "intro": {
+    "heading": "Task 6 · Talk about your dream school",
+    "body": "Use your Dream School Card from Task 5. Talk about your dream school."
+  },
+  "introVi": "Dùng thẻ Dream School ở Task 5, nói về ngôi trường mơ ước của em.",
+  "tag": "Study with AI",
+  "sourceRef": {
+    "page": 23,
+    "task": "6",
+    "itemCount": 2
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Câu hỏi thêm (Question 2), Demo notes và tiêu chí do Claude viết, chờ duyệt."
+    ]
+  },
+  "link": {
+    "from": "60175"
+  },
+  "body": {
+    "time": "30–45 seconds",
+    "prompt": "Use your Dream School Card from Task 5. Talk about your dream school.",
+    "followUp": "What is the best thing about your dream school? Why?",
+    "sourceStyle": "cards",
+    "demoNotes": [
+      "School name: Rainbow School",
+      "Place: near the sea",
+      "School type: international",
+      "Three facilities: library, garden and swimming pool",
+      "One school activity: grow plants",
+      "One good thing students do: help friends",
+      "Why I like it: It is beautiful and fun."
+    ],
+    "rubric": [
+      {
+        "criterion": "Main ideas: uses the ideas from the Dream School Card"
+      },
+      {
+        "criterion": "Language: full sentences, correct verb forms"
+      },
+      {
+        "criterion": "Pronunciation: clear words"
+      },
+      {
+        "criterion": "Answers the follow-up question"
+      }
+    ],
+    "aiInstructions": "The student is in grade 6 (A1–A2). Praise one thing. Give at most one short tip."
+  }
+}

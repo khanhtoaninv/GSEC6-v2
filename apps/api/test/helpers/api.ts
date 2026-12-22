@@ -38,7 +38,7 @@ export const docOf = (code: string) => docs.find((d) => d.code === code) as Task
 
 export async function createHarness() {
   const t = await createTestDb();
-  const rows = buildSeed(docs, Date.now());
+  const rows = buildSeed(docs, Date.now(), 'dev');
   await t.db.insert(schema.unit).values(rows.units);
   for (const r of rows.tasks) await t.db.insert(schema.task).values(r);
   for (const r of rows.versions) await t.db.insert(schema.taskVersion).values(r);
