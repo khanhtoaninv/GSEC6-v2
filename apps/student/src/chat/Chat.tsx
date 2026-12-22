@@ -8,11 +8,13 @@ import { prefs } from '../app/prefs';
 import { appRecorder } from '../app/recorder';
 import { fill } from '../app/ui';
 import { ClassesScreen } from '../classes/ClassesScreen';
+import { LessonDone, ReportCard } from '../report/ReportCard';
+import { reportChips } from '../report/model';
 import { Composer } from './Composer';
 import { Header } from './Header';
 import { KeypadPanel } from './KeypadPanel';
 import { MenuPanel } from './MenuPanel';
-import { activeTask, closeOldChips, collapseTasks, newId, type ChipAction, type Item, type TaskItem } from './model';
+import { activeTask, closeOldChips, collapseTasks, newId, type ChipAction, type ChipSpec, type Item, type TaskItem } from './model';
 import { resolveInput } from './resolve';
 
 const T = resolveChatTexts();
@@ -163,6 +165,18 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     }
   };
 
+  /** Báo cáo chỉ để xem: bài đang làm dở vẫn giữ nguyên. */
+  const openReport = async (code: string) => {
+    try {
+      const report = await api.report(code);
+      pinToBottom();
+      add({ id: newId(), kind: 'report', report }, { id: newId(), kind: 'chips', chosen: null, chips: reportChips(report) });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) add({ id: newId(), kind: 'coach', text: t('chat.notFound', { code }), vi: t('chat.reportNotFoundVi') });
+      else fail(e);
+    }
+  };
+
   const send = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
@@ -181,7 +195,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
         },
       );
     } else if (r.kind === 'noEnd') add({ id: newId(), kind: 'coach', text: t('chat.noEnd', { digits: r.digits }), vi: t('chat.noEndVi') });
-    else if (r.kind === 'report') add({ id: newId(), kind: 'coach', text: t('chat.later'), vi: t('chat.laterVi') });
+    else if (r.kind === 'report') void openReport(r.code);
     else if (r.kind === 'digits') add({ id: newId(), kind: 'coach', text: t('chat.digits'), vi: t('chat.digitsVi') });
     else add({ id: newId(), kind: 'coach', text: t('chat.fixed'), vi: t('chat.fixedVi') });
   };
@@ -198,29 +212,29 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
       return;
     }
     add({ id: newId(), kind: 'me', text: label });
-    if (action.kind === 'switch' || action.kind === 'open') void doOpen(action.code);
-    else if (action.kind === 'restart') void doOpen(action.code);
+    // Chip ở báo cáo có thể bấm khi đang làm dở một bài: hỏi trước như khi gõ mã (Spec 4.4).
+    if (action.kind === 'open') void openCode(action.code);
+    else if (action.kind === 'switch' || action.kind === 'restart') void doOpen(action.code);
+    else if (action.kind === 'report') void openReport(action.code);
   };
 
   const finished = (item: TaskItem, f: Finish) => {
     setItems((xs) => xs.map((x) => (x.id === item.id && x.kind === 'task' ? { ...x, done: true } : x)));
     loadList();
-    if (f.next) {
-      add(
-        { id: newId(), kind: 'coach', text: t('chat.next', { code: f.next.code }) },
-        {
-          id: newId(),
-          kind: 'chips',
-          chosen: null,
-          chips: [
-            { id: 'keypad', label: t('chat.enterCode'), icon: 'keyboard', action: { kind: 'keypad' } },
-            { id: 'next', label: '', icon: 'arrow', aria: f.next.code, action: { kind: 'open', code: f.next.code } },
-          ],
-        },
+    const next = f.next;
+    const done: Item[] = f.lessonDone ? [{ id: newId(), kind: 'lessonDone', ...f.lessonDone }] : [];
+    const say: Item = next
+      ? { id: newId(), kind: 'coach', text: t('chat.next', { code: next.code }) }
+      : { id: newId(), kind: 'coach', text: t('chat.unitDone', { unit: Number(item.code.slice(1, 3)) }) };
+    const chips: ChipSpec[] = [];
+    if (f.lessonDone) chips.push({ id: 'report', label: t('chat.seeReport', { rc: f.lessonDone.report }), action: { kind: 'report', code: f.lessonDone.report } });
+    if (next) {
+      chips.push(
+        { id: 'keypad', label: t('chat.enterCode'), icon: 'keyboard', action: { kind: 'keypad' } },
+        { id: 'next', label: '', icon: 'arrow', aria: next.code, action: { kind: 'open', code: next.code } },
       );
-    } else {
-      add({ id: newId(), kind: 'coach', text: t('chat.unitDone', { unit: Number(item.code.slice(1, 3)) }) });
     }
+    add(...done, say, ...(chips.length ? [{ id: newId(), kind: 'chips' as const, chosen: null, chips }] : []));
   };
 
   const ctxFor = (item: TaskItem): TaskCtx => ({
@@ -269,10 +283,17 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
         />
         {menu && <MenuPanel invites={mine?.invites.length ?? 0} onClasses={openClasses} onSignOut={onSignOut} onClose={closeMenu} />}
         <main className="chat" ref={scroller}>
-          <div className={items.some((x) => x.kind === 'task' || x.kind === 'line') ? 'chat__inner chat__inner--task' : 'chat__inner'} ref={content}>
+          <div className={items.some((x) => x.kind === 'task' || x.kind === 'line' || x.kind === 'report') ? 'chat__inner chat__inner--task' : 'chat__inner'} ref={content}>
             {items.map((it) => {
               if (it.kind === 'coach') return <Bubble key={it.id} who="coach" text={it.text} vi={it.vi} />;
               if (it.kind === 'me') return <Bubble key={it.id} who="me" text={it.text} />;
+              if (it.kind === 'lessonDone') return <LessonDone key={it.id} lesson={it.lesson} report={it.report} />;
+              if (it.kind === 'report')
+                return (
+                  <div key={it.id} className="chat__report">
+                    <ReportCard report={it.report} />
+                  </div>
+                );
               if (it.kind === 'line') return <DoneLine key={it.id} text={it.text} done={it.done} />;
               if (it.kind === 'chips')
                 return (

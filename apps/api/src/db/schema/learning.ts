@@ -47,16 +47,25 @@ export const attemptUnit = sqliteTable(
   (t) => [uniqueIndex('attempt_unit_uq').on(t.attemptId, t.unitIndex)],
 );
 
-/** Bản ghi âm trên R2, hết hạn sau 1 năm (T5). */
-export const recording = sqliteTable('recording', {
-  id: id(),
-  attemptUnitId: text('attempt_unit_id')
-    .notNull()
-    .references(() => attemptUnit.id, { onDelete: 'cascade' }),
-  r2Key: text('r2_key').notNull(),
-  durationMs: int('duration_ms').notNull(),
-  expiresAt: ms('expires_at').notNull(),
-});
+/**
+ * Bản ghi âm trên R2, hết hạn sau 1 năm (T5). Trỏ lượt làm và số đơn vị vì `attempt_unit` chỉ có khi lượt đã xong;
+ * mỗi câu của một lượt chỉ giữ bản cuối (Q4 của GĐ4).
+ */
+export const recording = sqliteTable(
+  'recording',
+  {
+    id: id(),
+    attemptId: text('attempt_id')
+      .notNull()
+      .references(() => attempt.id, { onDelete: 'cascade' }),
+    unitIndex: int('unit_index').notNull(),
+    r2Key: text('r2_key').notNull(),
+    durationMs: int('duration_ms').notNull(),
+    createdAt: ms('created_at').notNull(),
+    expiresAt: ms('expires_at').notNull(),
+  },
+  (t) => [uniqueIndex('recording_uq').on(t.attemptId, t.unitIndex), index('recording_expires_idx').on(t.expiresAt)],
+);
 
 export const transcript = sqliteTable('transcript', {
   id: id(),

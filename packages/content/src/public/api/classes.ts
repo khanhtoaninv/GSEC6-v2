@@ -107,6 +107,8 @@ const attemptHead = {
 
 export const StudentWork = z.object({
   ...unitChoice,
+  /** Khối của lớp, để ghép mã báo cáo. */
+  grade: Grade,
   student: z.object({ id: z.string(), name: z.string(), username: z.string() }),
   attempts: z.array(z.object(attemptHead)),
 });
@@ -127,6 +129,8 @@ export const AttemptWork = z.object({
       inputMode: z.string().nullable(),
       /** Điểm phát âm tốt nhất, chỉ bài Nói theo mẫu. */
       score: int.optional(),
+      /** Có bản ghi âm nghe được: thời lượng, mili giây. */
+      recordingMs: int.optional(),
     }),
   ),
 });

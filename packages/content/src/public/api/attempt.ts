@@ -93,6 +93,8 @@ const FinishShape = z.object({
   saved: z.object({ count: z.number().int(), code: z.string().nullable() }).optional(),
   /** Kết quả lấy từ dịch vụ giả lập. */
   simulated: z.boolean().optional(),
+  /** Lượt này vừa làm xong Lesson lần đầu (Spec 10.2): số Lesson và mã báo cáo. */
+  lessonDone: z.object({ lesson: z.number().int(), report: z.string() }).optional(),
   next: NextCode.nullable(),
   unitDone: z.boolean(),
 });

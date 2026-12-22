@@ -103,7 +103,7 @@ describe('POST /transcribe', () => {
 describe('cấu hình dịch vụ', () => {
   it('chưa đặt thì mặc định; đặt một phần thì phần còn lại mặc định; giá trị hỏng thì báo lỗi', async () => {
     expect(await serviceConfig(h.db)).toEqual({
-      sources: { ai: 'simulated', stt: 'simulated', pronunciation: 'simulated' },
+      sources: { ai: 'simulated', stt: 'simulated', pronunciation: 'simulated', zalo: 'simulated' },
       limits: { aiPerTask: 30, aiPerDay: 100, audioSecondsPerDay: 900 },
     });
     await set(SETTING_LIMITS, { aiPerDay: 5 });

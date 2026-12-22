@@ -3,6 +3,7 @@ import { formDef, resolveFormTexts, resolveParams, type FormId, type Source } fr
 import { toPublic, type TaskDoc } from '@gsec/content/private';
 import { GRADERS, type UnitRecord } from '@gsec/grading';
 import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import type { BatchItem } from 'drizzle-orm/batch';
 import * as schema from '../db/schema';
 import type { Db } from './db';
 import { fromStored, type StoredContent } from './links';
@@ -227,6 +228,8 @@ export async function finishAttempt(
   result: unknown,
   units: UnitRecord[],
   save?: { studentId: string; taskId: string; lines: SavedLine[] },
+  /** Câu lệnh ghi cùng lúc với lượt (tin báo phụ huynh). */
+  extra: BatchItem<'sqlite'>[] = [],
 ) {
   const now = Date.now();
   const work = db.batch([
@@ -247,6 +250,7 @@ export async function finishAttempt(
       }),
     ),
     ...(save ? storeOps(db, save, now) : []),
+    ...extra,
   ]);
   await work.catch((e: unknown) => {
     throw isGuardFailure(e) ? new ConflictError() : e;

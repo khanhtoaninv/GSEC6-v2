@@ -109,7 +109,7 @@ async function listen<T>(
   return { value: r.value, simulated: sources[opts.service] === 'simulated' };
 }
 
-/** Chuyển một bản ghi thành chữ. Âm thanh chỉ đi qua, không lưu (Q2 của GĐ3); nhật ký chỉ ghi độ dài chữ. */
+/** Chuyển một bản ghi thành chữ. Việc lưu bản ghi (nếu có đồng ý) nằm ở `recordings`; nhật ký chỉ ghi độ dài chữ. */
 export async function transcribe(ctx: ServiceCtx, input: AudioInput): Promise<{ text: string; simulated: boolean }> {
   const { value, simulated } = await listen(
     ctx,

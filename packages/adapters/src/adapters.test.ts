@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ServiceError, ServiceSources, TranscriptSchema, adapterFor, judgeSchema, maskNames, runService, simulated, type JudgeRequest, type Reply } from './index';
+import { SentSchema, ServiceError, ServiceSources, TranscriptSchema, adapterFor, judgeSchema, maskNames, runService, simulated, type JudgeRequest, type Reply } from './index';
 
 const signal = new AbortController().signal;
 const reply = (text: string): Reply<{ text: string }> => ({ value: { text }, model: 'm1', promptVersion: 'p1', costMicros: 7 });
@@ -54,6 +54,10 @@ describe('Giả lập', () => {
     expect(r.value).toEqual({ praise: null, tips: [], criteria: [{ id: 'c1', met: true }, { id: 'c2', met: false }, { id: 'c3', met: true }] });
     expect(judgeSchema(judge).safeParse(r.value).success).toBe(true);
   });
+  it('Zalo không gửi gì, trả mã giả lập theo mã tin', async () => {
+    const r = await simulated.zalo.send({ trackingId: 't1', phone: '0900000000', params: { student: 'An', lesson: 'Lesson 1', progress: '6/6', highlight: '' } }, signal);
+    expect(SentSchema.parse(r.value)).toEqual({ messageId: 'sim-t1' });
+  });
   it('chuyển giọng nói thành chữ trả trống', async () => {
     expect((await simulated.stt.transcribe({ anonId: 'a', wav: new Uint8Array(), durationMs: 1000 }, signal)).value.text).toBe('');
   });
@@ -67,7 +71,7 @@ describe('Giả lập', () => {
 describe('nguồn dịch vụ', () => {
   it('mặc định Giả lập; tắt thì báo lỗi, không lặng lẽ thay bằng Giả lập; nguồn lạ bị từ chối', () => {
     const s = ServiceSources.parse({});
-    expect(s).toEqual({ ai: 'simulated', stt: 'simulated', pronunciation: 'simulated' });
+    expect(s).toEqual({ ai: 'simulated', stt: 'simulated', pronunciation: 'simulated', zalo: 'simulated' });
     expect(adapterFor('stt', s)).toBe(simulated.stt);
     expect(() => adapterFor('stt', { ...s, stt: 'off' })).toThrow(ServiceError);
     expect(ServiceSources.safeParse({ ai: 'azure' }).success).toBe(false);

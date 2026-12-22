@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Trang Giáo viên (Spec 10.4): lớp, lời mời, tiến độ, câu sai nhiều, chi tiết học sinh, CSV.
-import type { AttemptWork, ClassDetail, ClassMistakes, ClassProgress, ClassSummary, StudentWork } from '@gsec/content';
+import type { AttemptWork, ClassDetail, ClassMistakes, ClassProgress, ClassSummary, Report, StudentWork } from '@gsec/content';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, type Api } from './app/apiClient';
@@ -37,11 +37,21 @@ const progress: ClassProgress = {
 };
 const mistakes: ClassMistakes = { unit: 2, units, tasks: [{ code: '60211', title: 'A', items: [{ n: 3, text: 'She is my friend.', students: 4, missed: 3 }] }] };
 const head = { id: 'a1', code: '60211', title: 'A', status: 'finished' as const, startedAt: 0, finishedAt: 1, result: { kind: 'scored' as const, first: 4, total: 5 } };
-const work: StudentWork = { unit: 2, units, student: { id: 's1', name: 'Nguyễn An', username: 'an' }, attempts: [head, { ...head, id: 'a2', status: 'abandoned', result: null }] };
+const work: StudentWork = { unit: 2, units, grade: 6, student: { id: 's1', name: 'Nguyễn An', username: 'an' }, attempts: [head, { ...head, id: 'a2', status: 'abandoned', result: null }] };
 const attempt: AttemptWork = {
   ...head,
   criteria: [{ text: 'Main idea', label: 'ready' }],
   items: [{ n: 1, text: 'I have a bag.', answers: ['b', 'a'], label: 'second', tries: 2, hintsUsed: 1, inputMode: 'tap' }],
+};
+
+const report: Report = {
+  kind: 'unit', code: '60200', grade: 6, unit: 2, unitName: null, lesson: null, lessonTitle: null, done: 1, total: 3, complete: false,
+  lessons: [{ lesson: 1, title: 'Getting started', code: '60210', done: 1, total: 1, complete: true }, { lesson: 2, title: null, code: '60220', done: 0, total: 2, complete: false }],
+  tasks: [
+    { code: '60211', title: 'A', lesson: 1, optional: false, runs: 2, result: { kind: 'open', label: 'kept' } },
+    { code: '60221', title: 'C', lesson: 2, optional: true, runs: 0, result: null },
+  ],
+  strengths: ['repeat'], review: [{ code: '60211', title: 'A' }], milestones: [1], streak: 2,
 };
 
 function fakeApi(over: Partial<Api> = {}): Api {
@@ -58,6 +68,8 @@ function fakeApi(over: Partial<Api> = {}): Api {
     mistakes: vi.fn().mockResolvedValue(mistakes),
     studentWork: vi.fn().mockResolvedValue(work),
     attemptWork: vi.fn().mockResolvedValue(attempt),
+    report: vi.fn().mockResolvedValue(report),
+    recording: vi.fn().mockResolvedValue(new Blob(['x'], { type: 'audio/wav' })),
     accounts: vi.fn().mockResolvedValue({ accounts: [{ id: 'g1', role: 'teacher', status: 'active', username: 'co-lan', fullName: 'Cô Lan' }, { id: 's1', role: 'student', status: 'active', username: 'an', fullName: 'An' }] }),
     ...over,
   } as unknown as Api;
@@ -160,6 +172,38 @@ describe('một lớp', () => {
     expect(screen.getAllByRole('listitem').map((x) => x.textContent)).toEqual(['b', 'a']);
     press('← Về lớp');
     await screen.findByRole('region', { name: 'Bảng tiến độ' });
+  });
+
+  it('nghe ghi âm: chỉ câu có bản ghi mới có nút, chỉ tải khi bấm; bản ghi mất thì báo', async () => {
+    const recorded: AttemptWork = { ...attempt, items: [{ ...(attempt.items[0] as AttemptWork['items'][number]), recordingMs: 2000 }, { ...(attempt.items[0] as AttemptWork['items'][number]), n: 2 }] };
+    const recording = vi.fn().mockRejectedValueOnce(new ApiError(404, 'not_found')).mockResolvedValue(new Blob(['x']));
+    const api = fakeApi({ attemptWork: vi.fn().mockResolvedValue(recorded), recording });
+    await openClass(api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Nguyễn An' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem bài 60211' }));
+    await screen.findByRole('button', { name: 'Nghe câu 1' });
+    expect(screen.queryByRole('button', { name: 'Nghe câu 2' })).toBeNull();
+    expect(recording).not.toHaveBeenCalled();
+    press('Nghe câu 1');
+    await screen.findByText('Bản ghi không còn.');
+    press('Nghe câu 1');
+    await waitFor(() => expect(document.querySelector('audio')?.getAttribute('src')).toMatch(/^blob:/));
+    expect(recording).toHaveBeenLastCalledWith('c1', 's1', 'a1', 1);
+  });
+
+  it('báo cáo: cả Unit rồi từng Lesson; bài mở chỉ có nhãn; mã không bắt buộc có ghi chú', async () => {
+    const api = fakeApi();
+    await openClass(api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Nguyễn An' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Báo cáo' }));
+    await screen.findByText('1/3 mã bắt buộc');
+    expect(api.report).toHaveBeenLastCalledWith('c1', 's1', '60200');
+    expect(screen.getByText('Đọc theo mẫu')).toBeTruthy();
+    expect(screen.getByText('Giữ bài chưa đạt')).toBeTruthy();
+    expect(screen.getByText('Lesson 1, 1 mã')).toBeTruthy();
+    expect(screen.getByText(/không bắt buộc/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Báo cáo'), { target: { value: '2' } });
+    await waitFor(() => expect(api.report).toHaveBeenLastCalledWith('c1', 's1', '60220'));
   });
 
   it('câu sai nhiều hiện tỉ lệ; khối chưa có bài thì nói rõ', async () => {

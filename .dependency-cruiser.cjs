@@ -69,7 +69,8 @@ module.exports = {
       from: {},
       to: {
         dependencyTypes: ['npm-no-pkg', 'npm-unknown', 'unknown', 'undetermined'],
-        pathNot: '^packages/',
+        // `cloudflare:workers` do môi trường chạy của Worker cấp, không phải gói npm.
+        pathNot: ['^packages/', '^cloudflare:'],
       },
     },
   ],

@@ -1,4 +1,4 @@
-// Ảnh chụp khổ 375×812 để chủ dự án duyệt (Kế hoạch v2 12.1 Q6, 12.2 bước 2.11, 12.3 bước 3.14, 12.4 bước 4.5). Chỉ chạy khi E2E_SCREENS=1:
+// Ảnh chụp khổ 375×812 để chủ dự án duyệt (Kế hoạch v2 12.1 Q6, 12.2 bước 2.11, 12.3 bước 3.14, 12.4 bước 4.5, phần 4B). Chỉ chạy khi E2E_SCREENS=1:
 //   $env:E2E_SCREENS=1; pnpm e2e screens.spec.ts --project=mobile -g "GĐ4A"
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -273,4 +273,47 @@ test('chụp các màn GĐ4A', async ({ page, browser }) => {
   await ad.getByRole('row').filter({ hasText: E2E.member.username }).getByRole('button', { name: 'Sửa hồ sơ' }).click();
   await shot(ad, '09-admin-ho-so');
   await ad.context().close();
+});
+
+test('chụp các màn GĐ4B', async ({ page, browser }) => {
+  test.slow();
+  const shot = album('Ảnh GĐ4B');
+  await login(page, E2E.reporter.username, E2E.reporter.password);
+  const d = CHOOSE.find((x) => x.code === '60113') as (typeof CHOOSE)[number];
+  await send(page, d.code);
+  const work = lastTask(page).getByTestId('work-card');
+  for (const [i, it] of (d.body.items ?? []).entries()) await pick(work, d, i, it.key);
+  await work.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByText('Lesson 1 complete! Well done.')).toBeVisible();
+  await shot(page, '01-hs-xong-lesson');
+  await page.getByRole('button', { name: 'See report 60110' }).click();
+  await expect(page.getByTestId('report-card')).toBeVisible();
+  await shot(page, '02-hs-bao-cao-lesson');
+  await page.getByRole('button', { name: 'See results' }).click();
+  await page.getByTestId('report-card').getByText('60116').scrollIntoViewIfNeeded();
+  await shot(page, '03-hs-ket-qua-tung-ma');
+  await send(page, '60100');
+  await expect(page.getByTestId('report-card')).toHaveCount(2);
+  await shot(page, '04-hs-bao-cao-unit');
+
+  const gv = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await login(gv, E2E.teacher.username, E2E.teacher.password, CONSOLE);
+  await gv.getByLabel('Tên lớp').fill('6B ảnh');
+  await gv.getByRole('button', { name: 'Tạo lớp' }).click();
+  await gv.getByRole('button', { name: 'Mở lớp 6B ảnh' }).click();
+  await page.getByRole('button', { name: /^Menu/ }).click();
+  await page.getByRole('button', { name: /^Lớp học/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Lớp học' });
+  await sheet.getByLabel('Mã lớp', { exact: true }).fill((await gv.locator('.code').textContent()) as string);
+  await sheet.getByRole('button', { name: 'Tìm lớp' }).click();
+  await sheet.getByRole('button', { name: 'Chấp nhận vào lớp' }).click();
+  await gv.getByRole('button', { name: 'Tiến độ' }).click();
+  await gv.getByRole('button', { name: E2E.reporter.fullName }).click();
+  await gv.getByRole('button', { name: 'Báo cáo' }).click();
+  await expect(gv.getByText('6/47 mã bắt buộc')).toBeVisible();
+  await shot(gv, '05-gv-bao-cao-unit');
+  await gv.getByLabel('Báo cáo').selectOption('1');
+  await expect(gv.getByText('6/6 mã bắt buộc · đã hoàn thành')).toBeVisible();
+  await shot(gv, '06-gv-bao-cao-lesson');
+  await gv.context().close();
 });

@@ -1,0 +1,21 @@
+# Worker hẹn giờ (Kế hoạch v2 12.4.3; ADR 0006). Không có D1, R2 hay khóa bí mật: mỗi giờ gọi cửa nội bộ `Jobs` của API.
+# Triển khai SAU API, vì service binding trỏ tới Worker `gsec-api-<môi trường>`.
+name = "gsec-jobs"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[env.dev]
+services = [{ binding = "API", service = "gsec-api-dev", entrypoint = "Jobs" }]
+[env.dev.triggers]
+crons = ["7 * * * *"]
+
+[env.staging]
+services = [{ binding = "API", service = "gsec-api-staging", entrypoint = "Jobs" }]
+[env.staging.triggers]
+crons = ["7 * * * *"]
+
+[env.production]
+services = [{ binding = "API", service = "gsec-api-production", entrypoint = "Jobs" }]
+[env.production.triggers]
+crons = ["7 * * * *"]

@@ -42,6 +42,11 @@ export function EditProfile({ account, onSave, onClose }: { account: Account; on
           Đóng
         </Button>
       </div>
+      {student && (
+        <p className="muted small">
+          Bỏ đánh dấu lưu ghi âm thì giáo viên không nghe được nữa và các bản đã lưu bị xóa hẳn trong khoảng một giờ. Bỏ đánh dấu nhận tin Zalo thì tin đang chờ bị hủy.
+        </p>
+      )}
       {!student && <p className="muted small">Học sinh thấy tên này ở thẻ lớp học.</p>}
     </form>
   );

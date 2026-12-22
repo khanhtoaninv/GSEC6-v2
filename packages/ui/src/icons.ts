@@ -1,6 +1,7 @@
 // Icon dùng trong app: chỉ lấy từ Lucide qua tệp này (Spec 5.1, Bộ tiêu chuẩn A2b), nét 2px mặc định.
 export {
   ArrowRight,
+  Award,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -8,6 +9,7 @@ export {
   Delete,
   Eye,
   EyeOff,
+  Flame,
   Grip as Keypad,
   Keyboard,
   LogOut,

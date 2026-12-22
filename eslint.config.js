@@ -68,7 +68,7 @@ export default defineConfig(
   },
   {
     // Luật 6 và 7 (Kế hoạch v2 mục 2.3): chỉ adapters gọi dịch vụ ngoài; task-ui không gọi mạng.
-    files: ['apps/api/src/**/*.ts', 'packages/**/*.{ts,tsx}'],
+    files: ['apps/api/src/**/*.ts', 'apps/jobs/src/**/*.ts', 'packages/**/*.{ts,tsx}'],
     ignores: ['packages/adapters/**', '**/*.test.{ts,tsx}'],
     rules: {
       'no-restricted-globals': [

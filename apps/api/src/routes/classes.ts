@@ -2,6 +2,7 @@
 import { ClassApi } from '@gsec/content';
 import type { Context, Hono } from 'hono';
 import { cancelInvite, createClass, endEnrollment, inviteStudent, listClasses, listInvites, listMembers, setClassGrade } from '../domain/classes';
+import { openRecording } from '../domain/recordings';
 import { attemptWork, classMistakes, classProgress, studentWork } from '../domain/results';
 import type { AppEnv } from '../env';
 import { teacherPolicy } from '../policy';
@@ -119,7 +120,7 @@ export function classRoutes(app: Hono<AppEnv>): void {
     method: 'get',
     path: '/api/classes/:id/students/:studentId',
     policy: teacherPolicy,
-    handler: (c) => withMember(c, async (k, student) => c.json(ClassApi.StudentWork.parse({ student, ...(await studentWork(c.get('db'), k, student.id, unitOf(c))) }))),
+    handler: (c) => withMember(c, async (k, student) => c.json(ClassApi.StudentWork.parse({ student, grade: k.grade, ...(await studentWork(c.get('db'), k, student.id, unitOf(c))) }))),
   });
 
   defineRoute(app, {
@@ -130,6 +131,26 @@ export function classRoutes(app: Hono<AppEnv>): void {
       withMember(c, async (k, student) => {
         const r = await attemptWork(c.get('db'), k, student.id, c.req.param('attemptId') as string);
         return r ? c.json(ClassApi.AttemptWork.parse(r)) : apiError(c, 404, 'not_found');
+      }),
+  });
+
+  defineRoute(app, {
+    method: 'get',
+    path: '/api/classes/:id/students/:studentId/attempts/:attemptId/recordings/:n',
+    policy: teacherPolicy,
+    handler: (c) =>
+      withMember(c, async (k, student) => {
+        // `n` đếm từ 1 như số câu trong bảng giáo viên đang xem.
+        const n = Number(c.req.param('n'));
+        if (!Number.isInteger(n) || n < 1) return apiError(c, 400, 'invalid');
+        const file = await openRecording(c.get('db'), c.env.MEDIA, {
+          grade: k.grade,
+          studentId: student.id,
+          attemptId: c.req.param('attemptId') as string,
+          unit: n - 1,
+          listenerId: actor(c),
+        });
+        return file ? c.body(file.body, 200, { 'Content-Type': 'audio/wav' }) : apiError(c, 404, 'not_found');
       }),
   });
 }

@@ -8,6 +8,7 @@ import { listMembers, memberIds, type ClassRow } from './classes';
 import type { Db } from './db';
 import { visible } from './learning';
 import type { StoredContent } from './links';
+import { recordingsOf } from './recordings';
 
 type Label = NonNullable<Extract<ResultSummary, { kind: 'open' }>['label']>;
 
@@ -39,7 +40,7 @@ async function unitChoice(db: Db, grade: number, asked: number | null) {
   return { units, unit: units.some((u) => u.unit === asked) ? asked : (units.at(-1)?.unit ?? null) };
 }
 
-function groupBy<T>(rows: readonly T[], keyOf: (row: T) => string): Map<string, T[]> {
+export function groupBy<T>(rows: readonly T[], keyOf: (row: T) => string): Map<string, T[]> {
   const out = new Map<string, T[]>();
   for (const r of rows) {
     const list = out.get(keyOf(r));
@@ -49,12 +50,12 @@ function groupBy<T>(rows: readonly T[], keyOf: (row: T) => string): Map<string, 
   return out;
 }
 
-const inUnit = (grade: number, unit: number) => and(eq(schema.task.grade, grade), eq(schema.task.unitNo, unit));
+export const inUnit = (grade: number, unit: number) => and(eq(schema.task.grade, grade), eq(schema.task.unitNo, unit));
 
 /** Nhãn từng phần của lượt, chỉ cần cho bài mở. */
 const unitLabels = sql<string | null>`CASE WHEN ${schema.task.formId} LIKE 'open.%' THEN (SELECT group_concat(u.label) FROM attempt_unit u WHERE u.attempt_id = ${schema.attempt.id}) END`;
 
-const selectAttempts = (db: Db) =>
+export const selectAttempts = (db: Db) =>
   db
     .select({
       id: schema.attempt.id,
@@ -213,6 +214,7 @@ export async function attemptWork(db: Db, k: ClassRow, studentId: string, attemp
     .limit(1);
   const texts = textsOf(pinned[0]?.content as StoredContent | undefined);
   const units = await db.query.attemptUnit.findMany({ where: eq(schema.attemptUnit.attemptId, attemptId), orderBy: asc(schema.attemptUnit.unitIndex) });
+  const recordings = await recordingsOf(db, attemptId);
   return {
     ...headOf(a),
     criteria: (a.result as { criteria?: unknown } | null)?.criteria,
@@ -224,6 +226,7 @@ export async function attemptWork(db: Db, k: ClassRow, studentId: string, attemp
       tries: u.tries,
       hintsUsed: u.hintsUsed,
       inputMode: u.inputMode,
+      recordingMs: recordings.get(u.unitIndex),
     })),
   };
 }

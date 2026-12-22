@@ -5,7 +5,7 @@
 ## Sao lưu
 - D1 có **Time Travel** (khôi phục về bất kỳ thời điểm trong 30 ngày gần nhất). Không cần chuẩn bị trước.
 - Sao lưu thủ công trước mỗi đợt thay đổi lớn: `pnpm --filter @gsec/api exec wrangler d1 export DB --remote --env production --output backup-YYYYMMDD.sql`. Cất bản này ngoài Cloudflare (mã hóa), vì trong đó có hàng `enc:v1:` cần `DATA_KEY` để đọc.
-- R2 (ghi âm, audio bài): bật versioning/lifecycle ở bucket; ghi âm tự xóa sau 365 ngày theo cron đêm.
+- R2 (ghi âm, audio bài): bật versioning/lifecycle ở bucket; ghi âm tự xóa sau 365 ngày theo việc nền mỗi giờ.
 
 ## Khôi phục bằng Time Travel
 1. Xem thời điểm tốt cuối cùng (giờ UTC): `wrangler d1 time-travel info DB --env production`.

@@ -10,6 +10,7 @@ import { classRoutes } from './routes/classes';
 import { healthRoutes } from './routes/health';
 import { joinClassRoutes } from './routes/joinClass';
 import { learningRoutes } from './routes/learning';
+import { reportRoutes } from './routes/reports';
 import { speechRoutes } from './routes/speech';
 import { apiError, logError } from './security/errors';
 import { securityHeaders } from './security/headers';
@@ -32,6 +33,7 @@ export function createApp(): Hono<AppEnv> {
   speechRoutes(app);
   joinClassRoutes(app);
   classRoutes(app);
+  reportRoutes(app);
   adminRoutes(app);
   app.notFound((c) => apiError(c, 404, 'not_found'));
   app.onError((err, c) => {

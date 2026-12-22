@@ -62,8 +62,8 @@ function fakeApi(over: Partial<Api> = {}): Api {
 describe('hiểu chữ học sinh gõ', () => {
   it('mã 5 số, mã báo cáo, 3 số cuối, chữ', () => {
     expect(resolveInput(' 60113 ', list)).toEqual({ kind: 'open', code: '60113' });
-    expect(resolveInput('60110', list)).toEqual({ kind: 'report' });
-    expect(resolveInput('60100', list)).toEqual({ kind: 'report' });
+    expect(resolveInput('60110', list)).toEqual({ kind: 'report', code: '60110' });
+    expect(resolveInput('60100', list)).toEqual({ kind: 'report', code: '60100' });
     expect(resolveInput('50113', list)).toEqual({ kind: 'digits' });
     expect(resolveInput('121', list)).toEqual({ kind: 'open', code: '60121' });
     expect(resolveInput('999', list)).toEqual({ kind: 'noEnd', digits: '999' });
@@ -75,6 +75,8 @@ describe('hiểu chữ học sinh gõ', () => {
   it('keypad: mã sẽ mở, tên bài, chip Lesson', () => {
     expect(keypadTarget('60113', list)).toEqual({ code: '60113', title: 'School things' });
     expect(keypadTarget('60199', list)).toEqual({ code: '60199', title: null });
+    expect(keypadTarget('60110', list)).toEqual({ code: '60110', title: 'Lesson 1 report' });
+    expect(keypadTarget('60100', list)).toEqual({ code: '60100', title: 'Unit 1 report' });
     expect(keypadTarget('121', list)).toEqual({ code: '60121', title: 'Lan' });
     expect(keypadTarget('60', list)).toEqual({ code: null, title: null });
     expect(keypadChips('', list, 1).map((c) => c.code)).toEqual(['60113', '60116']);
@@ -160,16 +162,14 @@ const send = (text: string) => {
 };
 
 describe('chat', () => {
-  it('chào theo tên; gõ chữ thì Coach nhắc mã; mã báo cáo và dạng chưa có thì chat.later', async () => {
+  it('chào theo tên; gõ chữ thì Coach nhắc mã; dạng chưa có thì chat.later', async () => {
     const api = fakeApi({ open: vi.fn().mockResolvedValue({ status: 'later', code: '60116', title: 'Talk' }) });
     render(<Chat api={api} me={me} onSignOut={vi.fn()} onExpired={vi.fn()} />);
     expect(screen.getByText("Hi An! I'm your Coach.")).toBeTruthy();
     send('hello?');
     expect(await screen.findByText(/Right now I can open tasks by their code/)).toBeTruthy();
-    send('60110');
-    expect(await screen.findByText('This task opens in a later version of the App.')).toBeTruthy();
     send('60116');
-    await waitFor(() => expect(screen.getAllByText('This task opens in a later version of the App.')).toHaveLength(2));
+    expect(await screen.findByText('This task opens in a later version of the App.')).toBeTruthy();
     send('999');
     expect(await screen.findByText(/No task ends in/)).toBeTruthy();
     send('12');

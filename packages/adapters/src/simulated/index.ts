@@ -1,5 +1,5 @@
-// Bản Giả lập của ba dịch vụ (Spec 11.1: nguồn mặc định): kết quả cố định theo nội dung để test và duyệt tay được.
-import type { Adapters, AiJudge, PronunciationAssessor, Reply, SpeechToText } from '../types';
+// Bản Giả lập của các dịch vụ (Spec 11.1: nguồn mặc định): kết quả cố định theo nội dung để test và duyệt tay được.
+import type { Adapters, AiJudge, ParentMessenger, PronunciationAssessor, Reply, SpeechToText } from '../types';
 
 const reply = <T>(value: T): Reply<T> => ({ value, model: 'simulated', promptVersion: 'sim-1', costMicros: 0 });
 
@@ -29,4 +29,9 @@ export const simulatedPronunciation: PronunciationAssessor = {
   },
 };
 
-export const simulated: Adapters = { ai: simulatedAi, stt: simulatedStt, pronunciation: simulatedPronunciation };
+/** Không gửi gì ra ngoài: dòng `notification` ở cơ sở dữ liệu là nhật ký của tin. */
+export const simulatedZalo: ParentMessenger = {
+  send: async ({ trackingId }) => reply({ messageId: `sim-${trackingId}` }),
+};
+
+export const simulated: Adapters = { ai: simulatedAi, stt: simulatedStt, pronunciation: simulatedPronunciation, zalo: simulatedZalo };

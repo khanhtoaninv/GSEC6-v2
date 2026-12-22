@@ -22,3 +22,5 @@ export const PronunciationSchema: z.ZodType<PronunciationResult> = z.object({
   score: z.number().min(0).max(100),
   weak: z.array(z.string()),
 });
+
+export const SentSchema: z.ZodType<{ messageId: string }> = z.object({ messageId: z.string().min(1).max(200) });

@@ -7,6 +7,8 @@ export const E2E = {
   teacher: { username: 'e2e-gv', password: 'e2e-giao-vien-2026', fullName: 'Cô E2E' },
   otherTeacher: { username: 'e2e-gv2', password: 'e2e-giao-vien-khac', fullName: 'Thầy Khác' },
   member: { username: 'e2e-lop', password: 'e2e-vao-lop-1', fullName: 'Trần Vào Lớp' },
+  /** Của reports.spec: Lesson 1 đã xong hết trừ 60113, phụ huynh đồng ý lưu ghi âm. */
+  reporter: { username: 'e2e-baocao', password: 'e2e-bao-cao-1', fullName: 'Lê Báo Cáo' },
   admin: { username: 'e2e-admin', password: 'e2e-quan-tri-2026' },
 } as const;
 

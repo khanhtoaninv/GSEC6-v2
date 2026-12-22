@@ -1,8 +1,11 @@
 // Khung chung của mọi route chấm bài: tải lượt đang mở, chọn bộ chấm, đổi lỗi thành mã HTTP, kết thúc lượt.
+import { lessonReportCode } from '@gsec/codes';
 import { AttemptApi } from '@gsec/content';
 import { GradingError, graderFor, type FinishCore, type Grader, type RubricAsk, type UnitRecord } from '@gsec/grading';
 import type { Context } from 'hono';
 import { ConflictError, finishAttempt, loadAttempt, nextCode } from '../domain/learning';
+import { completesLesson } from '../domain/lessons';
+import { lessonNotice } from '../domain/notifications';
 import { QuotaError, ServiceError, anonIdOf, judge, type ServiceCtx } from '../domain/services';
 import type { AppEnv } from '../env';
 import { apiError } from '../security/errors';
@@ -17,13 +20,18 @@ export async function finishWith(c: Context<AppEnv>, l: Loaded, { core, units }:
   const audio = (l.doc.body as { audio?: Audio }).audio;
   // Audio mẫu của bài Nói theo mẫu không có script riêng: chữ luyện đọc đã nằm ở từng đơn vị.
   const script = audio?.segments.some((s) => s.script) && audio.segments.map((s) => ({ label: s.label, start: s.start, end: s.end, text: s.script ?? '' }));
-  const next = await nextCode(c.get('db'), l.task);
+  const db = c.get('db');
+  const { task } = l;
+  const next = await nextCode(db, task);
+  const lessonDone = await completesLesson(db, l.attempt.studentId, task);
+  const lesson = lessonDone ? { lessonDone: { lesson: task.lesson, report: lessonReportCode(task.grade, task.unitNo, task.lesson) } } : {};
   const lines = l.doc.link?.saveFor === undefined ? [] : core.items.flatMap((it) => (it.answer === null ? [] : [{ ...(it.prompt === undefined ? {} : { label: it.prompt }), text: it.answer }]));
   const saved = lines.length ? { saved: { count: lines.length, code: l.doc.link?.saveFor ?? null } } : {};
-  const finish = AttemptApi.Finish.parse({ ...core, ...saved, ...(script ? { script } : {}), next, unitDone: next === null });
+  const finish = AttemptApi.Finish.parse({ ...core, ...saved, ...(script ? { script } : {}), ...lesson, next, unitDone: next === null });
   const { kind, firstCount, total, average, criteria } = core;
   const result = kind === 'saved' ? { kind, choice: core.choice } : { kind, firstCount, total, ...(average === undefined ? {} : { average }), ...(criteria ? { criteria } : {}) };
-  await finishAttempt(c.get('db'), l.attempt, result, units, lines.length ? { studentId: l.attempt.studentId, taskId: l.task.id, lines } : undefined);
+  const notice = lessonDone ? await lessonNotice(db, l.attempt.studentId, task) : [];
+  await finishAttempt(db, l.attempt, result, units, lines.length ? { studentId: l.attempt.studentId, taskId: task.id, lines } : undefined, notice);
   return finish;
 }
 

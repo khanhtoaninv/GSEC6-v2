@@ -33,6 +33,20 @@ export function memoryLimiter(now: () => number = Date.now) {
   return ns as unknown as DurableObjectNamespace;
 }
 
+/** R2 giả trong bộ nhớ: đủ `put`, `get`, `delete` mà API dùng. */
+export function memoryBucket() {
+  const files = new Map<string, Uint8Array>();
+  const bucket = {
+    put: async (key: string, value: Uint8Array) => void files.set(key, value.slice()),
+    get: async (key: string) => {
+      const f = files.get(key);
+      return f ? { body: new Response(f as unknown as BodyInit).body, size: f.byteLength } : null;
+    },
+    delete: async (keys: string | string[]) => [keys].flat().forEach((k) => files.delete(k)),
+  };
+  return { files, bucket: bucket as unknown as R2Bucket };
+}
+
 export const docs = loadContent().map((f) => TaskDoc.parse(f.data));
 export const docOf = (code: string) => docs.find((d) => d.code === code) as TaskDoc;
 
@@ -45,9 +59,10 @@ export async function createHarness() {
   for (const r of rows.formVersions) await t.db.insert(schema.taskFormVersion).values(r);
   const app = createApp();
   let limiter = memoryLimiter();
+  const { files, bucket: media } = memoryBucket();
 
   const env = (over: Partial<Bindings> = {}) =>
-    ({ DB: t.d1, ENVIRONMENT: 'dev' as AppEnvName, LIMITER: limiter, ...over }) as unknown as Bindings;
+    ({ DB: t.d1, ENVIRONMENT: 'dev' as AppEnvName, LIMITER: limiter, MEDIA: media, ...over }) as unknown as Bindings;
 
   /** Gọi API như trình duyệt cùng nguồn; `cookie` là cookie phiên đã có. */
   async function call(method: string, path: string, opts: { body?: unknown; raw?: Uint8Array | ReadableStream; cookie?: string; env?: Partial<Bindings>; ip?: string } = {}) {
@@ -61,9 +76,10 @@ export async function createHarness() {
       { method, headers, ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}), ...(opts.raw !== undefined ? ({ body: opts.raw, duplex: 'half' } as RequestInit) : {}) },
       env(opts.env),
     );
+    const audio = res.headers.get('Content-Type') === 'audio/wav';
     const text = await res.text();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- thân JSON tùy route, test tự kiểm
-    return { status: res.status, headers: res.headers, text, json: (text ? JSON.parse(text) : null) as Record<string, any> };
+    return { status: res.status, headers: res.headers, text, json: (text && !audio ? JSON.parse(text) : null) as Record<string, any> };
   }
 
   async function user(role: Role, username: string, password: string, opts: { changed?: boolean; fullName?: string } = {}) {
@@ -89,6 +105,9 @@ export async function createHarness() {
     call,
     user,
     login,
+    /** Tệp đang nằm trên R2 giả, theo khóa. */
+    files,
+    media,
     resetLimiter: (now?: () => number) => {
       limiter = memoryLimiter(now);
     },

@@ -4,7 +4,7 @@ export type { ServiceFailure } from './errors';
 export { NAME_MARK, maskNames } from './mask';
 export { TIMEOUT_MS, runService } from './run';
 export type { CallRecord, RunOptions } from './run';
-export { PronunciationSchema, TranscriptSchema, judgeSchema } from './schemas';
+export { PronunciationSchema, SentSchema, TranscriptSchema, judgeSchema } from './schemas';
 export { simulated } from './simulated';
 export { SERVICE_SOURCES, ServiceSource, ServiceSources, adapterFor } from './sources';
 export type {
@@ -13,6 +13,8 @@ export type {
   AudioInput,
   JudgeRequest,
   JudgeResult,
+  ParentMessage,
+  ParentMessenger,
   PronunciationAssessor,
   PronunciationRequest,
   PronunciationResult,

@@ -1,4 +1,4 @@
-// Hợp đồng ba dịch vụ ngoài (Kế hoạch v2 12.3 bước 3.3): giám khảo AI, chuyển giọng nói thành chữ, chấm phát âm.
+// Hợp đồng bốn dịch vụ ngoài: giám khảo AI, chuyển giọng nói thành chữ, chấm phát âm (Kế hoạch v2 12.3), tin Zalo (12.4).
 // Mỗi dịch vụ có bản Giả lập và (từ 3B) bản thật cùng giao diện; đổi nhà cung cấp không đụng tới route hay bộ chấm.
 
 /** Mã ẩn danh của lượt làm: thứ duy nhất về người học được gửi ra ngoài (Spec 15). */
@@ -70,9 +70,23 @@ export interface PronunciationAssessor {
   assess(req: PronunciationRequest, signal: AbortSignal): Promise<Reply<PronunciationResult>>;
 }
 
+/** Tin gửi phụ huynh khi học sinh xong một Lesson (Spec 10.5). Không có điểm của bài mở. */
+export interface ParentMessage {
+  /** Mã tin: gửi lại cùng mã thì Zalo không gửi thành hai tin. */
+  trackingId: string;
+  /** Số điện thoại phụ huynh, dạng 0xxxxxxxxx. */
+  phone: string;
+  /** Các ô của mẫu tin đã duyệt. */
+  params: { student: string; lesson: string; progress: string; highlight: string };
+}
+export interface ParentMessenger {
+  send(req: ParentMessage, signal: AbortSignal): Promise<Reply<{ messageId: string }>>;
+}
+
 export interface Adapters {
   ai: AiJudge;
   stt: SpeechToText;
   pronunciation: PronunciationAssessor;
+  zalo: ParentMessenger;
 }
 export type ServiceName = keyof Adapters;

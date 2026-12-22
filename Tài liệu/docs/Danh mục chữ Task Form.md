@@ -5,7 +5,7 @@ Tệp sinh tự động bằng `pnpm texts:doc` từ `packages/content/src/publi
 Chữ mặc định lấy từ danh mục của v1, rà theo Spec v2 ngày 2026-12-21. Admin sửa ở Task Form (lớp 2) hoặc ghi đè
 theo bài (lớp 3); câu Coach chung sửa ở Cấu hình (lớp 1). Chữ sửa phải giữ đủ biến `{…}` và chỉ dùng thẻ `<b>`.
 
-Tổng: 236 khóa chữ dạng bài, 45 câu Coach chung.
+Tổng: 236 khóa chữ dạng bài, 64 câu Coach chung.
 
 ## Task Form dùng nhóm chữ nào
 
@@ -397,6 +397,25 @@ Tổng: 236 khóa chữ dạng bài, 45 câu Coach chung.
 | `chat.wellDone` | Well done. | — |
 | `chat.lessonDoneVi` | Em đã hoàn thành Lesson {lesson}. Xem báo cáo bằng mã {rc}. | `{lesson}`, `{rc}` |
 | `chat.seeReport` | See report {rc} | `{rc}` |
+| `chat.reportLesson` | Lesson {lesson} report | `{lesson}` |
+| `chat.reportUnit` | Unit {unit} report | `{unit}` |
+| `chat.reportProgress` | {done} of {total} tasks done | `{done}`, `{total}` |
+| `chat.reportComplete` | All done. Great work! | — |
+| `chat.reportCompleteVi` | Em đã làm hết các bài. Giỏi lắm! | — |
+| `chat.reportGoing` | You're on your way. Keep going! | — |
+| `chat.reportGoingVi` | Em đang tiến bộ. Làm tiếp nhé! | — |
+| `chat.reportNone` | Nothing here yet. Do a task in your book and enter its code. | — |
+| `chat.reportNoneVi` | Chưa có bài nào. Em làm bài trong sách rồi nhập mã nhé. | — |
+| `chat.reportGood` | You do well at | — |
+| `chat.reportReview` | Good to do again | — |
+| `chat.reportResults` | See results | — |
+| `chat.reportNotDone` | Not done yet | — |
+| `chat.reportAgain` | Do {code} again | `{code}` |
+| `chat.reportBadges` | Badges | — |
+| `chat.badgeLesson` | Lesson {lesson} | `{lesson}` |
+| `chat.badgeFirst` | First task | — |
+| `chat.badgeTasks` | {n} tasks | `{n}` |
+| `chat.streak` | Days in a row: {n} | `{n}` |
 | `chat.next` | Ready for the next one? <b>{code}</b> | `{code}` |
 | `chat.unitDone` | You finished Unit {unit}! | `{unit}` |
 | `chat.invited` | Your teacher invited you to a class. | — |

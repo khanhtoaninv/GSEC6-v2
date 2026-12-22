@@ -2,10 +2,11 @@
 import { AttemptApi } from '@gsec/content';
 import type { Context, Hono } from 'hono';
 import { saveState } from '../domain/learning';
+import { keepRecording } from '../domain/recordings';
 import { anonIdOf, assessReading, assessTalk, transcribe } from '../domain/services';
 import type { AppEnv } from '../env';
 import { learnerPolicy } from '../policy';
-import { apiError } from '../security/errors';
+import { apiError, logError } from '../security/errors';
 import { MAX_WAV_BYTES, readLimited, splitWav, wavDuration } from '../security/wav';
 import { finishWith, serviceCtx, withGrader, type Loaded } from './attempt';
 import { defineRoute } from './define';
@@ -23,6 +24,12 @@ async function audioOf(c: Context<AppEnv>, l: Loaded, maxMs?: number) {
   const wav = await readLimited(c.req.raw.body, MAX_WAV_BYTES);
   const durationMs = wav && wavDuration(wav, maxMs);
   return wav && durationMs !== null ? { anonId: await anonIdOf(l.attempt.id), wav, durationMs } : null;
+}
+
+/** Lưu bản ghi khi phụ huynh đồng ý. Không lưu được thì ghi lỗi, học sinh vẫn làm bài tiếp. */
+async function keep(c: Context<AppEnv>, l: Loaded, item: number, audio: { wav: Uint8Array; durationMs: number }): Promise<void> {
+  const { id: attemptId, studentId } = l.attempt;
+  await keepRecording(c.get('db'), c.env.MEDIA, { attemptId, studentId, item, wav: audio.wav, durationMs: audio.durationMs }).catch((e: unknown) => logError(c, e));
 }
 
 const badItem = (c: Context<AppEnv>) => apiError(c, 400, 'invalid', { fields: ['item'] });
@@ -44,6 +51,7 @@ export function speechRoutes(app: Hono<AppEnv>): void {
         const audio = await audioOf(c, l);
         if (!audio) return badAudio(c);
         const heard = await transcribe(serviceCtx(c), audio);
+        await keep(c, l, item, audio);
         if (sound?.needs(l.doc.body, item)) {
           // Điểm phát âm chỉ nằm ở trạng thái lượt làm, không gửi về App (Spec 8.5: bài mở không hiện điểm).
           const score = await assessTalk(serviceCtx(c), audio.anonId, splitWav(audio.wav, AttemptApi.RECORDING.readMaxMs));
@@ -65,6 +73,7 @@ export function speechRoutes(app: Hono<AppEnv>): void {
         if (!audio) return badAudio(c);
         const { body } = l.doc;
         const reading = await assessReading(serviceCtx(c), { ...audio, ...g.plan(body, l.attempt.state, item) });
+        await keep(c, l, item, audio);
         const { state, ok, done, label, score } = g.apply(body, l.attempt.state, item, reading, l);
         const step = ok ? null : g.step(body, state, l);
         const finish = done ? await finishWith(c, l, g.finish(body, state)) : null;

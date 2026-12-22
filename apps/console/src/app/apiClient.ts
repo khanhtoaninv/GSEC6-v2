@@ -1,5 +1,5 @@
 // Nơi duy nhất của console gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
-import type { AttemptWork, ClassDetail, ClassMistakes, ClassProgress, ClassSummary, Me, StudentWork } from '@gsec/content';
+import type { AttemptWork, ClassDetail, ClassMistakes, ClassProgress, ClassSummary, Me, Report, StudentWork } from '@gsec/content';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+async function send(method: 'GET' | 'POST', path: string, body?: unknown): Promise<Response> {
   let res: Response;
   try {
     res = await fetch(path, {
@@ -24,10 +24,12 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Pr
   } catch {
     throw new ApiError(0, 'offline');
   }
+  if (res.ok) return res;
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok) throw new ApiError(res.status, typeof data.error === 'string' ? data.error : 'http', data);
-  return data as T;
+  throw new ApiError(res.status, typeof data.error === 'string' ? data.error : 'http', data);
 }
+
+const call = async <T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> => (await send(method, path, body)).json().catch(() => ({})) as Promise<T>;
 
 export type Role = 'student' | 'teacher' | 'admin';
 
@@ -94,6 +96,9 @@ export const api = {
   mistakes: (id: string, unit: number | null) => call<ClassMistakes>('GET', `/api/classes/${id}/mistakes${unitQuery(unit)}`),
   studentWork: (id: string, studentId: string, unit: number | null) => call<StudentWork>('GET', `/api/classes/${id}/students/${studentId}${unitQuery(unit)}`),
   attemptWork: (id: string, studentId: string, attemptId: string) => call<AttemptWork>('GET', `/api/classes/${id}/students/${studentId}/attempts/${attemptId}`),
+  /** Tải một bản ghi âm; máy chủ ghi nhật ký người nghe. `n` là số câu, đếm từ 1. */
+  recording: async (id: string, studentId: string, attemptId: string, n: number) => (await send('GET', `/api/classes/${id}/students/${studentId}/attempts/${attemptId}/recordings/${n}`)).blob(),
+  report: (id: string, studentId: string, code: string) => call<Report>('GET', `/api/classes/${id}/students/${studentId}/reports/${code}`),
   tasks: () => call<{ tasks: AdminTask[] }>('GET', '/api/admin/tasks'),
   publish: (id: string) => call<{ ok: true }>('POST', `/api/admin/tasks/${id}/publish`),
   unpublish: (id: string) => call<{ ok: true }>('POST', `/api/admin/tasks/${id}/unpublish`),

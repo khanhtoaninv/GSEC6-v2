@@ -22,7 +22,7 @@ Cột "Trạng thái" cho biết lớp nào đã có mã (GĐ0, 2026-12-21) và 
 | Dữ liệu cá nhân | SĐT phụ huynh và bí mật TOTP mã hóa `enc:v1:` AES-256-GCM; ngoài dev thiếu `DATA_KEY` là lỗi (ADR 0004); log lỗi không có dữ liệu cá nhân; AI chỉ nhận mã ẩn danh, họ tên trong bài làm bị che | `apps/api/src/security/fieldCrypto.ts`, `errors.ts`, `packages/adapters/src/mask.ts` | Có |
 | Nhật ký | `audit_log` cho thao tác Admin (đã dùng khi đổi Task ID) và mọi lần nghe ghi âm | `apps/api/src/domain/audit.ts` | Có |
 | Gọi dịch vụ ngoài | Chỉ `packages/adapters` được gọi mạng; app giao diện chỉ gọi API cùng nguồn qua `apiClient.ts` (luật ESLint) | `eslint.config.js` | Có luật và adapter Giả lập (0.4.0); Azure, Claude ở bước 3.16, 3.17 |
-| Âm thanh | Kiểm đầu tệp WAV, tối đa 2,2 MB và 60 giây; không lưu bản ghi; hạn mức thời lượng mỗi ngày | `apps/api/src/security/wav.ts`, `apps/api/src/routes/speech.ts` | Có |
+| Âm thanh | Kiểm đầu tệp WAV, tối đa 2,2 MB và 60 giây; hạn mức thời lượng mỗi ngày; chỉ lưu khi phụ huynh đồng ý, bản cuối của mỗi câu, tối đa 1 năm; nghe qua API có kiểm quyền và nhật ký | `apps/api/src/security/wav.ts`, `apps/api/src/routes/speech.ts`, `apps/api/src/domain/recordings.ts` | Có; lưu và nghe từ 0.5.1 (chưa kiểm tra) |
 | Chuỗi cung ứng | Lockfile; chỉ `esbuild`, `workerd` được chạy bước build khi cài; `pnpm audit`; quét bí mật (gitleaks) ở CI | `pnpm-workspace.yaml`, `.github/workflows/ci.yml` | Có; CI chỉ chạy tay [Chốt 2026-12-22] |
 
 ## Bí mật và cấu hình

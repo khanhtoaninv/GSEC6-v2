@@ -126,10 +126,12 @@ test('Switch khi đang làm dở; Reset ở card kết thúc; mã kế tiếp; k
   await expect(page.getByText('Leave 60122 and open 60132?')).toBeVisible();
 });
 
-test('gõ chữ: Coach nhắc mã; mã báo cáo chưa có: chat.later', async ({ page }) => {
+test('gõ chữ: Coach nhắc mã; mã báo cáo: card báo cáo; Unit chưa có thì nhắc', async ({ page }) => {
   await login(page, E2E.student.username, E2E.student.password);
   await send(page, 'Can you help me?');
   await expect(page.getByText(/Right now I can open tasks by their code/)).toBeVisible();
   await send(page, '60110');
-  await expect(page.getByText('This task opens in a later version of the App.')).toBeVisible();
+  await expect(page.getByTestId('report-card').getByText(/of 6 tasks done/)).toBeVisible();
+  await send(page, '69900');
+  await expect(page.getByText(/mã Lesson tận cùng bằng 0/)).toBeVisible();
 });

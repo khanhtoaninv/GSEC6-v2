@@ -1,11 +1,12 @@
 // Mô hình luồng chat (Spec 4): tin Coach, tin học sinh, hàng chip, card bài, dòng thu gọn.
-import type { PublicTask, Source } from '@gsec/content';
+import type { PublicTask, Report, Source } from '@gsec/content';
 
 export type ChipAction =
   | { kind: 'switch'; code: string }
   | { kind: 'keep' }
   | { kind: 'restart'; code: string }
   | { kind: 'open'; code: string }
+  | { kind: 'report'; code: string }
   | { kind: 'keypad' }
   | { kind: 'classes' };
 
@@ -37,7 +38,9 @@ export type Item =
       run: number;
       done: boolean;
     }
-  | { id: string; kind: 'line'; text: string; done: boolean };
+  | { id: string; kind: 'line'; text: string; done: boolean }
+  | { id: string; kind: 'report'; report: Report }
+  | { id: string; kind: 'lessonDone'; lesson: number; report: string };
 
 export type TaskItem = Extract<Item, { kind: 'task' }>;
 

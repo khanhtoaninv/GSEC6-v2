@@ -15,12 +15,43 @@ import { E2E, PORTS } from './accounts';
 const PERSIST = '.wrangler/e2e';
 const apiDir = join(ROOT, 'apps', 'api');
 
-async function accounts(now: number): Promise<string[]> {
+type Rows = ReturnType<typeof buildSeed>;
+
+/** Lượt đã xong của `reporter` ở Lesson 1, mỗi mã một ngày gần đây, để báo cáo có chuỗi ngày và điểm mạnh. */
+function reporterWork(studentId: string, rows: Rows, now: number): string[] {
+  const labels: Record<string, string[]> = { '60111': ['first', 'first', 'fourthPlus'], '60115': ['ready', 'kept'], '60116': ['improved', 'ready'] };
+  return rows.tasks
+    .filter((t) => t.unitNo === 1 && t.lesson === 1 && t.code !== '60113')
+    .flatMap((t, i) => {
+      const marks = labels[t.code] ?? ['first', 'first', 'first'];
+      const id = crypto.randomUUID();
+      const at = now - (i % 3) * 24 * 3_600_000;
+      const result = t.formId.startsWith('open.') ? { kind: 'open', firstCount: 0, total: marks.length } : { kind: 'scored', firstCount: marks.filter((m) => m === 'first').length, total: marks.length };
+      return [
+        ...toInsertSql(schema.attempt, [
+          {
+            id,
+            studentId,
+            taskVersionId: rows.versions.find((v) => v.taskId === t.id)?.id,
+            formVersionId: rows.formVersions.find((f) => f.formId === t.formId)?.id,
+            status: 'finished',
+            result,
+            startedAt: at,
+            finishedAt: at,
+          },
+        ]),
+        ...toInsertSql(schema.attemptUnit, marks.map((label, n) => ({ id: crypto.randomUUID(), attemptId: id, unitIndex: n, answers: {}, tries: 1, label }))),
+      ];
+    });
+}
+
+async function accounts(now: number, seed: Rows): Promise<string[]> {
   const rows: { username: string; password: string; role: 'student' | 'teacher' | 'admin'; must: boolean; fullName?: string }[] = [
     { ...E2E.student, role: 'student', must: false },
     { ...E2E.fresh, role: 'student', must: true },
     { ...E2E.locked, role: 'student', must: false },
     { ...E2E.member, role: 'student', must: false },
+    { ...E2E.reporter, role: 'student', must: false },
     { ...E2E.teacher, role: 'teacher', must: false },
     { ...E2E.otherTeacher, role: 'teacher', must: false },
     { ...E2E.admin, role: 'admin', must: false },
@@ -33,7 +64,10 @@ async function accounts(now: number): Promise<string[]> {
         { id, role: r.role, username: r.username, displayName: r.role === 'teacher' ? (r.fullName ?? null) : null, passwordHash: await hashPassword(r.password), mustChangePassword: r.must, createdAt: now, updatedAt: now },
       ]),
     );
-    if (r.role === 'student') sql.push(...toInsertSql(schema.studentProfile, [{ userId: id, fullName: r.fullName ?? r.username }]));
+    if (r.role !== 'student') continue;
+    const reporter = r.username === E2E.reporter.username;
+    sql.push(...toInsertSql(schema.studentProfile, [{ userId: id, fullName: r.fullName ?? r.username, recordingConsent: reporter, recordingConsentAt: reporter ? now : null }]));
+    if (reporter) sql.push(...reporterWork(id, seed, now));
   }
   return sql;
 }
@@ -52,7 +86,7 @@ async function main(): Promise<void> {
     ...toInsertSql(schema.task, rows.tasks),
     ...toInsertSql(schema.taskVersion, rows.versions),
     ...toInsertSql(schema.taskFormVersion, rows.formVersions),
-    ...(await accounts(now)),
+    ...(await accounts(now, rows)),
   ].join('\n');
   runLocalSql(sql, 'e2e-seed', PERSIST);
   const pkg = createRequire(join(apiDir, 'package.json')).resolve('wrangler/package.json');

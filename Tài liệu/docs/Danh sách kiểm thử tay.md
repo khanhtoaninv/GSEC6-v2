@@ -122,6 +122,24 @@ Viết theo Kế hoạch v2 mục 12.3.6 và 12.3.7. GĐ3 thêm 17 mã, App mở
 | G3.30 | Nội dung đợt 4 | Đọc `docs/Nội dung đợt 4.md`, so với sách: lời sửa nháp của 6 mã (60115, 60135, 60154, 60165, 60175, 60184), câu hỏi thêm, Demo notes và tiêu chí của 6 bài Study with AI |
 | G3.31 | Các mục **[Đề xuất, chờ duyệt]** của GĐ3 ở Spec v2 mục 18.3 | Ghi duyệt hay đổi từng mục |
 
+## GĐ4 phần 4B (App v2, bản 0.5.1) — duyệt tay của chủ dự án
+
+**Chuẩn bị:** `pnpm install`, `pnpm db:migrate` (migration 0004), rồi `pnpm dev`. Không cần chạy lại `pnpm seed`. Việc chạy theo giờ gọi tay bằng `curl http://localhost:8791/__scheduled`.
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G4.22 | Học sinh gõ `60110` khi chưa làm bài nào, rồi khi đã làm vài mã | Card báo cáo: số mã đã xong, lời khích lệ, "See results"; bài mở **chỉ có nhãn** |
+| G4.23 | Gõ `60100`, và gõ mã báo cáo bằng keypad | Báo cáo Unit có dòng từng Lesson; nút Open của keypad sáng khi đủ 5 số |
+| G4.24 | Gõ `60110` khi đang làm dở một bài | Card báo cáo hiện, bài dở vẫn làm tiếp được; bấm chip "Do … again" thì hỏi Keep going / Switch |
+| G4.25 | Làm xong mã cuối cùng của một Lesson, rồi làm lại mã đó | Lần đầu có lời mừng và chip "See report"; lần sau không mừng lại |
+| G4.26 | Báo cáo có huy hiệu, chuỗi ngày, mã nên làm lại | Đủ rõ, không gây áp lực, không so sánh với bạn |
+| G4.27 | Bật "đồng ý lưu ghi âm" cho một em, em nói ở 60133 hoặc 60124; giáo viên mở Xem bài | Chỉ câu đã nói có nút "Nghe"; nghe đúng bản thu cuối |
+| G4.28 | Em chưa có đồng ý nói cùng bài đó | Không có nút "Nghe" |
+| G4.29 | Bỏ đánh dấu đồng ý ghi âm, giáo viên tải lại | Mất nút "Nghe" ngay; sau lượt chạy theo giờ, bật đồng ý lại cũng không còn bản cũ |
+| G4.30 | Chi tiết học sinh → tab Báo cáo, đổi Unit và từng Lesson | Bảng đủ mã; "Cần ôn" hợp lý |
+| G4.31 | Em có số và đồng ý Zalo xong một Lesson, rồi gọi việc chạy theo giờ | Bảng `notification` có một dòng `sent`, `source = simulated`; không có tin thật nào được gửi |
+| G4.32 | Các mục **[Đề xuất, chờ duyệt]** của 4B ở Spec v2 mục 18.3 và ADR 0006 | Ghi duyệt hay đổi từng mục; trả lời hai câu cần chốt trước khi nối Zalo thật |
+
 ## GĐ4 phần 4A (App v2, bản 0.5.0) — duyệt tay của chủ dự án
 
 Viết theo Kế hoạch v2 mục 12.4. Phần 4A thêm: hồ sơ tài khoản, lớp học, vào lớp, menu ☰, trang Giáo viên, xuất CSV.

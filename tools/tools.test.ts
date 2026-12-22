@@ -52,7 +52,7 @@ describe('services', async () => {
   const cur = configOf([{ key: 'limits', value: '{"aiPerDay":50}' }]);
 
   it('đọc cấu hình đã lưu, phần thiếu lấy mặc định', () => {
-    expect(cur).toEqual({ services: { ai: 'simulated', stt: 'simulated', pronunciation: 'simulated' }, limits: { aiPerTask: 30, aiPerDay: 50, audioSecondsPerDay: 900 } });
+    expect(cur).toEqual({ services: { ai: 'simulated', stt: 'simulated', pronunciation: 'simulated', zalo: 'simulated' }, limits: { aiPerTask: 30, aiPerDay: 50, audioSecondsPerDay: 900 } });
   });
   it('đổi nguồn và hạn mức; sai tên hoặc giá trị thì báo, không đổi', () => {
     const next = applyChanges(cur, ['stt=off', 'aiPerTask=5']);

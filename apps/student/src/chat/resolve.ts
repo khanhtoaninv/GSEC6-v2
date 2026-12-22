@@ -1,12 +1,13 @@
 // Hiểu chữ học sinh gõ ở ô Ask your Coach hoặc keypad (Bộ tiêu chuẩn "Cách chọn bài"; Kế hoạch v2 12.1 Q5).
 import { parseCode, parseTaskCode, resolveShortCode } from '@gsec/codes';
 import type { TaskList } from '@gsec/content';
+import { reportTitle } from '../report/model';
 
 export type Resolved =
   | { kind: 'open'; code: string }
   | { kind: 'which'; digits: string; codes: string[] }
   | { kind: 'noEnd'; digits: string }
-  | { kind: 'report' }
+  | { kind: 'report'; code: string }
   | { kind: 'digits' }
   | { kind: 'fixed' };
 
@@ -19,7 +20,7 @@ export function resolveInput(input: string, list: TaskList | null): Resolved {
   if (!onlyDigits(s)) return { kind: 'fixed' };
   if (s.length === 5) {
     const r = parseCode(s);
-    if (r.ok && r.value.kind !== 'task') return { kind: 'report' };
+    if (r.ok && r.value.kind !== 'task') return { kind: 'report', code: s };
     return parseTaskCode(s) ? { kind: 'open', code: s } : { kind: 'digits' };
   }
   if (s.length === 3) {
@@ -32,10 +33,12 @@ export function resolveInput(input: string, list: TaskList | null): Resolved {
   return { kind: 'digits' };
 }
 
-/** Keypad: tên bài và mã sẽ mở theo các số đã gõ (5 số hợp lệ, hoặc 3 số cuối khớp đúng một bài). */
+/** Keypad: tên bài và mã sẽ mở theo các số đã gõ (mã bài hoặc mã báo cáo 5 số, hoặc 3 số cuối khớp đúng một bài). */
 export function keypadTarget(value: string, list: TaskList | null): { code: string | null; title: string | null } {
   const find = (code: string) => list?.tasks.find((t) => t.code === code) ?? null;
   if (value.length === 5 && parseTaskCode(value)) return { code: value, title: find(value)?.title ?? null };
+  const report = parseCode(value);
+  if (report.ok && report.value.kind !== 'task') return { code: value, title: reportTitle({ unit: report.value.unit, lesson: report.value.kind === 'lessonReport' ? report.value.lesson : null }) };
   if (value.length === 3) {
     const r = resolveInput(value, list);
     if (r.kind === 'open') return { code: r.code, title: find(r.code)?.title ?? null };

@@ -53,3 +53,8 @@ section { background: var(--g-surface); border: 1px solid var(--g-divider); bord
 .cell--done { background: var(--g-ok-bg); }
 .cell--started, .cell--none { color: var(--g-hint-text); }
 .answers { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+.player { display: block; width: 220px; height: var(--g-h-desktop-main); }
+.facts { margin: 12px 0; }
+.facts > div { display: flex; gap: 12px; padding: 4px 0; }
+.facts dt { flex: 0 0 130px; font-weight: 600; color: var(--g-hint-text); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }

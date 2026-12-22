@@ -14,6 +14,7 @@ export const ServiceSources = z
     ai: ServiceSource.default('simulated'),
     stt: ServiceSource.default('simulated'),
     pronunciation: ServiceSource.default('simulated'),
+    zalo: ServiceSource.default('simulated'),
   })
   .strict();
 export type ServiceSources = z.infer<typeof ServiceSources>;

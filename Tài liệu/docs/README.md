@@ -10,7 +10,7 @@
 | [Ma trận phủ trường Task Form](<Ma trận phủ trường Task Form.md>) | Mọi trường của 14 dạng có ô trong trình soạn (tự sinh từ e2e) |
 | [Lịch sử phiên bản](<Lịch sử phiên bản.md>) | Số phiên bản, thay đổi và mức test từng đợt |
 | [`security/`](security/mo-hinh-moi-de-doa.md) | Mô hình mối đe dọa và rủi ro dư |
-| [`adr/`](adr/) | Quyết định kiến trúc/bảo mật đã chốt và lý do (0001–0005) |
+| [`adr/`](adr/) | Quyết định kiến trúc/bảo mật đã chốt và lý do (0001–0006) |
 | [`runbooks/`](runbooks/) | Việc vận hành: khôi phục D1, sự cố Zalo, xoay khóa, triển khai |
 | `archive/` | Tài liệu cũ (Spec v1.1) — **không có trong bản `GSEC6-v2`** |
 
