@@ -42,9 +42,9 @@ Viết theo Kế hoạch v2 mục 12.2.5 (mục 7). GĐ2 thêm 7 mã: Sắp xế
 | G2.2 | 60164: điền đủ rồi chạm một nhãn đã dùng | Nhãn chuyển sang ô đang chọn, ô cũ thành trống; bấm Submit thì nhắc "Fill all places first", card không đổi chiều cao |
 | G2.3 | 60144: hai hội thoại, xếp sai vài chỗ ở Conversation A | Một nút Submit chung; First try hiện ✓/✗ từng dãy; Try again ghi "Conversation A · Place 1 · 1 of 3"; chạm nhãn là nộp; nhãn đã đúng chỗ và nhãn vừa thử sai bị khóa |
 | G2.4 | 60144, 60164: card kết thúc | "x of y on the first try" đếm theo **vị trí** (60164 tính trên 4, không tính câu cố định); See details: "Order b – c – d – a", nhãn lượt **theo dãy**, rồi các câu theo đúng thứ tự |
-| G2.5 | 60131: điền chỗ trống bằng bàn phím | Câu 7, 8 có hai ô; Enter sang ô kế, không nộp (**chờ duyệt**, Spec 18.3); thiếu ô thì nhắc "Fill in every blank first" |
+| G2.5 | 60131: điền chỗ trống bằng bàn phím | Câu 7, 8 có hai ô; Enter sang ô kế, không nộp (Spec 8.3); thiếu ô thì nhắc "Fill in every blank first" |
 | G2.6 | 60131: sửa sai ba lần liền ở một câu | Gợi ý 1/3, 2/3, 3/3 (từ 2/3 có "Tiếng Việt"); từ lần sửa 3 có dòng "Open your book and read this part again."; nhãn "4th try+" ở See details |
-| G2.7 | 60163, chọn Type, câu 1 đúng | Một card cho cả bài, "Sentence 1", "1/5"; đúng thì "✓ Correct" khoảng 0,7 giây rồi sang câu 2; câu chưa tới lượt là ô nét đứt, không bấm được; ô gõ, Enter là gửi (**chờ duyệt**, Spec 18.3) |
+| G2.7 | 60163, chọn Type, câu 1 đúng | Một card cho cả bài, "Sentence 1", "1/5"; đúng thì "✓ Correct" khoảng 0,7 giây rồi sang câu 2; câu chưa tới lượt là ô nét đứt, không bấm được; ô gõ, Enter là gửi (Spec 8.3) |
 | G2.8 | 60163, câu 2 gõ sai | Chính card đó hiện gợi ý; câu vừa gõ còn trong ô để sửa tiếp; không mọc card mới |
 | G2.9 | Đang sửa câu 2, gõ dở, bấm ô 1 rồi bấm lại ô 2 | Ô 1: câu đã trả lời và nhãn lượt, chỉ xem; quay lại ô 2 thì chữ gõ dở và gợi ý còn nguyên |
 | G2.10 | 60133 bằng Speak | Bấm mic → đếm giây → bấm dừng → "Converting…" → ô You said **trống**; gõ câu vừa nói; chỉ chấm sau khi bấm **That's right**; Again (icon) thu lại |
