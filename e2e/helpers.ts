@@ -152,3 +152,9 @@ export function sniff(page: Page) {
   page.on('response', (r) => void onResponse(r));
   return bodies;
 }
+
+/** Đo sau khi hiệu ứng xong: chữ "Congratulations!" nảy to thêm trong chớp mắt, đo đúng lúc đó sẽ thấy thừa vài px. */
+export const noOverflow = async (card: Locator) => {
+  await card.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
+  expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+};

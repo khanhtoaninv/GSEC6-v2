@@ -3,7 +3,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
-import { ALLOWED, REPEAT_CODES, axe, buttonHeights, gapToComposer, lastTask, login, send, sniff } from './helpers';
+import { ALLOWED, REPEAT_CODES, axe, buttonHeights, gapToComposer, lastTask, login, send, sniff, noOverflow } from './helpers';
 
 const bodyOf = <T>(code: string) => (loadContent().find((f) => (f.data as { code: string }).code === code)?.data as { body: T }).body;
 
@@ -12,7 +12,6 @@ async function settled(page: Page, card: Locator) {
   for (const b of await buttonHeights(page)) expect(ALLOWED.has(b.h), `${b.h}px ${b.what}`).toBe(true);
 }
 /** Không có gì tràn ngang khỏi card. */
-const noOverflow = async (card: Locator) => expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 
 async function open(page: Page, code: string) {
   await login(page, E2E.student.username, E2E.student.password);
