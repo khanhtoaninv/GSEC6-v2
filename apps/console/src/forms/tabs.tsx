@@ -64,8 +64,10 @@ export function ParamsTab({ def, layer, issues, tasks, onLayer }: PaneProps) {
     <div className="editor__form">
       {(Object.keys(def.params) as ParamName[]).map((name) => {
         const edited = name in layer.params;
+        // Tham số một ô: tiêu đề khung đã là tên, nhãn của ô chỉ để trình đọc màn hình.
+        const one = name !== 'pass' && name !== 'q2Sec';
         return (
-          <fieldset key={name} className="group">
+          <fieldset key={name} className={one ? 'group group--one' : 'group'}>
             <legend>
               {PARAM_NAMES[name]}
               {edited && <span className="tagline">Đã sửa</span>}

@@ -27,6 +27,8 @@ test('Task Form: nháp chưa tới học sinh, xuất bản thì thấy, về m�
   const submitText = async () => ((await (await hs.request.get(`${STUDENT}/api/tasks/60113`)).json()) as { texts: Record<string, string> }).texts['common.submit'];
 
   await openForm(page, 'Chọn · ma trận');
+  // Bài mẫu mặc định (60111) là bài nghe: nút gửi chỉ hiện sau lượt nghe, nên chọn bài không có phần nghe.
+  await page.getByRole('combobox', { name: 'Bài để xem trước' }).selectOption({ label: '60113 · School things' });
   await page.getByText('Chung mọi dạng', { exact: true }).click();
   await page.getByLabel(SUBMIT).fill('Send my answers');
   await expect(page.locator('.preview__phone').getByRole('button', { name: 'Send my answers' })).toBeVisible();
@@ -59,7 +61,7 @@ test('mở đủ 14 Task Form; tham số, cấu trúc, mã đang dùng, nội du
   }
   await page.getByRole('button', { name: 'Nội dung phụ' }).click();
   await page.getByText(/^60146 ·/).click();
-  await expect(page.getByText('Câu trả lời của Coach').first()).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Câu trả lời của Coach' }).first()).toBeVisible();
   await axe(page);
   await page.getByRole('button', { name: 'Soạn 60146' }).click();
   await expect(page.getByRole('heading', { name: /^60146 ·/ })).toBeVisible();
@@ -68,7 +70,7 @@ test('mở đủ 14 Task Form; tham số, cấu trúc, mã đang dùng, nội du
 test('Cấu hình: câu Coach tới học sinh khi mở lại App; các phần đạt axe', async ({ page, browser }) => {
   await login(page, E2E.admin.username, E2E.admin.password, CONSOLE);
   await page.getByRole('button', { name: 'Cấu hình' }).click();
-  await expect(page.getByText('Nguồn dịch vụ')).toBeVisible();
+  await expect(page.getByText('Nguồn dịch vụ', { exact: true })).toBeVisible();
   await axe(page);
   await page.getByRole('button', { name: 'Tin Zalo' }).click();
   await axe(page);

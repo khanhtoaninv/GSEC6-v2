@@ -59,7 +59,8 @@ test('xong Lesson: lời mừng, báo cáo của học sinh; giáo viên nghe gh
   await hs.getByRole('button', { name: 'See report 60110' }).click();
   const card = hs.getByTestId('report-card');
   await expect(card.getByText('6 of 6 tasks done')).toBeVisible();
-  await expect(card.getByText('Days in a row: 3')).toBeVisible();
+  // Thường là 3. Thành 4 khi e2e chạy vắt qua 0 giờ Việt Nam: dữ liệu gieo hôm trước, bài 60113 làm hôm sau.
+  await expect(card.getByText(/^Days in a row: [34]$/)).toBeVisible();
   await card.getByRole('button', { name: 'See results' }).click();
   await expect(card.getByText('Kept, with a note')).toBeVisible();
   // Báo cáo của học sinh không có điểm cho bài mở (B7) và không so sánh với bạn.

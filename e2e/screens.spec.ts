@@ -365,6 +365,7 @@ test('chụp các màn GĐ4D', async ({ page, browser }) => {
   await expect(ad.getByRole('button', { name: 'Sửa Nói theo mẫu' })).toBeVisible();
   await shot(ad, '03-task-form');
   await ad.getByRole('button', { name: 'Sửa Chọn · ma trận' }).click();
+  await ad.getByRole('combobox', { name: 'Bài để xem trước' }).selectOption({ label: '60113 · School things' });
   await ad.getByText('Chung mọi dạng', { exact: true }).click();
   await ad.getByLabel(/^Nút gửi bài/).fill('Send my answers');
   await expect(ad.locator('.preview__phone').getByRole('button', { name: 'Send my answers' })).toBeVisible();
@@ -376,7 +377,7 @@ test('chụp các màn GĐ4D', async ({ page, browser }) => {
   await ad.getByText(/^60146 ·/).click();
   await shot(ad, '06-noi-dung-phu');
   await ad.getByRole('button', { name: 'Cấu hình' }).click();
-  await expect(ad.getByText('Nguồn dịch vụ')).toBeVisible();
+  await expect(ad.getByText('Nguồn dịch vụ', { exact: true })).toBeVisible();
   await shot(ad, '07-cau-hinh-dich-vu');
   await ad.getByRole('button', { name: 'Câu Coach chung' }).click();
   await shot(ad, '08-cau-hinh-cau-coach');
