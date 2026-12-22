@@ -18,7 +18,7 @@ export type { ChatTextKey, FormTextKey, TextGroup, TextProblem } from './texts/c
 export { resolveChatTexts, resolveFormTexts, resolveParams } from './texts/resolve';
 export type { Layer } from './texts/resolve';
 export * as AttemptApi from './api/attempt';
-export type { Answer, Finish, FirstResponse, ItemResult, RepairResponse, RepairStep, TranscribeResponse, TryLabel, UnitResponse, UnitStep } from './api/attempt';
+export type { Answer, Finish, FirstResponse, ItemResult, KeepResponse, ReadResponse, RepairResponse, RepairStep, TranscribeResponse, TryLabel, UnitResponse, UnitStep } from './api/attempt';
 export { placesOf } from './places';
 export type { Place } from './places';
 export * as SessionApi from './api/session';

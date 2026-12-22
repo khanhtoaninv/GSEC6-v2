@@ -30,6 +30,9 @@ export const CHOOSE: ChooseDoc[] = loadContent()
 export const ORDER_CODES = ['60144', '60164'];
 export const BLANKS_CODES = ['60131'];
 export const SEQUENCE_CODES = ['60133', '60134', '60163', '60174'];
+/** Mã thêm ở GĐ3 (speaking.spec). */
+export const REPEAT_CODES = ['60124', '60125', '60126'];
+export const SOFT_CODES = ['60145', '60146'];
 
 /** Chuỗi riêng không được xuất hiện trong phản hồi API trước card kết thúc. */
 export function secretsOf(d: ChooseDoc): string[] {

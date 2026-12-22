@@ -3,7 +3,7 @@ export { ServiceError } from './errors';
 export type { ServiceFailure } from './errors';
 export { NAME_MARK, maskNames } from './mask';
 export { TIMEOUT_MS, runService } from './run';
-export type { CallRecord } from './run';
+export type { CallRecord, RunOptions } from './run';
 export { PronunciationSchema, TranscriptSchema, judgeSchema } from './schemas';
 export { simulated } from './simulated';
 export { SERVICE_SOURCES, ServiceSource, ServiceSources, adapterFor } from './sources';

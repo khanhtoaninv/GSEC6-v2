@@ -50,6 +50,10 @@ export const FinishItem = z.object({
   score: z.number().int().min(0).max(100).optional(),
   /** Câu mẫu của người soạn khi học sinh Move on (nhãn Example). */
   example: z.string().optional(),
+  /** Câu hỏi hoặc tên dòng của đơn vị (hỏi–đáp, biểu mẫu). */
+  prompt: z.string().optional(),
+  /** Câu Coach trả lời (60146). */
+  reply: z.string().optional(),
 });
 
 /** Một dãy của bài sắp xếp theo nhãn ở See details: thứ tự đúng, câu theo thứ tự, nhãn lượt của cả dãy. */
@@ -112,18 +116,44 @@ export const RepairResponse = z.object({
 export type RepairResponse = z.infer<typeof RepairResponse>;
 
 /** Bước sửa trong card của khuôn Từng đơn vị (Spec 6.2). */
-export const UnitStep = RepairStep.pick({ item: true, n: true, tryNo: true, hint: true, vi: true });
+export const UnitStep = RepairStep.pick({ item: true, n: true, tryNo: true, hint: true, vi: true }).extend({
+  /** Đã tới lúc hiện lối ra (Move on, Keep my…); máy chủ kiểm lại khi học sinh bấm. */
+  exit: z.boolean().optional(),
+});
 export type UnitStep = z.infer<typeof UnitStep>;
 
-/** Chấm một đơn vị: đạt thì có nhãn lượt; chưa đạt thì có bước sửa; đơn vị cuối đạt thì có card kết thúc. */
-export const UnitResponse = z.object({
+const unitResult = {
   ok: z.boolean(),
   item: z.number().int(),
   label: TryLabel.nullable(),
   step: UnitStep.nullable(),
   finish: Finish.nullable(),
+};
+/** Chấm một đơn vị: đạt thì có nhãn lượt; chưa đạt thì có bước sửa; đơn vị cuối đạt thì có card kết thúc. */
+export const UnitResponse = z.object({
+  ...unitResult,
+  /** Lý do chưa đạt mà App cần nói khác "Not yet.": câu quá ngắn. */
+  note: z.literal('short').optional(),
+  /** Câu Coach trả lời, chỉ gửi sau khi câu hỏi đạt (60146). */
+  reply: z.string().optional(),
 });
 export type UnitResponse = z.infer<typeof UnitResponse>;
+
+/** Chấm phát âm một đơn vị của bài Nói theo mẫu. */
+export const ReadResponse = z.object({ ...unitResult, score: z.number().int().min(0).max(100), simulated: z.boolean() });
+export type ReadResponse = z.infer<typeof ReadResponse>;
+
+/** Move on một đơn vị: nhãn, câu mẫu (khóa mềm) và card kết thúc khi đó là đơn vị cuối. */
+export const KeepResponse = z.object({
+  item: z.number().int(),
+  label: TryLabel,
+  example: z.string().optional(),
+  reply: z.string().optional(),
+  /** Điểm tốt nhất đã có của đơn vị (Nói theo mẫu). */
+  score: z.number().int().min(0).max(100).optional(),
+  finish: Finish.nullable(),
+});
+export type KeepResponse = z.infer<typeof KeepResponse>;
 
 /** Chữ nghe được từ bản ghi; `simulated` thì chữ trống và học sinh tự gõ câu vừa nói. */
 export const TranscribeResponse = z.object({ text: z.string(), simulated: z.boolean() });
@@ -136,11 +166,13 @@ export type Answer = z.infer<typeof Answer>;
 
 /** Yêu cầu từ App. */
 export const FirstRequest = z.object({ answers: z.array(Answer).max(60) });
-/** Thời lượng một bản ghi: App tự dừng ở mức tối đa, API từ chối ngoài khoảng này. */
-export const RECORDING = { minMs: 300, maxMs: 60_000 } as const;
+/** Thời lượng một bản ghi: App tự dừng ở mức tối đa, API từ chối ngoài khoảng này. Đọc theo mẫu tối đa 30 giây (F2 của GĐ3). */
+export const RECORDING = { minMs: 300, maxMs: 60_000, readMaxMs: 30_000 } as const;
 const itemIndex = z.number().int().min(0).max(59);
 export const RepairRequest = z.object({ item: itemIndex, answer: Answer });
 /** `?item=` trên đường dẫn: chỉ nhận chữ số, để trống không bị hiểu là 0. */
 export const ItemQuery = z.string().regex(/^\d{1,2}$/).transform(Number).pipe(itemIndex);
 export const UnitRequest = z.object({ item: itemIndex, answer: z.string().max(300), mode: InputMode });
+/** `unchecked`: App không chấm được (dịch vụ lỗi, không có micro) nên xin bỏ qua ngay (Q4 của GĐ3). */
+export const KeepRequest = z.object({ item: itemIndex, unchecked: z.boolean().default(false) });
 export const SaveRequest = z.object({ choice: z.string().max(200), other: z.string().max(200).optional() });

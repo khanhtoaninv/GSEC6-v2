@@ -46,11 +46,11 @@ function ctx(api: Partial<TaskApi>, over: Partial<TaskCtx> = {}): TaskCtx {
 }
 
 describe('danh mục module', () => {
-  it('ba dạng Chọn, hai dạng Cả bài và hai dạng Từng đơn vị có module; dạng khác chưa có (App báo chat.later)', () => {
-    expect(Object.keys(MODULES).sort()).toEqual(['choose.bank', 'choose.matrix', 'choose.noKey', 'order.label', 'order.pieces', 'short.blanks', 'short.sentence']);
+  it('mười dạng có module; dạng Rubric AI chưa có (App báo chat.later)', () => {
+    expect(Object.keys(MODULES).sort()).toEqual(['choose.bank', 'choose.matrix', 'choose.noKey', 'open.ask', 'open.dialog', 'order.label', 'order.pieces', 'repeat', 'short.blanks', 'short.sentence']);
     expect(isSupported('choose.bank')).toBe(true);
     expect(isSupported('open.talk')).toBe(false);
-    expect(moduleFor('repeat')).toBeNull();
+    expect(moduleFor('open.write')).toBeNull();
     const { container } = render(<TaskView task={{ ...matrix, form: 'open.talk' } as unknown as PublicTask} ctx={ctx({})} />);
     expect(container.innerHTML).toBe('');
   });

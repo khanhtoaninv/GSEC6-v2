@@ -6,6 +6,9 @@ import { ChooseNoKey } from './choose/NoKey';
 import { BlanksBatch } from './blanks/BlanksBatch';
 import { OrderBatch } from './order/OrderBatch';
 import { SentenceSequence } from './sequence/SentenceSequence';
+import { AskSequence } from './dialog/AskSequence';
+import { DialogSequence } from './dialog/DialogSequence';
+import { RepeatSequence } from './repeat/RepeatSequence';
 import type { TaskProps } from './types';
 
 // Mỗi module nhận đúng biến thể bài của dạng mình; danh mục giữ kiểu chung.
@@ -19,6 +22,9 @@ export const MODULES: Partial<Record<FormId, AnyModule>> = {
   'order.pieces': SentenceSequence,
   'short.blanks': BlanksBatch,
   'short.sentence': SentenceSequence,
+  repeat: RepeatSequence,
+  'open.dialog': DialogSequence,
+  'open.ask': AskSequence,
 };
 
 export function moduleFor(form: FormId): ComponentType<TaskProps> | null {

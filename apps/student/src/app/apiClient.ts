@@ -1,5 +1,5 @@
 // Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
-import type { Answer, Finish, FirstResponse, Me, OpenTask, RepairResponse, TaskList, TranscribeResponse, UnitResponse } from '@gsec/content';
+import type { Answer, Finish, FirstResponse, KeepResponse, Me, OpenTask, ReadResponse, RepairResponse, TaskList, TranscribeResponse, UnitResponse } from '@gsec/content';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -42,6 +42,8 @@ export const api = {
   repair: (id: string, item: number, answer: Answer) => call<RepairResponse>('POST', `/api/attempts/${id}/repair`, { item, answer }),
   unit: (id: string, item: number, answer: string, mode: 'speak' | 'type') => call<UnitResponse>('POST', `/api/attempts/${id}/unit`, { item, answer, mode }),
   transcribe: (id: string, item: number, wav: Blob) => call<TranscribeResponse>('POST', `/api/attempts/${id}/transcribe?item=${item}`, wav),
+  read: (id: string, item: number, wav: Blob) => call<ReadResponse>('POST', `/api/attempts/${id}/read?item=${item}`, wav),
+  keep: (id: string, item: number, unchecked: boolean) => call<KeepResponse>('POST', `/api/attempts/${id}/keep`, { item, unchecked }),
   save: (id: string, choice: string, other?: string) =>
     call<Finish>('POST', `/api/attempts/${id}/save`, other === undefined ? { choice } : { choice, other }),
   abandon: (id: string) => call<{ ok: true }>('POST', `/api/attempts/${id}/abandon`),

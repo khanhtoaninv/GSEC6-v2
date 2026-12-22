@@ -14,6 +14,7 @@ const TAG_TONE: Record<TryLabel, string> = {
   notChecked: 'kept',
 };
 
-export function Tag({ label, texts }: { label: TryLabel; texts: Texts }) {
-  return <span className={`t-tag t-tag--${TAG_TONE[label]}`}>{tx(texts, `tag.${label}`)}</span>;
+/** `text` thay chữ của nhãn, giữ màu theo nhãn. */
+export function Tag({ label, texts, text }: { label: TryLabel; texts: Texts; text?: string }) {
+  return <span className={`t-tag t-tag--${TAG_TONE[label]}`}>{text ?? tx(texts, `tag.${label}`)}</span>;
 }

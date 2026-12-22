@@ -30,6 +30,17 @@
 .t-tag--ok { color: var(--g-ok-text); border-color: var(--g-ok-border); background: var(--g-ok-bg); }
 .t-tag--fixed { color: var(--g-warn-text); border-color: var(--g-warn-border); background: var(--g-warn-bg); }
 .t-tag--late { color: var(--g-err-text); border-color: var(--g-err-border); background: var(--g-err-bg); }
-.t-tag--kept { color: var(--g-text-muted); border-color: var(--g-divider); background: var(--g-hint-bg); }
+.t-tag--kept { color: var(--g-hint-text); border-color: var(--g-divider); background: var(--g-hint-bg); }
 .t-input { box-sizing: border-box; width: 100%; height: 44px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--g-border); border-radius: 10px; font: inherit; font-size: 16px; }
 .t-input:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
+.t-exit { display: flex; margin-top: 12px; }
+.t-exit .g-btn { flex: 1; }
+.t-review { margin-top: 12px; }
+.t-talk { display: grid; gap: 12px; }
+.t-talk .g-msg { margin: 0; }
+.t-question { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.t-question p { margin: 0; font-size: 16px; font-weight: 600; color: var(--g-text); }
+.t-question:not(:first-child), .t-unit > .g-guide + .g-modes { margin-top: 12px; }
+.t-details__sub { display: block; font-size: 13px; color: var(--g-text-muted); }
+.t-details__example { color: var(--g-example-text); }
+.t-small { font-size: 12px; color: var(--g-text-muted); }

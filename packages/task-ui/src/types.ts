@@ -1,7 +1,7 @@
 // Hợp đồng giữa App và module dạng bài (Kế hoạch v2 bước 1.6): mount(task, ctx) → onDone(kết thúc).
 // task-ui không gọi mạng (luật 6): mọi lần gửi đi qua ctx.api do App cung cấp.
-import type { Answer, Finish, FirstResponse, PublicTask, RepairResponse, TranscribeResponse, UnitResponse } from '@gsec/content';
-import type { Clock, EntryMode, Recorder } from '@gsec/ui';
+import type { Answer, Finish, FirstResponse, KeepResponse, PublicTask, ReadResponse, RepairResponse, TranscribeResponse, UnitResponse } from '@gsec/content';
+import type { Clock, EntryMode, Recorder, Voice } from '@gsec/ui';
 
 export interface TaskApi {
   first(answers: Answer[]): Promise<FirstResponse>;
@@ -10,6 +10,10 @@ export interface TaskApi {
   unit(item: number, answer: string, mode: EntryMode): Promise<UnitResponse>;
   /** Chuyển bản ghi của đơn vị đang làm thành chữ; lỗi mang `code` của API (`rate_limited`, `service_down`…). */
   transcribe(item: number, wav: Blob): Promise<TranscribeResponse>;
+  /** Chấm phát âm đơn vị đang làm của bài Nói theo mẫu; lỗi mang `code` như `transcribe`. */
+  read(item: number, wav: Blob): Promise<ReadResponse>;
+  /** Bỏ qua đơn vị đang làm; `unchecked` khi App không chấm được. */
+  keep(item: number, unchecked: boolean): Promise<KeepResponse>;
   save(choice: string, other?: string): Promise<Finish>;
 }
 
@@ -27,6 +31,8 @@ export interface TaskCtx {
   onActivity?(): void;
   /** Bộ ghi âm cho cách nhập Speak; không có thì bài chỉ còn Type. */
   recorder?: Recorder;
+  /** Giọng đọc của máy cho câu hỏi của Coach; không có thì ẩn nút nghe. */
+  voice?: Voice;
   /** Lựa chọn nhỏ nhớ trên máy (cách nhập theo dạng bài). */
   prefs?: { get(key: string): string | null; set(key: string, value: string): void };
   /** Đồng hồ cho audio giả lập (test thay được). */

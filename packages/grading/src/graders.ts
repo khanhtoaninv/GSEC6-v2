@@ -8,10 +8,14 @@ import type { LadderState, StepTexts } from './ladder';
 import { tryLabel } from './labels';
 import { finishNoKey, saveChoice, type NoKeyBody } from './noKey';
 import { finishOrder, firstOrder, initOrder, repairOrder, stepOrder, type OrderBody, type OrderState } from './order';
+import { applyReading, bestScore, finishScale, initScale, moveOnScale, passOf, planReading, scaleDone, scaleLabel, stepScale, type Reading, type ScaleBody, type ScaleState } from './scale';
 import { finishSequence, initSequence, sequenceDone, sequenceLabel, stepUnit, submitUnit, type SequenceBody, type SequenceState } from './sequence';
+import { finishSoft, fromAsk, fromDialog, initSoft, moveOnSoft, softDone, softLabel, stepSoft, submitSoft, type SoftBody, type SoftState } from './softKey';
 
 /** Phần card kết thúc do bộ chấm tạo; API thêm script, mã kế tiếp. */
 export type FinishCore = Omit<Finish, 'next' | 'unitDone' | 'script'>;
+
+type Label = Finish['items'][number]['label'];
 
 /** Dữ liệu thô từng đơn vị ghi vào `attempt_unit` (Spec 10.1). */
 export interface UnitRecord {
@@ -42,7 +46,38 @@ export interface SequenceGrader {
   init(body: unknown): unknown;
   /** Đơn vị đang làm; bằng tổng số khi đã xong. */
   at(state: unknown): number;
-  unit(body: unknown, state: unknown, item: number, answer: string, mode: InputMode): { state: unknown; ok: boolean; done: boolean; label: Finish['items'][number]['label'] | null };
+  unit(body: unknown, state: unknown, item: number, answer: string, mode: InputMode, t: FormTextsAndParams): UnitVerdict;
+  /** Bỏ qua đơn vị đang làm; dạng không có lối ra thì không khai báo. */
+  moveOn?(body: unknown, state: unknown, item: number, unchecked: boolean): MoveOn;
+  step(body: unknown, state: unknown, t: FormTextsAndParams): UnitStep | null;
+  finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
+}
+export interface UnitVerdict {
+  state: unknown;
+  ok: boolean;
+  done: boolean;
+  label: Label | null;
+  /** Câu quá ngắn (Khóa mềm). */
+  note?: 'short' | undefined;
+  /** Câu Coach trả lời, chỉ có khi đạt. */
+  reply?: string | undefined;
+}
+export interface MoveOn {
+  state: unknown;
+  done: boolean;
+  label: Label;
+  example?: string | undefined;
+  reply?: string | undefined;
+  score?: number | undefined;
+}
+/** Bài đọc theo mẫu: chấm bằng điểm phát âm (khuôn Từng đơn vị, Thang điểm). API gọi dịch vụ giữa `plan` và `apply`. */
+export interface ScaleGrader {
+  flow: 'scale';
+  init(body: unknown): unknown;
+  at(state: unknown): number;
+  plan(body: unknown, state: unknown, item: number): ReturnType<typeof planReading>;
+  apply(body: unknown, state: unknown, item: number, reading: Reading, t: FormTextsAndParams): UnitVerdict & { score: number };
+  moveOn(body: unknown, state: unknown, item: number, unchecked: boolean): MoveOn;
   step(body: unknown, state: unknown, t: FormTextsAndParams): UnitStep | null;
   finish(body: unknown, state: unknown): { core: FinishCore; units: UnitRecord[] };
 }
@@ -52,7 +87,7 @@ export interface SaveGrader {
   init(body: unknown): null;
   save(body: unknown, choice: string, other?: string): { core: FinishCore; units: UnitRecord[] };
 }
-export type Grader = BatchGrader | SequenceGrader | SaveGrader;
+export type Grader = BatchGrader | SequenceGrader | ScaleGrader | SaveGrader;
 
 function stepTexts(t: FormTextsAndParams, group: string): StepTexts {
   const hint = (i: number) => t.texts[`${group}.hint${i}`] ?? '';
@@ -162,6 +197,80 @@ const sentences: SequenceGrader = {
   },
 };
 
+/** Hai dạng Khóa mềm chỉ khác cách đưa nội dung về cùng một hình và nhóm gợi ý mặc định. */
+function soft(read: (body: never) => SoftBody, group: string): SequenceGrader {
+  const of = (b: unknown) => read(b as never);
+  return {
+    flow: 'sequence',
+    init: (b) => initSoft(of(b)),
+    at: (s) => (s as SoftState).at,
+    unit(b, s, item, answer, mode, t) {
+      const r = submitSoft(of(b), s as SoftState, item, answer, mode, Number(t.params.minWords ?? 4));
+      return {
+        state: r.state,
+        ok: r.ok,
+        done: softDone(r.state),
+        label: r.ok ? softLabel(r.state, item) : null,
+        note: r.short ? 'short' : undefined,
+        reply: r.ok ? of(b).units[item]?.reply : undefined,
+      };
+    },
+    moveOn(b, s, item) {
+      const state = moveOnSoft(of(b), s as SoftState, item);
+      const u = of(b).units[item];
+      return { state, done: softDone(state), label: softLabel(state, item), example: u?.model, reply: u?.reply };
+    },
+    step: (b, s, t) => stepSoft(of(b), s as SoftState, stepTexts(t, group)),
+    finish(b, state) {
+      const s = state as SoftState;
+      const core = finishSoft(of(b), s);
+      return {
+        core,
+        units: core.items.map((it, index) => ({
+          index,
+          answers: { first: s.log[index]?.[0]?.text ?? null, final: it.answer, all: s.log[index] },
+          tries: it.tries,
+          label: it.label,
+          hintsUsed: Math.max(0, it.tries - (it.label === 'practise' ? 0 : 1)),
+          inputMode: s.log[index]?.at(-1)?.mode ?? 'type',
+        })),
+      };
+    },
+  };
+}
+
+const repeat: ScaleGrader = {
+  flow: 'scale',
+  init: (b) => initScale(b as ScaleBody),
+  at: (s) => (s as ScaleState).at,
+  plan: (b, s, item) => planReading(b as ScaleBody, s as ScaleState, item),
+  apply(b, s, item, reading, t) {
+    const body = b as ScaleBody;
+    const { state, ok, score } = applyReading(body, s as ScaleState, item, reading, passOf(body, t.params));
+    return { state, ok, score, done: scaleDone(state), label: ok ? scaleLabel(state, item) : null };
+  },
+  moveOn(b, s, item, unchecked) {
+    const state = moveOnScale(b as ScaleBody, s as ScaleState, item, unchecked);
+    return { state, done: scaleDone(state), label: scaleLabel(state, item), score: bestScore(state, item) };
+  },
+  step: (b, s, t) => stepScale(b as ScaleBody, s as ScaleState, stepTexts(t, 'repeat')),
+  finish(b, state) {
+    const s = state as ScaleState;
+    const core = finishScale(b as ScaleBody, s);
+    return {
+      core,
+      units: core.items.map((it, index) => ({
+        index,
+        answers: { score: it.score ?? null, all: s.log[index] },
+        tries: it.tries,
+        label: it.label,
+        hintsUsed: Math.max(0, it.tries - (s.moved.includes(index) ? 0 : 1)),
+        inputMode: 'speak',
+      })),
+    };
+  },
+};
+
 const noKey: SaveGrader = {
   flow: 'save',
   init: () => null,
@@ -179,6 +288,9 @@ export const GRADERS: Partial<Record<FormId, Grader>> = {
   'order.pieces': sentences,
   'short.blanks': blanks,
   'short.sentence': sentences,
+  repeat,
+  'open.dialog': soft(fromDialog, 'open'),
+  'open.ask': soft(fromAsk, 'ask'),
 };
 
 export function graderFor(form: string): Grader | null {

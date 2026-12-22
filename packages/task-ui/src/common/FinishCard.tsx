@@ -8,8 +8,15 @@ import { tx, type Texts } from './text';
 /** Dòng nhỏ dưới chữ lớn theo kiểu chấm (Spec 7.1). */
 export function finishLine(f: Finish, texts: Texts): string {
   if (f.kind === 'saved') return tx(texts, 'finish.noneLine');
+  if (f.kind === 'scale') return f.average === undefined ? tx(texts, 'tag.notChecked') : tx(texts, 'finish.average', { average: f.average });
   if (f.firstCount === f.total) return tx(texts, 'finish.perfect');
   return tx(texts, 'finish.firstOf', { first: f.firstCount, total: f.total });
+}
+
+/** Nhãn cuối dòng: bài thang điểm hiện điểm (thêm "practise" khi bỏ qua), bài khác hiện nhãn lượt. */
+function ItemTag({ item, texts }: { item: Finish['items'][number]; texts: Texts }) {
+  if (item.score === undefined) return <Tag label={item.label} texts={texts} />;
+  return <Tag label={item.label} texts={texts} text={tx(texts, item.label === 'practise' ? 'finish.scoreLow' : 'finish.score', { score: item.score })} />;
 }
 
 function ItemDetails({ items, texts }: { items: Finish['items']; texts: Texts }) {
@@ -19,15 +26,22 @@ function ItemDetails({ items, texts }: { items: Finish['items']; texts: Texts })
         <li key={it.n}>
           <span className="t-details__n">({it.n})</span>
           <span className="t-details__line">
+            {it.prompt && <span className="t-details__sub">{it.prompt}</span>}
             {it.fullLine ?? it.answer}
             {it.key && <b className={it.fullLine ? 't-details__key' : undefined}> → {it.key}</b>}
+            {it.reply && <span className="t-details__sub">Coach: {it.reply}</span>}
+            {it.example && (
+              <span className="t-details__sub t-details__example">
+                {tx(texts, 'finish.example')}: {it.example}
+              </span>
+            )}
             {it.why && (
               <span className="t-details__why">
                 <Rich text={it.why} />
               </span>
             )}
           </span>
-          <Tag label={it.label} texts={texts} />
+          <ItemTag item={it} texts={texts} />
         </li>
       ))}
     </ol>
@@ -87,7 +101,10 @@ export function FinishCard({
       data-testid="finish-card"
     >
       <p className="t-big">{tx(texts, finish.kind === 'saved' ? 'finish.saved' : 'finish.congrats')}</p>
-      <p className="t-line">{finishLine(finish, texts)}</p>
+      <p className="t-line">
+        {finishLine(finish, texts)}
+        {finish.simulated && <span className="t-small"> · {tx(texts, 'finish.simulated')}</span>}
+      </p>
       <Disclosure label={tx(texts, 'finish.details')}>
         {finish.kind === 'saved' ? (
           <p>

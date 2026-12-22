@@ -16,9 +16,9 @@ const blanks = GRADERS['short.blanks'] as BatchGrader;
 const sentence = GRADERS['short.sentence'] as SequenceGrader;
 
 describe('danh mục bộ chấm', () => {
-  it('7 dạng có bộ chấm; dạng khác trả null', () => {
-    expect(FORM_IDS.filter((f) => graderFor(f))).toHaveLength(7);
-    expect(graderFor('repeat')).toBeNull();
+  it('10 dạng có bộ chấm; dạng chờ giao diện (Rubric AI) trả null', () => {
+    expect(FORM_IDS.filter((f) => graderFor(f))).toHaveLength(10);
+    expect(graderFor('open.talk')).toBeNull();
   });
   it('thiếu tham số và chữ mặc định thì vẫn có bước sửa', () => {
     const b: BlanksBody = { items: [{ blanks: 1, accept: [['go']] }], fullLines: ['I go.'] };
@@ -140,21 +140,21 @@ describe('Từng đơn vị · câu', () => {
   it('chấm từng câu theo thứ tự; sai thì có gợi ý theo bậc; đúng thì sang câu sau', () => {
     const s0 = sentence.init(b);
     expect(sentence.step(b, s0, t)).toBeNull();
-    const a = sentence.unit(b, s0, 0, 'I here study', 'speak');
+    const a = sentence.unit(b, s0, 0, 'I here study', 'speak', t);
     expect(a).toMatchObject({ ok: false, done: false, label: null });
     expect(sentence.step(b, a.state, t)).toEqual({ item: 0, n: 1, tryNo: 2, hint: 'h1', vi: null });
-    const c = sentence.unit(b, a.state, 0, 'here i study', 'type');
+    const c = sentence.unit(b, a.state, 0, 'here i study', 'type', t);
     expect(c).toMatchObject({ ok: true, done: false, label: 'second' });
-    expect(() => sentence.unit(b, c.state, 0, 'here i study', 'type')).toThrow('Không phải câu đang làm.');
-    expect(() => sentence.unit(b, c.state, 1, '  ', 'type')).toThrow('Câu trả lời trống.');
+    expect(() => sentence.unit(b, c.state, 0, 'here i study', 'type', t)).toThrow('Không phải câu đang làm.');
+    expect(() => sentence.unit(b, c.state, 1, '  ', 'type', t)).toThrow('Câu trả lời trống.');
     expect(() => sentence.finish(b, c.state)).toThrow('Bài chưa xong.');
-    const d = sentence.unit(b, c.state, 1, 'Minh never arrives late', 'speak');
+    const d = sentence.unit(b, c.state, 1, 'Minh never arrives late', 'speak', t);
     expect(d.done).toBe(true);
     const { core, units } = sentence.finish(b, d.state);
     expect(core).toMatchObject({ firstCount: 1, total: 2, items: [{ tries: 2, fullLine: 'I study here.', why: 'w1' }, { label: 'first', fullLine: 'He never arrives late.' }] });
     expect(core.items[1]).not.toHaveProperty('why');
     expect(units.map((u) => [u.inputMode, u.hintsUsed])).toEqual([['type', 1], ['speak', 0]]);
     expect(units[0]?.answers).toMatchObject({ first: 'I here study', final: 'here i study' });
-    expect(() => sentence.unit(b, d.state, 2, 'x', 'type')).toThrow(GradingError);
+    expect(() => sentence.unit(b, d.state, 2, 'x', 'type', t)).toThrow(GradingError);
   });
 });

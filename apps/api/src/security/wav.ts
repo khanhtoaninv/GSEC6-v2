@@ -39,7 +39,7 @@ const tag = (v: DataView, at: number) => String.fromCharCode(v.getUint8(at), v.g
  * Thời lượng (ms) của WAV PCM 16 kHz mono 16-bit đúng khuôn 44 byte đầu mà App tạo; sai bất kỳ trường nào,
  * khai sai độ dài, hoặc ngoài khoảng cho phép thì null.
  */
-export function wavDuration(bytes: Uint8Array): number | null {
+export function wavDuration(bytes: Uint8Array, maxMs: number = AttemptApi.RECORDING.maxMs): number | null {
   if (bytes.byteLength < 46) return null;
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const data = bytes.byteLength - 44;
@@ -60,6 +60,5 @@ export function wavDuration(bytes: Uint8Array): number | null {
     data % 2 === 0;
   if (!right) return null;
   const ms = Math.round((data / BYTES_PER_SECOND) * 1000);
-  const { minMs, maxMs } = AttemptApi.RECORDING;
-  return ms >= minMs && ms <= maxMs + SLACK_MS ? ms : null;
+  return ms >= AttemptApi.RECORDING.minMs && ms <= maxMs + SLACK_MS ? ms : null;
 }

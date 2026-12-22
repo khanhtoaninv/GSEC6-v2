@@ -5,26 +5,26 @@ Tệp sinh tự động bằng `pnpm texts:doc` từ `packages/content/src/publi
 Chữ mặc định lấy từ danh mục của v1, rà theo Spec v2 ngày 2026-12-21. Admin sửa ở Task Form (lớp 2) hoặc ghi đè
 theo bài (lớp 3); câu Coach chung sửa ở Cấu hình (lớp 1). Chữ sửa phải giữ đủ biến `{…}` và chỉ dùng thẻ `<b>`.
 
-Tổng: 224 khóa chữ dạng bài, 43 câu Coach chung.
+Tổng: 226 khóa chữ dạng bài, 43 câu Coach chung.
 
 ## Task Form dùng nhóm chữ nào
 
 | Task Form | Mã dạng | Khuôn · chấm | Nhóm chữ | Số khóa | Tham số |
 |---|---|---|---|---|---|
-| Chọn · ma trận | `choose.matrix` | batch · key | common, finish, tag, listen, script, choose | 59 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = table |
-| Chọn · ngân hàng | `choose.bank` | batch · key | common, finish, tag, listen, script, choose | 59 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = box |
-| Chọn không khóa | `choose.noKey` | batch · none | common, finish, tag, noKey | 47 | — |
-| Sắp xếp · theo nhãn | `order.label` | batch · key | common, finish, tag, order | 53 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Sắp xếp · mảnh từ | `order.pieces` | sequence · key | common, finish, tag, rec, input, seq | 67 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Trả lời ngắn · điền chỗ trống | `short.blanks` | batch · key | common, finish, tag, blanks | 49 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Trả lời ngắn · viết câu | `short.sentence` | sequence · key | common, finish, tag, rec, input, seq | 67 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Nói theo mẫu | `repeat` | sequence · scale | common, finish, tag, listen, rec, repeat | 75 | stepMs = 900; viFromTry = 2; pass = {"Word":70,"Sentence":70,"Line":65,"default":70} |
-| Viết theo khung | `open.write` | sequence · rubric | common, finish, tag, rec, input, open, write | 83 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Nói với AI | `open.talk` | sequence · rubric | common, finish, tag, rec, input, open, talk | 90 | stepMs = 800; viFromTry = 2; q2Sec = [5,15] |
-| Biểu mẫu thẻ | `open.form` | batch · rubric | common, finish, tag, form | 66 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Đoạn văn có checklist | `open.para` | sequence · rubric | common, finish, tag, rec, input, open, para | 81 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Hỏi–đáp theo thẻ | `open.dialog` | sequence · softKey | common, finish, tag, rec, input, open, soft, dialog | 79 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
-| Học sinh hỏi AI | `open.ask` | sequence · softKey | common, finish, tag, rec, input, open, soft, ask | 83 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
+| Chọn · ma trận | `choose.matrix` | batch · key | common, finish, tag, listen, script, choose | 60 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = table |
+| Chọn · ngân hàng | `choose.bank` | batch · key | common, finish, tag, listen, script, choose | 60 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = box |
+| Chọn không khóa | `choose.noKey` | batch · none | common, finish, tag, noKey | 48 | — |
+| Sắp xếp · theo nhãn | `order.label` | batch · key | common, finish, tag, order | 54 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Sắp xếp · mảnh từ | `order.pieces` | sequence · key | common, finish, tag, rec, input, seq | 68 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Trả lời ngắn · điền chỗ trống | `short.blanks` | batch · key | common, finish, tag, blanks | 50 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Trả lời ngắn · viết câu | `short.sentence` | sequence · key | common, finish, tag, rec, input, seq | 68 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Nói theo mẫu | `repeat` | sequence · scale | common, finish, tag, listen, rec, repeat | 77 | stepMs = 900; viFromTry = 2; pass = {"Word":70,"Sentence":70,"Line":65,"default":70} |
+| Viết theo khung | `open.write` | sequence · rubric | common, finish, tag, rec, input, open, write | 84 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Nói với AI | `open.talk` | sequence · rubric | common, finish, tag, rec, input, open, talk | 91 | stepMs = 800; viFromTry = 2; q2Sec = [5,15] |
+| Biểu mẫu thẻ | `open.form` | batch · rubric | common, finish, tag, form | 67 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Đoạn văn có checklist | `open.para` | sequence · rubric | common, finish, tag, rec, input, open, para | 82 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Hỏi–đáp theo thẻ | `open.dialog` | sequence · softKey | common, finish, tag, rec, input, open, soft, dialog | 80 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
+| Học sinh hỏi AI | `open.ask` | sequence · softKey | common, finish, tag, rec, input, open, soft, ask | 84 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
 
 ## Chữ dạng bài (lớp 2, Task Form)
 
@@ -68,6 +68,7 @@ Tổng: 224 khóa chữ dạng bài, 43 câu Coach chung.
 | `finish.simulated` | simulated | — | Chữ nhỏ cạnh điểm khi chấm bằng giả lập. |
 | `finish.score` | {score}/100 | `{score}` | Điểm một đơn vị ở See details. |
 | `finish.scoreLow` | {score}/100 · practise | `{score}` | Điểm đơn vị chưa đạt (Move on) ở See details. |
+| `finish.example` | Example | — | Nhãn câu mẫu ở See details của câu đã Move on. |
 | `finish.script` | Script | — | Nút hoặc tiêu đề Script ở card kết thúc bài nghe. |
 
 ### Nhóm `tag` · Nhãn See details
@@ -217,6 +218,7 @@ Tổng: 224 khóa chữ dạng bài, 43 câu Coach chung.
 | `repeat.moveOn` | Move on · practise later | — | Nút Move on (hiện từ lần đọc thứ 3). |
 | `repeat.noSpeech` | I could not hear you. Tap the mic and read again. | — | Báo không nghe thấy tiếng khi đọc. |
 | `repeat.scoreDown` | Scoring is not working right now. Wait a moment, then read again. | — | Báo dịch vụ chấm phát âm đang lỗi. |
+| `repeat.limit` | You have used all your recording time for today. Move on, or come back tomorrow. | — | Báo đã dùng hết thời lượng ghi âm trong ngày. |
 | `repeat.convert` | This browser cannot send your recording. Try another browser. | — | Báo trình duyệt không gửi được bản ghi. |
 | `repeat.hint1` | Listen again and copy the sounds in <b>{focus}</b>. | `{focus}` | Gợi ý bậc 1 sau lần đọc chưa đạt ({focus}). |
 | `repeat.hint2` | Say it slowly, word by word. Look at the {noun} in your book. | `{noun}` | Gợi ý bậc 2 ({noun}). |

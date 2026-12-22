@@ -53,13 +53,33 @@ export function ModeSwitch({ mode, labels, onChange, disabled = false }: { mode:
   );
 }
 
-/** Nút ghi âm tròn 64px, chữ trạng thái nhỏ bên dưới (luôn giữ chỗ). */
-export function RecordButton({ recording, label, text, disabled = false, onClick }: { recording: boolean; label: string; text: string; disabled?: boolean; onClick: () => void }) {
+/** Nút ghi âm tròn 64px, chữ trạng thái nhỏ bên dưới (luôn giữ chỗ). `left`, `right`: điểm và nút nghe lại (Spec 8.4). */
+export function RecordButton({
+  recording,
+  label,
+  text,
+  disabled = false,
+  left,
+  right,
+  onClick,
+}: {
+  recording: boolean;
+  label: string;
+  text: string;
+  disabled?: boolean;
+  left?: ReactNode;
+  right?: ReactNode;
+  onClick: () => void;
+}) {
   return (
     <div className={recording ? 'g-record g-record--on' : 'g-record'}>
-      <IconButton surface="phone" tier="record" label={label} aria-pressed={recording} disabled={disabled} onClick={onClick}>
-        {recording ? <Square size={24} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
-      </IconButton>
+      <div className="g-record__row">
+        <div className="g-record__side">{left}</div>
+        <IconButton surface="phone" tier="record" label={label} aria-pressed={recording} disabled={disabled} onClick={onClick}>
+          {recording ? <Square size={24} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
+        </IconButton>
+        <div className="g-record__side">{right}</div>
+      </div>
       <p className="g-record__text" role={recording ? 'timer' : 'status'}>
         {text}
       </p>

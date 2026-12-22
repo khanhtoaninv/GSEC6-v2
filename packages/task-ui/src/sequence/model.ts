@@ -2,19 +2,23 @@
 import type { TryLabel } from '@gsec/content';
 import type { EntryMode, Mark, StripCell } from '@gsec/ui';
 
-/** Đơn vị đã xong: câu trả lời đạt và nhãn lượt. */
+/** Đơn vị đã xong: câu trả lời đạt và nhãn lượt; bỏ qua (Move on) thì có câu mẫu thay câu của học sinh. */
 export interface DoneUnit {
   answer: string;
   label: TryLabel;
+  score?: number | undefined;
+  example?: string | undefined;
+  /** Câu Coach trả lời (60146). */
+  reply?: string | undefined;
 }
 
 const MARK: Record<TryLabel, Mark> = { first: 'ok', second: 'fixed', third: 'fixed', fourthPlus: 'late', ready: 'ok', improved: 'fixed', kept: 'kept', practise: 'kept', notChecked: 'kept' };
 
 /** Ô đã xong mang dấu và bấm được; ô đang làm viền hồng; ô chưa tới lượt nét đứt và khóa. */
-export function unitCells(total: number, done: DoneUnit[], at: number, viewing: number | null): StripCell[] {
+export function unitCells(total: number, done: DoneUnit[], at: number, viewing: number | null, scored = false): StripCell[] {
   return Array.from({ length: total }, (_, i) => {
     const d = done[i];
-    if (d) return { n: i + 1, mark: MARK[d.label], pressed: i === viewing };
+    if (d) return { n: i + 1, mark: MARK[d.label], pressed: i === viewing, ...(scored && d.score !== undefined ? { text: String(d.score) } : {}) };
     return i === at ? { n: i + 1, mark: 'current' } : { n: i + 1, mark: 'pending', locked: true };
   });
 }

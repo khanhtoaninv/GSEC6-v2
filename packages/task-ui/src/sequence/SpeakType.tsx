@@ -6,8 +6,18 @@ import { tx, type Texts } from '../common/text';
 import type { TaskApi } from '../types';
 import { MAX_CHARS, SpeakEntry } from './SpeakEntry';
 
+/** Khóa chữ riêng của dạng bài. */
+export interface EntryTexts {
+  speak: string;
+  type: string;
+  placeholder: string;
+}
+export const SENTENCE_TEXTS: EntryTexts = { speak: 'seq.helpSpeak', type: 'seq.helpType', placeholder: 'seq.placeholder' };
+
 export function SpeakType({
   unit,
+  round = 0,
+  keys = SENTENCE_TEXTS,
   label,
   modes,
   mode,
@@ -21,10 +31,14 @@ export function SpeakType({
   nudgeMs,
   texts,
   onActivity,
+  onRecord,
   onSubmit,
 }: {
   /** Đơn vị đang làm; đổi thì xóa vùng nhập (giữ nguyên ô chữ để bàn phím điện thoại không đóng). */
   unit: number;
+  /** Lần làm của đơn vị; đổi thì vùng nhập trống lại (dạng có khối You said riêng). Bỏ trống thì câu chưa đạt ở lại trong ô. */
+  round?: number;
+  keys?: EntryTexts;
   /** Tên ô chữ cho trình đọc màn hình, ví dụ "Sentence 2". */
   label: string;
   modes: EntryMode[];
@@ -41,20 +55,23 @@ export function SpeakType({
   nudgeMs: number;
   texts: Texts;
   onActivity?: (() => void) | undefined;
+  /** Bắt đầu hoặc dừng thu (tắt giọng đọc câu hỏi). */
+  onRecord?: (() => void) | undefined;
   onSubmit: (answer: string, mode: EntryMode) => void;
 }) {
   const [typed, setTyped] = useState('');
-  const [seen, setSeen] = useState(unit);
+  const turn = `${unit}-${round}`;
+  const [seen, setSeen] = useState(turn);
   const { text: nudge, nudge: showNudge, clear } = useNudge(nudgeMs);
-  if (seen !== unit) {
-    setSeen(unit);
+  if (seen !== turn) {
+    setSeen(turn);
     setTyped('');
   }
   const submit = () => {
     onActivity?.();
     if (busy) return;
     if (typed.trim()) onSubmit(typed.trim(), 'type');
-    else showNudge(tx(texts, 'seq.placeholder'));
+    else showNudge(tx(texts, keys.placeholder));
   };
   return (
     <>
@@ -70,11 +87,11 @@ export function SpeakType({
           }}
         />
       )}
-      {!fixing && <p className="g-help">{tx(texts, mode === 'speak' ? 'seq.helpSpeak' : 'seq.helpType')}</p>}
+      {!fixing && <p className="g-help">{tx(texts, keys[mode])}</p>}
       {recorder && (
         <div hidden={mode !== 'speak'}>
           <SpeakEntry
-            key={unit}
+            key={turn}
             unit={unit}
             recorder={recorder}
             transcribe={transcribe}
@@ -82,7 +99,10 @@ export function SpeakType({
             active={mode === 'speak' && !paused}
             busy={busy}
             texts={texts}
-            onActivity={onActivity}
+            onRecord={() => {
+              onActivity?.();
+              onRecord?.();
+            }}
             onSubmit={(said) => onSubmit(said, 'speak')}
           />
         </div>
@@ -91,7 +111,7 @@ export function SpeakType({
         <div className="t-entry">
           <TextField
             label={label}
-            placeholder={tx(texts, 'seq.placeholder')}
+            placeholder={tx(texts, keys.placeholder)}
             value={typed}
             maxLength={MAX_CHARS}
             enterKeyHint="send"

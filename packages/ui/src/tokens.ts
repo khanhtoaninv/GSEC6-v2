@@ -26,6 +26,10 @@ export const COLORS = {
   errText: '#b91c1c',
   errBorder: '#f6d0d0',
   errBg: '#fef2f2',
+  /** Câu mẫu của người soạn khi học sinh Move on (bong bóng vàng). */
+  exampleText: '#713f12',
+  exampleBorder: '#fde68a',
+  exampleBg: '#fefce8',
   link: '#1d4ed8',
   focus: '#8B0450',
   shadow: '#0000001a',

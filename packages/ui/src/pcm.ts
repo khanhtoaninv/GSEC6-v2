@@ -79,3 +79,8 @@ export function encodeWav(samples: Float32Array, rate = TARGET_RATE): Uint8Array
   });
   return out;
 }
+
+/** Bản thu im lặng: bản dev qua mạng LAN không mở được micro vẫn gửi chấm giả lập được. */
+export function silentTake(durationMs = 1000): { wav: Blob; durationMs: number } {
+  return { wav: new Blob([encodeWav(new Float32Array((TARGET_RATE * durationMs) / 1000))], { type: 'audio/wav' }), durationMs };
+}

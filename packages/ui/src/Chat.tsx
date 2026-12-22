@@ -10,12 +10,16 @@ export function Avatar({ who }: { who: 'coach' | 'me' }) {
   );
 }
 
-/** Bong bóng: Coach bên trái, học sinh bên phải, avatar cùng cỡ. `text` hỗ trợ <b>. */
-export function Bubble({ who, text, vi, children }: { who: 'coach' | 'me'; text?: string; vi?: string | undefined; children?: ReactNode }) {
+/**
+ * Bong bóng: Coach bên trái, học sinh bên phải, avatar cùng cỡ. `text` hỗ trợ <b>.
+ * `example` là nhãn của câu mẫu (nền vàng): câu của App, không giả làm lời học sinh.
+ */
+export function Bubble({ who, text, vi, example, children }: { who: 'coach' | 'me'; text?: string; vi?: string | undefined; example?: string | undefined; children?: ReactNode }) {
   return (
     <div className={`g-msg g-msg--${who}`}>
       {who === 'coach' && <Avatar who="coach" />}
-      <div className={`g-bubble g-bubble--${who}`}>
+      <div className={example ? 'g-bubble g-bubble--example' : `g-bubble g-bubble--${who}`}>
+        {example && <span className="g-bubble__tag">{example}</span>}
         {text !== undefined && (
           <p>
             <Rich text={text} />

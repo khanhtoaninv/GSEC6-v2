@@ -30,7 +30,7 @@ function setup(replies: UnitResponse[], over: Partial<TaskCtx> = {}, t: PublicTa
   const c: TaskCtx = {
     texts,
     params: { stepMs: 0, nudgeMs: 2600, modes: ['speak', 'type'], defaultMode: 'type' },
-    api: { first: vi.fn(), repair: vi.fn(), save: vi.fn(), transcribe: vi.fn(), unit } as TaskApi,
+    api: { first: vi.fn(), repair: vi.fn(), save: vi.fn(), transcribe: vi.fn(), read: vi.fn(), keep: vi.fn(), unit } as TaskApi,
     recorder: simulatedRecorder(),
     onDone: vi.fn(),
     onReset: vi.fn(),

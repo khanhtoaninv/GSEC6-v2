@@ -1,7 +1,7 @@
 // Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
 import { resolveChatTexts, type Finish, type Me, type TaskList } from '@gsec/content';
 import { TaskView, isSupported, type TaskCtx } from '@gsec/task-ui';
-import { Bubble, ChipRow, DoneLine, Icons, useChatAnchor } from '@gsec/ui';
+import { Bubble, ChipRow, DoneLine, Icons, browserVoice, useChatAnchor } from '@gsec/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, type Api } from '../app/apiClient';
 import { prefs } from '../app/prefs';
@@ -172,12 +172,15 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
     params: item.params,
     audioRate,
     recorder: appRecorder(),
+    voice: browserVoice(),
     prefs,
     api: {
       first: (answers) => api.first(item.attemptId, answers),
       repair: (i, a) => api.repair(item.attemptId, i, a),
       unit: (i, a, mode) => api.unit(item.attemptId, i, a, mode),
       transcribe: (i, wav) => api.transcribe(item.attemptId, i, wav),
+      read: (i, wav) => api.read(item.attemptId, i, wav),
+      keep: (i, unchecked) => api.keep(item.attemptId, i, unchecked),
       save: (choice, other) => api.save(item.attemptId, choice, other),
     },
     onDone: (f) => finished(item, f),
