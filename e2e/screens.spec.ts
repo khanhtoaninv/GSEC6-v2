@@ -339,6 +339,7 @@ test('chụp các màn GĐ4C', async ({ browser }) => {
     await ad.getByRole('button', { name: '← Kho Task' }).click();
   }
   await ad.getByRole('button', { name: 'Soạn 60116' }).click();
+  await expect(ad.locator('.preview__phone > *').nth(1)).toBeVisible();
   await ad.getByText('Dữ liệu liên kết').scrollIntoViewIfNeeded();
   await shot(ad, '10-cap-lien-ket');
   await ad.context().close();
