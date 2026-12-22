@@ -227,7 +227,9 @@ describe('chat', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     await waitFor(() => expect(api.start).toHaveBeenCalledTimes(2));
     await screen.findByTestId('work-card');
+    // Bài vừa làm lại đang dở: chip → hỏi trước như khi gõ mã (Spec 4.4).
     fireEvent.click(screen.getByRole('button', { name: '60116' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Switch' }));
     await waitFor(() => expect(api.open).toHaveBeenLastCalledWith('60116'));
   });
 

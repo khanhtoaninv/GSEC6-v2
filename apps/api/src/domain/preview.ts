@@ -78,6 +78,8 @@ export async function previewStep(db: Db, raw: Record<string, unknown>, state: u
     const g = graderOf(doc, FLOWS.save);
     return g ? { ok: true, state: null, reply: finishCard(doc, g.save(doc.body, step.choice, step.other).core, after) } : { ok: false, issues: [] };
   }
+  // Bước chấm cần trạng thái mà bước `open` đã trả về.
+  if (state === null || state === undefined) return { ok: false, issues: [] };
   const o = await run({ doc, texts, params, state }, step);
   if (!o) return { ok: false, issues: [] };
   return { ok: true, state: o.state, reply: REPLIES[step.do].parse({ ...o.reply, finish: o.end ? finishCard(doc, o.end.core, after) : null }) };

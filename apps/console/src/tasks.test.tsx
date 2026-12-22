@@ -102,7 +102,7 @@ describe('mở trình soạn', () => {
     for (const doc of docs) {
       const seen = vi.fn();
       const { unmount } = render(<Form start={doc} seen={seen} />);
-      expect(screen.getByDisplayValue(doc.title)).toBeTruthy();
+      expect(screen.getAllByDisplayValue(doc.title).length).toBeGreaterThan(0);
       expect(seen, doc.code).not.toHaveBeenCalled();
       unmount();
     }
@@ -224,7 +224,7 @@ describe('từng loại ô', () => {
     const api = fakeApi({ uploadAudio: vi.fn().mockRejectedValueOnce(new ApiError(400, 'invalid')).mockResolvedValue({ file: 'a.mp3' }) });
     const { unmount } = render(<Form start={doc} api={api} seen={seen} />);
     const last = () => (seen.mock.lastCall?.[0] as typeof doc).body.audio;
-    type('Nguồn audio', 'file');
+    type(/^Nguồn audio/, 'file');
     const input = screen.getByLabelText(/^Tệp MP3/);
     fireEvent.change(input, { target: { files: [new File(['x'], 'a.txt')] } });
     expect(await screen.findByText(/Chỉ nhận tệp MP3/)).toBeTruthy();
@@ -232,11 +232,11 @@ describe('từng loại ô', () => {
     await waitFor(() => expect(last()?.file).toBe('a.mp3'));
     expect(last()?.segments).toEqual(doc.body.audio?.segments);
     expect(await screen.findByLabelText('Nghe tệp audio của bài')).toBeTruthy();
-    type('Nguồn audio', '');
+    type(/^Nguồn audio/, '');
     expect(last()).toBeUndefined();
     unmount();
     render(<Form start={doc} seen={seen} taskId={null} />);
-    type('Nguồn audio', 'file');
+    type(/^Nguồn audio/, 'file');
     expect((screen.getByLabelText(/^Tệp MP3/) as HTMLInputElement).disabled).toBe(true);
   });
 
@@ -366,7 +366,7 @@ describe('Kho Task và trang soạn', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Soạn 60113' }));
     const panel = within(await screen.findByRole('complementary', { name: 'Xem trước' }));
     fireEvent.click(await panel.findByRole('button', { name: doc.body.options[0] as string }));
-    fireEvent.click(panel.getByRole('button', { name: 'Save' }));
+    fireEvent.click(panel.getByRole('button', { name: /^Save/ }));
     await waitFor(() => expect(preview).toHaveBeenLastCalledWith(doc, { s: 1 }, { do: 'save', choice: doc.body.options[0] }));
   });
 });
