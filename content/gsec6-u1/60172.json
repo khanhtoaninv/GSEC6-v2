@@ -1,0 +1,79 @@
+{
+  "code": "60172",
+  "title": "Look at the pictures",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 2 · Look and choose",
+    "body": "Look at the pictures in your book first. Then tap the best answer for each item."
+  },
+  "introVi": "Xem tranh trong sách trước, rồi chọn đáp án đúng cho từng câu.",
+  "tag": "Language review",
+  "sourceRef": {
+    "page": 22,
+    "task": "2",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "GIẢ ĐỊNH: không xem được tranh trong sách; đáp án đặt tạm theo suy đoán, chủ dự án phải kiểm theo tranh.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "b",
+        "h": [
+          "Look at picture 1. What is Emma holding?",
+          "Is she using a pen, a pan, or a phone?",
+          "Xem tranh 1: Emma đang cầm gì trên tay?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Look at picture 2. What is on Ben's desk?",
+          "Books and a notebook, a piano, or food?",
+          "Xem tranh 2: trên bàn của Ben có gì?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Look at picture 3. Where are the students?",
+          "Are they moving their bodies, speaking English, or using test tubes?",
+          "Xem tranh 3: các bạn đang vận động, nói tiếng Anh hay làm thí nghiệm?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Look at picture 4. What are the students doing?",
+          "Are they playing between lessons, eating dinner, or sitting in class?",
+          "Xem tranh 4: đó là giờ ra chơi, giờ ăn tối hay giờ học?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Look at picture 5. Name two things you can see.",
+          "Are they for cooking, for school, or for sports?",
+          "Xem tranh 5: các đồ vật dùng để nấu ăn, đi học hay chơi thể thao?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Emma is writing.",
+      "Ben is doing homework.",
+      "The students are doing physical exercise.",
+      "The picture shows break time.",
+      "You can see school things."
+    ]
+  }
+}

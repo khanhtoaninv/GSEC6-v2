@@ -1,55 +1,62 @@
-// Khung Console (GĐ0).
-import { FORM_DEFS } from '@gsec/content';
-import { useHealth, type ApiState } from './useHealth';
+// Console: kiểm phiên → đăng nhập (+ TOTP) → đổi mật khẩu (nếu bắt buộc) → bật TOTP (Admin ngoài dev) → công cụ Admin.
+import type { Me } from '@gsec/content';
+import { Button } from '@gsec/ui';
+import { useCallback, useEffect, useState } from 'react';
+import { Accounts } from '../accounts/Accounts';
+import { ChangePassword, Login, TotpSetup } from '../session/Auth';
+import { Tasks } from '../tasks/Tasks';
+import { api as realApi, type Api } from './apiClient';
+import { UI } from './ui';
 
-/** Chữ giao diện console (cố định, gom theo tính năng — Kế hoạch v2 mục 7.3). */
-const UI = {
-  title: 'GSEC Console',
-  subtitle: 'Giáo viên và Admin',
-  checking: 'Đang kiểm tra máy chủ…',
-  ok: (env: string) => `Máy chủ đang chạy (môi trường ${env}).`,
-  down: 'Chưa kết nối được máy chủ. Chạy `pnpm dev` rồi tải lại trang.',
-  forms: 'Task Form đã khai báo',
-};
+type Session = { kind: 'loading' } | { kind: 'out' } | { kind: 'in'; me: Me };
+type Page = 'accounts' | 'tasks';
 
-export function apiLine(state: ApiState): string {
-  if (state.kind === 'checking') return UI.checking;
-  if (state.kind === 'down') return UI.down;
-  return UI.ok(state.env);
-}
+export function App({ api = realApi }: { api?: Api }) {
+  const [session, setSession] = useState<Session>({ kind: 'loading' });
+  const [page, setPage] = useState<Page>('accounts');
+  useEffect(() => {
+    api
+      .me()
+      .then((me) => setSession(me.role === 'student' ? { kind: 'out' } : { kind: 'in', me }))
+      .catch(() => setSession({ kind: 'out' }));
+  }, [api]);
+  const signOut = useCallback(() => {
+    api
+      .logout()
+      .catch(() => undefined)
+      .finally(() => setSession({ kind: 'out' }));
+  }, [api]);
 
-/** Khung console (GĐ0): trạng thái máy chủ và danh sách 14 Task Form. Đăng nhập làm ở GĐ1. */
-export function Shell({ state }: { state: ApiState }) {
+  if (session.kind === 'loading') return <p className="page muted">{UI.loading}</p>;
+  if (session.kind === 'out') return <Login api={api} onIn={(me) => setSession({ kind: 'in', me })} />;
+  const me = session.me;
+  if (me.role === 'student') return <Login api={api} onIn={(m) => setSession({ kind: 'in', me: m })} />;
+  if (me.mustChangePassword) return <ChangePassword api={api} onDone={(m) => setSession({ kind: 'in', me: m })} />;
+  if (me.totpRequired) return <TotpSetup api={api} onDone={() => setSession({ kind: 'in', me: { ...me, totpRequired: false } })} />;
+
   return (
     <div className="page">
-      <header>
-        <h1>{UI.title}</h1>
-        <p className="muted">{UI.subtitle}</p>
-      </header>
-      <p role="status" className={state.kind === 'down' ? 'warn' : 'muted'}>
-        {apiLine(state)}
-      </p>
-      <section>
-        <h2>
-          {UI.forms} ({FORM_DEFS.length})
-        </h2>
-        <table>
-          <tbody>
-            {FORM_DEFS.map((d) => (
-              <tr key={d.id}>
-                <td>{d.name}</td>
-                <td>
-                  <code>{d.id}</code>
-                </td>
-              </tr>
+      <header className="bar">
+        <div>
+          <h1>{UI.title}</h1>
+          <p className="muted small">
+            {me.username} · {me.role === 'admin' ? 'Admin' : 'Giáo viên'}
+          </p>
+        </div>
+        {me.role === 'admin' && (
+          <nav className="tabs" aria-label="Công cụ">
+            {(['accounts', 'tasks'] as Page[]).map((p) => (
+              <button key={p} type="button" className={page === p ? 'tab tab--on' : 'tab'} aria-current={page === p ? 'page' : undefined} onClick={() => setPage(p)}>
+                {UI.nav[p]}
+              </button>
             ))}
-          </tbody>
-        </table>
-      </section>
+          </nav>
+        )}
+        <Button surface="desktop" tier="main" variant="ghost" onClick={signOut}>
+          {UI.signOut}
+        </Button>
+      </header>
+      {me.role !== 'admin' ? <p className="muted">{UI.teacher}</p> : page === 'accounts' ? <Accounts api={api} meId={me.id} /> : <Tasks api={api} />}
     </div>
   );
-}
-
-export function App() {
-  return <Shell state={useHealth()} />;
 }

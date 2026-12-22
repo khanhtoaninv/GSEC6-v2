@@ -1,0 +1,112 @@
+{
+  "code": "60143",
+  "title": "School conversations",
+  "form": "choose.bank",
+  "intro": {
+    "heading": "Task 3 · Complete the conversations",
+    "body": "Do Task 3 in your book first. Then choose the word or phrase for each gap. Each one is used <b>once</b>."
+  },
+  "introVi": "Làm Task 3 trong sách trước, rồi chọn từ hoặc cụm từ cho từng chỗ trống. Mỗi từ dùng một lần.",
+  "tag": "Everyday English",
+  "sourceRef": {
+    "page": 16,
+    "task": "3",
+    "itemCount": 8
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "bank": [
+      "break time",
+      "classmate",
+      "favourite subject",
+      "homework",
+      "library",
+      "school uniform",
+      "share our ideas",
+      "study together"
+    ],
+    "reuse": 1,
+    "items": [
+      {
+        "key": "classmate",
+        "h": [
+          "Ben is new in Mai's class.",
+          "What do we call a person in the same class?",
+          "Người học cùng lớp gọi là gì?"
+        ]
+      },
+      {
+        "key": "favourite subject",
+        "h": [
+          "Lan answers \"English. I really like speaking English.\"",
+          "Huy asks about the subject Lan likes best.",
+          "Lan trả lời bằng tên một môn học."
+        ]
+      },
+      {
+        "key": "break time",
+        "h": [
+          "Luke plays badminton with his friends at school.",
+          "When do students play between lessons?",
+          "Giờ nào học sinh được chơi giữa các tiết?"
+        ]
+      },
+      {
+        "key": "study together",
+        "h": [
+          "Mary asks Peter to do something after school.",
+          "They meet in a quiet place with books. What do they want to do?",
+          "Hai bạn muốn làm gì cùng nhau sau giờ học?"
+        ]
+      },
+      {
+        "key": "library",
+        "h": [
+          "Peter says \"Let's meet in the …\".",
+          "Which place at school has many books?",
+          "Nơi nào trong trường có nhiều sách?"
+        ]
+      },
+      {
+        "key": "share our ideas",
+        "h": [
+          "In group work, we listen to each other and …",
+          "What do we do with our ideas in a group?",
+          "Làm việc nhóm: lắng nghe nhau và làm gì với ý tưởng?"
+        ]
+      },
+      {
+        "key": "school uniform",
+        "h": [
+          "John wears \"it\" from Monday to Friday.",
+          "What do students wear to school every day?",
+          "Học sinh mặc gì đến trường hằng ngày?"
+        ]
+      },
+      {
+        "key": "homework",
+        "h": [
+          "Linh cannot play football. She has something to do first.",
+          "What do students do at home after school?",
+          "Linh phải làm gì trước khi đi chơi?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Ben: Yes. I'm Ben, your new classmate.",
+      "Huy: What's your favourite subject?",
+      "Sue: What do you usually do at break time?",
+      "Mary: Do you want to study together after school?",
+      "Peter: Sure. Let's meet in the library.",
+      "Phong: We listen to each other and share our ideas.",
+      "Vy: Do you wear a school uniform every day?",
+      "Linh: Sorry, I can't. I have some homework to do first."
+    ]
+  }
+}

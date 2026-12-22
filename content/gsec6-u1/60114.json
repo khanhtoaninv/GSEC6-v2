@@ -1,0 +1,69 @@
+{
+  "code": "60114",
+  "title": "Nam's first day: true or false",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 4 · True or False",
+    "body": "Read the text in your book first. Then tap T (True) or F (False) for each sentence."
+  },
+  "introVi": "Đọc bài trong sách trước, rồi chọn T (đúng) hoặc F (sai) cho từng câu.",
+  "tag": "Reading",
+  "sourceRef": {
+    "page": 11,
+    "task": "4",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "T",
+      "F"
+    ],
+    "items": [
+      {
+        "key": "T",
+        "h": [
+          "Read the first lines: when does Nam start at Minh Khai Secondary School?",
+          "The text says \"Tomorrow, I start at …\".",
+          "Câu đầu bài đọc: ngày mai Nam bắt đầu học ở trường nào?"
+        ]
+      },
+      {
+        "key": "F",
+        "h": [
+          "Count the textbooks in Nam's school bag.",
+          "He has an English textbook, a maths textbook and a science textbook. Is that two?",
+          "Đếm lại số sách giáo khoa trong cặp của Nam."
+        ]
+      },
+      {
+        "key": "F",
+        "h": [
+          "Where is Nam's ruler?",
+          "Read the list of things in his school bag again.",
+          "Thước kẻ của Nam đang ở trên bàn hay trong cặp?"
+        ]
+      },
+      {
+        "key": "T",
+        "h": [
+          "How does Nam feel about his new classmates?",
+          "Find the word after \"but I am …\".",
+          "Tìm câu nói về cảm xúc của Nam khi gặp bạn mới."
+        ]
+      }
+    ],
+    "fullLines": [
+      "Tomorrow is Nam's first day at Minh Khai Secondary School. (True)",
+      "Nam has three notebooks and three textbooks in his school bag. (False: three textbooks)",
+      "Nam's ruler is in his school bag. (False)",
+      "Nam feels excited to meet his new classmates. (True)"
+    ]
+  }
+}

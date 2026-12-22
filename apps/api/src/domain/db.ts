@@ -1,0 +1,5 @@
+// Kiểu kết nối D1 dùng chung cho tầng domain.
+import type { DrizzleD1Database } from 'drizzle-orm/d1';
+import type * as schema from '../db/schema';
+
+export type Db = DrizzleD1Database<typeof schema>;

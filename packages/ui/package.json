@@ -1,7 +1,7 @@
 {
   "name": "@gsec/ui",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -9,7 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
-    "./buttons.css": "./src/buttons.css"
+    "./buttons.css": "./src/buttons.css",
+    "./components.css": "./src/components.css"
   },
   "scripts": {
     "typecheck": "tsc -p ."

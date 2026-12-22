@@ -10,6 +10,12 @@ export type ErrorCode =
   | 'invalid'
   | 'not_found'
   | 'rate_limited'
+  | 'invalid_login'
+  | 'totp_required'
+  | 'invalid_totp'
+  | 'must_change_password'
+  | 'weak_password'
+  | 'conflict'
   | 'internal';
 
 export function apiError<E extends AppEnv>(

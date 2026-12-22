@@ -1,6 +1,6 @@
 // Task Form choose-bank: lược đồ đầy đủ (có đáp án) và kiểm tra riêng.
 import { z } from 'zod';
-import { Hint, Sim } from '../../common/private';
+import { Hint, PrivateAudio, Sim } from '../../common/private';
 import { defineForm } from '../../private/formModule';
 import { isPlaceholder, requireHints, requireSameLength } from '../../private/report';
 import { def, publicBody } from './public';
@@ -9,6 +9,7 @@ export const fullBody = publicBody.extend({
   items: z.array(z.object({ key: z.string(), h: Hint.optional() })).min(1),
   h: Hint.optional(),
   fullLines: z.array(z.string()),
+  audio: PrivateAudio.optional(),
   sim: Sim.optional(),
 });
 

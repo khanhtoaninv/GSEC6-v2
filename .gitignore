@@ -10,3 +10,7 @@ coverage/
 Thumbs.db
 # Mẫu tham khảo: không đưa vào kho (Kế hoạch v2 mục 9.1)
 Tài liệu/Bài mẫu HTML/
+
+# Kết quả Playwright (e2e)
+test-results/
+playwright-report/

@@ -13,6 +13,13 @@ module.exports = {
       to: { path: ['^apps/console/', '^packages/grading/', PRIVATE_CONTENT] },
     },
     {
+      name: 'giao-dien-khong-import-grading-dap-an',
+      comment: 'Luật 1 mở rộng: gói giao diện dùng ở App học sinh (ui, task-ui) không chứa mã chấm hay đáp án.',
+      severity: 'error',
+      from: { path: '^packages/(ui|task-ui)/' },
+      to: { path: ['^packages/grading/', PRIVATE_CONTENT] },
+    },
+    {
       name: 'packages-khong-import-apps',
       comment: 'Luật 2.',
       severity: 'error',

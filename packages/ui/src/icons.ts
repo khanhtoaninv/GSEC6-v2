@@ -1,12 +1,24 @@
-// Icon dùng trong app: chỉ lấy từ Lucide qua tệp này (Spec 5.1), nét 2px mặc định.
+// Icon dùng trong app: chỉ lấy từ Lucide qua tệp này (Spec 5.1, Bộ tiêu chuẩn A2b), nét 2px mặc định.
 export {
+  ArrowRight,
   Check,
+  ChevronDown,
   ChevronLeft,
-  Grid3x3 as Keypad,
+  ChevronRight,
+  Delete,
+  Eye,
+  EyeOff,
+  Grip as Keypad,
+  Keyboard,
+  LogOut,
   Menu,
   Mic,
+  Pencil,
   Play,
+  RotateCcw as Reset,
+  Send,
   Square,
   Volume2 as Listen,
+  Wrench,
   X,
 } from 'lucide-react';

@@ -1,0 +1,80 @@
+// Bộ neo cuộn chung (Spec 4.2): mép dưới tin/card mới nhất luôn cách ô nhập 26px.
+import { useEffect, useRef, type RefObject } from 'react';
+
+/** Khoảng còn lại tới đáy (px) mà vẫn coi như học sinh đang ở đáy. */
+export const PIN_SLACK = 24;
+
+export interface AnchorState {
+  /** Học sinh đang ở đáy (chưa cuộn lên đọc). */
+  pinned: boolean;
+}
+
+export interface ScrollBox {
+  scrollTop: number;
+  scrollHeight: number;
+  clientHeight: number;
+}
+
+export function atBottom(el: ScrollBox, slack = PIN_SLACK): boolean {
+  return el.scrollHeight - el.clientHeight - el.scrollTop <= slack;
+}
+
+/**
+ * Vị trí cuộn mới sau khi nội dung đổi chiều cao:
+ * - phần tử cuối vừa xuất hiện và cao hơn khung: đưa đỉnh của nó lên đầu khung, thôi neo đáy;
+ * - học sinh đã cuộn lên đọc: giữ nguyên;
+ * - còn lại: dính đáy (padding đáy của nội dung tạo khoảng 26px).
+ */
+export function nextScroll(
+  el: ScrollBox,
+  pinned: boolean,
+  last: { top: number; height: number; isNew: boolean } | null,
+  gap: number,
+): { top: number; pinned: boolean } | null {
+  if (last?.isNew && last.height > el.clientHeight - gap) return { top: Math.max(0, last.top), pinned: false };
+  if (!pinned) return null;
+  return { top: Math.max(0, el.scrollHeight - el.clientHeight), pinned: true };
+}
+
+/**
+ * Gắn bộ neo vào vùng cuộn `scroller` (position: relative) và vùng nội dung `content`
+ * (ResizeObserver, cuộn tức thì, không cuộn mượt khi bù).
+ * Trả về `pinToBottom()` để gọi khi học sinh tự thêm tin (luôn kéo về đáy).
+ */
+export function useChatAnchor(scroller: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>, gap = 26) {
+  const state = useRef<AnchorState>({ pinned: true });
+  const lastChild = useRef<Element | null>(null);
+
+  useEffect(() => {
+    const sc = scroller.current;
+    const ct = content.current;
+    if (!sc || !ct) return;
+    const apply = () => {
+      const last = ct.lastElementChild as HTMLElement | null;
+      const isNew = last !== lastChild.current;
+      lastChild.current = last;
+      const r = nextScroll(sc, state.current.pinned, last ? { top: last.offsetTop - 8, height: last.offsetHeight, isNew } : null, gap);
+      if (!r) return;
+      state.current.pinned = r.pinned;
+      sc.scrollTo({ top: r.top, behavior: 'instant' });
+    };
+    const onScroll = () => {
+      state.current.pinned = atBottom(sc);
+    };
+    const ro = new ResizeObserver(apply);
+    ro.observe(ct);
+    ro.observe(sc);
+    sc.addEventListener('scroll', onScroll, { passive: true });
+    apply();
+    return () => {
+      ro.disconnect();
+      sc.removeEventListener('scroll', onScroll);
+    };
+  }, [scroller, content, gap]);
+
+  return {
+    pinToBottom: () => {
+      state.current.pinned = true;
+    },
+  };
+}

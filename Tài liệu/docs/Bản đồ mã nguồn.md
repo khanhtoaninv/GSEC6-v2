@@ -14,14 +14,22 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/db/schema/index.ts` | Lược đồ D1 đầy đủ (Kế hoạch v2 mục 5; Spec 14.2): 22 bảng, mọi khóa ngoại trỏ id. |
 | `apps/api/src/db/schema/learning.ts` | Một lượt làm: ghim phiên bản bài và phiên bản Task Form (Spec 14.3). |
 | `apps/api/src/db/schema/ops.ts` | Bảng vận hành: thông báo Zalo, nhật ký AI, nhật ký thao tác. |
+| `apps/api/src/domain/accounts.ts` | Nghiệp vụ tài khoản: tìm theo tên hoặc email, tạo, đặt lại mật khẩu, khóa (Spec 2.2, 13.1). |
+| `apps/api/src/domain/adminTasks.ts` | Nghiệp vụ Kho Task tối thiểu của Admin (GĐ1): danh sách theo Task ID, xuất bản / gỡ xuất bản (Spec 13.3). |
 | `apps/api/src/domain/audit.ts` | Ghi nhật ký thao tác (audit_log). |
+| `apps/api/src/domain/db.ts` | Kiểu kết nối D1 dùng chung cho tầng domain. |
+| `apps/api/src/domain/learning.ts` | Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3). |
 | `apps/api/src/domain/links.ts` | Nội dung lưu trong `task_version.content` (ADR 0005): là tệp nội dung bỏ `code`, |
 | `apps/api/src/domain/seed.ts` | Dựng dòng D1 từ tệp nội dung cho lệnh nạp (pnpm seed). |
+| `apps/api/src/domain/sessions.ts` | Nghiệp vụ phiên: tạo, tra theo băm token, làm mới, xóa (Kế hoạch v2 mục 8.1). |
 | `apps/api/src/domain/tasks.ts` | Nghiệp vụ Task: đổi Task ID, đọc bài thành tệp nội dung. |
 | `apps/api/src/env.ts` | Kiểu binding của Worker và biến theo yêu cầu. |
-| `apps/api/src/policy/index.ts` | Quyền chỉ khai báo ở đây (Kế hoạch v2 mục 2.2, luật 4). Mỗi route phải gắn đúng một policy; |
-| `apps/api/src/routes/define.ts` | Khai báo route kèm policy bắt buộc. |
+| `apps/api/src/policy/index.ts` | Quyền chỉ khai báo ở đây (Kế hoạch v2 mục 2.2, luật 4); mọi route gắn đúng một policy. |
+| `apps/api/src/routes/admin.ts` | Route Admin tối thiểu (GĐ1): tài khoản và xuất bản bài. Mọi thao tác ghi audit_log. |
+| `apps/api/src/routes/auth.ts` | Route đăng nhập, đăng xuất, thông tin mình, đổi mật khẩu, bật TOTP (Spec 2.2; Kế hoạch v2 mục 8.1). |
+| `apps/api/src/routes/define.ts` | Khai báo route kèm policy bắt buộc và (tùy chọn) lược đồ thân yêu cầu. |
 | `apps/api/src/routes/health.ts` | Kiểm tra sống; không trả thông tin nội bộ ngoài tên môi trường. |
+| `apps/api/src/routes/learning.ts` | Route học sinh: danh sách mã, mở mã, lượt làm dạng Chọn (chấm ở máy chủ, ADR 0002). |
 | `apps/api/src/security/encoding.ts` | Mã hóa base64 / base64url và so sánh hằng thời gian, dùng WebCrypto (chạy trên Workers). |
 | `apps/api/src/security/errors.ts` | Mã lỗi trả cho app; không bao giờ kèm dữ liệu người dùng hay chi tiết nội bộ. |
 | `apps/api/src/security/fieldCrypto.ts` | Mã hóa trường nhạy cảm (ADR 0004): `enc:v1:<iv>:<bản mã>`, AES-256-GCM, IV 96 bit ngẫu nhiên. |
@@ -30,18 +38,33 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/security/origin.ts` | Kiểm Origin cho yêu cầu ghi (chống CSRF). |
 | `apps/api/src/security/password.ts` | Băm mật khẩu PBKDF2-SHA256 (ADR 0003). Định dạng lưu mang số vòng để băm lại sau: |
 | `apps/api/src/security/session.ts` | Token phiên 256 bit (Kế hoạch v2 mục 8.1); chỉ lưu băm SHA-256 trong D1. |
+| `apps/api/src/security/sessionMiddleware.ts` | Gắn người dùng của phiên vào yêu cầu (đọc cookie, tra D1). Quyết định quyền nằm ở policy/. |
+| `apps/api/src/security/totp.ts` | TOTP (RFC 6238: HMAC-SHA1, bước 30 giây, 6 chữ số) cho Admin (Kế hoạch v2 mục 8.3; ADR 0003). |
 | `apps/api/src/security/validate.ts` | Kiểm thân yêu cầu JSON bằng Zod. |
 | `apps/api/src/worker.ts` | Điểm vào Worker: app API và Durable Object Limiter. |
+| `apps/api/test/helpers/api.ts` | Dựng API thật trên D1 thử (đã nạp nội dung) để test route: Durable Object Limiter chạy trong bộ nhớ. |
 | `apps/api/test/helpers/d1.ts` | D1 thật chạy trong workerd (qua wrangler, đọc chính wrangler.toml, môi trường dev), |
-| `apps/console/src/app/App.tsx` | Khung Console (GĐ0). |
-| `apps/console/src/app/apiClient.ts` | Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
-| `apps/console/src/app/useHealth.ts` | Trạng thái API khi mở app. |
+| `apps/console/src/accounts/Accounts.tsx` | Tài khoản (Spec 2.2 U2, 13.1): tạo học sinh/giáo viên/Admin với mật khẩu tạm, đặt lại, khóa/mở. Mọi thao tác ghi audit_log ở API. |
+| `apps/console/src/app/App.tsx` | Console: kiểm phiên → đăng nhập (+ TOTP) → đổi mật khẩu (nếu bắt buộc) → bật TOTP (Admin ngoài dev) → công cụ Admin. |
+| `apps/console/src/app/apiClient.ts` | Nơi duy nhất của console gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
+| `apps/console/src/app/ui.ts` | Chữ giao diện console (tiếng Việt, gom theo tính năng — Kế hoạch v2 mục 7.3). |
 | `apps/console/src/main.tsx` | Điểm vào Console (Giáo viên + Admin). |
+| `apps/console/src/session/Auth.tsx` | Đăng nhập, đổi mật khẩu bắt buộc, bật TOTP của console (Spec 2.2; Kế hoạch v2 8.3, 12.1 Q4). |
+| `apps/console/src/tasks/Tasks.tsx` | Kho Task tối thiểu (Spec 13.1c, 13.3): danh sách theo Task ID, Xuất bản / Gỡ xuất bản (API chạy checkTask, ghi audit_log). |
 | `apps/console/vite.config.ts` | Console (Giáo viên + Admin): gọi API cùng nguồn qua /api (ADR 0001); khi dev, Vite chuyển /api sang wrangler dev. |
-| `apps/student/src/app/App.tsx` | Khung App học sinh (GĐ0). |
+| `apps/student/src/app/App.tsx` | App học sinh: kiểm phiên → đăng nhập → đổi mật khẩu (nếu bắt buộc) → chat. |
 | `apps/student/src/app/apiClient.ts` | Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
-| `apps/student/src/app/useHealth.ts` | Trạng thái API khi mở app. |
+| `apps/student/src/app/ui.ts` | Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (màn đăng nhập, đổi mật khẩu). |
+| `apps/student/src/chat/Chat.tsx` | Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach. |
+| `apps/student/src/chat/Composer.tsx` | Ô nhập "Ask your Coach…" (A2): nút gửi icon máy bay giấy xám; ô chỉ có số thì nút gửi tím. |
+| `apps/student/src/chat/Header.tsx` | Header (Spec 4.1): avatar Coach, tên, dòng trạng thái, nút keypad góc phải. Menu ☰ để giai đoạn sau; |
+| `apps/student/src/chat/KeypadPanel.tsx` | Keypad nối với danh sách mã (Spec 4.1): 5 số hoặc 3 số cuối; chip Lesson của Lesson đang gõ. |
+| `apps/student/src/chat/model.ts` | Mô hình luồng chat (Spec 4): tin Coach, tin học sinh, hàng chip, card bài, dòng thu gọn. |
+| `apps/student/src/chat/resolve.ts` | Hiểu chữ học sinh gõ ở ô Ask your Coach hoặc keypad (Bộ tiêu chuẩn "Cách chọn bài"; Kế hoạch v2 12.1 Q5). |
 | `apps/student/src/main.tsx` | Điểm vào App học sinh. |
+| `apps/student/src/session/ChangePassword.tsx` | Màn đổi mật khẩu bắt buộc ở lần đăng nhập đầu và sau khi Admin đặt lại (Spec 2.2 U2; ADR 0003). |
+| `apps/student/src/session/Login.tsx` | Màn đăng nhập học sinh (Spec 2.2 U2, 5, 15; Kế hoạch v2 12.1 Q6): tên hoặc email + mật khẩu. |
+| `apps/student/src/session/fields.tsx` | Ô nhập của màn đăng nhập và đổi mật khẩu: cao 44px, chữ 16px (iOS không tự phóng to). |
 | `apps/student/vite.config.ts` | App học sinh: gọi API cùng nguồn qua /api (ADR 0001); khi dev, Vite chuyển /api sang wrangler dev. |
 
 ## Gói dùng chung (`packages/`)
@@ -89,6 +112,8 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/content/src/private/task.ts` | Lược đồ Task đầy đủ (tệp nội dung, có đáp án). |
 | `packages/content/src/private/toPublic.ts` | Lọc Task đầy đủ thành bản công khai. |
 | `packages/content/src/private/walk.ts` | Duyệt cây JSON nội dung: ô "…", lời sửa AI nháp, trường lạ. |
+| `packages/content/src/public/api/choose.ts` | Hợp đồng API của dạng Chọn (khuôn Cả bài): lược đồ phản hồi dùng chung cho API và App. |
+| `packages/content/src/public/api/session.ts` | Hợp đồng API tài khoản, phiên và danh sách bài. |
 | `packages/content/src/public/formDef.ts` | 14 Task Form (Spec 8, 13.1b). Id cố định: gắn với mã chấm và module giao diện. |
 | `packages/content/src/public/forms.ts` | Danh mục phần công khai của 14 Task Form. |
 | `packages/content/src/public/index.ts` | Phần CÔNG KHAI của @gsec/content: dùng được ở App học sinh. Không chứa đáp án. |
@@ -100,16 +125,42 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/content/src/public/texts/resolve.ts` | Ghép chữ và tham số theo 3 lớp. |
 | `packages/content/src/public/texts/types.ts` | Một khóa chữ: [chữ mặc định, nơi hiện (mô tả cho Admin)]. |
 | `packages/content/test/fixtures.ts` | Một Task đầy đủ, hợp lệ, xuất bản được cho mỗi Task Form (dùng trong test). |
+| `packages/grading/src/choose.ts` | Chấm dạng Chọn (ma trận, ngân hàng) ở máy chủ: lượt đầu, bậc thang sửa, kết thúc (Spec 7, 8.1). |
+| `packages/grading/src/hints.ts` | Chọn gợi ý theo bậc (Spec 7.2): gợi ý riêng câu → gợi ý chung của bài → chữ mặc định của Task Form. |
+| `packages/grading/src/index.ts` | Hàm chấm thuần theo Task Form, chạy ở máy chủ (ADR 0002). App học sinh không được import. |
+| `packages/grading/src/labels.ts` | Nhãn lượt và câu trả lời (Spec 7.1; Bộ tiêu chuẩn "nhãn mức độ = số lượt làm"). |
+| `packages/grading/src/noKey.ts` | Chọn không khóa (Think & Act, 60186): chỉ ghi nhận lựa chọn, không chấm (Spec 8.1). |
+| `packages/task-ui/src/TaskView.tsx` | mount(task, ctx): hiện module của dạng bài. App chỉ gọi thành phần này, không biết chi tiết dạng. |
+| `packages/task-ui/src/choose/Cards.tsx` | Ba card của khuôn Cả bài cho dạng Chọn (Spec 6.1): làm bài, First try, Try again. |
+| `packages/task-ui/src/choose/ChooseBatch.tsx` | Khuôn Cả bài cho Chọn ma trận và ngân hàng (Spec 6.1, 7.2): làm bài → First try → Try again → kết thúc. |
+| `packages/task-ui/src/choose/NoKey.tsx` | Chọn không khóa (Think & Act, 60186; Spec 8.1): chọn một ý hoặc viết ý khác, Save → Saved!. |
+| `packages/task-ui/src/choose/model.ts` | Logic thuần của dạng Chọn ở phía App (không có đáp án): lựa chọn, số cột, ô của các dải. |
+| `packages/task-ui/src/common/FinishCard.tsx` | Card kết thúc (Spec 4.3; Bộ tiêu chuẩn A5): "xxxxx complete ✓", Congratulations!/Saved!, See details, Script, Reset. |
+| `packages/task-ui/src/common/ListenCard.tsx` | Card Listen của bài nghe tổng (Spec 5.4): lượt 1 nghe hết mới hiện bảng đáp án; lượt 2 kéo được, có mốc. |
+| `packages/task-ui/src/common/text.ts` | Đọc chữ Task Form: lấy theo khóa, điền biến {tên}. |
+| `packages/task-ui/src/index.ts` | Gói module dạng bài cho App học sinh (và xem trước của Admin sau này). Không gọi mạng, không có đáp án. |
+| `packages/task-ui/src/registry.ts` | Danh mục module dạng bài (Kế hoạch v2 bước 1.6): Task Form → module. Dạng chưa có trả null (App báo chat.later). |
+| `packages/task-ui/src/types.ts` | Hợp đồng giữa App và module dạng bài (Kế hoạch v2 bước 1.6): mount(task, ctx) → onDone(kết thúc). |
 | `packages/ui/src/Button.tsx` | Nút dùng chung theo bậc (Spec 5.2). |
+| `packages/ui/src/Card.tsx` | Card và các mảnh dùng trong card (Bộ tiêu chuẩn A3): tiêu đề 40px, dòng trạng thái giữ chỗ, ô gợi ý. |
+| `packages/ui/src/Cells.tsx` | Ô đáp án và dải kết quả (Bộ tiêu chuẩn A3, A7, D1): ô 44px, khóa dần lựa chọn sai. |
+| `packages/ui/src/Chat.tsx` | Mảnh khung chat (Bộ tiêu chuẩn A2): bong bóng Coach và học sinh, chip 34px. |
+| `packages/ui/src/Keypad.tsx` | Keypad (Spec 4.1; Bộ tiêu chuẩn A2): 5 ô số + bàn phím là chính, hàng chip Lesson là phụ. |
+| `packages/ui/src/Listen.tsx` | Thanh phát bài nghe tổng (Spec 5.4; Bộ tiêu chuẩn A3b) và mục Script ở card kết thúc. |
 | `packages/ui/src/Rich.tsx` | Hiện chữ chỉ cho phép <b>, không dùng innerHTML. |
-| `packages/ui/src/icons.ts` | Icon dùng trong app: chỉ lấy từ Lucide qua tệp này (Spec 5.1), nét 2px mặc định. |
-| `packages/ui/src/index.ts` | Gói giao diện dùng chung: token, nút, icon, chữ có <b>. |
+| `packages/ui/src/Submit.tsx` | Nút Submit có nhắc "chưa điền đủ" (Spec 5.3): nút đổi nền cam, chữ ngắn trong 2,6 giây rồi trở lại. |
+| `packages/ui/src/anchor.ts` | Bộ neo cuộn chung (Spec 4.2): mép dưới tin/card mới nhất luôn cách ô nhập 26px. |
+| `packages/ui/src/audio.ts` | Bộ phát audio. GĐ1 chỉ có audio GIẢ LẬP (Spec 16.2: chưa có audio thật): đồng hồ chạy theo độ dài bài, |
+| `packages/ui/src/icons.ts` | Icon dùng trong app: chỉ lấy từ Lucide qua tệp này (Spec 5.1, Bộ tiêu chuẩn A2b), nét 2px mặc định. |
+| `packages/ui/src/index.ts` | Gói giao diện dùng chung: token, nút, icon, chữ có <b>, card, ô đáp án, chat, keypad, bộ neo, bài nghe. |
+| `packages/ui/src/testClock.ts` | Đồng hồ giả cho test bộ phát audio giả lập (dùng chung cho các gói giao diện). |
 | `packages/ui/src/tokens.ts` | Một nguồn token duy nhất (Kế hoạch v2 mục 7.1; Spec 5; Bộ tiêu chuẩn A7). |
 
 ## Công cụ (`tools/`)
 
 | Tệp | Mô tả |
 |---|---|
+| `tools/account-create.ts` | Tạo tài khoản trong D1 CỤC BỘ (môi trường dev) — Kế hoạch v2 bước 1.4. Không chạm staging/production. |
 | `tools/check-bundle-secrets.ts` | Chặn khi bản build App học sinh chứa đáp án (Kế hoạch v2 mục 6). Chạy sau `pnpm build`. |
 | `tools/check-css-colors.mjs` | Màu chỉ khai báo trong packages/ui (Kế hoạch v2 mục 7.1): chặn mã màu hex trong CSS khác. |
 | `tools/check-file-size.mjs` | Chặn tệp mã dài hơn 450 dòng (Kế hoạch v2 mục 6), trừ dữ liệu nạp và tệp sinh tự động. |
@@ -120,6 +171,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `tools/lib/bundleSecrets.ts` | Dò dấu hiệu lộ đáp án trong bản build. |
 | `tools/lib/content.ts` | Đọc tệp nội dung trong content/. |
 | `tools/lib/docfile.ts` | Ghi hoặc so tệp tài liệu sinh tự động. |
+| `tools/lib/localD1.ts` | Chạy SQL vào D1 CỤC BỘ (môi trường dev) qua wrangler, gọi thẳng bằng Node (không qua shell). |
 | `tools/lib/walk.mjs` | Duyệt tệp mã của kho (bỏ thư mục sinh ra và thư viện). |
 | `tools/run-check.mjs` | `pnpm run check` (Mức 2, Kế hoạch v2 mục 6): chạy lần lượt mọi cổng chất lượng, dừng ở lỗi đầu tiên. |
 | `tools/texts-doc.ts` | Sinh `Tài liệu/docs/Danh mục chữ Task Form.md` từ packages/content (chữ mặc định lớp 1 và 2). |

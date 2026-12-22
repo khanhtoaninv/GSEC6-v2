@@ -1,7 +1,7 @@
 {
   "name": "@gsec/student",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p .",
@@ -11,6 +11,7 @@
   "dependencies": {
     "@gsec/codes": "workspace:*",
     "@gsec/content": "workspace:*",
+    "@gsec/task-ui": "workspace:*",
     "@gsec/ui": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"

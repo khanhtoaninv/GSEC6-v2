@@ -1,0 +1,23 @@
+// Danh mục module dạng bài (Kế hoạch v2 bước 1.6): Task Form → module. Dạng chưa có trả null (App báo chat.later).
+import type { FormId } from '@gsec/content';
+import type { ComponentType } from 'react';
+import { ChooseBatch } from './choose/ChooseBatch';
+import { ChooseNoKey } from './choose/NoKey';
+import type { TaskProps } from './types';
+
+// Mỗi module nhận đúng biến thể bài của dạng mình; danh mục giữ kiểu chung.
+type AnyModule = ComponentType<TaskProps<never>>;
+
+export const MODULES: Partial<Record<FormId, AnyModule>> = {
+  'choose.matrix': ChooseBatch,
+  'choose.bank': ChooseBatch,
+  'choose.noKey': ChooseNoKey,
+};
+
+export function moduleFor(form: FormId): ComponentType<TaskProps> | null {
+  return (MODULES[form] as ComponentType<TaskProps> | undefined) ?? null;
+}
+
+export function isSupported(form: FormId): boolean {
+  return moduleFor(form) !== null;
+}

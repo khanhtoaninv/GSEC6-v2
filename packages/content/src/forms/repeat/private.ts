@@ -43,9 +43,6 @@ export default defineForm({
       if (b.audio.segments.length !== b.units.length) {
         r.block('body.audio.segments', `Audio mẫu có ${b.audio.segments.length} đoạn, bài có ${b.units.length} đơn vị.`);
       }
-      if (b.audio.segments.some((s) => s.script !== undefined && s.script !== '')) {
-        r.error('body.audio.segments', 'Audio mẫu của Nói theo mẫu không được có script (chữ luyện đọc không hiện trước, Spec 3.4).');
-      }
     }
   },
 });

@@ -2,6 +2,7 @@
 :root {
   --g-brand: #8B0450;
   --g-brand-soft: #C982A7;
+  --g-brand-tint: #FBF1F6;
   --g-text: #1f2937;
   --g-text-muted: #6b7280;
   --g-hint-text: #4b5563;
@@ -23,6 +24,7 @@
   --g-err-bg: #fef2f2;
   --g-link: #1d4ed8;
   --g-focus: #8B0450;
+  --g-shadow: #0000001a;
   --g-h-phone-main: 44px;
   --g-h-phone-secondary: 32px;
   --g-h-phone-record: 64px;

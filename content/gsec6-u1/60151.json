@@ -1,0 +1,67 @@
+{
+  "code": "60151",
+  "title": "Three schools: match the summary",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 1 · Match the summary",
+    "body": "Read the school profiles in your book first. Then tap the school (A, B or C) for each summary."
+  },
+  "introVi": "Đọc giới thiệu ba trường trong sách trước, rồi chọn trường A, B hoặc C cho từng câu tóm tắt.",
+  "tag": "Reading",
+  "sourceRef": {
+    "page": 18,
+    "task": "1",
+    "itemCount": 3
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "A",
+      "B",
+      "C"
+    ],
+    "labelSub": [
+      "Pine Hill",
+      "Kim Dong",
+      "Green World"
+    ],
+    "display": "table",
+    "items": [
+      {
+        "key": "C",
+        "h": [
+          "Which school says when the school day ends, and lists many clubs after lessons?",
+          "Find \"The school day ends at 4 p.m.\".",
+          "Trường nào kết thúc lúc 4 giờ chiều và có nhiều câu lạc bộ?"
+        ]
+      },
+      {
+        "key": "A",
+        "h": [
+          "Which school is a boarding school?",
+          "Students live at school from Monday to Friday.",
+          "Trường nào học sinh ở lại trường trong tuần?"
+        ]
+      },
+      {
+        "key": "B",
+        "h": [
+          "Which school is a local school where everyone goes home after lessons?",
+          "Find \"They do not live at school\".",
+          "Trường nào học sinh đi bộ, đạp xe đến trường và về nhà sau giờ học?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Students have a long school day with many activities. → Green World School",
+      "Students live and study at school during the week. → Pine Hill School",
+      "Students learn at a local school and go home after lessons. → Kim Dong Secondary School"
+    ]
+  }
+}

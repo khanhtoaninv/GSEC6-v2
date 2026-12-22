@@ -1,7 +1,7 @@
 {
   "name": "gsec6",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "node tools/run-check.mjs",
-    "typecheck": "pnpm -r --workspace-concurrency=1 run typecheck && tsc -p tools",
+    "typecheck": "pnpm -r --workspace-concurrency=1 run typecheck && tsc -p tools && tsc -p e2e",
     "lint": "eslint . --max-warnings 0",
     "filesize": "node tools/check-file-size.mjs",
     "deps": "depcruise apps packages tools --config .dependency-cruiser.cjs",
@@ -23,15 +23,21 @@
     "content:summary": "tsx tools/content-summary.ts",
     "db:migrate": "pnpm --filter @gsec/api run db:migrate",
     "seed": "tsx tools/content-seed.ts",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "account:create": "tsx tools/account-create.ts",
     "dev": "pnpm -r --parallel run dev",
     "format": "prettier --write .",
     "colors": "node tools/check-css-colors.mjs",
     "audit": "pnpm audit --prod --audit-level high"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "10.0.1",
     "@gsec/codes": "workspace:*",
     "@gsec/content": "workspace:*",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "18.9.1",
@@ -39,6 +45,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.0",
+    "happy-dom": "^21.0.4",
     "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "6.0.3",

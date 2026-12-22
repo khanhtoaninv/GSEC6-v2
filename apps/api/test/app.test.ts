@@ -90,16 +90,28 @@ describe('policy theo vai trò', () => {
       if (user) c.set('user', user);
       await next();
     });
-    defineRoute(a, { method: 'get', path: '/x', policy: rolePolicy('admin'), handler: (c) => c.text('ok') });
+    defineRoute(a, { method: 'get', path: '/x', policy: rolePolicy(['admin']), handler: (c) => c.text('ok') });
     defineRoute(a, { method: 'get', path: '/p', policy: publicPolicy, handler: (c) => c.text('ok') });
     return a;
   }
 
+  const dev = { ENVIRONMENT: 'dev' };
   it('chưa đăng nhập thì 401, sai vai trò thì 403, đúng vai trò thì qua', async () => {
-    expect((await appWith().request('/x')).status).toBe(401);
-    expect((await appWith({ id: 's', role: 'student' }).request('/x')).status).toBe(403);
-    expect((await appWith({ id: 'a', role: 'admin' }).request('/x')).status).toBe(200);
+    expect((await appWith().request('/x', {}, dev)).status).toBe(401);
+    expect((await appWith({ id: 's', role: 'student' }).request('/x', {}, dev)).status).toBe(403);
+    expect((await appWith({ id: 'a', role: 'admin' }).request('/x', {}, dev)).status).toBe(200);
     expect((await appWith().request('/p')).status).toBe(200);
+  });
+  it('còn phải đổi mật khẩu thì 403', async () => {
+    const res = await appWith({ id: 'a', role: 'admin', mustChangePassword: true }).request('/x', {}, dev);
+    expect(await res.json()).toMatchObject({ error: 'must_change_password' });
+  });
+  it('Admin ngoài dev phải bật TOTP và phiên đã qua TOTP; thiếu môi trường thì coi như production', async () => {
+    const prod = { ENVIRONMENT: 'production' };
+    expect((await appWith({ id: 'a', role: 'admin' }).request('/x', {}, prod)).status).toBe(403);
+    expect((await appWith({ id: 'a', role: 'admin' }).request('/x')).status).toBe(403);
+    const ok = appWith({ id: 'a', role: 'admin', totpEnabled: true, mfaOk: true });
+    expect((await ok.request('/x', {}, prod)).status).toBe(200);
   });
 });
 

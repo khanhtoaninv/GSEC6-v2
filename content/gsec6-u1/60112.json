@@ -1,0 +1,166 @@
+{
+  "code": "60112",
+  "title": "School things: listen and match",
+  "form": "choose.bank",
+  "intro": {
+    "heading": "Task 2 · Listen and match",
+    "body": "Listen to the words (1–8). Match each word with a picture (A–H) in your book. Each letter is used <b>once</b>."
+  },
+  "introVi": "Nghe 8 từ, nối mỗi từ với một tranh A–H trong sách. Mỗi chữ cái chỉ dùng một lần.",
+  "tag": "Listening",
+  "sourceRef": {
+    "page": 10,
+    "task": "2",
+    "itemCount": 8
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "GIẢ ĐỊNH: không xem được tranh trong sách; đáp án đặt tạm theo suy đoán, chủ dự án phải kiểm theo tranh.",
+      "GIẢ ĐỊNH: sách không in 8 từ; tạm dùng 8 đồ dùng học tập của Lesson 1 (thước kẻ, com-pa, tẩy, gọt bút chì, hộp bút, máy tính, vở, cặp).",
+      "Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2).",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "bank": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H"
+    ],
+    "reuse": 1,
+    "items": [
+      {
+        "key": "C",
+        "h": [
+          "Listen to word 1 again. Then find that school thing in the pictures.",
+          "Look at the shape of each thing in the pictures. Which one matches the word you hear?",
+          "Nghe lại từ số 1 rồi tìm đồ vật đó trong các tranh A–H."
+        ]
+      },
+      {
+        "key": "F",
+        "h": [
+          "Listen to word 2 again. Then find that school thing in the pictures.",
+          "Look at the shape of each thing in the pictures. Which one matches the word you hear?",
+          "Nghe lại từ số 2 rồi tìm đồ vật đó trong các tranh A–H."
+        ]
+      },
+      {
+        "key": "A",
+        "h": [
+          "Listen to word 3 again. Then find that school thing in the pictures.",
+          "Look at the shape of each thing in the pictures. Which one matches the word you hear?",
+          "Nghe lại từ số 3 rồi tìm đồ vật đó trong các tranh A–H."
+        ]
+      },
+      {
+        "key": "H",
+        "h": [
+          "Listen to word 4 again. Then find that school thing in the pictures.",
+          "Look at the shape of each thing in the pictures. Which one matches the word you hear?",
+          "Nghe lại từ số 4 rồi tìm đồ vật đó trong các tranh A–H."
+        ]
+      },
+      {
+        "key": "B",
+        "h": [
+          "Listen to word 5 again. Then find that school thing in the pictures.",
+          "Look at the shape of each thing in the pictures. Which one matches the word you hear?",
+          "Nghe lại từ số 5 rồi tìm đồ vật đó trong các tranh A–H."
+        ]
+      },
+      {
+        "key": "E",
+        "h": [
+          "Listen to word 6 again. Then find that school thing in the pictures.",
+          "Look at the shape of each thing in the pictures. Which one matches the word you hear?",
+          "Nghe lại từ số 6 rồi tìm đồ vật đó trong các tranh A–H."
+        ]
+      },
+      {
+        "key": "D",
+        "h": [
+          "Listen to word 7 again. Then find that school thing in the pictures.",
+          "Look at the shape of each thing in the pictures. Which one matches the word you hear?",
+          "Nghe lại từ số 7 rồi tìm đồ vật đó trong các tranh A–H."
+        ]
+      },
+      {
+        "key": "G",
+        "h": [
+          "Listen to word 8 again. Then find that school thing in the pictures.",
+          "Look at the shape of each thing in the pictures. Which one matches the word you hear?",
+          "Nghe lại từ số 8 rồi tìm đồ vật đó trong các tranh A–H."
+        ]
+      }
+    ],
+    "fullLines": [
+      "1. ruler → picture C",
+      "2. compass → picture F",
+      "3. rubber → picture A",
+      "4. pencil sharpener → picture H",
+      "5. pencil case → picture B",
+      "6. calculator → picture E",
+      "7. notebook → picture D",
+      "8. school bag → picture G"
+    ],
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0.0,
+          "end": 2.5,
+          "script": "ruler"
+        },
+        {
+          "label": "2",
+          "start": 2.5,
+          "end": 5.0,
+          "script": "compass"
+        },
+        {
+          "label": "3",
+          "start": 5.0,
+          "end": 7.5,
+          "script": "rubber"
+        },
+        {
+          "label": "4",
+          "start": 7.5,
+          "end": 10.0,
+          "script": "pencil sharpener"
+        },
+        {
+          "label": "5",
+          "start": 10.0,
+          "end": 12.5,
+          "script": "pencil case"
+        },
+        {
+          "label": "6",
+          "start": 12.5,
+          "end": 15.0,
+          "script": "calculator"
+        },
+        {
+          "label": "7",
+          "start": 15.0,
+          "end": 17.5,
+          "script": "notebook"
+        },
+        {
+          "label": "8",
+          "start": 17.5,
+          "end": 20.0,
+          "script": "school bag"
+        }
+      ]
+    }
+  }
+}

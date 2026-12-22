@@ -1,10 +1,16 @@
 import { z } from 'zod';
-import { nonEmpty } from './public';
+import { Audio, AudioSegment, nonEmpty } from './public';
 
 /**
  * Mảnh lược đồ dùng chung, phần RIÊNG (chỉ ở máy chủ và Admin).
  * Gợi ý được máy chủ trả về từng bậc khi học sinh sửa lỗi (Kế hoạch v1 2.4), nên cũng là phần riêng.
  */
+
+/** Audio kèm script từng đoạn (chỉ máy chủ và Admin; App nhận script ở card kết thúc). */
+export const PrivateAudio = Audio.extend({
+  segments: z.array(AudioSegment.extend({ script: z.string().optional() })),
+});
+export type PrivateAudio = z.infer<typeof PrivateAudio>;
 
 /** Gợi ý 3 bậc: [tiếng Anh, tiếng Anh sâu hơn, tiếng Việt] (Spec 7.2). Bản nháp có thể thiếu bậc. */
 export const Hint = z.array(z.string()).max(3);

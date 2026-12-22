@@ -1,11 +1,47 @@
 // Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
-export interface Health {
-  ok: boolean;
-  env: string;
+import type { Finish, FirstResponse, Me, OpenTask, RepairResponse, TaskList } from '@gsec/content';
+
+export class ApiError extends Error {
+  override name = 'ApiError';
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    readonly body: Record<string, unknown> = {},
+  ) {
+    super(`${status} ${code}`);
+  }
 }
 
-export async function getHealth(signal?: AbortSignal): Promise<Health> {
-  const res = await fetch('/api/health', { signal, credentials: 'same-origin' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return (await res.json()) as Health;
+async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method,
+      credentials: 'same-origin',
+      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  } catch {
+    throw new ApiError(0, 'offline');
+  }
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) throw new ApiError(res.status, typeof data.error === 'string' ? data.error : 'http', data);
+  return data as T;
 }
+
+export const api = {
+  me: () => call<Me>('GET', '/api/me'),
+  login: (login: string, password: string) => call<Me>('POST', '/api/auth/login', { login, password }),
+  logout: () => call<{ ok: true }>('POST', '/api/auth/logout'),
+  changePassword: (current: string, next: string) => call<Me>('POST', '/api/auth/password', { current, next }),
+  tasks: () => call<TaskList>('GET', '/api/tasks'),
+  open: (code: string) => call<OpenTask>('GET', `/api/tasks/${encodeURIComponent(code)}`),
+  start: (code: string) => call<{ attemptId: string }>('POST', '/api/attempts', { code }),
+  first: (id: string, answers: string[]) => call<FirstResponse>('POST', `/api/attempts/${id}/first`, { answers }),
+  repair: (id: string, item: number, answer: string) => call<RepairResponse>('POST', `/api/attempts/${id}/repair`, { item, answer }),
+  save: (id: string, choice: string, other?: string) =>
+    call<Finish>('POST', `/api/attempts/${id}/save`, other === undefined ? { choice } : { choice, other }),
+  abandon: (id: string) => call<{ ok: true }>('POST', `/api/attempts/${id}/abandon`),
+};
+
+export type Api = typeof api;

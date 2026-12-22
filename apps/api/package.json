@@ -1,7 +1,7 @@
 {
   "name": "@gsec/api",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p .",
@@ -14,7 +14,8 @@
     "@gsec/content": "workspace:*",
     "drizzle-orm": "0.45.4",
     "hono": "5.0.4",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@gsec/grading": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261217.1",

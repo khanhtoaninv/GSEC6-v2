@@ -1,0 +1,121 @@
+{
+  "code": "60162",
+  "title": "Emily's school: details",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 2 · Listen again and choose",
+    "body": "Listen to Emily again. Then tap the best answer for each item."
+  },
+  "introVi": "Nghe lại Emily, rồi chọn đáp án đúng cho từng câu.",
+  "tag": "Listening",
+  "sourceRef": {
+    "page": 20,
+    "task": "2",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "GIẢ ĐỊNH: sách không in lời bài nghe; script do Claude tự viết cho khớp câu hỏi, phải thay bằng lời audio thật.",
+      "Dùng chung audio và script với 60161.",
+      "Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2).",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "b",
+        "h": [
+          "Listen to the start: how old is Emily?",
+          "Emily says \"I'm … years old\".",
+          "Emily bao nhiêu tuổi?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Where does Emily usually have lunch?",
+          "Listen to part 3: \"I usually have lunch in …\".",
+          "Emily thường ăn trưa ở đâu?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Why does Emily love science?",
+          "Listen to part 4: \"I love science because …\".",
+          "Vì sao Emily thích môn khoa học?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Two sentences are true. Listen for the one that is NOT true.",
+          "When does her class go to the city museum: today or next week?",
+          "Lớp Emily đi bảo tàng hôm nay hay tuần sau?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Emily talks about lessons, lunch, uniform and after-school activities.",
+          "What are all these things part of?",
+          "Emily nói về giờ học, bữa trưa, đồng phục, hoạt động sau giờ học. Đó là chủ đề gì?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Emily is 11 years old.",
+      "She usually has lunch in the school canteen.",
+      "She loves science because the activities are exciting.",
+      "NOT true: She goes to the city museum today. (Her class goes next week.)",
+      "Emily is mainly talking about her school life."
+    ],
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0.0,
+          "end": 7.0,
+          "script": "Hi! My name is Emily. I'm eleven years old, and I'm in Grade 6 at Riverdale School in Canada."
+        },
+        {
+          "label": "2",
+          "start": 7.0,
+          "end": 14.0,
+          "script": "I have English lessons every day. My classmates are kind, and they often help one another."
+        },
+        {
+          "label": "3",
+          "start": 14.0,
+          "end": 19.0,
+          "script": "I usually have lunch in the school canteen with my friends."
+        },
+        {
+          "label": "4",
+          "start": 19.0,
+          "end": 27.0,
+          "script": "I love science because the activities are exciting. We do experiments and grow plants in the school garden."
+        },
+        {
+          "label": "5",
+          "start": 27.0,
+          "end": 32.0,
+          "script": "On Friday, I have an art lesson, and we wear our blue uniform."
+        },
+        {
+          "label": "6",
+          "start": 32.0,
+          "end": 41.0,
+          "script": "After school, I play volleyball with the school team. Next week, my class goes to the city museum. I really like my school life!"
+        }
+      ]
+    }
+  }
+}

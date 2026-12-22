@@ -1,6 +1,7 @@
 // Điểm vào Console (Giáo viên + Admin).
 import '@gsec/ui/tokens.css';
 import '@gsec/ui/buttons.css';
+import '@gsec/ui/components.css';
 import './app/app.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

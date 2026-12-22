@@ -1,0 +1,107 @@
+// Thao tác dùng chung của e2e. Đáp án đọc từ tệp nội dung ở PHÍA TEST (App không bao giờ có).
+import { expect, type Locator, type Page } from '@playwright/test';
+import { loadContent } from '../tools/lib/content';
+import { PORTS } from './accounts';
+
+export const STUDENT = `http://localhost:${PORTS.student}`;
+export const CONSOLE = `http://localhost:${PORTS.console}`;
+
+interface ChooseDoc {
+  code: string;
+  form: 'choose.matrix' | 'choose.bank' | 'choose.noKey';
+  body: {
+    labels?: string[];
+    bank?: string[];
+    display?: 'table' | 'box';
+    items?: { key: string }[];
+    fullLines?: string[];
+    audio?: { segments: { script?: string }[] };
+    options?: string[];
+  };
+}
+
+export const CHOOSE: ChooseDoc[] = loadContent()
+  .map((f) => f.data as unknown as ChooseDoc)
+  .filter((d) => d.form.startsWith('choose.'))
+  .sort((a, b) => a.code.localeCompare(b.code));
+
+/** Chuỗi riêng không được xuất hiện trong phản hồi API trước card kết thúc. */
+export function secretsOf(d: ChooseDoc): string[] {
+  const s = [...(d.body.fullLines ?? []), ...(d.body.audio?.segments.map((x) => x.script ?? '') ?? [])];
+  return s.filter((x) => x.length >= 12);
+}
+
+export async function login(page: Page, username: string, password: string, url = `${STUDENT}/?audio=fast`) {
+  const student = url.startsWith(STUDENT);
+  await page.goto(url);
+  await page.getByLabel(student ? 'Username or email' : 'Tên đăng nhập hoặc email').fill(username);
+  await page.getByLabel(student ? 'Password' : 'Mật khẩu', { exact: true }).fill(password);
+  await page.getByRole('button', { name: student ? 'Sign in' : 'Đăng nhập' }).click();
+}
+
+/** Câu trả lời lần đầu: đúng hết trừ hai câu đổi chỗ cho nhau (luôn hợp lệ với ngân hàng), để có bước sửa. */
+export function firstAnswers(d: ChooseDoc): { answers: string[]; wrong: number[] } {
+  const keys = (d.body.items ?? []).map((i) => i.key);
+  const answers = [...keys];
+  const j = keys.findIndex((k) => k !== keys[0]);
+  if (j > 0) {
+    answers[0] = keys[j] as string;
+    answers[j] = keys[0] as string;
+    return { answers, wrong: [0, j] };
+  }
+  answers[0] = wrongFor(d, 0, keys.slice(1));
+  return { answers, wrong: answers[0] === keys[0] ? [] : [0] };
+}
+
+export async function send(page: Page, text: string) {
+  await page.getByRole('textbox', { name: 'Ask your Coach…' }).fill(text);
+  await page.getByRole('button', { name: 'Send' }).click();
+}
+
+export const lastTask = (page: Page) => page.locator('.chat__task').last();
+
+/** Bài nghe: bấm Play và đợi nghe hết lượt 1 (audio giả lập chạy nhanh với ?audio=fast). */
+export async function listenThrough(task: Locator) {
+  const listen = task.getByTestId('listen-card');
+  if ((await listen.count()) === 0) return;
+  await listen.getByRole('button', { name: 'Play' }).click();
+  await expect(task.getByTestId('work-card')).toBeVisible({ timeout: 20_000 });
+}
+
+/** Chọn một đáp án cho câu i ở card làm bài (bảng hoặc hộp). */
+export async function pick(card: Locator, d: ChooseDoc, i: number, value: string) {
+  const table = (d.body.display ?? (d.form === 'choose.matrix' ? 'table' : 'box')) === 'table';
+  if (table) {
+    await card.getByRole('button', { name: `${i + 1} ${value}`, exact: true }).click();
+    return;
+  }
+  await card.locator('.g-strip .g-cell').nth(i).click();
+  await card.locator('.g-option').filter({ has: card.page().locator('.g-option__label', { hasText: new RegExp(`^${escape(value)}$`) }) }).click();
+}
+
+/** Bước sửa: chạm là nộp. */
+export async function repair(card: Locator, d: ChooseDoc, item: number, value: string) {
+  const table = (d.body.display ?? (d.form === 'choose.matrix' ? 'table' : 'box')) === 'table';
+  if (table) await card.getByRole('button', { name: `${item + 1} ${value}`, exact: true }).click();
+  else await card.locator('.g-option').filter({ has: card.page().locator('.g-option__label', { hasText: new RegExp(`^${escape(value)}$`) }) }).click();
+}
+
+export function escape(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Một lựa chọn khác đáp án mà vẫn hợp lệ (ngân hàng: chưa dùng hết số lần). */
+export function wrongFor(d: ChooseDoc, i: number, used: string[]): string {
+  const choices = d.body.labels ?? d.body.bank ?? [];
+  const reuse = d.form === 'choose.bank' ? Number((d.body as { reuse?: number }).reuse ?? 1) : Infinity;
+  const key = d.body.items?.[i]?.key;
+  return choices.find((c) => c !== key && used.filter((u) => u === c).length < reuse) ?? (key as string);
+}
+
+/** Khoảng từ mép dưới phần tử tới mép trên ô nhập (Spec 4.2: 26px). */
+export async function gapToComposer(page: Page, el: Locator): Promise<number> {
+  const box = await el.boundingBox();
+  const comp = await page.locator('.composer').boundingBox();
+  if (!box || !comp) throw new Error('không đo được');
+  return comp.y - (box.y + box.height);
+}

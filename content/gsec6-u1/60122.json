@@ -1,0 +1,79 @@
+{
+  "code": "60122",
+  "title": "Daily activities",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 2 · Choose the best answer",
+    "body": "Do Task 2 in your book first. Then tap your answer for each item."
+  },
+  "introVi": "Làm Task 2 trong sách trước, rồi chọn đáp án cho từng câu.",
+  "tag": "Vocabulary",
+  "sourceRef": {
+    "page": 12,
+    "task": "2",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "a",
+        "h": [
+          "It is 7 p.m. and the family are ready to eat. Which activity is a meal?",
+          "We use \"have\" with meals: have breakfast, have lunch, have …",
+          "7 giờ tối, cả nhà chuẩn bị ăn. Hoạt động nào là một bữa ăn?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "A racket is for a sport. Which sport uses a racket?",
+          "We \"play\" sports with a ball or a shuttlecock.",
+          "Vợt dùng để chơi môn thể thao nào?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Her room is untidy and she wants to help her mother.",
+          "Which activity is about cleaning the house?",
+          "Phòng bừa bộn, Mai muốn giúp mẹ. Em chọn việc gì trong nhà?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Numbers belong to one school subject.",
+          "Which subject is about numbers? We \"study\" subjects.",
+          "Môn học nào làm việc với các con số?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Tom wants two things: exercise AND countries and maps.",
+          "Judo is exercise. Which subject is about countries and maps?",
+          "Tom cần một môn võ để tập thể dục và một môn học về đất nước, bản đồ."
+        ]
+      }
+    ],
+    "fullLines": [
+      "It is 7 p.m. Lan's family have dinner.",
+      "Nam has a racket. He plays badminton after school.",
+      "Mai's room is untidy. She should do housework.",
+      "Lan wants to learn more about numbers. She can study maths.",
+      "Tom can do judo and study geography."
+    ]
+  }
+}

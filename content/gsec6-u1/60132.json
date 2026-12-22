@@ -1,0 +1,88 @@
+{
+  "code": "60132",
+  "title": "Present simple and adverbs of frequency",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 2 · Choose the best answer",
+    "body": "Do Task 2 in your book first. Then tap your answer for each item."
+  },
+  "introVi": "Làm Task 2 trong sách trước, rồi chọn đáp án cho từng câu.",
+  "tag": "Grammar",
+  "sourceRef": {
+    "page": 14,
+    "task": "2",
+    "itemCount": 6
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "b",
+        "h": [
+          "Hoa is \"she\". What happens to the verb after he/she/it?",
+          "He/She/It + V-s/es.",
+          "Chủ ngữ là Hoa (she): động từ thêm gì?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "\"Does not read\" means it does not happen at all.",
+          "Which adverb means 0% of the time?",
+          "\"Không đọc\" nghĩa là không bao giờ. Trạng từ nào chỉ 0%?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Minh is \"he\". Which word starts a present simple question with he/she/it?",
+          "Does + He/She/It + V?",
+          "Câu hỏi với Minh (he) bắt đầu bằng từ nào?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "\"On some Fridays, but not every Friday.\"",
+          "Which adverb means \"not always, but on some days\"?",
+          "\"Một vài thứ Sáu\" là thỉnh thoảng hay luôn luôn?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "\"Every school day\" means 100% of the time.",
+          "The adverb goes before the main verb, and the verb still needs -s.",
+          "Trạng từ tần suất đứng trước động từ thường; động từ vẫn thêm -s."
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Lan helps every day. Tom draws only on two days.",
+          "Every day = always; only some days = sometimes.",
+          "Lan giúp mỗi ngày, Tom chỉ vẽ vào hai ngày. Chọn câu đúng cho cả hai."
+        ]
+      }
+    ],
+    "fullLines": [
+      "Every morning, Hoa walks to school at 6:30.",
+      "Nam never reads comics after dinner.",
+      "Does Minh play chess after school?",
+      "Mai sometimes goes to the Music Club on Friday.",
+      "Hoa always visits the library.",
+      "Lan always helps her teacher, and Tom sometimes draws pictures."
+    ]
+  }
+}

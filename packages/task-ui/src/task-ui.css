@@ -1,0 +1,19 @@
+/* Module dạng bài. Màu chỉ dùng biến token của packages/ui. */
+.t-stack { display: flex; flex-direction: column; gap: 12px; }
+.t-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.t-big { margin: 4px 0 0; font-size: 22px; font-weight: 700; color: var(--g-text); }
+.t-line { margin: 4px 0 0; color: var(--g-text-muted); font-size: 14px; }
+.t-muted { color: var(--g-text-muted); }
+.t-details { list-style: none; margin: 0; padding: 0; }
+.t-details li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--g-divider); }
+.t-details li:last-child { border-bottom: 0; }
+.t-details__n { color: var(--g-text-muted); font-size: 13px; }
+.t-details__line { flex: 1; }
+.t-details__key { white-space: nowrap; }
+.t-tag { font-size: 12px; font-weight: 600; white-space: nowrap; padding: 2px 8px; border-radius: 999px; border: 1px solid; }
+.t-tag--ok { color: var(--g-ok-text); border-color: var(--g-ok-border); background: var(--g-ok-bg); }
+.t-tag--fixed { color: var(--g-warn-text); border-color: var(--g-warn-border); background: var(--g-warn-bg); }
+.t-tag--late { color: var(--g-err-text); border-color: var(--g-err-border); background: var(--g-err-bg); }
+.t-tag--kept { color: var(--g-text-muted); border-color: var(--g-divider); background: var(--g-hint-bg); }
+.t-input { box-sizing: border-box; width: 100%; height: 44px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--g-border); border-radius: 10px; font: inherit; font-size: 16px; }
+.t-input:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }

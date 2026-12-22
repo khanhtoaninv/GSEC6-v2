@@ -13,7 +13,7 @@ export async function hashToken(token: string): Promise<string> {
 
 /**
  * Hết hạn khi rảnh: nhân viên 8 giờ (Kế hoạch v2 mục 8.1);
- * học sinh 30 ngày [Đề xuất 2026-12-21, chờ duyệt]. Hạn tối đa 30 ngày kể cả khi dùng liên tục.
+ * học sinh 30 ngày [Chốt 2026-12-21, Kế hoạch v2 12.1 Q3]. Hạn tối đa 30 ngày kể cả khi dùng liên tục.
  */
 export const SESSION_IDLE_MS = {
   student: 30 * 24 * 3600_000,

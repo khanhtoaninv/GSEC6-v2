@@ -1,0 +1,12 @@
+{
+  "name": "@gsec/grading",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": {
+    "@gsec/content": "workspace:*"
+  }
+}

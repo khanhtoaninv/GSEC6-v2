@@ -4,6 +4,32 @@
 
 Cách ghi: sau mỗi mục ghi **OK**, **Lỗi** (kèm mô tả/ảnh) hoặc **Ý kiến** (muốn đổi). Mục nào ghi Lỗi/Ý kiến sẽ thành task chỉnh sửa ở vòng sau.
 
+## GĐ1 (App v2, bản 0.2.x) — duyệt tay của chủ dự án
+
+Viết theo Kế hoạch v2 mục 12.1.3 (mục 7: duyệt nội dung đợt 2 và chạy thử trên điện thoại). Các mục 0–9 bên dưới là của bản phác thảo, chỉ tham khảo khi duyệt GĐ1.
+
+**Chuẩn bị:** ở thư mục gốc chạy `pnpm db:migrate`, `pnpm seed`, rồi `pnpm account:create student <tên> "<Họ tên>"` và `pnpm account:create admin <tên>` (ghi lại mật khẩu tạm), rồi `pnpm dev`. Máy tính: App học sinh `http://localhost:5180` (Viewport → Mobile 375×812), Console `http://localhost:5181`. Điện thoại: địa chỉ `Network:` mà Vite in ra (README, mục "Thử trên điện thoại").
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G1.1 | Đăng nhập học sinh bằng mật khẩu tạm | Màn đăng nhập (ảnh duyệt ở `docs/Ảnh GĐ1/`); sau đó buộc sang màn "New password"; mật khẩu mới < 8 ký tự, trùng mật khẩu tạm, nhập lại khác đều báo rõ |
+| G1.2 | Nhập sai mật khẩu 5 lần | Lần thứ 6, kể cả đúng mật khẩu, báo "Too many tries. Try again in 15 minutes." |
+| G1.3 | Chat mở đầu | Coach chào theo tên; dòng tiếng Việt nhỏ; nút keypad xám góc phải; nút đăng xuất cạnh đó (tạm, thay menu ☰ ở giai đoạn sau) |
+| G1.4 | Gõ `113`, `60113`, `999`, `1234`, một câu hỏi bất kỳ, `60110` | Mở 60113; mở 60113; "No task ends in 999"; nhắc mã 5 số; câu cố định `chat.fixed`; "This task opens in a later version" |
+| G1.5 | Keypad | 5 ô số + bàn phím; chip Lesson (mã + ✓ khi xong); gõ 3 số cuối hiện tên bài, Open bật; đủ 5 số hợp lệ thì Open bật |
+| G1.6 | Làm 60113: bấm Submit khi chưa chọn hết | Nút Submit đổi nền cam "Answer all 6 items first" khoảng 2,6 giây; ô trống viền cam; card không đổi chiều cao |
+| G1.7 | Làm 60113 có câu sai | First try: dải ô có câu trả lời của em, ✓/✗; Coach "Nice try! Let's fix the marked ones."; Try again "Item 2 · 1 of n"; chạm là nộp; lựa chọn sai bị khóa (✗ mờ); từ lần sửa 2 có "Tiếng Việt" |
+| G1.8 | Xong bài | Card "60113 complete ✓", Congratulations!, dòng "x of y on the first try" hoặc "Perfect — first try!"; See details có nhãn 1st try ✓ / 2nd try ✓…; card Try again biến mất; Coach "Ready for the next one? 60114" + chip Enter code và → |
+| G1.9 | Reset ở card kết thúc | Làm lại từ đầu, không hỏi |
+| G1.10 | Đang làm dở, nhập mã khác | Coach hỏi Keep going / Switch; Switch thì card cũ thu thành dòng "60113 · not finished" |
+| G1.11 | Bài ngân hàng 60121, 60143, 60171 và bài ghép 1–1 60112, 60141, 60153 | Dải ô số + lưới chữ; ×n giảm khi dùng; chữ dùng hết khóa; bước sửa khóa chữ đã thuộc câu khác |
+| G1.12 | Bài nghe 60111, 60112, 60123, 60161, 60162, 60182, 60183 | Card Listen trước; Stop giữa chừng ở lượt 1 về 0; nghe hết mới hiện bảng đáp án; lượt 2 kéo được, có mốc đoạn; ở bước sửa card Listen đi theo; card kết thúc có mục Script (chạm chữ để nghe từ đó). Audio là **giả lập** (không có tiếng) |
+| G1.13 | 60186 (Think & Act) | Chọn một ý hoặc "Other idea…" (phải viết chữ); Save → Saved!, "Your choice is saved" |
+| G1.14 | Mép card | Ở mọi bước, mép dưới tin hoặc card mới nhất cách ô nhập khoảng cố định (26px); cuộn lên đọc thì không bị kéo xuống |
+| G1.15 | Điện thoại thật: một iPhone (Safari) và một Android cũ (Chrome) | Bàn phím ảo không che ô nhập; cuộn chat mượt; mép card vẫn đứng yên khi bàn phím bật/tắt |
+| G1.16 | Console: đăng nhập Admin | Tài khoản: tạo học sinh (mật khẩu tạm hiện một lần), đặt lại mật khẩu, khóa (có hỏi xác nhận) và mở lại; Kho Task: 34 bài theo Task ID, Xuất bản / Gỡ xuất bản, bài còn lỗi kiểm không xuất bản được; nút 36/28 |
+| G1.17 | Nội dung đợt 2 | Đọc `docs/Nội dung đợt 2.md` theo Lesson, so với sách: đáp án, gợi ý 3 bậc, câu đầy đủ; đặc biệt các mục **GIẢ ĐỊNH** (tranh 60112, 60172, 60181; script tự viết 60161, 60162, 60183; 8 từ của 60112 và 60123) |
+
 ## 0. Chuẩn bị
 
 | # | Việc |

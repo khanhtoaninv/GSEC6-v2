@@ -1,0 +1,214 @@
+// Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3).
+import { formDef, resolveFormTexts, resolveParams, type FormId } from '@gsec/content';
+import { toPublic, type TaskDoc } from '@gsec/content/private';
+import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import * as schema from '../db/schema';
+import type { Db } from './db';
+import { fromStored, type StoredContent } from './links';
+
+/** Task Form đã có module chạy ở bản App hiện tại; dạng khác trả "later" (chat.later). */
+export const SUPPORTED_FORMS: readonly FormId[] = ['choose.matrix', 'choose.bank', 'choose.noKey'];
+
+type TaskRow = typeof schema.task.$inferSelect;
+
+const visible = and(eq(schema.task.status, 'published'), isNull(schema.task.archivedAt));
+
+/** Khối và Unit hiện tại: theo mã mở gần nhất; chưa mở mã nào thì khối 6, Unit nhỏ nhất có bài (Spec 3.2a). */
+export async function currentPlace(db: Db, userId: string) {
+  const last = await db
+    .select({ grade: schema.task.grade, unitNo: schema.task.unitNo })
+    .from(schema.attempt)
+    .innerJoin(schema.taskVersion, eq(schema.taskVersion.id, schema.attempt.taskVersionId))
+    .innerJoin(schema.task, eq(schema.task.id, schema.taskVersion.taskId))
+    .where(eq(schema.attempt.studentId, userId))
+    .orderBy(desc(schema.attempt.startedAt))
+    .limit(1);
+  if (last[0]) return { grade: last[0].grade, unit: last[0].unitNo };
+  const first = await db
+    .select({ unitNo: schema.task.unitNo })
+    .from(schema.task)
+    .where(and(visible, eq(schema.task.grade, 6)))
+    .orderBy(asc(schema.task.unitNo))
+    .limit(1);
+  return { grade: 6, unit: first[0]?.unitNo ?? 1 };
+}
+
+/** Mọi mã đã xuất bản của khối hiện tại (chip Lesson, 3 số cuối), kèm dấu đã xong. */
+export async function listTasks(db: Db, userId: string) {
+  const place = await currentPlace(db, userId);
+  const rows = await db.query.task.findMany({
+    where: and(visible, eq(schema.task.grade, place.grade)),
+    orderBy: [asc(schema.task.code)],
+  });
+  const done = await db
+    .selectDistinct({ taskId: schema.taskVersion.taskId })
+    .from(schema.attempt)
+    .innerJoin(schema.taskVersion, eq(schema.taskVersion.id, schema.attempt.taskVersionId))
+    .where(and(eq(schema.attempt.studentId, userId), eq(schema.attempt.status, 'finished')));
+  const doneSet = new Set(done.map((d) => d.taskId));
+  const unit = await db.query.unit.findFirst({
+    where: and(eq(schema.unit.grade, place.grade), eq(schema.unit.unitNo, place.unit)),
+  });
+  return {
+    grade: place.grade,
+    unit: place.unit,
+    unitName: unit?.name ?? null,
+    tasks: rows.map((t) => ({
+      code: t.code,
+      title: t.title,
+      unit: t.unitNo,
+      lesson: t.lesson,
+      taskNo: t.taskNo,
+      done: doneSet.has(t.id),
+    })),
+  };
+}
+
+export async function findVisibleTask(db: Db, code: string) {
+  return db.query.task.findFirst({ where: and(visible, eq(schema.task.code, code)) });
+}
+
+/** Phiên bản đã xuất bản mới nhất của Task, và phiên bản Task Form đã xuất bản mới nhất. */
+export async function pinnedVersions(db: Db, t: TaskRow) {
+  const version = await db.query.taskVersion.findFirst({
+    where: and(eq(schema.taskVersion.taskId, t.id), isNotNull(schema.taskVersion.publishedAt)),
+    orderBy: desc(schema.taskVersion.version),
+  });
+  const form = await db.query.taskFormVersion.findFirst({
+    where: and(eq(schema.taskFormVersion.formId, t.formId), eq(schema.taskFormVersion.status, 'published')),
+    orderBy: desc(schema.taskFormVersion.version),
+  });
+  if (!version || !form) return null;
+  return { version, form };
+}
+
+async function codeMap(db: Db) {
+  const all = await db.select({ id: schema.task.id, code: schema.task.code }).from(schema.task);
+  return new Map(all.map((r) => [r.id, r.code]));
+}
+
+/** Ghép tệp nội dung đầy đủ và chữ/tham số Task Form ba lớp cho một phiên bản đã ghim. */
+export async function assemble(
+  db: Db,
+  code: string,
+  version: typeof schema.taskVersion.$inferSelect,
+  form: typeof schema.taskFormVersion.$inferSelect,
+) {
+  const doc = fromStored(code, version.content as StoredContent, await codeMap(db));
+  const def = formDef(doc.form);
+  const formLayer = { texts: form.texts as Record<string, string>, params: form.params as Record<string, unknown> };
+  const taskLayer = { texts: doc.overrides?.texts, params: doc.overrides?.params };
+  return {
+    doc,
+    texts: resolveFormTexts(def, formLayer, taskLayer),
+    params: resolveParams(def, formLayer, taskLayer) as Record<string, unknown>,
+  };
+}
+
+export type OpenResult =
+  | { status: 'ready'; task: ReturnType<typeof toPublic>; texts: Record<string, string>; params: Record<string, unknown> }
+  | { status: 'later'; code: string; title: string }
+  | null;
+
+export async function openTask(db: Db, code: string): Promise<OpenResult> {
+  const t = await findVisibleTask(db, code);
+  if (!t) return null;
+  if (!SUPPORTED_FORMS.includes(t.formId as FormId)) return { status: 'later', code: t.code, title: t.title };
+  const pinned = await pinnedVersions(db, t);
+  if (!pinned) return null;
+  const a = await assemble(db, t.code, pinned.version, pinned.form);
+  return { status: 'ready', task: toPublic(a.doc), texts: a.texts, params: a.params };
+}
+
+/** Bắt đầu lượt mới: bỏ dở các lượt đang mở của học sinh (B2), ghim phiên bản bài và Task Form. */
+export async function startAttempt(db: Db, userId: string, code: string, initialState: (doc: TaskDoc) => unknown) {
+  const t = await findVisibleTask(db, code);
+  if (!t || !SUPPORTED_FORMS.includes(t.formId as FormId)) return null;
+  const pinned = await pinnedVersions(db, t);
+  if (!pinned) return null;
+  const a = await assemble(db, t.code, pinned.version, pinned.form);
+  const id = crypto.randomUUID();
+  const now = Date.now();
+  await db.batch([
+    db
+      .update(schema.attempt)
+      .set({ status: 'abandoned', finishedAt: now })
+      .where(and(eq(schema.attempt.studentId, userId), eq(schema.attempt.status, 'open'))),
+    db.insert(schema.attempt).values({
+      id,
+      studentId: userId,
+      taskVersionId: pinned.version.id,
+      formVersionId: pinned.form.id,
+      status: 'open',
+      state: initialState(a.doc),
+      startedAt: now,
+    }),
+  ]);
+  return id;
+}
+
+/** Lượt đang mở của chính học sinh, kèm nội dung đúng phiên bản đã ghim. */
+export async function loadAttempt(db: Db, attemptId: string, userId: string) {
+  const row = await db
+    .select({ a: schema.attempt, v: schema.taskVersion, f: schema.taskFormVersion, t: schema.task })
+    .from(schema.attempt)
+    .innerJoin(schema.taskVersion, eq(schema.taskVersion.id, schema.attempt.taskVersionId))
+    .innerJoin(schema.taskFormVersion, eq(schema.taskFormVersion.id, schema.attempt.formVersionId))
+    .innerJoin(schema.task, eq(schema.task.id, schema.taskVersion.taskId))
+    .where(and(eq(schema.attempt.id, attemptId), eq(schema.attempt.studentId, userId), eq(schema.attempt.status, 'open')))
+    .limit(1);
+  const r = row[0];
+  if (!r) return null;
+  const a = await assemble(db, r.t.code, r.v, r.f);
+  return { attempt: r.a, task: r.t, ...a };
+}
+
+export async function saveState(db: Db, attemptId: string, state: unknown) {
+  await db.update(schema.attempt).set({ state }).where(eq(schema.attempt.id, attemptId));
+}
+
+/** Mã kế tiếp trong cùng Unit theo Task ID (B10); hết Unit thì null. */
+export async function nextCode(db: Db, t: TaskRow) {
+  const rows = await db.query.task.findMany({
+    where: and(visible, eq(schema.task.grade, t.grade), eq(schema.task.unitNo, t.unitNo)),
+    orderBy: [asc(schema.task.code)],
+  });
+  const next = rows.find((r) => r.code > t.code);
+  return next ? { code: next.code, title: next.title } : null;
+}
+
+export interface UnitRecord {
+  index: number;
+  answers: unknown;
+  tries: number;
+  label: string | null;
+  hintsUsed: number;
+}
+
+/** Kết thúc lượt: ghi kết quả tổng và dữ liệu thô từng đơn vị (Spec 10.1). */
+export async function finishAttempt(db: Db, attemptId: string, result: unknown, units: UnitRecord[]) {
+  const now = Date.now();
+  await db.batch([
+    db.update(schema.attempt).set({ status: 'finished', finishedAt: now, result, state: null }).where(eq(schema.attempt.id, attemptId)),
+    ...units.map((u) =>
+      db.insert(schema.attemptUnit).values({
+        id: crypto.randomUUID(),
+        attemptId,
+        unitIndex: u.index,
+        answers: u.answers,
+        tries: u.tries,
+        label: u.label,
+        hintsUsed: u.hintsUsed,
+        inputMode: 'tap',
+      }),
+    ),
+  ]);
+}
+
+export async function abandonAttempt(db: Db, attemptId: string, userId: string) {
+  await db
+    .update(schema.attempt)
+    .set({ status: 'abandoned', finishedAt: Date.now() })
+    .where(and(eq(schema.attempt.id, attemptId), eq(schema.attempt.studentId, userId), eq(schema.attempt.status, 'open')));
+}
+

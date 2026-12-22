@@ -1,7 +1,22 @@
-// Gói giao diện dùng chung: token, nút, icon, chữ có <b>.
+// Gói giao diện dùng chung: token, nút, icon, chữ có <b>, card, ô đáp án, chat, keypad, bộ neo, bài nghe.
 export { BUTTON_HEIGHTS, COLORS, LAYOUT, TIMING, buttonHeight, cssVar } from './tokens';
 export type { Surface, Tier } from './tokens';
 export { Button, IconButton, buttonClass } from './Button';
 export type { ButtonProps, Variant } from './Button';
 export * as Icons from './icons';
 export { Rich, richSegments } from './Rich';
+export { Card, Disclosure, Divider, Guide, HintBox, StatusLine } from './Card';
+export type { CardProps, CardTone, HintBoxProps, StatusKind } from './Card';
+export { MatrixTable, OptionGrid, ResultStrip } from './Cells';
+export type { Mark, MatrixRow, OptionCell, RowState, StripCell } from './Cells';
+export { Avatar, Bubble, ChipRow, DoneLine } from './Chat';
+export type { Chip } from './Chat';
+export { SubmitButton, useNudge } from './Submit';
+export { Keypad } from './Keypad';
+export type { KeypadProps, LessonChip } from './Keypad';
+export { PIN_SLACK, atBottom, nextScroll, useChatAnchor } from './anchor';
+export { formatTime, realClock, simulatedPlayer } from './audio';
+export type { Clock, Player } from './audio';
+export { ListenBar, ScriptView, scriptWords } from './Listen';
+export type { ListenBarProps, ScriptSegment, Segment } from './Listen';
+export { manualClock } from './testClock';

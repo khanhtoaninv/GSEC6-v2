@@ -1,0 +1,103 @@
+{
+  "code": "60182",
+  "title": "A school day with Haruto",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 2 · Listen, read and choose",
+    "body": "Listen to the text and read it in your book. Then tap the best answer for each item."
+  },
+  "introVi": "Nghe và đọc bài trong sách, rồi chọn đáp án đúng cho từng câu.",
+  "tag": "Read & discover",
+  "sourceRef": {
+    "page": 24,
+    "task": "2",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Script lấy nguyên văn chữ in trong sách (bài \"Listen and read\").",
+      "Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2).",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "c",
+        "h": [
+          "Read the title of the text again.",
+          "Most sentences are about one boy and his day at school.",
+          "Đọc lại tên bài: bài nói về điều gì?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Listen to paragraph 1: \"I always get up at six and arrive at school at …\".",
+          "He gets up at six. He arrives two hours later.",
+          "Haruto đến trường lúc mấy giờ?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Listen to paragraph 2: \"At lunchtime, we usually eat in …\".",
+          "Look at the Culture Note too.",
+          "Haruto ăn trưa ở đâu?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Listen to paragraph 2: \"After lunch, we …\".",
+          "They move the desks and sweep the floor.",
+          "Sau bữa trưa các bạn làm gì?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Listen to paragraph 3: \"I like cleaning time because …\".",
+          "Who is the classroom for?",
+          "Vì sao Haruto thích giờ dọn lớp?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "The text is mainly about Haruto's school day.",
+      "Haruto arrives at school at 8 am.",
+      "He has lunch in the classroom.",
+      "After lunch, they clean together.",
+      "He likes cleaning because everyone in his class uses the room."
+    ],
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0.0,
+          "end": 16.0,
+          "script": "Hi! I'm Haruto. I'm 12 and I'm in Grade 6 at an elementary school in Japan. I always get up at six and arrive at school at eight. I study Japanese, maths, science, English and PE. My favourite subject is science."
+        },
+        {
+          "label": "2",
+          "start": 16.0,
+          "end": 33.0,
+          "script": "At lunchtime, we usually eat in our classroom. Some students take turns helping with lunch. They give food to their classmates. After lunch, we clean our classroom together. We move the desks, sweep the floor and clean the board."
+        },
+        {
+          "label": "3",
+          "start": 33.0,
+          "end": 42.0,
+          "script": "I like cleaning time because our classroom is for everyone. My school day is busy, but I feel happy when we help one another."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,246 @@
+// Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
+import { resolveChatTexts, type Finish, type Me, type TaskList } from '@gsec/content';
+import { TaskView, type TaskCtx } from '@gsec/task-ui';
+import { Bubble, ChipRow, DoneLine, Icons, useChatAnchor } from '@gsec/ui';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError, type Api } from '../app/apiClient';
+import { fill } from '../app/ui';
+import { Composer } from './Composer';
+import { Header } from './Header';
+import { KeypadPanel } from './KeypadPanel';
+import { activeTask, closeOldChips, collapseTasks, newId, type ChipAction, type Item, type TaskItem } from './model';
+import { resolveInput } from './resolve';
+
+const T = resolveChatTexts();
+const t = (key: string, vars: Record<string, string | number> = {}) => fill(T[key] ?? key, vars);
+
+export interface ChatProps {
+  api: Api;
+  me: Me;
+  onSignOut: () => void;
+  onExpired: () => void;
+  /** Tốc độ audio giả lập (e2e đặt nhanh hơn). */
+  audioRate?: number;
+}
+
+export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
+  const [items, setItems] = useState<Item[]>(() => [
+    { id: newId(), kind: 'coach', text: me.displayName ? t('chat.hello', { name: me.displayName }) : t('chat.helloNoName') },
+    { id: newId(), kind: 'coach', text: t('chat.intro'), vi: t('chat.introVi') },
+  ]);
+  const [list, setList] = useState<TaskList | null>(null);
+  const [keypad, setKeypad] = useState(false);
+  const [lastLesson, setLastLesson] = useState(1);
+  const scroller = useRef<HTMLElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const { pinToBottom } = useChatAnchor(scroller, content);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+
+  const fail = useCallback(
+    (e: unknown) => {
+      if (e instanceof ApiError && e.status === 401) onExpired();
+      else setItems((xs) => [...xs, { id: newId(), kind: 'coach', text: t('chat.offline'), vi: t('chat.offlineVi') }]);
+    },
+    [onExpired],
+  );
+
+  const loadList = useCallback(() => {
+    api.tasks().then(setList).catch(fail);
+  }, [api, fail]);
+  useEffect(loadList, [loadList]);
+
+  const add = (...more: Item[]) => setItems((xs) => [...closeOldChips(xs), ...more]);
+
+  const startTask = async (code: string, run = 0) => {
+    const open = await api.open(code);
+    if (open.status === 'later') {
+      add({ id: newId(), kind: 'coach', text: `<b>${open.code}</b> · ${open.title}` }, { id: newId(), kind: 'coach', text: t('chat.later'), vi: t('chat.laterVi') });
+      return;
+    }
+    const { attemptId } = await api.start(code);
+    const task = open.task;
+    setLastLesson(Number(code[3]));
+    const item: TaskItem = { id: newId(), kind: 'task', code, title: task.title, task, texts: open.texts, params: open.params, attemptId, run, done: false };
+    if (run > 0) {
+      setItems((xs) => xs.map((x) => (x.kind === 'task' && x.code === code ? item : x)));
+      return;
+    }
+    add(
+      { id: newId(), kind: 'coach', text: `<b>${code}</b> · ${task.title}` },
+      { id: newId(), kind: 'coach', text: task.intro.body, vi: task.introVi || undefined },
+      item,
+    );
+  };
+
+  const openCode = async (code: string) => {
+    const cur = activeTask(itemsRef.current);
+    if (cur) {
+      add(
+        { id: newId(), kind: 'coach', text: cur.code === code ? t('chat.restart', { code }) : t('chat.switch', { cur: cur.code, code }) },
+        {
+          id: newId(),
+          kind: 'chips',
+          chosen: null,
+          chips: [
+            { id: 'keep', label: t('chat.keepGoing'), action: { kind: 'keep' } },
+            cur.code === code
+              ? { id: 'restart', label: t('chat.startAgain'), action: { kind: 'restart', code } }
+              : { id: 'switch', label: t('chat.switchBtn'), action: { kind: 'switch', code } },
+          ],
+        },
+      );
+      return;
+    }
+    await doOpen(code);
+  };
+
+  const doOpen = async (code: string) => {
+    const cur = activeTask(itemsRef.current);
+    if (cur) api.abandon(cur.attemptId).catch(() => undefined);
+    setItems((xs) => collapseTasks(xs, { done: (c) => t('chat.doneLine', { code: c }), notDone: (c) => t('chat.notFinished', { code: c }) }));
+    try {
+      await startTask(code);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) add({ id: newId(), kind: 'coach', text: t('chat.notFound', { code }), vi: t('chat.notFoundVi') });
+      else fail(e);
+    }
+  };
+
+  const send = (raw: string) => {
+    const text = raw.trim();
+    if (!text) return;
+    pinToBottom();
+    add({ id: newId(), kind: 'me', text });
+    const r = resolveInput(text, list);
+    if (r.kind === 'open') void openCode(r.code);
+    else if (r.kind === 'which') {
+      add(
+        { id: newId(), kind: 'coach', text: t('chat.which', { n: r.codes.length, digits: r.digits }) },
+        {
+          id: newId(),
+          kind: 'chips',
+          chosen: null,
+          chips: r.codes.map((c) => ({ id: c, label: t('chat.whichChip', { code: c, unit: Number(c.slice(1, 3)) }), action: { kind: 'open', code: c } })),
+        },
+      );
+    } else if (r.kind === 'noEnd') add({ id: newId(), kind: 'coach', text: t('chat.noEnd', { digits: r.digits }), vi: t('chat.noEndVi') });
+    else if (r.kind === 'report') add({ id: newId(), kind: 'coach', text: t('chat.later'), vi: t('chat.laterVi') });
+    else if (r.kind === 'digits') add({ id: newId(), kind: 'coach', text: t('chat.digits'), vi: t('chat.digitsVi') });
+    else add({ id: newId(), kind: 'coach', text: t('chat.fixed'), vi: t('chat.fixedVi') });
+  };
+
+  const chip = (rowId: string, chipId: string, action: ChipAction, label: string) => {
+    pinToBottom();
+    setItems((xs) => xs.map((x) => (x.id === rowId && x.kind === 'chips' ? { ...x, chosen: chipId } : x)));
+    if (action.kind === 'keypad') {
+      setKeypad(true);
+      return;
+    }
+    add({ id: newId(), kind: 'me', text: label });
+    if (action.kind === 'switch' || action.kind === 'open') void doOpen(action.code);
+    else if (action.kind === 'restart') void doOpen(action.code);
+  };
+
+  const finished = (item: TaskItem, f: Finish) => {
+    setItems((xs) => xs.map((x) => (x.id === item.id && x.kind === 'task' ? { ...x, done: true } : x)));
+    loadList();
+    if (f.next) {
+      add(
+        { id: newId(), kind: 'coach', text: t('chat.next', { code: f.next.code }) },
+        {
+          id: newId(),
+          kind: 'chips',
+          chosen: null,
+          chips: [
+            { id: 'keypad', label: t('chat.enterCode'), icon: 'keyboard', action: { kind: 'keypad' } },
+            { id: 'next', label: '', icon: 'arrow', aria: f.next.code, action: { kind: 'open', code: f.next.code } },
+          ],
+        },
+      );
+    } else {
+      add({ id: newId(), kind: 'coach', text: t('chat.unitDone', { unit: Number(item.code.slice(1, 3)) }) });
+    }
+  };
+
+  const ctxFor = (item: TaskItem): TaskCtx => ({
+    texts: item.texts,
+    params: item.params,
+    audioRate,
+    api: {
+      first: (answers) => api.first(item.attemptId, answers),
+      repair: (i, a) => api.repair(item.attemptId, i, a),
+      save: (choice, other) => api.save(item.attemptId, choice, other),
+    },
+    onDone: (f) => finished(item, f),
+    onReset: () => {
+      pinToBottom();
+      startTask(item.code, item.run + 1).catch(fail);
+    },
+    onActivity: pinToBottom,
+  });
+
+  const placeholder = t('chat.placeholder');
+  const ctxCache = useMemo(() => new Map<string, TaskCtx>(), []);
+
+  return (
+    <div className="frame">
+      <Header status={t('chat.ready')} keypadLabel={t('chat.enterCode')} onKeypad={() => setKeypad((k) => !k)} onSignOut={onSignOut} />
+      <main className="chat" ref={scroller}>
+        <div className="chat__inner" ref={content}>
+          {items.map((it) => {
+            if (it.kind === 'coach') return <Bubble key={it.id} who="coach" text={it.text} vi={it.vi} />;
+            if (it.kind === 'me') return <Bubble key={it.id} who="me" text={it.text} />;
+            if (it.kind === 'line') return <DoneLine key={it.id} text={it.text} done={it.done} />;
+            if (it.kind === 'chips')
+              return (
+                <ChipRow
+                  key={it.id}
+                  chosen={it.chosen}
+                  chips={it.chips.map((c) => ({
+                    id: c.id,
+                    aria: c.aria,
+                    label: (
+                      <>
+                        {c.icon === 'keyboard' && <Icons.Keyboard size={16} aria-hidden="true" />}
+                        {c.label}
+                        {c.icon === 'arrow' && <Icons.ArrowRight size={16} aria-hidden="true" />}
+                      </>
+                    ),
+                  }))}
+                  onPick={(id) => {
+                    const c = it.chips.find((x) => x.id === id);
+                    if (c) chip(it.id, id, c.action, c.label || c.aria || '');
+                  }}
+                />
+              );
+            const key = `${it.id}-${it.run}-${it.attemptId}`;
+            let ctx = ctxCache.get(key);
+            if (!ctx) {
+              ctx = ctxFor(it);
+              ctxCache.set(key, ctx);
+            }
+            return (
+              <div key={key} className="chat__task">
+                <TaskView task={it.task} ctx={ctx} />
+              </div>
+            );
+          })}
+        </div>
+      </main>
+      {keypad && (
+        <KeypadPanel
+          list={list}
+          lastLesson={lastLesson}
+          onClose={() => setKeypad(false)}
+          onOpen={(code) => {
+            setKeypad(false);
+            send(code);
+          }}
+          texts={{ enter: t('chat.enterCode') }}
+        />
+      )}
+      <Composer placeholder={placeholder} onSend={send} />
+    </div>
+  );
+}

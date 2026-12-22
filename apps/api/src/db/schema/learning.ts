@@ -18,6 +18,8 @@ export const attempt = sqliteTable(
       .notNull()
       .references(() => taskFormVersion.id),
     status: text('status', { enum: ['open', 'finished', 'abandoned'] }).notNull(),
+    /** Trạng thái chấm đang làm (bậc thang, lựa chọn đã khóa); chỉ máy chủ đọc. */
+    state: json('state'),
     result: json('result'),
     startedAt: ms('started_at').notNull(),
     finishedAt: ms('finished_at'),

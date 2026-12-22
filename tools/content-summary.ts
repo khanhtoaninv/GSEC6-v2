@@ -106,6 +106,11 @@ for (const f of files) {
   if (t.link?.from) lines.push(`- **Lấy từ mã:** ${t.link.from}`);
   lines.push('', '| Câu | Đáp án / nội dung | Gợi ý 3 bậc / ghi chú |', '|---|---|---|');
   for (const row of rows(t)) lines.push(`| ${row.join(' | ')} |`);
+  const audio = (t.body as { audio?: { segments: { label: string; start: number; end: number; script?: string }[] } }).audio;
+  if (audio?.segments.length) {
+    lines.push('', '**Script bài nghe** (chỉ hiện cho học sinh ở card kết thúc):', '');
+    for (const sg of audio.segments) lines.push(`- (${sg.label}) ${sg.start}–${sg.end} s: ${esc(sg.script ?? '—')}`);
+  }
   lines.push('', `**Giả định:** ${t.provisional.notes.map(esc).join(' · ') || '—'}`);
   const blocks = r.issues.filter((i) => i.level === 'block').map((i) => esc(i.message));
   lines.push('', `**Việc chặn xuất bản:** ${blocks.length ? [...new Set(blocks)].join(' · ') : 'không có'}`, '');

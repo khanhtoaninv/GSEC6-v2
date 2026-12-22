@@ -4,10 +4,14 @@ import { drizzle } from 'drizzle-orm/d1';
 import { createMiddleware } from 'hono/factory';
 import * as schema from './db/schema';
 import type { AppEnv } from './env';
+import { adminRoutes } from './routes/admin';
+import { authRoutes } from './routes/auth';
 import { healthRoutes } from './routes/health';
+import { learningRoutes } from './routes/learning';
 import { apiError, logError } from './security/errors';
 import { securityHeaders } from './security/headers';
 import { originCheck } from './security/origin';
+import { sessionMiddleware } from './security/sessionMiddleware';
 
 const context = createMiddleware<AppEnv>(async (c, next) => {
   c.set('requestId', crypto.randomUUID());
@@ -18,8 +22,11 @@ const context = createMiddleware<AppEnv>(async (c, next) => {
 /** Dựng app API: thứ tự lớp chặn cố định, rồi các nhóm route theo thực thể. */
 export function createApp(): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
-  app.use('*', context, securityHeaders, originCheck);
+  app.use('*', context, securityHeaders, originCheck, sessionMiddleware);
   healthRoutes(app);
+  authRoutes(app);
+  learningRoutes(app);
+  adminRoutes(app);
   app.notFound((c) => apiError(c, 404, 'not_found'));
   app.onError((err, c) => {
     logError(c, err);

@@ -1,6 +1,8 @@
 // Điểm vào App học sinh.
 import '@gsec/ui/tokens.css';
 import '@gsec/ui/buttons.css';
+import '@gsec/ui/components.css';
+import '@gsec/task-ui/task-ui.css';
 import './app/app.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

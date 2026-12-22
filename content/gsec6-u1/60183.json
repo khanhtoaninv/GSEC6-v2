@@ -1,0 +1,114 @@
+{
+  "code": "60183",
+  "title": "Haruto's school day: more details",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 3 · Listen and choose",
+    "body": "Listen to Haruto talking more about school. For each line (1–5), tap A, B or C as in your book."
+  },
+  "introVi": "Nghe Haruto kể thêm về trường. Với mỗi dòng 1–5, chọn A, B hoặc C như trong sách.",
+  "tag": "Compare & connect",
+  "sourceRef": {
+    "page": 25,
+    "task": "3",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "GIẢ ĐỊNH: sách không in lời bài nghe; script do Claude tự viết cho khớp câu hỏi, phải thay bằng lời audio thật.",
+      "Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2).",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "A",
+      "B",
+      "C"
+    ],
+    "items": [
+      {
+        "key": "A",
+        "h": [
+          "How does Haruto go to school?",
+          "Listen to part 1. Does he walk, take a bus, or ride a bike?",
+          "Haruto đến trường bằng cách nào?"
+        ]
+      },
+      {
+        "key": "B",
+        "h": [
+          "What time is lunch?",
+          "Listen to part 2 for the time.",
+          "Giờ ăn trưa là mấy giờ?"
+        ]
+      },
+      {
+        "key": "B",
+        "h": [
+          "What time does school finish?",
+          "Listen to part 3 for the time.",
+          "Trường tan lúc mấy giờ?"
+        ]
+      },
+      {
+        "key": "C",
+        "h": [
+          "What does Haruto do at break time?",
+          "Listen to part 4. Is he inside or outside?",
+          "Giờ ra chơi Haruto làm gì?"
+        ]
+      },
+      {
+        "key": "B",
+        "h": [
+          "What does Haruto do after school?",
+          "Listen to part 5. Does he go home at once?",
+          "Sau giờ học Haruto làm gì?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Going to school: on foot (A)",
+      "Lunch time: 12:30 (B)",
+      "School finishing time: 3:30 (B)",
+      "Break-time activity: play outside (C)",
+      "After-school activity: go to a school club (B)"
+    ],
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0.0,
+          "end": 6.0,
+          "script": "Hi again! I live near my school, so I go to school on foot with my friends."
+        },
+        {
+          "label": "2",
+          "start": 6.0,
+          "end": 10.0,
+          "script": "We have lunch at twelve thirty in our classroom."
+        },
+        {
+          "label": "3",
+          "start": 10.0,
+          "end": 13.0,
+          "script": "School finishes at three thirty."
+        },
+        {
+          "label": "4",
+          "start": 13.0,
+          "end": 19.0,
+          "script": "At break time, I usually play outside with my classmates. We play tag in the school yard."
+        },
+        {
+          "label": "5",
+          "start": 19.0,
+          "end": 28.0,
+          "script": "After school, I don't go home at once. I go to a school club. I'm in the music club, and we practise on Tuesdays and Fridays."
+        }
+      ]
+    }
+  }
+}

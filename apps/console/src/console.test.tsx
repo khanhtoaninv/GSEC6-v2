@@ -1,0 +1,186 @@
+// @vitest-environment happy-dom
+import type { Me } from '@gsec/content';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiError, type Account, type AdminTask, type Api } from './app/apiClient';
+import { App } from './app/App';
+import { errorText, fill, tempPassword } from './app/ui';
+import { changeErrorText, loginErrorText } from './session/Auth';
+
+afterEach(cleanup);
+
+const admin: Me = { id: 'a1', username: 'quantri', role: 'admin', displayName: null, mustChangePassword: false, totpRequired: false };
+const acc = (over: Partial<Account>): Account => ({
+  id: 's1',
+  role: 'student',
+  username: 'an',
+  email: null,
+  status: 'active',
+  mustChangePassword: true,
+  totpEnabled: false,
+  fullName: 'Nguyễn An',
+  createdAt: 0,
+  ...over,
+});
+const task = (over: Partial<AdminTask>): AdminTask => ({
+  id: 't1',
+  code: '60113',
+  title: 'School things',
+  formId: 'choose.matrix',
+  status: 'published',
+  archived: false,
+  version: 1,
+  provisional: true,
+  issues: [],
+  ...over,
+});
+
+function fakeApi(over: Partial<Api> = {}): Api {
+  return {
+    me: vi.fn().mockResolvedValue(admin),
+    login: vi.fn().mockResolvedValue(admin),
+    logout: vi.fn().mockResolvedValue({ ok: true }),
+    changePassword: vi.fn().mockResolvedValue(admin),
+    totpSetup: vi.fn().mockResolvedValue({ secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/GSEC%3Aquantri' }),
+    totpEnable: vi.fn().mockResolvedValue({ ok: true }),
+    accounts: vi.fn().mockResolvedValue({ accounts: [acc({}), acc({ id: 'a1', role: 'admin', username: 'quantri', fullName: null, totpEnabled: true, mustChangePassword: false })] }),
+    createAccount: vi.fn().mockResolvedValue({ id: 'n1' }),
+    resetPassword: vi.fn().mockResolvedValue({ ok: true }),
+    setStatus: vi.fn().mockResolvedValue({ ok: true }),
+    tasks: vi.fn().mockResolvedValue({ tasks: [task({}), task({ id: 't2', code: '60115', status: 'draft', issues: [{ level: 'error', message: 'Thiếu câu mẫu' }] })] }),
+    publish: vi.fn().mockResolvedValue({ ok: true }),
+    unpublish: vi.fn().mockResolvedValue({ ok: true }),
+    ...over,
+  } as Api;
+}
+
+describe('chữ và lỗi', () => {
+  it('câu báo lỗi theo mã lỗi API', () => {
+    expect(errorText(new ApiError(0, 'offline'))).toMatch(/kết nối/);
+    expect(errorText(new ApiError(409, 'conflict', { issues: ['a', 'b'] }))).toBe('Chưa xuất bản được: a; b');
+    expect(errorText(new ApiError(409, 'conflict'))).toMatch(/trùng/);
+    expect(errorText(new ApiError(400, 'weak_password'))).toMatch(/quá ngắn/);
+    expect(errorText(new ApiError(400, 'invalid'))).toMatch(/hợp lệ/);
+    expect(errorText(new ApiError(403, 'forbidden'))).toMatch(/quyền/);
+    expect(errorText(new Error('x'))).toMatch(/lỗi/);
+    expect(loginErrorText(new ApiError(401, 'invalid_login'))).toMatch(/chưa đúng/);
+    expect(loginErrorText(new ApiError(401, 'invalid_totp'))).toMatch(/Mã xác thực/);
+    expect(loginErrorText(new ApiError(429, 'rate_limited', { retryAfterMs: 120_000 }))).toMatch(/2 phút/);
+    expect(changeErrorText(new ApiError(401, 'invalid_login'))).toMatch(/tạm chưa đúng/);
+    expect(changeErrorText(new ApiError(400, 'weak_password', { problems: ['same'] }))).toMatch(/khác/);
+    expect(changeErrorText(new ApiError(400, 'weak_password', { problems: ['common'] }))).toMatch(/12 ký tự/);
+    expect(tempPassword(16)).toMatch(/^[a-hj-km-np-z2-9]{16}$/);
+    expect(fill('{x}', {})).toBe('{x}');
+  });
+});
+
+describe('đăng nhập Admin', () => {
+  it('đòi mã TOTP khi tài khoản đã bật; học sinh bị chặn', async () => {
+    const login = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError(401, 'totp_required'))
+      .mockRejectedValueOnce(new ApiError(401, 'invalid_totp'))
+      .mockResolvedValueOnce({ ...admin, role: 'student' })
+      .mockResolvedValueOnce(admin);
+    const api = fakeApi({ me: vi.fn().mockRejectedValue(new ApiError(401, 'unauthenticated')), login });
+    render(<App api={api} />);
+    await screen.findByRole('heading', { name: 'Đăng nhập' });
+    fireEvent.change(screen.getByLabelText('Tên đăng nhập hoặc email'), { target: { value: 'quantri' } });
+    fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'mat-khau-dai-123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    const code = await screen.findByLabelText('Mã xác thực 6 số');
+    fireEvent.change(code, { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    await screen.findByText(/Mã xác thực chưa đúng/);
+    expect(login).toHaveBeenLastCalledWith('quantri', 'mat-khau-dai-123', '123456');
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    await screen.findByText(/app học sinh/);
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    await screen.findByRole('heading', { name: 'Tạo tài khoản' });
+  });
+
+  it('mật khẩu tạm → đổi mật khẩu → bật TOTP → công cụ', async () => {
+    const api = fakeApi({
+      me: vi.fn().mockResolvedValue({ ...admin, mustChangePassword: true }),
+      changePassword: vi.fn().mockRejectedValueOnce(new ApiError(401, 'invalid_login')).mockResolvedValue({ ...admin, totpRequired: true }),
+      totpEnable: vi.fn().mockRejectedValueOnce(new ApiError(400, 'invalid_totp')).mockResolvedValue({ ok: true }),
+    });
+    render(<App api={api} />);
+    await screen.findByRole('heading', { name: 'Đổi mật khẩu' });
+    fireEvent.change(screen.getByLabelText('Mật khẩu tạm'), { target: { value: 'tam' } });
+    fireEvent.change(screen.getByLabelText('Mật khẩu mới (ít nhất 12 ký tự)'), { target: { value: 'ngan' } });
+    fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), { target: { value: 'ngan2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu mật khẩu' }));
+    await screen.findByText(/chưa khớp/);
+    fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), { target: { value: 'ngan' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu mật khẩu' }));
+    await screen.findByText(/cần ít nhất 12/);
+    for (const l of ['Mật khẩu mới (ít nhất 12 ký tự)', 'Nhập lại mật khẩu mới']) fireEvent.change(screen.getByLabelText(l), { target: { value: 'mat-khau-moi-dai' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu mật khẩu' }));
+    await screen.findByText(/tạm chưa đúng/);
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu mật khẩu' }));
+    await screen.findByRole('heading', { name: 'Bật xác thực hai bước' });
+    fireEvent.click(screen.getByRole('button', { name: 'Lấy khóa thiết lập' }));
+    expect(await screen.findByText('JBSW Y3DP EHPK 3PXP')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Mã xác thực 6 số'), { target: { value: '654321' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Bật xác thực' }));
+    await screen.findByText(/Kiểm tra giờ/);
+    fireEvent.click(screen.getByRole('button', { name: 'Bật xác thực' }));
+    await screen.findByRole('heading', { name: 'Tạo tài khoản' });
+  });
+
+  it('giáo viên chỉ thấy thông báo trang Giáo viên ở giai đoạn sau; đăng xuất', async () => {
+    const api = fakeApi({ me: vi.fn().mockResolvedValue({ ...admin, role: 'teacher' }) });
+    render(<App api={api} />);
+    await screen.findByText(/Trang Giáo viên/);
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+    await screen.findByRole('heading', { name: 'Đăng nhập' });
+  });
+
+  it('phiên học sinh (cookie dev dùng chung cổng) không vào console', async () => {
+    render(<App api={fakeApi({ me: vi.fn().mockResolvedValue({ ...admin, role: 'student' }) })} />);
+    await screen.findByRole('heading', { name: 'Đăng nhập' });
+  });
+});
+
+describe('tài khoản', () => {
+  it('tạo học sinh hiện mật khẩu tạm một lần; đặt lại; khóa có xác nhận; không tự khóa mình', async () => {
+    window.confirm = vi.fn().mockReturnValue(true);
+    const api = fakeApi({ createAccount: vi.fn().mockRejectedValueOnce(new ApiError(409, 'conflict')).mockResolvedValue({ id: 'n1' }) });
+    render(<App api={api} />);
+    await screen.findByText('Nguyễn An');
+    fireEvent.change(screen.getByLabelText('Tên đăng nhập'), { target: { value: 'binh' } });
+    fireEvent.change(screen.getByLabelText('Họ tên học sinh'), { target: { value: 'Trần Bình' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo với mật khẩu tạm' }));
+    await screen.findByText(/trùng/);
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo với mật khẩu tạm' }));
+    await screen.findByText(/Đã tạo "binh"/);
+    expect(api.createAccount).toHaveBeenLastCalledWith(expect.objectContaining({ role: 'student', username: 'binh', fullName: 'Trần Bình' }));
+    fireEvent.change(screen.getByLabelText('Vai trò'), { target: { value: 'teacher' } });
+    expect(screen.queryByLabelText('Họ tên học sinh')).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Đặt lại mật khẩu' })[0] as HTMLElement);
+    await screen.findByText(/Mật khẩu tạm mới của "an"/);
+    expect(screen.getAllByRole('button', { name: 'Khóa' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Khóa' }));
+    await screen.findByText('Đã khóa "an".');
+    expect(api.setStatus).toHaveBeenCalledWith('s1', 'disabled');
+  });
+});
+
+describe('Kho Task', () => {
+  it('xuất bản bài nháp, gỡ xuất bản có xác nhận, xem lỗi kiểm, báo lỗi khi bị chặn', async () => {
+    window.confirm = vi.fn().mockReturnValue(true);
+    const api = fakeApi({ publish: vi.fn().mockRejectedValueOnce(new ApiError(409, 'conflict', { issues: ['Thiếu câu mẫu'] })).mockResolvedValue({ ok: true }) });
+    render(<App api={api} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Kho Task' }));
+    await screen.findByText('Kho Task (2 bài, 1 đã xuất bản)');
+    fireEvent.click(screen.getByRole('button', { name: '1 lỗi' }));
+    expect(screen.getByText('Thiếu câu mẫu')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Xuất bản' }));
+    await screen.findByText('60115: Chưa xuất bản được: Thiếu câu mẫu');
+    fireEvent.click(screen.getByRole('button', { name: 'Xuất bản' }));
+    await screen.findByText('60115: đã xuất bản.');
+    fireEvent.click(screen.getByRole('button', { name: 'Gỡ xuất bản' }));
+    await waitFor(() => expect(api.unpublish).toHaveBeenCalledWith('t1'));
+  });
+});

@@ -1,0 +1,119 @@
+{
+  "code": "60161",
+  "title": "Emily's school: true or false",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 1 · Listen: True or False",
+    "body": "Listen to Emily talking about her school. Then tap T (True) or F (False) for each sentence."
+  },
+  "introVi": "Nghe Emily nói về trường của bạn ấy, rồi chọn T (đúng) hoặc F (sai) cho từng câu.",
+  "tag": "Listening",
+  "sourceRef": {
+    "page": 20,
+    "task": "1",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "GIẢ ĐỊNH: sách không in lời bài nghe; script do Claude tự viết cho khớp câu hỏi, phải thay bằng lời audio thật.",
+      "Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2).",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "T",
+      "F"
+    ],
+    "items": [
+      {
+        "key": "T",
+        "h": [
+          "Listen to the start: which grade is Emily in?",
+          "Emily says \"I'm in Grade …\".",
+          "Nghe phần đầu: Emily học lớp mấy?"
+        ]
+      },
+      {
+        "key": "T",
+        "h": [
+          "Listen to the start again: where is Riverdale School?",
+          "Emily names the country after the school name.",
+          "Trường Riverdale ở nước nào?"
+        ]
+      },
+      {
+        "key": "F",
+        "h": [
+          "How often does Emily have English lessons?",
+          "Listen to part 2: \"I have English lessons …\".",
+          "Emily học tiếng Anh mấy lần một tuần?"
+        ]
+      },
+      {
+        "key": "T",
+        "h": [
+          "What do her classmates do?",
+          "Listen to part 2: \"they often …\".",
+          "Các bạn cùng lớp của Emily thường làm gì?"
+        ]
+      },
+      {
+        "key": "F",
+        "h": [
+          "Which sport does Emily play after school?",
+          "Listen to the last part: \"After school, I play …\".",
+          "Sau giờ học Emily chơi môn thể thao nào?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Emily is a Grade 6 student. (True)",
+      "Riverdale School is in Canada. (True)",
+      "Emily has English lessons every day. (False)",
+      "Her classmates often help one another. (True)",
+      "She plays volleyball after school. (False)"
+    ],
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0.0,
+          "end": 7.0,
+          "script": "Hi! My name is Emily. I'm eleven years old, and I'm in Grade 6 at Riverdale School in Canada."
+        },
+        {
+          "label": "2",
+          "start": 7.0,
+          "end": 14.0,
+          "script": "I have English lessons every day. My classmates are kind, and they often help one another."
+        },
+        {
+          "label": "3",
+          "start": 14.0,
+          "end": 19.0,
+          "script": "I usually have lunch in the school canteen with my friends."
+        },
+        {
+          "label": "4",
+          "start": 19.0,
+          "end": 27.0,
+          "script": "I love science because the activities are exciting. We do experiments and grow plants in the school garden."
+        },
+        {
+          "label": "5",
+          "start": 27.0,
+          "end": 32.0,
+          "script": "On Friday, I have an art lesson, and we wear our blue uniform."
+        },
+        {
+          "label": "6",
+          "start": 32.0,
+          "end": 41.0,
+          "script": "After school, I play volleyball with the school team. Next week, my class goes to the city museum. I really like my school life!"
+        }
+      ]
+    }
+  }
+}

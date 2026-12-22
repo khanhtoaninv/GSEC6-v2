@@ -1,0 +1,83 @@
+{
+  "code": "60153",
+  "title": "Talking about a new school",
+  "form": "choose.bank",
+  "intro": {
+    "heading": "Task 3 · Complete the conversation",
+    "body": "Do Task 3 in your book first. Then choose the response (a–f) for each gap. There is one extra response."
+  },
+  "introVi": "Làm Task 3 trong sách trước, rồi chọn câu đáp a–f cho từng chỗ trống. Có một câu thừa.",
+  "tag": "Speaking",
+  "sourceRef": {
+    "page": 19,
+    "task": "3",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "bank": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "reuse": 1,
+    "items": [
+      {
+        "key": "c",
+        "h": [
+          "Mai asks \"Do you like your new school?\"",
+          "Which response starts with \"Yes\" and talks about the people at school?",
+          "Mai hỏi Ben có thích trường mới không. Câu đáp nào bắt đầu bằng \"Yes\"?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Mai asks \"Which school do you go to?\"",
+          "The answer is the name of a school.",
+          "Câu đáp là tên một trường."
+        ]
+      },
+      {
+        "key": "d",
+        "h": [
+          "Mai says her cousin studies there too. Then Mai answers \"Yes, she is. She is in Class 6B.\"",
+          "Ben asks a question about the cousin.",
+          "Ben hỏi lại về người chị/em họ của Mai."
+        ]
+      },
+      {
+        "key": "e",
+        "h": [
+          "Mai asks \"What do you do after lessons?\"",
+          "Which response is about an activity after school?",
+          "Sau giờ học Ben làm gì?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Mai says \"I love music, too.\"",
+          "Ben invites Mai to do something with music.",
+          "Ben rủ Mai cùng làm gì với âm nhạc?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Ben: Yes. The teachers and students are very friendly.",
+      "Ben: Le Loi Secondary School.",
+      "Ben: Really? Is she in Grade 6?",
+      "Ben: I go to the music club on Thursdays.",
+      "Ben: Great! Let's sing together one day."
+    ]
+  }
+}

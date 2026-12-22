@@ -40,6 +40,7 @@ export default defineConfig(
       'apps/student/**/*.{ts,tsx}',
       'apps/console/**/*.{ts,tsx}',
       'packages/ui/**/*.{ts,tsx}',
+      'packages/task-ui/**/*.{ts,tsx}',
     ],
     plugins: { 'react-hooks': reactHooks },
     rules: {

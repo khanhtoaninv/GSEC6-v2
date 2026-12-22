@@ -1,50 +1,36 @@
-// Khung App học sinh (GĐ0).
-import { resolveChatTexts } from '@gsec/content';
-import { Icons, IconButton, Rich } from '@gsec/ui';
-import { useHealth, type ApiState } from './useHealth';
+// App học sinh: kiểm phiên → đăng nhập → đổi mật khẩu (nếu bắt buộc) → chat.
+import type { Me } from '@gsec/content';
+import { useCallback, useEffect, useState } from 'react';
+import { Chat } from '../chat/Chat';
+import { ChangePassword } from '../session/ChangePassword';
+import { Login } from '../session/Login';
+import { api as realApi, type Api } from './apiClient';
 
-/** Dòng trạng thái ở header theo tình trạng API; chữ lấy từ câu Coach chung (lớp 1). */
-export function statusText(state: ApiState, texts: Record<string, string>): string {
-  if (state.kind === 'down') return texts['chat.offline'] ?? '';
-  if (state.kind === 'checking') return '…';
-  return texts['chat.ready'] ?? '';
+export type Session = { kind: 'loading' } | { kind: 'out' } | { kind: 'in'; me: Me };
+
+/** Tốc độ audio giả lập: `?audio=fast` (chỉ dùng khi thử, e2e). */
+function audioRate(): number {
+  return typeof location !== 'undefined' && new URLSearchParams(location.search).get('audio') === 'fast' ? 40 : 1;
 }
 
-/** Khung app học sinh (GĐ0): header, lời chào, ô nhập. Keypad và mở bài làm ở GĐ1. */
-export function Shell({ state }: { state: ApiState }) {
-  const t = resolveChatTexts();
-  return (
-    <div className="frame">
-      <header className="top">
-        <div className="avatar" aria-hidden="true">
-          C
-        </div>
-        <div className="meta">
-          <h1>Coach</h1>
-          <p role="status">{statusText(state, t)}</p>
-        </div>
-        <IconButton surface="phone" tier="main" label={t['chat.enterCode'] ?? 'Enter code'} disabled>
-          <Icons.Keypad size={20} />
-        </IconButton>
-      </header>
-      <main className="chat">
-        <div className="bubble">
-          <p>
-            <Rich text={t['chat.helloNoName'] ?? ''} />
-          </p>
-          <p>
-            <Rich text={t['chat.intro'] ?? ''} />
-          </p>
-          <p className="vi">{t['chat.introVi']}</p>
-        </div>
-      </main>
-      <footer className="composer">
-        <input className="ask" placeholder={t['chat.placeholder']} aria-label={t['chat.placeholder']} disabled />
-      </footer>
-    </div>
-  );
-}
+export function App({ api = realApi }: { api?: Api }) {
+  const [session, setSession] = useState<Session>({ kind: 'loading' });
+  useEffect(() => {
+    api
+      .me()
+      .then((me) => setSession({ kind: 'in', me }))
+      .catch(() => setSession({ kind: 'out' }));
+  }, [api]);
+  const signOut = useCallback(() => {
+    api
+      .logout()
+      .catch(() => undefined)
+      .finally(() => setSession({ kind: 'out' }));
+  }, [api]);
+  const expired = useCallback(() => setSession({ kind: 'out' }), []);
 
-export function App() {
-  return <Shell state={useHealth()} />;
+  if (session.kind === 'loading') return <div className="frame" aria-busy="true" />;
+  if (session.kind === 'out') return <Login api={api} onIn={(me) => setSession({ kind: 'in', me })} />;
+  if (session.me.mustChangePassword) return <ChangePassword api={api} onDone={(me) => setSession({ kind: 'in', me })} />;
+  return <Chat api={api} me={session.me} onSignOut={signOut} onExpired={expired} audioRate={audioRate()} />;
 }

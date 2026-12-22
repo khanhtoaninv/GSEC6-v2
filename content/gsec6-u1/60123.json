@@ -1,0 +1,160 @@
+{
+  "code": "60123",
+  "title": "Sounds /ɑː/ and /ʌ/",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 3 · Listen and choose the sound",
+    "body": "Listen to each word. Look at the two sounds in your book: column <b>a</b> and column <b>b</b>. Tap a or b for each word."
+  },
+  "introVi": "Nghe từng từ. Xem hai âm trong sách (cột a và cột b), rồi chọn a hoặc b cho từng từ.",
+  "tag": "Pronunciation",
+  "sourceRef": {
+    "page": 13,
+    "task": "3",
+    "itemCount": 8
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "GIẢ ĐỊNH: sách không in 8 từ; tạm dùng 8 từ của Task 4 (60124) theo thứ tự của bài mẫu cũ.",
+      "Nhãn chỉ là a / b (cột a = /ɑː/, cột b = /ʌ/ trong sách) để không lộ âm (Bộ tiêu chuẩn).",
+      "Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2).",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b"
+    ],
+    "display": "box",
+    "items": [
+      {
+        "key": "b",
+        "h": [
+          "Play word 1 again and listen to the vowel sound.",
+          "Is the sound long and open, or short? Compare it with the example words in your book.",
+          "Nghe lại từ số 1, so với các từ ví dụ của hai cột trong sách."
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Play word 2 again and listen to the vowel sound.",
+          "Is the sound long and open, or short? Compare it with the example words in your book.",
+          "Nghe lại từ số 2, so với các từ ví dụ của hai cột trong sách."
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Play word 3 again and listen to the vowel sound.",
+          "Is the sound long and open, or short? Compare it with the example words in your book.",
+          "Nghe lại từ số 3, so với các từ ví dụ của hai cột trong sách."
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Play word 4 again and listen to the vowel sound.",
+          "Is the sound long and open, or short? Compare it with the example words in your book.",
+          "Nghe lại từ số 4, so với các từ ví dụ của hai cột trong sách."
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Play word 5 again and listen to the vowel sound.",
+          "Is the sound long and open, or short? Compare it with the example words in your book.",
+          "Nghe lại từ số 5, so với các từ ví dụ của hai cột trong sách."
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Play word 6 again and listen to the vowel sound.",
+          "Is the sound long and open, or short? Compare it with the example words in your book.",
+          "Nghe lại từ số 6, so với các từ ví dụ của hai cột trong sách."
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Play word 7 again and listen to the vowel sound.",
+          "Is the sound long and open, or short? Compare it with the example words in your book.",
+          "Nghe lại từ số 7, so với các từ ví dụ của hai cột trong sách."
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Play word 8 again and listen to the vowel sound.",
+          "Is the sound long and open, or short? Compare it with the example words in your book.",
+          "Nghe lại từ số 8, so với các từ ví dụ của hai cột trong sách."
+        ]
+      }
+    ],
+    "fullLines": [
+      "1. study → /ʌ/",
+      "2. class → /ɑː/",
+      "3. art → /ɑː/",
+      "4. Monday → /ʌ/",
+      "5. smart → /ɑː/",
+      "6. subject → /ʌ/",
+      "7. start → /ɑː/",
+      "8. lunch → /ʌ/"
+    ],
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0.0,
+          "end": 2.5,
+          "script": "study"
+        },
+        {
+          "label": "2",
+          "start": 2.5,
+          "end": 5.0,
+          "script": "class"
+        },
+        {
+          "label": "3",
+          "start": 5.0,
+          "end": 7.5,
+          "script": "art"
+        },
+        {
+          "label": "4",
+          "start": 7.5,
+          "end": 10.0,
+          "script": "Monday"
+        },
+        {
+          "label": "5",
+          "start": 10.0,
+          "end": 12.5,
+          "script": "smart"
+        },
+        {
+          "label": "6",
+          "start": 12.5,
+          "end": 15.0,
+          "script": "subject"
+        },
+        {
+          "label": "7",
+          "start": 15.0,
+          "end": 17.5,
+          "script": "start"
+        },
+        {
+          "label": "8",
+          "start": 17.5,
+          "end": 20.0,
+          "script": "lunch"
+        }
+      ]
+    }
+  }
+}

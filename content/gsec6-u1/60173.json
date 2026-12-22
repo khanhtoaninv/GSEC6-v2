@@ -1,0 +1,88 @@
+{
+  "code": "60173",
+  "title": "Grammar review",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 3 · Choose the best answer",
+    "body": "Do Task 3 in your book first. Then tap your answer for each item."
+  },
+  "introVi": "Làm Task 3 trong sách trước, rồi chọn đáp án cho từng câu.",
+  "tag": "Language review",
+  "sourceRef": {
+    "page": 22,
+    "task": "3",
+    "itemCount": 6
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "b",
+        "h": [
+          "\"My cousin\" is he or she. What happens to the verb?",
+          "He/She + V-s/es. Study → ?",
+          "Chủ ngữ số ít: \"study\" đổi thành gì?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "\"We\" is the subject of a negative sentence.",
+          "I/You/We/They + don't + V.",
+          "Phủ định với \"We\" dùng trợ động từ nào?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Mai is \"she\". The question uses the main verb \"walk\".",
+          "Does + He/She/It + V?",
+          "Câu hỏi với Mai (she) bắt đầu bằng từ nào?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "\"Every morning\" means 100% of the time.",
+          "Which adverb means every time?",
+          "\"Mỗi sáng\" tương ứng trạng từ nào?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Where does \"often\" go?",
+          "Adverbs of frequency go before the main verb.",
+          "Trạng từ tần suất đứng ở đâu so với động từ thường?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Chess: only two days. English: every day.",
+          "Two days = sometimes; every day = always.",
+          "Cờ chỉ hai ngày, tiếng Anh mỗi ngày. Chọn câu đúng cho cả hai."
+        ]
+      }
+    ],
+    "fullLines": [
+      "My cousin studies at Tran Phu Secondary School.",
+      "We don't have PE on Tuesday.",
+      "Does Mai usually walk to school?",
+      "Lan always checks her school bag.",
+      "Minh often helps his classmates at school.",
+      "Nam sometimes plays chess and always studies English."
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "code": "60142",
+  "title": "Meeting new classmates",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 2 · Choose the best answer",
+    "body": "Do Task 2 in your book first. Then tap your answer for each item."
+  },
+  "introVi": "Làm Task 2 trong sách trước, rồi chọn đáp án cho từng câu.",
+  "tag": "Everyday English",
+  "sourceRef": {
+    "page": 16,
+    "task": "2",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "b",
+        "h": [
+          "Minh introduces Hoa to Tom.",
+          "Which sentence uses \"this is\" to introduce someone?",
+          "Câu nào dùng \"this is\" để giới thiệu?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "The new student says \"Nice to meet you\".",
+          "How do we answer this greeting?",
+          "Đáp lại \"Nice to meet you\" thế nào?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "You want to know about a school subject.",
+          "Which question asks about a subject someone likes?",
+          "Câu hỏi nào hỏi về môn học yêu thích?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Your classmate likes drawing. You want to know more about the drawing.",
+          "Which question is about what he or she draws?",
+          "Bạn thích vẽ. Hỏi thêm về điều bạn ấy vẽ."
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Nam answers with a name: \"Phong\".",
+          "Which question asks about a person?",
+          "Nam trả lời bằng tên một người. Câu hỏi nào hỏi về người?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Minh: Tom, this is Hoa, my classmate.",
+      "Lan: Nice to meet you, too.",
+      "What subject do you like?",
+      "What do you like to draw?",
+      "Mai: Who do you play badminton with? Nam: Phong."
+    ]
+  }
+}

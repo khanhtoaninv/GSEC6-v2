@@ -1,0 +1,88 @@
+{
+  "code": "60152",
+  "title": "Three schools: details",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 2 · Choose the best answer",
+    "body": "Do Task 2 in your book first. Then tap your answer for each item."
+  },
+  "introVi": "Làm Task 2 trong sách trước, rồi chọn đáp án cho từng câu.",
+  "tag": "Reading",
+  "sourceRef": {
+    "page": 18,
+    "task": "2",
+    "itemCount": 6
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "a",
+        "h": [
+          "Read profile A again.",
+          "Find the sentence \"The school has … classes\".",
+          "Đọc lại đoạn A, tìm số lớp của trường."
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Read profile A again: what happens in the afternoon?",
+          "Find \"In the afternoon, students …\".",
+          "Buổi chiều học sinh Pine Hill làm gì?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Read profile B again.",
+          "Find \"about … students\".",
+          "Tìm số học sinh của trường Kim Dong."
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "She needs a computer.",
+          "Which room at Kim Dong has computers?",
+          "Muốn dùng máy tính thì đến phòng nào?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Read profile C again: which languages do students learn in?",
+          "\"Students learn some subjects in English and some in Vietnamese.\"",
+          "Học sinh Green World học bằng những ngôn ngữ nào?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Which school has teachers and students from other countries?",
+          "Find \"come from Viet Nam and other countries\".",
+          "Trường nào có giáo viên, học sinh từ nhiều nước?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Pine Hill School has ten classes.",
+      "They work in the school garden or play basketball.",
+      "About 720 students study at Kim Dong Secondary School.",
+      "She should go to the computer room.",
+      "Teachers teach subjects in English and Vietnamese.",
+      "Green World School is suitable for her."
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "code": "60111",
+  "title": "A special day",
+  "form": "choose.matrix",
+  "intro": {
+    "heading": "Task 1 · Listen and choose",
+    "body": "Listen to the conversation and read it in your book. Then tap the best answer for each item."
+  },
+  "introVi": "Nghe đoạn hội thoại và đọc trong sách, rồi chọn đáp án đúng cho từng câu.",
+  "tag": "Listening",
+  "sourceRef": {
+    "page": 10,
+    "task": "1",
+    "itemCount": 5
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Script lấy nguyên văn chữ in trong sách (bài \"Listen and read\").",
+      "Chưa có audio thật: App phát audio giả lập theo mốc thời gian ước lượng (Spec 16.2).",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "labels": [
+      "a",
+      "b",
+      "c"
+    ],
+    "items": [
+      {
+        "key": "a",
+        "h": [
+          "Who comes to see whom? Listen to the start of the conversation.",
+          "Vy asks Phong \"Are you ready?\". Phong is still getting ready in his own house.",
+          "Vy đến rủ Phong đi học. Các bạn đang ở nhà ai?"
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Listen to how Vy introduces Duy.",
+          "Vy says \"this is Duy, my new …\".",
+          "Nghe câu Vy giới thiệu Duy với Phong."
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Why is Duy's school bag heavy? Listen to his answer.",
+          "Duy says \"I have new …, and we have new subjects\".",
+          "Trong cặp của Duy có gì mới làm cặp nặng?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "What does Phong want to put on at the end?",
+          "Listen to the last thing Phong says: \"Let me put on my …\".",
+          "Câu cuối của Phong: bạn ấy muốn mặc gì trước khi đi?"
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "They have new books, new subjects and a new uniform. Where are they going?",
+          "Everything is new because it is the first day of a new year at …",
+          "Các bạn có sách mới, môn học mới, đồng phục mới. Hôm nay là ngày đầu tiên của gì?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Phong, Vy and Duy are at Phong's home.",
+      "Duy is Vy's new friend.",
+      "Duy's bag is heavy because of his new books.",
+      "Phong puts on his uniform before leaving.",
+      "Today is the students' first day of school."
+    ],
+    "audio": {
+      "segments": [
+        {
+          "label": "1",
+          "start": 0.0,
+          "end": 6.0,
+          "script": "Phong: Hi, Vy. Vy: Hi, Phong. Are you ready? Phong: Just a minute."
+        },
+        {
+          "label": "2",
+          "start": 6.0,
+          "end": 16.0,
+          "script": "Vy: Oh, this is Duy, my new friend. Phong: Hi, Duy. Nice to meet you. Duy: Hi, Phong. I live near here, and we go to the same school!"
+        },
+        {
+          "label": "3",
+          "start": 16.0,
+          "end": 24.0,
+          "script": "Phong: Good. Hmm, your school bag looks heavy. Duy: Yes! I have new books, and we have new subjects to study."
+        },
+        {
+          "label": "4",
+          "start": 24.0,
+          "end": 32.0,
+          "script": "Phong: And a new uniform, Duy! You look smart! Duy: Thanks, Phong. We always look smart in our uniforms."
+        },
+        {
+          "label": "5",
+          "start": 32.0,
+          "end": 36.0,
+          "script": "Phong: Let me put on my uniform. Then we can go."
+        }
+      ]
+    }
+  }
+}

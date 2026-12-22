@@ -12,6 +12,10 @@ export const user = sqliteTable(
     passwordHash: text('password_hash').notNull(),
     mustChangePassword: bool('must_change_password').notNull().default(true),
     totpSecret: text('totp_secret'),
+    /** Bí mật TOTP vừa tạo, chờ Admin nhập mã đầu tiên để bật (mã hóa `enc:v1:`). */
+    totpPending: text('totp_pending'),
+    /** Bước thời gian của mã TOTP dùng gần nhất: chặn dùng lại cùng một mã. */
+    totpLastStep: int('totp_last_step'),
     status: text('status', { enum: ['active', 'disabled'] }).notNull().default('active'),
     createdAt: ms('created_at').notNull(),
     updatedAt: ms('updated_at').notNull(),
@@ -44,6 +48,8 @@ export const session = sqliteTable(
     createdAt: ms('created_at').notNull(),
     lastSeenAt: ms('last_seen_at').notNull(),
     expiresAt: ms('expires_at').notNull(),
+    /** Phiên đã qua bước TOTP (Admin). */
+    mfaOk: bool('mfa_ok').notNull().default(false),
   },
   (t) => [uniqueIndex('session_token_uq').on(t.tokenHash), index('session_user_idx').on(t.userId)],
 );

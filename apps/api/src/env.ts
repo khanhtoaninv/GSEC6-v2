@@ -15,9 +15,18 @@ export interface Bindings {
   DATA_KEY?: string;
 }
 
+export type Role = 'student' | 'teacher' | 'admin';
+
+/** Người dùng của phiên hiện tại (do middleware phiên gắn vào). */
 export interface SessionUser {
   id: string;
-  role: 'student' | 'teacher' | 'admin';
+  role: Role;
+  username?: string;
+  sessionId?: string;
+  mustChangePassword?: boolean;
+  totpEnabled?: boolean;
+  /** Phiên đã qua bước TOTP. */
+  mfaOk?: boolean;
 }
 
 export interface Variables {

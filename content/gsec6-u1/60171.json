@@ -1,0 +1,94 @@
+{
+  "code": "60171",
+  "title": "Hoa Binh Secondary School",
+  "form": "choose.bank",
+  "intro": {
+    "heading": "Task 1 · Complete the text",
+    "body": "Do Task 1 in your book first. Then choose the word for each gap. There are two extra words."
+  },
+  "introVi": "Làm Task 1 trong sách trước, rồi chọn từ cho từng chỗ trống. Có hai từ thừa.",
+  "tag": "Language review",
+  "sourceRef": {
+    "page": 22,
+    "task": "1",
+    "itemCount": 6
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "bank": [
+      "canteen",
+      "compass",
+      "homework",
+      "volleyball",
+      "library",
+      "music",
+      "science",
+      "uniform"
+    ],
+    "reuse": 1,
+    "items": [
+      {
+        "key": "uniform",
+        "h": [
+          "Students wear a blue … .",
+          "What do students wear to school?",
+          "Học sinh mặc gì màu xanh?"
+        ]
+      },
+      {
+        "key": "science",
+        "h": [
+          "Hoa likes learning about plants.",
+          "Which school subject is about plants?",
+          "Môn học nào tìm hiểu về cây cối?"
+        ]
+      },
+      {
+        "key": "compass",
+        "h": [
+          "In maths, she draws circles.",
+          "Which school thing draws circles?",
+          "Dụng cụ nào dùng để vẽ hình tròn?"
+        ]
+      },
+      {
+        "key": "library",
+        "h": [
+          "She wants to borrow a book.",
+          "Where can students borrow books?",
+          "Mượn sách ở đâu trong trường?"
+        ]
+      },
+      {
+        "key": "volleyball",
+        "h": [
+          "She plays with the school team.",
+          "Which word is a sport?",
+          "Từ nào là một môn thể thao?"
+        ]
+      },
+      {
+        "key": "homework",
+        "h": [
+          "At home, before dinner.",
+          "What do students do at home for school?",
+          "Ở nhà, trước bữa tối, học sinh làm gì?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "At Hoa Binh Secondary School, students wear a blue uniform.",
+      "Hoa studies science on Monday because she likes learning about plants.",
+      "In maths, she uses a compass to draw circles.",
+      "At break time, she goes to the library to borrow a book.",
+      "After lessons, she plays volleyball with the school team.",
+      "At home, she does her homework before dinner."
+    ]
+  }
+}

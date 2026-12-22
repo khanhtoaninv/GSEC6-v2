@@ -167,12 +167,12 @@ describe('kiểm riêng theo form', () => {
       'Câu 1 chưa có đáp án chấp nhận.',
     ]);
   });
-  it('repeat: chữ trống, số đoạn audio lệch, audio có script', () => {
+  it('repeat: chữ trống, số đoạn audio lệch', () => {
     const { errors, blocks } = run('repeat', (d) => {
       (d.body.units as Record<string, unknown>[])[0]!.text = '';
-      d.body.audio = { segments: [{ label: '1', start: 0, end: 1, script: 'x' }, { label: '2', start: 1, end: 2 }] };
+      d.body.audio = { segments: [{ label: '1', start: 0, end: 1 }, { label: '2', start: 1, end: 2 }] };
     });
-    expect(errors).toHaveLength(1);
+    expect(errors).toEqual([]);
     expect(blocks).toEqual(['Đơn vị 1 chưa có chữ để đọc.', 'Audio mẫu có 2 đoạn, bài có 1 đơn vị.']);
   });
   it('open.write: khung chưa có quy tắc', () => {

@@ -1,0 +1,72 @@
+{
+  "code": "60141",
+  "title": "Introducing a new classmate",
+  "form": "choose.bank",
+  "intro": {
+    "heading": "Task 1 · Complete the dialogue",
+    "body": "Do Task 1 in your book first. Then choose the phrase (a–d) for each gap. Each phrase is used <b>once</b>."
+  },
+  "introVi": "Làm Task 1 trong sách trước, rồi chọn cụm từ a–d cho từng chỗ trống. Mỗi cụm dùng một lần.",
+  "tag": "Everyday English",
+  "sourceRef": {
+    "page": 16,
+    "task": "1",
+    "itemCount": 4
+  },
+  "provisional": {
+    "flag": true,
+    "notes": [
+      "Đáp án suy từ chữ trong sách (GSEC6-U1.pdf), chưa đối chiếu đáp án in.",
+      "Gợi ý 3 bậc do Claude viết (bậc 3 tiếng Việt), chờ chủ dự án duyệt."
+    ]
+  },
+  "body": {
+    "bank": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "reuse": 1,
+    "items": [
+      {
+        "key": "d",
+        "h": [
+          "Linh introduces Ben to Mai.",
+          "What do we say before a name when we introduce someone?",
+          "Khi giới thiệu ai đó, ta nói \"Mai, … Ben\"."
+        ]
+      },
+      {
+        "key": "b",
+        "h": [
+          "Mai meets Ben for the first time. What is the first word she says?",
+          "It is a greeting.",
+          "Lời chào đầu tiên của Mai là gì?"
+        ]
+      },
+      {
+        "key": "c",
+        "h": [
+          "Mai says she is happy to meet Ben.",
+          "This gap is followed by the word \"you\".",
+          "Chỗ trống này đứng trước chữ \"you\"."
+        ]
+      },
+      {
+        "key": "a",
+        "h": [
+          "Ben answers Mai's \"Nice to meet you\".",
+          "How do we answer \"Nice to meet you\"?",
+          "Đáp lại \"Nice to meet you\" thế nào?"
+        ]
+      }
+    ],
+    "fullLines": [
+      "Linh: Mai, this is Ben, my new classmate.",
+      "Mai: Hello, Ben.",
+      "Mai: Nice to meet you.",
+      "Ben: Hi, Mai. Nice to meet you, too."
+    ]
+  }
+}

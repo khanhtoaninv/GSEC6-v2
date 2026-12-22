@@ -20,12 +20,14 @@ export const modeFields = {
   defaultMode: InputMode.optional(),
 };
 
-/** Một đoạn của audio bài nghe (Spec 5.4); script là phần học sinh xem bằng nút Script. */
+/**
+ * Một đoạn của audio bài nghe (Spec 5.4): nhãn và mốc thời gian. Chữ của đoạn (script) thuộc
+ * phần riêng vì đủ để suy ra đáp án; máy chủ chỉ trả script ở card kết thúc.
+ */
 export const AudioSegment = z.object({
   label: nonEmpty,
   start: z.number().min(0),
   end: z.number().min(0),
-  script: z.string().optional(),
 });
 
 export const Audio = z.object({

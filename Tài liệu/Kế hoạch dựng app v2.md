@@ -125,8 +125,8 @@ Mỗi giai đoạn kết thúc bằng bản chạy để chủ dự án duyệt 
 |---|---|---|---|
 | **C. Chuẩn bị** | Dọn mâu thuẫn tài liệu (đã làm 2026-12-21); chốt nguồn dữ liệu 47 mã (mục 9; C1a đã chốt 2026-12-21: soạn mới từ sách); bắt đầu song song: tài khoản Cloudflare, Claude, Azure, Zalo OA (cần pháp nhân), tư vấn pháp lý | Không còn hai nơi nói ngược nhau; có nguồn dữ liệu hoặc quyết định thay thế | S |
 | **0. Nền móng** | pnpm workspace; `CLAUDE.md` ra gốc; `.gitignore` gồm `Tài liệu/Bài mẫu HTML/`, `.dev.vars`; soạn và nạp **đợt 1: 14 bài chuẩn**, mỗi Task Form một bài (mục 9.2); luật phụ thuộc + ngưỡng chất lượng (mục 6) trong `pnpm run check`; lược đồ D1 hình cuối (mục 5, ADR 0005); `packages/codes`; `packages/content` với lược đồ 14 Task Form, `formDef`, danh mục chữ, `toPublic()`, `checkTask()`; `packages/ui` token và nút; bảo mật nền (mục 8.1); ba môi trường trong `wrangler.toml`; CI | `pnpm run check` xanh với mọi ngưỡng; 14 bài chuẩn qua lược đồ và `checkTask()`; test chứng minh bản công khai không có đáp án | M |
-| **1. Khung học sinh + Chọn** | Đăng nhập, đổi mật khẩu; chat, keypad, mã 3 số theo Unit hiện tại; bộ neo cuộn; card, bậc thang, khuôn Cả bài; chấm ở máy chủ; 3 Task Form Chọn; card kết thúc, Reset, đổi mã; chữ lấy từ Task Form (lớp 1–3); Admin tối thiểu (đăng nhập + TOTP, tạo tài khoản, xuất bản); soạn **đợt 2**: 20 mã Chọn còn lại (mục 9.2) | 23 mã Chọn chạy trọn trên điện thoại thật; phép đo nút và mép card đạt; không có đáp án trong dữ liệu tải về | L |
-| **2. Sắp xếp, Trả lời ngắn, audio** | `order.label`, `order.pieces`, `short.blanks`, `short.sentence`; khuôn Từng đơn vị, dải ô, xem lại; thanh phát audio 2 lượt + Script; bộ chuyển Speak/Type (giả lập); soạn **đợt 3**: 60133, 60134, 60144 | 30 mã; mép card đứng yên ở mọi bước | M |
+| **1. Khung học sinh + Chọn** | Đăng nhập, đổi mật khẩu; chat, keypad, mã 3 số theo Unit hiện tại; bộ neo cuộn; card, bậc thang, khuôn Cả bài; chấm ở máy chủ; 3 Task Form Chọn; card kết thúc, Reset, đổi mã; chữ lấy từ Task Form (lớp 1–3); Admin tối thiểu (đăng nhập + TOTP, tạo tài khoản, xuất bản); thanh phát audio 2 lượt + Script (chuyển từ GĐ2, Q1 của 12.1); soạn **đợt 2**: 20 mã Chọn còn lại (mục 9.2) | 23 mã Chọn chạy trọn trên điện thoại thật; phép đo nút và mép card đạt; không có đáp án trong dữ liệu tải về | L |
+| **2. Sắp xếp, Trả lời ngắn** | `order.label`, `order.pieces`, `short.blanks`, `short.sentence`; khuôn Từng đơn vị, dải ô, xem lại; bộ chuyển Speak/Type (giả lập); soạn **đợt 3**: 60133, 60134, 60144 | 30 mã; mép card đứng yên ở mọi bước | M |
 | **3. Nói và Mở** | Ghi âm WAV, adapter STT + phát âm (Giả lập, rồi Azure), `repeat`; 7 Task Form Mở; Rubric AI qua AI Gateway; Khóa mềm 60145/60146; cặp liên kết + "Demo notes"; giới hạn lượt AI; thử Azure với giọng học sinh thật; soạn **đợt 4**: 10 mã còn lại (mục 9.2) | 47 mã; bài Mở chỉ hiện nhãn; dịch vụ ngoài lỗi thì báo rõ, không chấm sai | L |
 | **4. Admin, Giáo viên, Vào lớp** | Kho Task, "+ Task" (trang riêng, xem trước 400 ms), trình soạn 14 dạng, ghi đè theo bài, Task Form (nháp/xuất bản), đổi Task ID, lưu trữ/xóa, lời sửa AI nháp → duyệt, audio + chia đoạn, kiểm tra 13.3, Cấu hình, Giám sát, Tài khoản và lớp; Giáo viên 5 màn + CSV; vào lớp + menu ☰; mã báo cáo; Zalo (Giả lập); viết lại Danh sách kiểm thử tay | Bản thử một lớp; ma trận phủ trường đủ (trừ ngoại lệ đã duyệt) | L |
 | **5. Dữ liệu thật và pilot** | Thay dữ liệu `provisional`; gợi ý 3 bậc còn thiếu; audio thật; bật adapter thật; pháp lý và đồng ý phụ huynh; pen-test; diễn tập khôi phục và xoay khóa (mục 8.3); nghiệm thu Spec 17.3 | Production mở cho lớp pilot | M |
@@ -387,3 +387,106 @@ Dựng xong phần nền để các giai đoạn sau chỉ thêm tính năng, kh
 - Mật khẩu học sinh tối thiểu 8 ký tự (ADR 0003 chỉ quy định Giáo viên/Admin ≥ 12).
 - Phiên học sinh hết hạn sau 30 ngày không dùng (nhân viên 8 giờ theo mục 8.1); mọi phiên tối đa 30 ngày.
 - Gợi ý (3 bậc) thuộc phần riêng: máy chủ trả từng bậc khi học sinh sửa lỗi, không gửi trước.
+
+### 12.1. GĐ1 — Khung học sinh + Chọn **[Chốt 2026-12-21: chủ dự án duyệt kế hoạch và cả 6 đề xuất Q1–Q6]**
+
+**Căn cứ:** Spec 2.2–2.3, 3.1, 4, 5, 6.1, 7, 8.1, 9, 10.1, 13.1, 14, 15; Bộ tiêu chuẩn A1–A7, B1, D1 và các mục "Cập nhật" về Chọn; ADR 0001–0005; kết quả GĐ0 (12.0.7). Mốc phiên bản: **0.2.x**.
+
+#### 12.1.1. Mục tiêu
+
+Học sinh đăng nhập trên điện thoại, mở mã bằng keypad hoặc ô "Ask your Coach…", làm trọn **23 mã Chọn** (16 ma trận, 6 ngân hàng, 60186 không chấm): card làm bài → First try → Try again theo bậc thang → card kết thúc → Coach nhắc mã kế tiếp. Chấm ở máy chủ; App không bao giờ nhận đáp án trước card kết thúc. Admin có đủ công cụ tối thiểu để tạo tài khoản và xuất bản bài.
+
+Đây là giai đoạn dựng **khung dùng chung** cho mọi dạng sau: chat, keypad, card, bộ neo cuộn, bậc thang, khuôn Cả bài, card kết thúc, chữ lấy từ Task Form. GĐ2–3 chỉ thêm module dạng bài.
+
+**Không làm ở GĐ1:** khuôn Từng đơn vị, Speak/Type, ghi âm, AI (Coach trả lời tự do chỉ bằng câu cố định `chat.fixed`), menu ☰ và vào lớp, mã báo cáo (nhập `G UU L 0` thì Coach trả `chat.later`), trang Giáo viên, trình soạn bài của Admin, Zalo, khen thưởng.
+
+#### 12.1.2. Các bước
+
+| Bước | Việc | Sản phẩm |
+|---|---|---|
+| **1.1 Nội dung đợt 2** | Soạn 20 mã Chọn còn lại (mục 9.2) từ sách, cờ `provisional`; ba bài nghe có script tự viết (60161, 60162, 60183) và ba bài cần tranh (60112, 60172, 60181) ghi rõ giả định; bảng tóm tắt `docs/Nội dung đợt 2.md`. Làm song song với các bước sau | 34 tệp qua `content:check`; chủ dự án duyệt theo Lesson |
+| **1.2 `packages/grading`** | Hàm chấm thuần cho `choose.matrix`, `choose.bank` (kể cả `reuse` và bài ghép 1–1 khóa chữ đã thuộc câu khác), `choose.noKey`; khóa dần lựa chọn sai; bậc gợi ý kế (riêng câu, rồi gợi ý chung, rồi chữ mặc định của Task Form); nhãn lượt (1st try ✓, 2nd–3rd try ✓, 4th try+); dòng kết thúc ("Perfect — first try!" / "x of y on the first try" / "Saved!") | Độ phủ ≥ 90% dòng, ≥ 85% nhánh |
+| **1.3 Tài khoản và phiên** | `POST /api/auth/login` (username hoặc email; khóa theo tên và IP bằng `Limiter`; ghi đăng nhập sai), `logout`, `GET /api/me`, đổi mật khẩu (bắt buộc ở lần đầu và sau khi Admin đặt lại); middleware phiên (hết hạn khi rảnh, làm mới `last_seen_at`); TOTP cho Admin; lệnh `pnpm account:create` cho máy dev | Test 401/403 cho mọi route mới (mục 8.2) |
+| **1.4 API làm bài** | `GET /api/tasks` (mã của Unit hiện tại kèm dấu đã xong, cho chip Lesson và 3 số cuối); `GET /api/tasks/:code` (bản công khai + chữ và tham số đã ghép 3 lớp; dạng chưa hỗ trợ thì trả `later`); lượt làm: bắt đầu (ghim `task_version` và `form_version`), nộp lần đầu, sửa từng câu, kết thúc (lúc này mới trả đáp án hoàn chỉnh), bỏ dở khi Switch (B2), Reset (giữ lịch sử, 4.4); mã kế tiếp theo Task ID trong cùng Unit (B10) | Chấm < 300 ms phía Worker (Spec 14.4); test "không có đáp án trước card kết thúc" |
+| **1.5 Thành phần `packages/ui`** | Card (tiêu đề 40px), dòng trạng thái giữ chỗ, dải kết quả, ô gợi ý (số lần, "Tiếng Việt" từ lần 2), lưới ô chọn và bảng ma trận (ô 44px), chip chat 34px, bong bóng Coach và học sinh, keypad, nhắc trên nút Submit 2,6 giây, bộ neo cuộn (mép dưới cách ô nhập 26px, ResizeObserver, không kéo khi học sinh đã cuộn lên) | Test hiển thị và cỡ |
+| **1.6 `packages/task-ui`** | `registry.ts`; hợp đồng `mount(task, ctx)` → `onDone(result)` (ctx gọi API, task-ui không gọi mạng, luật 6); khuôn **Cả bài** (làm bài → First try → Try again → kết thúc); ba module Chọn; card kết thúc (See details, Reset); mọi chữ lấy từ ctx (Task Form) | Mỗi module chạy mọi mã cùng dạng chỉ bằng dữ liệu |
+| **1.7 App học sinh** | Màn đăng nhập và đổi mật khẩu (C4: thiết kế theo Spec 15, khổ 375); chat; keypad (5 ô số, chip Lesson, 3 số cuối, Open khi hợp lệ); ô Ask your Coach nhận mã 5 số và 3 số cuối; mở bài; Keep going / Switch; card cũ thu thành dòng "✓ …"; "Ready for the next one?" kèm chip | Chạy trên khổ 375×812 và điện thoại thật |
+| **1.8 Bài nghe tổng** (theo Q1) | Card Listen hai lượt (Spec 5.4), bảng đáp án hiện sau lượt 1, Listen đi theo bước sửa, Script ở card kết thúc; nguồn audio **giả lập** vì chưa có audio thật (Spec 16.2) | 7 mã nghe chạy trọn |
+| **1.9 Console tối thiểu** | Đăng nhập + TOTP; Tài khoản (tạo học sinh/giáo viên, đặt lại mật khẩu tạm, khóa); danh sách Task theo Task ID có nút Xuất bản / Gỡ xuất bản (chạy `checkTask`, ghi `audit_log`); nút chuẩn 36/28 | Mọi thao tác Admin có nhật ký |
+| **1.10 E2E và phép đo** | Playwright (khổ 375×812 và máy tính, cổng riêng 8890/5280/5281); axe (WCAG 2.1 AA); `e2e/measure/`: cỡ nút đúng bậc, mép card cách ô nhập 26px ở mọi bước, dòng trạng thái không đổi chiều cao card, nhắc trên Submit 2,6 giây, không có nút Show answer; luồng: đăng nhập, đổi mật khẩu, mở cả 23 mã, sửa lỗi tới đúng, Switch, Reset; dò mạng: không phản hồi nào trước card kết thúc chứa đáp án | `pnpm e2e` đạt |
+| **1.11 Điện thoại thật** (theo Q2) | Thử trên một iPhone (Safari) và một Android cũ (Chrome): bàn phím ảo, cuộn chat, bộ neo cuộn | Chủ dự án duyệt tay |
+| **1.12 Tài liệu** | Ghi quyết định mới vào Spec; danh sách kiểm thử tay riêng cho GĐ1 (phần A và D1, theo Spec hiện hành); README; `Lịch sử phiên bản` 0.2.x | |
+
+**Thứ tự:** 1.2 và 1.3 trước (làm song song được) → 1.4 → 1.5 → 1.6 → 1.7 → 1.8 → 1.9 → 1.10 → 1.11 → 1.12. Bước 1.1 chạy song song từ đầu, phải xong trước 1.10.
+
+#### 12.1.3. Xong khi
+
+1. **23 mã Chọn chạy trọn** trên khổ 375×812 và trên điện thoại thật, từ nhập mã tới card kết thúc, kể cả bước sửa và Reset.
+2. **Phép đo giao diện đạt:** nút 44/32/64, mép card 26px ở mọi bước, card không đổi chiều cao khi hiện trạng thái hay nhắc thiếu.
+3. **Không có đáp án trong dữ liệu tải về:** cả bản build lẫn mọi phản hồi API trước card kết thúc.
+4. **Phân quyền:** chưa đăng nhập không mở được bài; học sinh không gọi được API Admin; đăng nhập sai 5 lần bị khóa 15 phút.
+5. **Admin:** tạo được tài khoản học sinh, học sinh đăng nhập và bị buộc đổi mật khẩu; Admin xuất bản được bài; có `audit_log`.
+6. **Kiểm thử:** `pnpm run check` (Mức 2) và `pnpm e2e` (Mức 3) đạt.
+7. **Duyệt tay:** chủ dự án duyệt nội dung đợt 2 và chạy thử trên điện thoại.
+
+#### 12.1.4. Kiểm thử
+
+- **Đơn vị:**
+  - Chấm Chọn theo từng dạng: lựa chọn bị khóa, gợi ý theo bậc, nhãn lượt, dòng kết thúc, ghép 1–1 khóa chữ đã dùng.
+  - Ghép chữ Task Form ba lớp cho từng phản hồi.
+  - Băm mật khẩu và phiên trong luồng đăng nhập; TOTP (cửa sổ thời gian, mã dùng lại).
+- **API (D1 thật qua wrangler):**
+  - Luồng lượt làm đầy đủ.
+  - Lượt làm ghim phiên bản: xuất bản bản mới giữa chừng không đổi lượt đang làm.
+  - Bỏ dở, Reset giữ lịch sử.
+  - 401/403 cho mọi route.
+  - Khóa đăng nhập qua `Limiter`. Cần chạy Worker thật để có Durable Object, không chỉ proxy D1 như ở GĐ0.
+- **E2E và phép đo:** như bước 1.10.
+- **Duyệt tay:** danh sách kiểm thử tay GĐ1 (bước 1.12).
+
+#### 12.1.5. Rủi ro và giải pháp (cao xuống thấp)
+
+| # | Rủi ro | Giải pháp |
+|---|---|---|
+| R1 | Bộ neo cuộn chạy sai trên Safari iOS khi bàn phím ảo bật (v1 sửa nhiều lần) | Dựng bộ neo ở 1.5 trước mọi card; đo bằng Playwright WebKit; thử máy thật sớm ở 1.11, không để cuối |
+| R2 | Lộ đáp án qua phản hồi API (gợi ý bậc 3 chứa đáp án, trạng thái đúng/sai đủ để suy ra khóa) | Lọc phản hồi bằng lược đồ công khai riêng cho từng bước; e2e dò mạng; người soạn duyệt gợi ý bậc 3 không nói thẳng đáp án |
+| R3 | Phạm vi phình (GĐ1 cỡ L) | Bám mục "Không làm ở GĐ1"; mỗi bước xong mới sang bước sau; báo ngay khi phải thêm |
+| R4 | Kiểm thử Durable Object và cookie phiên cần Worker thật | Dùng `unstable_startWorker` của wrangler cho test API; e2e chạy trên `wrangler dev` |
+| R5 | Đáp án đợt 2 sai do không xem được tranh (60112, 60172, 60181) và script tự viết (60161, 60162, 60183) | Cờ `provisional`; bảng tóm tắt ghi rõ giả định; chủ dự án kiểm theo sách |
+| R6 | Cookie `Secure` và micro cần HTTPS khi thử trên điện thoại | GĐ1 chưa dùng micro; thử qua mạng LAN bằng HTTP ở môi trường dev (cookie dev không đặt `Secure`), hoặc staging theo Q2 |
+
+#### 12.1.6. Câu hỏi trước khi viết mã (đã chốt 2026-12-21 theo cột Đề xuất)
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| Q1 | 7 mã Chọn là bài nghe tổng (60111, 60112, 60123, 60161, 60162, 60182, 60183). Thanh phát audio đang xếp ở GĐ2, nên GĐ1 chưa "chạy trọn" được 7 mã này | **Đưa thanh phát audio (Listen hai lượt + Script) lên GĐ1**, dùng audio giả lập. GĐ2 chỉ còn Sắp xếp và Trả lời ngắn. Tránh phải dựng khuôn Cả bài hai lần |
+| Q2 | Thử trên điện thoại thật bằng cách nào | GĐ1: mở qua mạng LAN tới máy dev (không cần HTTPS vì chưa có micro). Mở kho GitHub riêng tư và staging khi có tài khoản Cloudflare (C3), muộn nhất trước GĐ3 vì micro cần HTTPS |
+| Q3 | Ba đề xuất còn treo từ GĐ0 | Duyệt cả ba: mật khẩu học sinh ≥ 8 ký tự; phiên học sinh hết hạn sau 30 ngày không dùng; gợi ý 3 bậc thuộc phần riêng, máy chủ trả từng bậc |
+| Q4 | TOTP cho Admin | Có ở GĐ1. Bắt buộc ở staging và production; ở dev được tắt để thử nhanh |
+| Q5 | Ô "Ask your Coach…" khi học sinh gõ câu không phải mã | GĐ1 chỉ trả câu cố định `chat.fixed` (nhắc gõ mã); Coach trả lời tự do bằng AI để GĐ3, phạm vi theo O2 |
+| Q6 | Màn đăng nhập và đổi mật khẩu chưa có phác thảo (C4) | Claude thiết kế theo Spec 5 và 15, chụp ảnh khổ 375×812 để chủ dự án duyệt trước khi làm tiếp bước 1.7 |
+
+#### 12.1.7. Kết quả (2026-12-21, v0.2.0, chưa commit)
+
+**Đã làm:** bước 1.1–1.10 và 1.12. Bước 1.11 (điện thoại thật) và mục 7 của 12.1.3 (duyệt nội dung đợt 2, ảnh màn đăng nhập Q6) chờ chủ dự án.
+
+| Điều kiện "xong" (12.1.3) | Kết quả |
+|---|---|
+| 1. 23 mã Chọn chạy trọn | Đạt trên khổ 375×812 (e2e mở đủ 23 mã, mỗi mã có câu sai → bậc thang sửa → card kết thúc; 7 bài nghe chạy với audio giả lập). Điện thoại thật: chờ duyệt tay (G1.15) |
+| 2. Phép đo giao diện | Đạt: mọi nút 44/32/34/30 ở App học sinh, 36/28 ở Console; mép card 26px ở card làm bài, Try again, sau card kết thúc; card không đổi chiều cao khi nhắc thiếu và khi hiện "Not yet."; nhắc trên Submit 2,2–3,4 giây (đặt 2,6) |
+| 3. Không có đáp án trong dữ liệu tải về | Đạt: `check-bundle-secrets` (bản build) và e2e dò mọi phản hồi `/api/` trước card kết thúc của 23 mã (không có `key`, `h`, `fullLines`, `script`, câu đầy đủ hay lời script) |
+| 4. Phân quyền | Đạt: test API 401/403 cho mọi route mới; e2e: chưa đăng nhập 401, học sinh gọi API Admin 403, sai 5 lần bị khóa |
+| 5. Admin | Đạt: e2e tạo học sinh → học sinh bị buộc đổi mật khẩu; xuất bản, gỡ xuất bản, bài còn lỗi kiểm bị chặn; `audit_log` có test API |
+| 6. Kiểm thử | Đạt: `pnpm run check` (325 test, độ phủ dòng 97,3%, nhánh 92,9%), `pnpm e2e` 12/12 |
+| 7. Duyệt tay | Chờ chủ dự án: `docs/Danh sách kiểm thử tay.md` mục "GĐ1", `docs/Nội dung đợt 2.md`, `docs/Ảnh GĐ1/` |
+
+**Điểm lệch so với kế hoạch và việc phát sinh:**
+- Thứ tự thực hiện: nội dung đợt 2 làm sau giao diện (kế hoạch cho phép song song, chỉ cần xong trước 1.10).
+- R4: test API dùng `Limiter` thật (lớp Durable Object) với kho trong bộ nhớ thay cho `unstable_startWorker`; e2e chạy trên `wrangler dev` có Durable Object thật.
+- e2e chạy **bản build** qua `vite preview` (Vite 8 không cho hai dev server cùng dự án chạy song song với `pnpm dev`), dùng Chrome cài sẵn (không tải trình duyệt). Chưa đo bằng WebKit (R1): bù bằng thử iPhone thật ở G1.15.
+- Proxy `/api` của Vite giữ header Host (`changeOrigin: false`); bản trước dùng dạng viết tắt nên lớp kiểm Origin chặn mọi yêu cầu ghi khi chạy `pnpm dev`. Vite mở cổng ra mạng LAN (`host: true`) để thử điện thoại (Q2).
+- Header App học sinh tạm có nút đăng xuất vì menu ☰ chưa thuộc GĐ1 (ghi Spec 18.3, chờ duyệt).
+- Cookie dev không phân biệt cổng nên phiên học sinh mở được Console ở máy dev; Console nay không nhận phiên học sinh (production là hai hostname nên không gặp).
+- Tham số `?audio=fast` (audio giả lập chạy nhanh 40 lần) chỉ để e2e; bỏ khi có audio thật.
+- Chưa đo "chấm < 300 ms phía Worker" (Spec 14.4); đo ở staging khi có tài khoản Cloudflare (C3).
+- `pnpm audit`: 1 lỗ hổng mức trung bình ở esbuild cũ trong `drizzle-kit` (chỉ chạy khi sinh migration), dưới ngưỡng chặn "high".

@@ -5,6 +5,8 @@
 export const COLORS = {
   brand: '#8B0450',
   brandSoft: '#C982A7',
+  /** Nền hồng nhạt của ô đang làm (A7: dải sửa). */
+  brandTint: '#FBF1F6',
   text: '#1f2937',
   textMuted: '#6b7280',
   hintText: '#4b5563',
@@ -26,6 +28,7 @@ export const COLORS = {
   errBg: '#fef2f2',
   link: '#1d4ed8',
   focus: '#8B0450',
+  shadow: '#0000001a',
 } as const;
 
 /** Cỡ nút theo bậc (Spec 5.2). Điện thoại: 44/32/64; máy tính: 36/28. */

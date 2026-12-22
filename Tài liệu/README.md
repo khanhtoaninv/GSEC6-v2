@@ -35,7 +35,25 @@ pnpm dev
 | Console (Giáo viên + Admin) | http://localhost:5181 |
 | API | http://127.0.0.1:8790/api/health |
 
-Hai app gọi API cùng nguồn qua `/api` (Vite chuyển sang wrangler dev), giống production (ADR 0001). Không dùng 8787 và 5173: trên máy này hai cổng đó bị ứng dụng khác chiếm.
+Hai app gọi API cùng nguồn qua `/api` (Vite chuyển sang wrangler dev, giữ header Host nên lớp kiểm Origin thấy cùng nguồn như production, ADR 0001). Không dùng 8787 và 5173: trên máy này hai cổng đó bị ứng dụng khác chiếm.
+
+### Tài khoản thử
+
+Tạo tài khoản ở D1 cục bộ; lệnh in mật khẩu tạm một lần, lần đăng nhập đầu phải đổi (học sinh ≥ 8 ký tự, giáo viên và Admin ≥ 12):
+
+```powershell
+pnpm account:create student hocsinh2 "Nguyễn Văn A"
+```
+
+```powershell
+pnpm account:create admin quantri2
+```
+
+Admin cũng tạo tài khoản được trong Console (Tài khoản → Tạo với mật khẩu tạm). Ở `dev`, Admin không bắt buộc bật xác thực hai bước (TOTP); ở staging và production thì bắt buộc.
+
+### Thử trên điện thoại qua mạng LAN (GĐ1, Kế hoạch v2 12.1 Q2)
+
+Máy tính và điện thoại cùng mạng Wi-Fi. Chạy `pnpm dev`; dòng `Network:` của Vite in địa chỉ dạng `http://192.168.x.x:5180`, mở địa chỉ đó trên điện thoại. Chạy qua HTTP được vì cookie ở `dev` không đặt `Secure` và GĐ1 chưa dùng micro. Nếu không mở được, cho phép Node.js qua tường lửa Windows (mạng Private).
 
 ## Kiểm tra
 
@@ -44,7 +62,8 @@ Hai app gọi API cùng nguồn qua `/api` (Vite chuyển sang wrangler dev), gi
 | `pnpm run check` | Mức 2: kiểu, lint (0 cảnh báo), độ dài tệp ≤ 450 dòng, màu chỉ ở `packages/ui`, luật phụ thuộc, test + độ phủ, nội dung qua lược đồ, build, không lộ đáp án trong bản build học sinh, bản đồ mã và danh mục chữ khớp mã |
 | `pnpm test` | Chỉ test (không đo độ phủ) |
 | `pnpm content:check` | Kiểm tệp nội dung; in việc chặn xuất bản (`--target=production` để kiểm như production) |
-| `pnpm content:summary` | Sinh bảng tóm tắt nội dung để duyệt (`docs/Nội dung đợt 1.md`) |
+| `pnpm content:summary <mã,mã,…> --out=… --title=…` | Sinh bảng tóm tắt nội dung để duyệt (`docs/Nội dung đợt 1.md`, `docs/Nội dung đợt 2.md`); không có danh sách mã thì lấy mọi tệp |
+| `pnpm e2e` | Mức 3: Playwright trên Chrome cài sẵn, khổ 375×812 và máy tính; tự dựng API riêng (cổng 8890, D1 riêng ở `apps/api/.wrangler/e2e`, nạp lại mỗi lần, có tài khoản thử trong `e2e/accounts.ts`) và bản build của hai app (cổng 5280, 5281). Gồm: chạy trọn 23 mã Chọn kể cả bước sửa, dò mạng không lộ đáp án trước card kết thúc, đăng nhập sai 5 lần bị khóa, đổi mật khẩu bắt buộc, Switch/Reset, đo cỡ nút, mép card 26px, nhắc Submit 2,6 giây, axe (WCAG 2.1 AA), Console tạo tài khoản và xuất bản |
 | `pnpm audit` | Lỗ hổng thư viện mức cao trở lên |
 | `pnpm codemap`, `pnpm texts:doc` | Sinh lại `docs/Bản đồ mã nguồn.md`, `docs/Danh mục chữ Task Form.md` |
 

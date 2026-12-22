@@ -11,7 +11,7 @@ const enc = new TextEncoder();
 async function derive(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations },
+    { name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array(salt), iterations },
     key,
     KEY_BITS,
   );
@@ -53,11 +53,11 @@ const COMMON = new Set([
   '1234567890ab',
 ]);
 
-export type PasswordProblem = 'tooShort' | 'common';
+export type PasswordProblem = 'tooShort' | 'common' | 'same';
 
 /**
  * Quy tắc mật khẩu: Giáo viên/Admin ≥ 12 ký tự và không nằm trong danh sách phổ biến (ADR 0003);
- * học sinh ≥ 8 ký tự [Đề xuất 2026-12-21, chờ duyệt].
+ * học sinh ≥ 8 ký tự [Chốt 2026-12-21, Kế hoạch v2 12.1 Q3].
  */
 export function checkPasswordPolicy(password: string, role: 'student' | 'teacher' | 'admin'): PasswordProblem[] {
   const min = role === 'student' ? 8 : 12;

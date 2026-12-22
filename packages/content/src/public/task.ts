@@ -11,12 +11,18 @@ const publicBase = {
   link: Link.optional(),
 };
 
-function variant<F extends keyof typeof PUBLIC_FORMS>(form: F) {
+type Forms = typeof PUBLIC_FORMS;
+type Variant<F extends keyof Forms> = z.ZodObject<
+  typeof publicBase & { form: z.ZodLiteral<F>; body: Forms[F]['publicBody'] }
+>;
+
+/** Biến thể theo dạng; kiểu giữ đúng thân bài của từng dạng (để thu hẹp theo `form`). */
+function variant<F extends keyof Forms>(form: F): Variant<F> {
   return z.object({
     ...publicBase,
     form: z.literal(form),
     body: PUBLIC_FORMS[form].publicBody,
-  });
+  }) as unknown as Variant<F>;
 }
 
 /**

@@ -46,3 +46,30 @@ describe('check-file-size', () => {
     expect(oversized(Object.keys(files), read)).toEqual([{ f: 'a.ts', n: 451 }]);
   });
 });
+
+describe('account-create', async () => {
+  const { accountSql, parseArgs, tempPassword } = await import('./account-create');
+
+  it('kiểm tham số: vai trò và tên đăng nhập', () => {
+    expect(parseArgs(['student', 'AnhN', 'Nguyễn Anh'])).toEqual({ role: 'student', username: 'anhn', fullName: 'Nguyễn Anh' });
+    expect(parseArgs(['student', 'an'])).toMatch(/Tên đăng nhập/);
+    expect(parseArgs(['boss', 'an'])).toMatch(/Vai trò/);
+    expect(parseArgs(['student', 'có dấu'])).toMatch(/Tên đăng nhập/);
+  });
+
+  it('mật khẩu tạm đủ dài, không có chữ dễ nhầm', () => {
+    const p = tempPassword(16);
+    expect(p).toHaveLength(16);
+    expect(p).not.toMatch(/[01lIoO]/);
+  });
+
+  it('SQL tạo tài khoản: chỉ có băm, bắt đổi mật khẩu, có hồ sơ học sinh và audit', async () => {
+    const sql = await accountSql({ role: 'student', username: 'an', fullName: "O'Neil" }, 'mat-khau-tam');
+    expect(sql).toContain('INSERT INTO "user"');
+    expect(sql).toContain('pbkdf2$sha256$');
+    expect(sql).not.toContain('mat-khau-tam');
+    expect(sql).toContain(`'O''Neil'`);
+    expect(sql).toContain('account.create');
+    await expect(accountSql({ role: 'admin', username: 'qt', fullName: null }, 'ngan')).rejects.toThrow();
+  });
+});
