@@ -62,7 +62,7 @@ Theo `Kế hoạch dựng app v2.md` mục 4: **Chuẩn bị → GĐ0 Nền món
 ## 7. Cách làm việc
 
 - Trả lời bằng **tiếng Việt**; giao diện học sinh dùng tiếng Anh theo sách, phần giải thích cho giáo viên và Admin bằng tiếng Việt.
-- Mỗi tính năng theo vòng ở Kế hoạch v2 mục 10: kế hoạch con → chủ dự án duyệt → mã (khi được lệnh) → test → duyệt tay → ghi Spec, Lịch sử phiên bản.
+- Mỗi tính năng theo vòng ở Kế hoạch v2 mục 10: kế hoạch con → chủ dự án duyệt → mã (khi được lệnh) → dừng → test (khi có lệnh riêng) → duyệt tay → ghi Spec, Lịch sử phiên bản.
 - Mọi quyết định chốt ghi vào Spec v2 với nhãn **[Chốt ngày]**; điểm chưa chốt ghi **[Mở]**.
 - Không tự thêm tính năng ngoài Spec; hỏi trước khi đổi kích thước nút hoặc quy chuẩn.
 - Phác thảo và mã v1 là mẫu để học theo, không sao chép nguyên vào sản phẩm.

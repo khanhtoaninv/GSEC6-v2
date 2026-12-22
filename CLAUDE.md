@@ -14,4 +14,5 @@ Quy tắc:
 - Ghi quyết định chốt vào Spec v2 với nhãn **[Chốt ngày]**; quyết định kiến trúc ghi ADR ở `docs/adr/`; không tự thêm tính năng ngoài Spec.
 - Khóa (Azure, Claude, Zalo, `DATA_KEY`) chỉ đặt bằng `wrangler secret put`, không bao giờ vào kho mã (`.dev.vars` nằm trong `.gitignore`).
 - Không đưa tên, email người dùng vào dịch vụ bên ngoài.
-- Lệnh kiểm tra: `pnpm run check` (Mức 2); chỉ chạy khi được lệnh hoặc khi kế hoạch con đã duyệt ghi rõ. Mã sản phẩm ở `apps/`, `packages/`, `tools/`, `content/`; không đặt mã trong `Tài liệu/`.
+- **Code và test tách riêng:** lệnh viết mã chỉ là viết mã. Viết xong thì dừng và báo "đã viết, chưa kiểm tra"; chỉ kiểm tra khi có lệnh test riêng. "Test" gồm mọi việc chạy kiểm tra: kiểu, lint, Vitest, `pnpm run check`, e2e, chạy app để thử, chụp ảnh, `pnpm audit`. Viết tệp test và sinh tài liệu (`codemap`, `texts:doc`) thuộc phần code. Duyệt kế hoạch không phải lệnh test.
+- Lệnh kiểm tra: `pnpm run check` (Mức 2). Mã sản phẩm ở `apps/`, `packages/`, `tools/`, `content/`; không đặt mã trong `Tài liệu/`.

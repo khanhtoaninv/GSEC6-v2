@@ -163,9 +163,9 @@ Theo Spec 14.2, với các điểm chốt cho v2:
 | Bảo mật thư viện | `pnpm audit --prod` | Lỗ hổng mức cao trở lên |
 | Lộ khóa | quét bí mật (gitleaks hoặc tương đương) | Phát hiện khóa trong mã/commit |
 | Bản đồ mã, danh mục chữ, ma trận phủ | `pnpm codemap`, `texts:doc`, `coverage:doc` | Tệp sinh ra khác bản trong kho |
-| Luồng thật | Playwright (`pnpm e2e`) | Lỗi (chạy trước khi bàn giao mỗi tính năng; CI chạy khi có staging) |
+| Luồng thật | Playwright (`pnpm e2e`) | Lỗi (phải đạt trước khi coi tính năng là xong, chạy khi có lệnh; CI chạy khi có staging) |
 
-**Mức test** (dùng khi ghi `Lịch sử phiên bản`): **Mức 1** = kiểu + test đơn vị của gói vừa sửa; **Mức 2** = `pnpm run check` đầy đủ; **Mức 3** = Mức 2 + `pnpm e2e` đầy đủ. Chỉ chạy test khi chủ dự án ra lệnh (CLAUDE.md).
+**Mức test** (dùng khi ghi `Lịch sử phiên bản`): **Mức 1** = kiểu + test đơn vị của gói vừa sửa; **Mức 2** = `pnpm run check` đầy đủ; **Mức 3** = Mức 2 + `pnpm e2e` đầy đủ. Chỉ chạy test khi chủ dự án ra lệnh (CLAUDE.md); lệnh viết mã không kèm lệnh test.
 
 ---
 
@@ -262,8 +262,8 @@ Cộng 47 mã. Đợt 1 có sẵn cặp liên kết 60115→60116 để thử ph
 1. Đọc mục Spec và Bộ tiêu chuẩn liên quan.
 2. Viết kế hoạch con vào tài liệu này (mục 12): mục tiêu, các bước, khi nào xong, kiểm thử, rủi ro và giải pháp.
 3. Chủ dự án duyệt kế hoạch con.
-4. Viết mã (chỉ khi được lệnh).
-5. Chạy test theo mức được yêu cầu.
+4. Viết mã (chỉ khi được lệnh), gồm cả tệp test. Viết xong thì dừng và báo "đã viết, chưa kiểm tra"; không tự chạy kiểm tra.
+5. Chạy test **khi có lệnh riêng**, theo mức được yêu cầu; sửa lỗi test tìm ra. Chưa chạy thì tính năng chưa coi là xong (ngưỡng mục 6 giữ nguyên).
 6. Chủ dự án duyệt tay (cục bộ hoặc staging).
 7. Ghi quyết định mới vào Spec v2 với nhãn **[Chốt ngày]**; ghi một dòng vào `docs/Lịch sử phiên bản.md`; cập nhật bảng tiến độ (mục 11) khi chủ dự án nói "đóng phiên".
 
