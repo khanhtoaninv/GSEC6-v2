@@ -1,7 +1,8 @@
 // Luồng học sinh trên khổ 375×812 (Kế hoạch v2 12.1.3 mục 1, 3, 4).
 import { expect, test } from '@playwright/test';
+import { loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
-import { CHOOSE, STUDENT, firstAnswers, lastTask, listenThrough, login, pick, repair, secretsOf, send, sniff } from './helpers';
+import { BLANKS_CODES, CHOOSE, ORDER_CODES, SEQUENCE_CODES, STUDENT, firstAnswers, lastTask, listenThrough, login, pick, repair, secretsOf, send, sniff } from './helpers';
 
 test('đủ 23 mã Chọn chạy trọn: mở mã, nộp, sửa theo bậc thang, card kết thúc; không phản hồi nào trước card kết thúc chứa đáp án', async ({ page }) => {
   test.setTimeout(600_000);
@@ -48,12 +49,29 @@ test('đủ 23 mã Chọn chạy trọn: mở mã, nộp, sửa theo bậc thang
       // Dò mạng: phản hồi của mã này trước khi có card kết thúc không chứa câu đầy đủ hay script.
       const before = bodies.slice(from).filter((b) => !b.text.includes('"finish":{') && !b.text.includes('"kind":"scored"'));
       for (const b of before) {
-        expect(b.text).not.toMatch(/"(key|h|fullLines|script|sim)"\s*:/);
+        expect(b.text).not.toMatch(/"(key|h|accept|sentences|fullLines|fullLine|why|script|sim)"\s*:/);
         for (const s of secretsOf(d)) expect(b.text, `${b.url} lộ "${s}"`).not.toContain(s);
       }
     });
   }
   expect(await page.getByText(/show answer/i).count()).toBe(0);
+});
+
+test('App mở được đúng 30 mã, mã nào cũng có bài e2e chạy trọn', async ({ page }) => {
+  await login(page, E2E.student.username, E2E.student.password);
+  await expect(page.getByRole('textbox', { name: 'Ask your Coach…' })).toBeVisible();
+  const all = loadContent().map((f) => (f.data as unknown as { code: string }).code);
+  const opened = await page.evaluate(async (codes) => {
+    const out: string[] = [];
+    for (const c of codes) {
+      const r = await fetch(`/api/tasks/${c}`);
+      const body = (await r.json()) as { status?: string };
+      if (r.ok && body.status !== 'later') out.push(c);
+    }
+    return out;
+  }, all);
+  expect(opened.sort()).toEqual([...CHOOSE.map((d) => d.code), ...ORDER_CODES, ...BLANKS_CODES, ...SEQUENCE_CODES].sort());
+  expect(opened).toHaveLength(30);
 });
 
 test('đăng nhập sai 5 lần thì khóa, kể cả khi lần sau đúng mật khẩu', async ({ page }) => {

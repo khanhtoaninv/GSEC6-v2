@@ -26,6 +26,11 @@ export const CHOOSE: ChooseDoc[] = loadContent()
   .filter((d) => d.form.startsWith('choose.'))
   .sort((a, b) => a.code.localeCompare(b.code));
 
+/** Mã thêm ở GĐ2, mỗi mã có bài e2e chạy trọn riêng (batch.spec, sequence.spec). */
+export const ORDER_CODES = ['60144', '60164'];
+export const BLANKS_CODES = ['60131'];
+export const SEQUENCE_CODES = ['60133', '60134', '60163', '60174'];
+
 /** Chuỗi riêng không được xuất hiện trong phản hồi API trước card kết thúc. */
 export function secretsOf(d: ChooseDoc): string[] {
   const s = [...(d.body.fullLines ?? []), ...(d.body.audio?.segments.map((x) => x.script ?? '') ?? [])];

@@ -30,6 +30,32 @@ Viết theo Kế hoạch v2 mục 12.1.3 (mục 7: duyệt nội dung đợt 2 v
 | G1.16 | Console: đăng nhập Admin | Tài khoản: tạo học sinh (mật khẩu tạm hiện một lần), đặt lại mật khẩu, khóa (có hỏi xác nhận) và mở lại; Kho Task: 34 bài theo Task ID, Xuất bản / Gỡ xuất bản, bài còn lỗi kiểm không xuất bản được; nút 36/28 |
 | G1.17 | Nội dung đợt 2 | Đọc `docs/Nội dung đợt 2.md` theo Lesson, so với sách: đáp án, gợi ý 3 bậc, câu đầy đủ; đặc biệt các mục **GIẢ ĐỊNH** (tranh 60112, 60172, 60181; script tự viết 60161, 60162, 60183; 8 từ của 60112 và 60123) |
 
+## GĐ2 (App v2, bản 0.3.x) — duyệt tay của chủ dự án
+
+Viết theo Kế hoạch v2 mục 12.2.5 (mục 7). GĐ2 thêm 7 mã: Sắp xếp theo nhãn 60144, 60164; Điền chỗ trống 60131; Từng đơn vị 60133, 60134, 60163, 60174. Ảnh các màn: `docs/Ảnh GĐ2/`.
+
+**Chuẩn bị:** lấy bản mới nhất, chạy `pnpm install`, `pnpm seed` (60133, 60134, 60144 là nội dung mới; `pnpm seed` xóa nội dung và **lượt làm cũ** của D1 cục bộ rồi nạp lại; tài khoản thử giữ nguyên), rồi `pnpm dev`. Không có migration mới. **Speak là giả lập:** App không xin quyền micro, không thu tiếng; bấm dừng xong thì tự gõ câu vừa nói.
+
+| # | Việc | Cần quan sát |
+|---|---|---|
+| G2.1 | 60164: mở bài | Dãy ô vị trí, câu 4 đứng đầu là ô xám không bấm được; hàng nhãn đứng yên. Chạm nhãn thì vào ô đang chọn, ô kế được chọn; nhãn đã dùng nền xám |
+| G2.2 | 60164: điền đủ rồi chạm một nhãn đã dùng | Nhãn chuyển sang ô đang chọn, ô cũ thành trống; bấm Submit thì nhắc "Fill all places first", card không đổi chiều cao |
+| G2.3 | 60144: hai hội thoại, xếp sai vài chỗ ở Conversation A | Một nút Submit chung; First try hiện ✓/✗ từng dãy; Try again ghi "Conversation A · Place 1 · 1 of 3"; chạm nhãn là nộp; nhãn đã đúng chỗ và nhãn vừa thử sai bị khóa |
+| G2.4 | 60144, 60164: card kết thúc | "x of y on the first try" đếm theo **vị trí** (60164 tính trên 4, không tính câu cố định); See details: "Order b – c – d – a", nhãn lượt **theo dãy**, rồi các câu theo đúng thứ tự |
+| G2.5 | 60131: điền chỗ trống bằng bàn phím | Câu 7, 8 có hai ô; Enter sang ô kế, không nộp (**chờ duyệt**, Spec 18.3); thiếu ô thì nhắc "Fill in every blank first" |
+| G2.6 | 60131: sửa sai ba lần liền ở một câu | Gợi ý 1/3, 2/3, 3/3 (từ 2/3 có "Tiếng Việt"); từ lần sửa 3 có dòng "Open your book and read this part again."; nhãn "4th try+" ở See details |
+| G2.7 | 60163, chọn Type, câu 1 đúng | Một card cho cả bài, "Sentence 1", "1/5"; đúng thì "✓ Correct" khoảng 0,7 giây rồi sang câu 2; câu chưa tới lượt là ô nét đứt, không bấm được; ô gõ, Enter là gửi (**chờ duyệt**, Spec 18.3) |
+| G2.8 | 60163, câu 2 gõ sai | Chính card đó hiện gợi ý; câu vừa gõ còn trong ô để sửa tiếp; không mọc card mới |
+| G2.9 | Đang sửa câu 2, gõ dở, bấm ô 1 rồi bấm lại ô 2 | Ô 1: câu đã trả lời và nhãn lượt, chỉ xem; quay lại ô 2 thì chữ gõ dở và gợi ý còn nguyên |
+| G2.10 | 60133 bằng Speak | Bấm mic → đếm giây → bấm dừng → "Converting…" → ô You said **trống**; gõ câu vừa nói; chỉ chấm sau khi bấm **That's right**; Again (icon) thu lại |
+| G2.11 | Đổi Speak ⇄ Type giữa bước sửa; thoát rồi mở lại bài cùng dạng | Không mất gợi ý và số lượt; máy nhớ cách nhập lần trước |
+| G2.12 | Sau câu cuối của bài Từng đơn vị | Card ở lại với tiêu đề "Your answers" và dòng "Tap a number to look back at your answers."; card kết thúc hiện bên dưới; See details có câu đúng và lời giải thích ngắn dưới mỗi câu |
+| G2.13 | Viết cách khác vẫn đúng: 60133 câu 1 "Usually, I do my homework after dinner", câu 3 với "don't"; 60134 dùng "Minh" thay "He"; 60174 "7:15" thay "7.15"; bỏ dấu chấm, viết thường | Đều được chấm đúng. Câu nào đúng mà App báo sai thì ghi lại nguyên văn để bổ sung |
+| G2.14 | Reset và Switch ở 60164, 60131, 60163 | Như G1.9, G1.10; đang ghi âm mà Switch thì lần ghi dừng |
+| G2.15 | **Điện thoại thật** (một iPhone Safari, một Android Chrome): 60131, 60163 | Bàn phím ảo không che ô đang gõ; gõ xong một câu, sang câu kế thì bàn phím giữ nguyên và card không nhảy; bật/tắt bàn phím thì mép card vẫn sát ô nhập |
+| G2.16 | Nội dung đợt 3 | Đọc `docs/Nội dung đợt 3.md` (60133, 60134, 60144), so với sách: đáp án, các cách viết được nhận, gợi ý 3 bậc |
+| G2.17 | Đáp án đợt 2 đã sửa theo tranh: 60112, 60172 | 60112: tranh A–H = cặp, thước, máy tính, hộp bút, com-pa, bút chì, tẩy, gọt bút chì; 60172 = b, a, c, b, b |
+
 ## 0. Chuẩn bị
 
 | # | Việc |

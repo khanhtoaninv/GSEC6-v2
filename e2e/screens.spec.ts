@@ -1,19 +1,23 @@
-// Ảnh chụp khổ 375×812 để chủ dự án duyệt (Kế hoạch v2 12.1 Q6). Chỉ chạy khi E2E_SCREENS=1:
-//   $env:E2E_SCREENS=1; pnpm e2e screens.spec.ts --project=mobile
+// Ảnh chụp khổ 375×812 để chủ dự án duyệt (Kế hoạch v2 12.1 Q6, 12.2 bước 2.11). Chỉ chạy khi E2E_SCREENS=1:
+//   $env:E2E_SCREENS=1; pnpm e2e screens.spec.ts --project=mobile -g "GĐ2"
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
-import { ROOT } from '../tools/lib/content';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { ROOT, loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
 import { CHOOSE, STUDENT, firstAnswers, lastTask, login, pick, send } from './helpers';
 
-const OUT = join(ROOT, 'Tài liệu', 'docs', 'Ảnh GĐ1');
 test.skip(!process.env.E2E_SCREENS, 'Chỉ chụp khi E2E_SCREENS=1');
 
-const shot = (page: Page, name: string) => page.screenshot({ path: join(OUT, `${name}.png`) });
+/** Hàm chụp vào `docs/Ảnh GĐn/`. */
+function album(name: string) {
+  const out = join(ROOT, 'Tài liệu', 'docs', name);
+  mkdirSync(out, { recursive: true });
+  return (page: Page, file: string) => page.screenshot({ path: join(out, `${file}.png`), animations: 'disabled' });
+}
 
 test('chụp các màn GĐ1', async ({ page }) => {
-  mkdirSync(OUT, { recursive: true });
+  const shot = album('Ảnh GĐ1');
   await page.goto(STUDENT);
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await shot(page, '01-dang-nhap');
@@ -65,4 +69,82 @@ test('chụp các màn GĐ1', async ({ page }) => {
   await page.getByRole('button', { name: 'Switch' }).last().click();
   await expect(lastTask(page).getByTestId('listen-card')).toBeVisible();
   await shot(page, '11-bai-nghe');
+});
+
+interface Gd2Doc {
+  code: string;
+  body: { groups: { key: string[] }[]; items: { key?: string; accept: string[] }[] };
+}
+const body = (code: string) => (loadContent().find((f) => (f.data as unknown as Gd2Doc).code === code)?.data as unknown as Gd2Doc).body;
+
+/** Mở một mã; đang làm dở mã khác thì Switch. */
+async function open(page: Page, code: string): Promise<Locator> {
+  const busy = (await page.locator('.chat__task').count()) > 0 && !(await lastTask(page).getByTestId('finish-card').isVisible());
+  await send(page, code);
+  if (busy) await page.getByRole('button', { name: 'Switch' }).last().click();
+  await expect(lastTask(page).getByTestId(/^(work|unit)-card$/)).toBeVisible();
+  return lastTask(page);
+}
+
+test('chụp các màn GĐ2', async ({ page }) => {
+  const shot = album('Ảnh GĐ2');
+  await login(page, E2E.student.username, E2E.student.password);
+
+  // Sắp xếp theo nhãn: hai dãy, sai một chỗ ở dãy A.
+  const task = await open(page, '60144');
+  await shot(page, '01-sap-xep-lam-bai');
+  const [a, b] = body('60144').groups.map((g) => [...g.key]) as [string[], string[]];
+  const right = [...a];
+  a.splice(0, 3, right[1] as string, right[2] as string, right[0] as string);
+  for (const [g, row] of [a, b].entries()) for (const l of row) await task.locator('.t-seq').nth(g).locator('.g-option').getByText(l, { exact: true }).click();
+  await task.getByRole('button', { name: 'Submit' }).click();
+  const fix = task.getByTestId('try-again-card');
+  await expect(fix).toBeVisible();
+  await shot(page, '02-sap-xep-try-again');
+  for (const k of [0, 1, 2]) {
+    await expect(fix.locator('.g-card__aside')).toContainText(`Place ${k + 1}`);
+    await fix.locator('.g-option').getByText(right[k] as string, { exact: true }).click();
+  }
+  const finish = () => lastTask(page).getByTestId('finish-card');
+  await finish().getByRole('button', { name: 'See details' }).click();
+  await finish().scrollIntoViewIfNeeded();
+  await shot(page, '03-sap-xep-ket-thuc');
+
+  // Điền chỗ trống.
+  await open(page, '60131');
+  await shot(page, '04-dien-cho-trong');
+
+  // Từng đơn vị bằng Speak giả lập rồi Type.
+  const items = body('60163').items.map((i) => i.key ?? (i.accept[0] as string));
+  const card = (await open(page, '60163')).getByTestId('unit-card');
+  await shot(page, '05-tung-cau-speak');
+  await card.getByRole('button', { name: 'Record' }).click();
+  await expect(card.getByText('1 sec · tap to stop')).toBeVisible();
+  await shot(page, '06-dang-ghi-am');
+  await card.getByRole('button', { name: 'Stop' }).click();
+  await card.getByRole('textbox', { name: 'You said' }).fill(items[0] as string);
+  await shot(page, '07-you-said');
+  await card.getByRole('button', { name: "That's right" }).click();
+  await expect(card.locator('.g-card__title')).toHaveText('Sentence 2');
+  await card.getByRole('button', { name: 'Type' }).click();
+  const field = card.locator('.t-entry input');
+  await field.fill('We not have classes on Sunday.');
+  await field.press('Enter');
+  await expect(card.locator('.g-hint__count')).toHaveText('1/3');
+  await shot(page, '08-sua-trong-card');
+  await card.locator('.g-strip .g-cell').first().click();
+  await shot(page, '09-xem-lai');
+  await card.locator('.g-strip .g-cell').nth(1).click();
+  for (const [i, s] of items.entries()) {
+    if (i === 0) continue;
+    await expect(card.locator('.g-card__title')).toHaveText(`Sentence ${i + 1}`);
+    await field.fill(s);
+    await field.press('Enter');
+  }
+  await expect(finish()).toBeVisible();
+  await expect(page.getByText('Ready for the next one?')).toHaveCount(2);
+  await shot(page, '10-sau-cau-cuoi');
+  await finish().getByRole('button', { name: 'See details' }).click();
+  await finish().scrollIntoViewIfNeeded();
+  await shot(page, '11-tung-cau-ket-thuc');
 });

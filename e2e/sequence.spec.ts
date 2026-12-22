@@ -3,7 +3,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
-import { ALLOWED, axe, buttonHeights, gapToComposer, lastTask, login, send, sniff } from './helpers';
+import { ALLOWED, SEQUENCE_CODES, axe, buttonHeights, gapToComposer, lastTask, login, send, sniff } from './helpers';
 
 interface Doc {
   code: string;
@@ -38,7 +38,7 @@ async function say(card: Locator, text: string) {
   await said.fill(text);
 }
 
-for (const code of ['60133', '60134', '60163', '60174']) {
+for (const code of SEQUENCE_CODES) {
   test(`${code}: gõ từng câu, câu 2 sai rồi sửa, xem lại, card kết thúc`, async ({ page }) => {
     const items = itemsOf(code);
     const bodies = sniff(page);
@@ -81,12 +81,33 @@ for (const code of ['60133', '60134', '60163', '60174']) {
     const finish = task.getByTestId('finish-card');
     await expect(finish).toContainText(`${items.length - 1} of ${items.length} on the first try`);
     await expect(card).toContainText('Tap a number to look back at your answers.');
+    // Sau câu cuối: tin mới nhất (lời Coach dưới card kết thúc) vẫn cách ô nhập 26px.
+    const newest = page.locator('.chat__inner > *').last();
+    await expect(page.getByText('Ready for the next one?')).toBeVisible();
+    await settled(page, newest);
+    await axe(page);
     await cell(items.length).click();
     await expect(card).toContainText(items.at(-1)?.all.at(-1) as string);
+    // Đổi câu xem lại: đang ở đáy thì tin mới nhất vẫn cách ô nhập 26px; đã cuộn lên thì thanh ô đứng yên dưới ngón tay.
+    await cell(2).scrollIntoViewIfNeeded();
+    const pinned = Math.abs((await gapToComposer(page, newest)) - 26) <= 1;
+    const y0 = (await cell(2).boundingBox())?.y as number;
     await cell(2).click();
     await expect(card).toContainText('2nd try ✓');
+    if (pinned) await settled(page, newest);
+    else {
+      await page.waitForTimeout(300);
+      expect(Math.abs(((await cell(2).boundingBox())?.y as number) - y0)).toBeLessThanOrEqual(1);
+    }
+    // See details: câu đúng theo sách, lời giải thích ngay dưới câu đó (Q4 của GĐ2), nhãn lượt.
     await finish.getByRole('button', { name: 'See details' }).click();
-    for (const it of items) await expect(finish).toContainText(it.all[0] as string);
+    for (const [i, it] of items.entries()) {
+      const row = finish.locator('.t-details li').nth(i);
+      await expect(row).toContainText(it.all[0] as string);
+      await expect(row.locator('.t-details__why')).toHaveText(it.why.replace(/<[^>]+>/g, ''));
+      await expect(row.locator('.t-tag')).toHaveText(i === 1 ? /^2nd try/ : /^1st try/);
+    }
+    for (const b of await buttonHeights(page)) expect(ALLOWED.has(b.h), `${b.h}px ${b.what}`).toBe(true);
     await axe(page);
 
     // Trước card kết thúc: không có trường riêng, không có câu đúng nào.
@@ -96,6 +117,19 @@ for (const code of ['60133', '60134', '60163', '60174']) {
       expect(b.text).not.toMatch(/"(key|h|accept|sentences|fullLines|fullLine|why|pieces)"\s*:/);
       for (const s of items.flatMap((it) => it.all)) expect(b.text, `${b.url} lộ "${s}"`).not.toContain(s);
     }
+  });
+
+  test(`${code}: chạy trọn bằng Speak giả lập, mép card đứng yên ở từng bước`, async ({ page }) => {
+    const items = itemsOf(code);
+    const { task, card } = await open(page, code);
+    for (const [i, it] of items.entries()) {
+      await expect(card.locator('.g-card__title')).toHaveText(`Sentence ${i + 1}`);
+      await settled(page, card);
+      await say(card, it.all[0] as string);
+      await settled(page, card);
+      await card.getByRole('button', { name: "That's right" }).click();
+    }
+    await expect(task.getByTestId('finish-card')).toContainText('Perfect');
   });
 }
 

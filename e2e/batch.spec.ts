@@ -3,7 +3,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
-import { ALLOWED, CHOOSE, axe, buttonHeights, firstAnswers, gapToComposer, lastTask, listenThrough, login, pick, send, sniff } from './helpers';
+import { ALLOWED, CHOOSE, ORDER_CODES, axe, buttonHeights, firstAnswers, gapToComposer, lastTask, listenThrough, login, pick, send, sniff } from './helpers';
 
 interface Doc {
   code: string;
@@ -62,7 +62,7 @@ test('60112: bài ghép ngân hàng 1–1 đã điền đủ ô vẫn hoán đ�
   await expect(task.getByTestId('finish-card')).toContainText('Perfect');
 });
 
-for (const code of ['60144', '60164']) {
+for (const code of ORDER_CODES) {
   test(`${code}: sắp xếp theo nhãn, sai ba vị trí rồi sửa`, async ({ page }) => {
     const groups = doc(code).body.groups ?? [];
     const bodies = sniff(page);
@@ -109,7 +109,15 @@ for (const code of ['60144', '60164']) {
     const total = rows.flat().length;
     await expect(finish).toContainText(`${total - 3} of ${total} on the first try`);
     await finish.getByRole('button', { name: 'See details' }).click();
-    for (const g of groups) await expect(finish).toContainText(`Order ${g.key.join(' – ')}`);
+    // Mỗi dãy: tên dãy (nếu có), dòng Order, rồi các câu theo đúng thứ tự (Spec 8.2).
+    for (const [i, g] of groups.entries()) {
+      const box = finish.locator('.t-group').nth(i);
+      if (g.name) await expect(box.getByRole('heading')).toHaveText(g.name);
+      await expect(box.locator('.t-group__order')).toContainText(`Order ${g.key.join(' – ')}`);
+      await expect(box.locator('.t-tag')).toHaveText(i === 0 ? /^\d+th try/ : /^1st try/);
+      await expect(box.locator('.t-details__line')).toHaveText(g.key.map((k) => g.sentences[k] as string));
+    }
+    for (const b of await buttonHeights(page)) expect(ALLOWED.has(b.h), `${b.h}px ${b.what}`).toBe(true);
     await axe(page);
     noSecrets(bodies, groups.flatMap((g) => Object.values(g.sentences)));
   });
@@ -213,4 +221,26 @@ test('card mới hiện trùng lúc có sự kiện cuộn thì vẫn neo đáy'
   await send(page, '60131');
   await expect(lastTask(page)).toBeVisible();
   await expect.poll(async () => Math.abs((await gapToComposer(page, lastTask(page))) - 26)).toBeLessThanOrEqual(1);
+});
+
+test('Reset và Switch ở bài Sắp xếp và Điền chỗ trống', async ({ page }) => {
+  const g = doc('60164').body.groups?.[0];
+  await login(page, E2E.student.username, E2E.student.password);
+  await send(page, '60164');
+  const work = page.getByTestId('work-card');
+  for (const l of g?.key.slice(1) ?? []) await work.locator('.g-option').getByText(l, { exact: true }).click();
+  await work.getByRole('button', { name: 'Submit' }).click();
+  await expect(lastTask(page).getByTestId('finish-card')).toContainText('Perfect');
+  await lastTask(page).getByRole('button', { name: 'Reset' }).click();
+  // Làm lại từ đầu: ô trống hết, Submit nhắc còn thiếu.
+  await expect(work).toHaveCount(1);
+  await work.getByRole('button', { name: 'Submit' }).click();
+  await expect(work.locator('.g-submit')).toHaveText('Fill all places first');
+  await send(page, '60131');
+  await page.getByRole('button', { name: 'Switch' }).click();
+  await expect(page.getByText('60164 · not finished')).toBeVisible();
+  await work.getByRole('textbox').first().fill('go');
+  await send(page, '60164');
+  await page.getByRole('button', { name: 'Keep going' }).last().click();
+  await expect(work.getByRole('textbox').first()).toHaveValue('go');
 });
