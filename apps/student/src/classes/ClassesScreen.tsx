@@ -53,6 +53,8 @@ export function ClassesScreen({ api, data, onChanged, onClose, onExpired }: Clas
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg | null>(null);
   const back = useRef<HTMLButtonElement>(null);
+  // Đang xem trước đúng lớp đã mời thì chỉ hiện thẻ xem trước.
+  const invites = data?.invites.filter((k) => k.id !== preview?.inviteId) ?? [];
   useEffect(() => back.current?.focus(), []);
 
   const run = async (work: () => Promise<void>) => {
@@ -119,10 +121,10 @@ export function ClassesScreen({ api, data, onChanged, onClose, onExpired }: Clas
           {msg?.text}
         </p>
 
-        {data && data.invites.length > 0 && (
+        {invites.length > 0 && (
           <section aria-label={T.invites}>
             <h3 className="sheet__label">{T.invites}</h3>
-            {data.invites.map((k) => (
+            {invites.map((k) => (
               <ClassBox key={k.id} k={k}>
                 <p className="class__sees">{fill(T.sees, { grade: k.grade })}</p>
                 <div className="class__row">

@@ -17,7 +17,8 @@ export const ClassCard = z.object({
 });
 export type ClassCard = z.infer<typeof ClassCard>;
 
-export const ClassPreview = ClassCard.extend({ joined: z.boolean() });
+/** inviteId: lời mời đang chờ của học sinh cho đúng lớp này, để màn không hiện một lớp hai lần. */
+export const ClassPreview = ClassCard.extend({ joined: z.boolean(), inviteId: z.string().nullable() });
 export type ClassPreview = z.infer<typeof ClassPreview>;
 
 export const MyClasses = z.object({

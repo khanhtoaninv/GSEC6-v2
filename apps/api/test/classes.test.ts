@@ -78,6 +78,7 @@ describe('lời mời', () => {
     const seen = (await get('anh', '/api/my/classes')).json.invites;
     expect(seen[0]).toMatchObject({ name: '6A', grade: 6, teacher: 'Tên co-lan', students: 0 });
     expect(JSON.stringify(seen)).not.toContain(k.code);
+    expect((await post('anh', '/api/my/classes/preview', { code: k.code })).json.inviteId).toBe(seen[0].id);
     expect((await post('binh', `/api/my/invites/${seen[0].id}/accept`)).status).toBe(404);
 
     expect((await post('anh', `/api/my/invites/${seen[0].id}/decline`)).status).toBe(200);
@@ -122,7 +123,7 @@ describe('mã lớp', () => {
     const k = await newClass('thay-huy');
     const typed = ` ${k.code.slice(0, 3).toLowerCase()} ${k.code.slice(3)} `;
     const p = await post('anh', '/api/my/classes/preview', { code: typed });
-    expect(p.json).toEqual({ name: '6A', grade: 6, teacher: 'Tên thay-huy', students: 0, joined: false });
+    expect(p.json).toEqual({ name: '6A', grade: 6, teacher: 'Tên thay-huy', students: 0, joined: false, inviteId: null });
     expect((await get('anh', '/api/my/classes')).json.classes.some((x: { id: string }) => x.id === k.id)).toBe(false);
     expect((await post('anh', '/api/my/classes/join', { code: k.code })).status).toBe(200);
     expect((await post('anh', '/api/my/classes/join', { code: k.code })).status).toBe(409);

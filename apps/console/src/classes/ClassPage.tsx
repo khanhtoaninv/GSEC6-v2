@@ -87,7 +87,17 @@ export function ClassPage({ api, classId, firstTab, onBack, onStudent }: Props) 
           </div>
           <nav className="sub" aria-label="Phần của lớp">
             {(Object.keys(TABS) as Tab[]).map((id) => (
-              <button key={id} type="button" className={tab === id ? 'tab tab--on' : 'tab'} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+              <button
+                key={id}
+                type="button"
+                className={tab === id ? 'tab tab--on' : 'tab'}
+                aria-current={tab === id ? 'page' : undefined}
+                onClick={() => {
+                  // Dòng báo thuộc thao tác của phần đang xem; sang phần khác thì bỏ.
+                  setMsg(null);
+                  setTab(id);
+                }}
+              >
                 {TABS[id]}
               </button>
             ))}

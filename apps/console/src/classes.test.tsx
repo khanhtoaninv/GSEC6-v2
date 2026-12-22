@@ -135,6 +135,9 @@ describe('một lớp', () => {
     expect(writeText).toHaveBeenLastCalledWith(inviteMessage('6A', 'ABCD23'));
     press('Sao chép mã');
     await screen.findByText(/không cho sao chép/);
+    // Sang phần khác thì dòng báo cũ mất.
+    press('Tiến độ');
+    expect(screen.queryByText(/không cho sao chép/)).toBeNull();
   });
 
   it('tiến độ theo Unit; bấm tên học sinh xem lượt làm rồi quay lại đúng bảng tiến độ', async () => {

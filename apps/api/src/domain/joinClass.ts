@@ -48,7 +48,11 @@ export async function classByCode(db: Db, joinCode: string, studentId: string) {
     .where(and(eq(schema.klass.joinCode, joinCode), isNull(schema.klass.archivedAt)))
     .limit(1);
   const k = rows[0];
-  return k ? { ...k, joined: await isIn(db, k.id, studentId) } : null;
+  if (!k) return null;
+  const invite = await db.query.invite.findFirst({
+    where: and(eq(schema.invite.classId, k.id), eq(schema.invite.studentId, studentId), eq(schema.invite.status, 'pending')),
+  });
+  return { ...k, joined: await isIn(db, k.id, studentId), inviteId: invite?.id ?? null };
 }
 
 /** Vào lớp (vào lại được sau khi rời) và khép mọi lời mời đang chờ của lớp đó. Đang ở lớp rồi thì false. */

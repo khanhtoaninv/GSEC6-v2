@@ -78,7 +78,7 @@ describe('màn Lớp học', () => {
   const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
   it('dán mã, xem trước rồi mới chấp nhận; "Không phải lớp của em" xóa mã', async () => {
-    const previewClass = vi.fn().mockResolvedValue({ ...card, joined: false });
+    const previewClass = vi.fn().mockResolvedValue({ ...card, joined: false, inviteId: null });
     const joinClass = vi.fn().mockResolvedValue({ ok: true });
     const p = show({ previewClass, joinClass });
     type('abc-d23');
@@ -96,7 +96,7 @@ describe('màn Lớp học', () => {
   });
 
   it('mã có ký tự không dùng: báo ngay, không gọi máy chủ; đang ở lớp rồi thì không có nút vào', async () => {
-    const previewClass = vi.fn().mockResolvedValue({ ...card, joined: true });
+    const previewClass = vi.fn().mockResolvedValue({ ...card, joined: true, inviteId: null });
     show({ previewClass });
     type('ABC0O1');
     press('Tìm lớp');
@@ -106,6 +106,18 @@ describe('màn Lớp học', () => {
     press('Tìm lớp');
     await screen.findByText('Em đang ở lớp này rồi.');
     expect(screen.queryByRole('button', { name: 'Chấp nhận vào lớp' })).toBeNull();
+  });
+
+  it('nhập mã của lớp đã mời: chỉ hiện một thẻ; bỏ xem trước thì lời mời hiện lại', async () => {
+    const previewClass = vi.fn().mockResolvedValue({ ...card, joined: false, inviteId: 'i1' });
+    show({ previewClass }, INVITED);
+    type('ABCD23');
+    press('Tìm lớp');
+    await screen.findByRole('button', { name: 'Chấp nhận vào lớp' });
+    expect(screen.getAllByText('6A')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Từ chối' })).toBeNull();
+    press('Không phải lớp của em');
+    expect(screen.getByRole('button', { name: 'Từ chối' })).toBeTruthy();
   });
 
   it('nhận, từ chối lời mời; lời mời đã bị hủy thì báo và tải lại', async () => {
