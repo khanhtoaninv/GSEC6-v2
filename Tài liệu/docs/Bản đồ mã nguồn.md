@@ -29,7 +29,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/src/routes/auth.ts` | Route đăng nhập, đăng xuất, thông tin mình, đổi mật khẩu, bật TOTP (Spec 2.2; Kế hoạch v2 mục 8.1). |
 | `apps/api/src/routes/define.ts` | Khai báo route kèm policy bắt buộc và (tùy chọn) lược đồ thân yêu cầu. |
 | `apps/api/src/routes/health.ts` | Kiểm tra sống; không trả thông tin nội bộ ngoài tên môi trường. |
-| `apps/api/src/routes/learning.ts` | Route học sinh: danh sách mã, mở mã, lượt làm dạng Chọn (chấm ở máy chủ, ADR 0002). |
+| `apps/api/src/routes/learning.ts` | Route học sinh: danh sách mã, mở mã, lượt làm (chấm ở máy chủ, ADR 0002). Cách chấm từng dạng: danh mục |
 | `apps/api/src/security/encoding.ts` | Mã hóa base64 / base64url và so sánh hằng thời gian, dùng WebCrypto (chạy trên Workers). |
 | `apps/api/src/security/errors.ts` | Mã lỗi trả cho app; không bao giờ kèm dữ liệu người dùng hay chi tiết nội bộ. |
 | `apps/api/src/security/fieldCrypto.ts` | Mã hóa trường nhạy cảm (ADR 0004): `enc:v1:<iv>:<bản mã>`, AES-256-GCM, IV 96 bit ngẫu nhiên. |
@@ -112,11 +112,12 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/content/src/private/task.ts` | Lược đồ Task đầy đủ (tệp nội dung, có đáp án). |
 | `packages/content/src/private/toPublic.ts` | Lọc Task đầy đủ thành bản công khai. |
 | `packages/content/src/private/walk.ts` | Duyệt cây JSON nội dung: ô "…", lời sửa AI nháp, trường lạ. |
-| `packages/content/src/public/api/choose.ts` | Hợp đồng API của dạng Chọn (khuôn Cả bài): lược đồ phản hồi dùng chung cho API và App. |
+| `packages/content/src/public/api/attempt.ts` | Hợp đồng API của lượt làm (khuôn Cả bài, Từng đơn vị, không chấm): lược đồ dùng chung cho API và App. |
 | `packages/content/src/public/api/session.ts` | Hợp đồng API tài khoản, phiên và danh sách bài. |
 | `packages/content/src/public/formDef.ts` | 14 Task Form (Spec 8, 13.1b). Id cố định: gắn với mã chấm và module giao diện. |
 | `packages/content/src/public/forms.ts` | Danh mục phần công khai của 14 Task Form. |
 | `packages/content/src/public/index.ts` | Phần CÔNG KHAI của @gsec/content: dùng được ở App học sinh. Không chứa đáp án. |
+| `packages/content/src/public/places.ts` | Vị trí của bài sắp xếp theo nhãn (Spec 8.2), trải phẳng qua mọi dãy: App và bộ chấm dùng chung một cách đếm. |
 | `packages/content/src/public/task.ts` | Lược đồ bản công khai của một Task. |
 | `packages/content/src/public/texts/catalog.ts` | Danh mục chữ: tra, kiểm và điền biến. |
 | `packages/content/src/public/texts/chatTexts.ts` | Câu Coach chung (lớp 1, Cấu hình): [chữ, nơi hiện (danh mục v1 chưa ghi)]. Biến `{…}` lấy từ chữ. |
@@ -125,11 +126,18 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/content/src/public/texts/resolve.ts` | Ghép chữ và tham số theo 3 lớp. |
 | `packages/content/src/public/texts/types.ts` | Một khóa chữ: [chữ mặc định, nơi hiện (mô tả cho Admin)]. |
 | `packages/content/test/fixtures.ts` | Một Task đầy đủ, hợp lệ, xuất bản được cho mỗi Task Form (dùng trong test). |
+| `packages/grading/src/blanks.ts` | Chấm Trả lời ngắn · điền chỗ trống (Spec 8.3): một câu đúng khi mọi chỗ trống của câu đều đúng. |
 | `packages/grading/src/choose.ts` | Chấm dạng Chọn (ma trận, ngân hàng) ở máy chủ: lượt đầu, bậc thang sửa, kết thúc (Spec 7, 8.1). |
+| `packages/grading/src/compare.ts` | So câu trả lời gõ hoặc nói với danh sách đáp án chấp nhận (Spec 8.3; Kế hoạch v2 12.2 bước 2.3). |
+| `packages/grading/src/errors.ts` | Câu trả lời sai thể thức hoặc sai thứ tự (API trả 400), khác với câu trả lời chưa đúng. |
+| `packages/grading/src/graders.ts` | Danh mục bộ chấm theo Task Form (Kế hoạch v2 12.2 bước 2.2). Thêm dạng mới = thêm một dòng ở GRADERS; |
 | `packages/grading/src/hints.ts` | Chọn gợi ý theo bậc (Spec 7.2): gợi ý riêng câu → gợi ý chung của bài → chữ mặc định của Task Form. |
 | `packages/grading/src/index.ts` | Hàm chấm thuần theo Task Form, chạy ở máy chủ (ADR 0002). App học sinh không được import. |
 | `packages/grading/src/labels.ts` | Nhãn lượt và câu trả lời (Spec 7.1; Bộ tiêu chuẩn "nhãn mức độ = số lượt làm"). |
+| `packages/grading/src/ladder.ts` | Bậc thang sửa lỗi dùng chung của khuôn Cả bài (Spec 6.1, 7.2): lượt đầu, hàng đợi câu sai, đếm lượt. |
 | `packages/grading/src/noKey.ts` | Chọn không khóa (Think & Act, 60186): chỉ ghi nhận lựa chọn, không chấm (Spec 8.1). |
+| `packages/grading/src/order.ts` | Chấm Sắp xếp · theo nhãn (Spec 8.2): mỗi vị trí là một câu của bậc thang, tính phẳng qua mọi dãy. |
+| `packages/grading/src/sequence.ts` | Chấm khuôn Từng đơn vị kiểu Khóa (Spec 6.2, 8.2 mảnh từ, 8.3 viết câu): từng câu một, máy chủ giữ thứ tự. |
 | `packages/task-ui/src/TaskView.tsx` | mount(task, ctx): hiện module của dạng bài. App chỉ gọi thành phần này, không biết chi tiết dạng. |
 | `packages/task-ui/src/choose/Cards.tsx` | Ba card của khuôn Cả bài cho dạng Chọn (Spec 6.1): làm bài, First try, Try again. |
 | `packages/task-ui/src/choose/ChooseBatch.tsx` | Khuôn Cả bài cho Chọn ma trận và ngân hàng (Spec 6.1, 7.2): làm bài → First try → Try again → kết thúc. |

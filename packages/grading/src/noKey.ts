@@ -1,6 +1,6 @@
 // Chọn không khóa (Think & Act, 60186): chỉ ghi nhận lựa chọn, không chấm (Spec 8.1).
+import { GradingError } from './errors';
 import { same } from './labels';
-import { GradingError } from './choose';
 
 export interface NoKeyBody {
   options: string[];

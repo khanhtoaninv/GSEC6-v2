@@ -1,16 +1,12 @@
 // Hàm chấm thuần theo Task Form, chạy ở máy chủ (ADR 0002). App học sinh không được import.
-export {
-  GradingError,
-  choicesOf,
-  currentStep,
-  finishChoose,
-  firstTry,
-  initChoose,
-  isDone,
-  lockedFor,
-  repair,
-} from './choose';
-export type { ChooseBody, ChooseState, StepTexts } from './choose';
+export { GRADERS, graderFor } from './graders';
+export type { BatchGrader, FinishCore, Grader, SaveGrader, SequenceGrader, UnitRecord } from './graders';
+export { choicesOf, currentStep, finishChoose, firstTry, initChoose, lockedFor, repair } from './choose';
+export type { ChooseBody, ChooseState } from './choose';
+export { accepted, normalize } from './compare';
+export { GradingError } from './errors';
+export { isDone } from './ladder';
+export type { StepTexts } from './ladder';
 export { hintFor } from './hints';
 export { same, tryLabel } from './labels';
 export { finishNoKey, saveChoice } from './noKey';

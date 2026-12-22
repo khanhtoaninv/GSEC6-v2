@@ -1,6 +1,6 @@
 // Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach.
 import { resolveChatTexts, type Finish, type Me, type TaskList } from '@gsec/content';
-import { TaskView, type TaskCtx } from '@gsec/task-ui';
+import { TaskView, isSupported, type TaskCtx } from '@gsec/task-ui';
 import { Bubble, ChipRow, DoneLine, Icons, useChatAnchor } from '@gsec/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, type Api } from '../app/apiClient';
@@ -54,8 +54,10 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
 
   const startTask = async (code: string, run = 0) => {
     const open = await api.open(code);
-    if (open.status === 'later') {
-      add({ id: newId(), kind: 'coach', text: `<b>${open.code}</b> · ${open.title}` }, { id: newId(), kind: 'coach', text: t('chat.later'), vi: t('chat.laterVi') });
+    // API có thể mới hơn bản App: dạng chưa có module ở máy này cũng báo chat.later.
+    if (open.status === 'later' || !isSupported(open.task.form)) {
+      const title = open.status === 'later' ? open.title : open.task.title;
+      add({ id: newId(), kind: 'coach', text: `<b>${code}</b> · ${title}` }, { id: newId(), kind: 'coach', text: t('chat.later'), vi: t('chat.laterVi') });
       return;
     }
     const { attemptId } = await api.start(code);

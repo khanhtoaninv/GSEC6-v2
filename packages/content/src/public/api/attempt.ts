@@ -1,5 +1,6 @@
-// Hợp đồng API của dạng Chọn (khuôn Cả bài): lược đồ phản hồi dùng chung cho API và App.
+// Hợp đồng API của lượt làm (khuôn Cả bài, Từng đơn vị, không chấm): lược đồ dùng chung cho API và App.
 import { z } from 'zod';
+import { InputMode } from '../../common/public';
 
 /**
  * API lọc mọi phản hồi qua các lược đồ này trước khi gửi (danh sách cho phép, Kế hoạch v2 R2 của 12.1):
@@ -39,6 +40,17 @@ export const FinishItem = z.object({
   /** Đáp án hoàn chỉnh (chỉ có ở card kết thúc). */
   key: z.string().optional(),
   fullLine: z.string().optional(),
+  /** Lời giải thích của người soạn (Q4 của GĐ2: chỉ ở See details). */
+  why: z.string().optional(),
+});
+
+/** Một dãy của bài sắp xếp theo nhãn ở See details: thứ tự đúng, câu theo thứ tự, nhãn lượt của cả dãy. */
+export const FinishGroup = z.object({
+  name: z.string().optional(),
+  order: z.array(z.string()),
+  lines: z.array(z.string()),
+  tries: z.number().int(),
+  label: TryLabel,
 });
 
 export const NextCode = z.object({ code: z.string(), title: z.string() });
@@ -46,6 +58,7 @@ export const NextCode = z.object({ code: z.string(), title: z.string() });
 export const Finish = z.object({
   kind: z.enum(['scored', 'saved']),
   items: z.array(FinishItem),
+  groups: z.array(FinishGroup).optional(),
   firstCount: z.number().int(),
   total: z.number().int(),
   /** Script bài nghe theo đoạn (Spec 5.4: chỉ lộ ở cuối bài). */
@@ -72,7 +85,28 @@ export const RepairResponse = z.object({
 });
 export type RepairResponse = z.infer<typeof RepairResponse>;
 
+/** Bước sửa trong card của khuôn Từng đơn vị (Spec 6.2). */
+export const UnitStep = RepairStep.pick({ item: true, n: true, tryNo: true, hint: true, vi: true });
+export type UnitStep = z.infer<typeof UnitStep>;
+
+/** Chấm một đơn vị: đạt thì có nhãn lượt; chưa đạt thì có bước sửa; đơn vị cuối đạt thì có card kết thúc. */
+export const UnitResponse = z.object({
+  ok: z.boolean(),
+  item: z.number().int(),
+  label: TryLabel.nullable(),
+  step: UnitStep.nullable(),
+  finish: Finish.nullable(),
+});
+export type UnitResponse = z.infer<typeof UnitResponse>;
+
+const line = z.string().max(200);
+/** Câu trả lời một câu: một chữ, hoặc một chữ cho mỗi chỗ trống. */
+export const Answer = z.union([line, z.array(line).max(4)]);
+export type Answer = z.infer<typeof Answer>;
+
 /** Yêu cầu từ App. */
-export const FirstRequest = z.object({ answers: z.array(z.string().max(200)).max(60) });
-export const RepairRequest = z.object({ item: z.number().int().min(0).max(59), answer: z.string().max(200) });
+export const FirstRequest = z.object({ answers: z.array(Answer).max(60) });
+const itemIndex = z.number().int().min(0).max(59);
+export const RepairRequest = z.object({ item: itemIndex, answer: Answer });
+export const UnitRequest = z.object({ item: itemIndex, answer: z.string().max(300), mode: InputMode });
 export const SaveRequest = z.object({ choice: z.string().max(200), other: z.string().max(200).optional() });

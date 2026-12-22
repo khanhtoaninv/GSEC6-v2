@@ -1,18 +1,7 @@
-// Route học sinh: danh sách mã, mở mã, lượt làm dạng Chọn (chấm ở máy chủ, ADR 0002).
-import { ChooseApi, SessionApi } from '@gsec/content';
-import type { TaskDoc } from '@gsec/content/private';
-import {
-  GradingError,
-  currentStep,
-  finishChoose,
-  finishNoKey,
-  firstTry,
-  initChoose,
-  repair,
-  saveChoice,
-  type ChooseBody,
-  type ChooseState,
-} from '@gsec/grading';
+// Route học sinh: danh sách mã, mở mã, lượt làm (chấm ở máy chủ, ADR 0002). Cách chấm từng dạng: danh mục
+// GRADERS của @gsec/grading; ở đây không có nhánh theo tên dạng.
+import { AttemptApi, SessionApi } from '@gsec/content';
+import { GradingError, graderFor, type FinishCore, type Grader, type UnitRecord } from '@gsec/grading';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import {
@@ -31,40 +20,36 @@ import { apiError } from '../security/errors';
 import { defineRoute } from './define';
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof loadAttempt>>>;
-
-const isChoose = (d: TaskDoc) => d.form === 'choose.matrix' || d.form === 'choose.bank';
-
-function stepTexts(l: Loaded) {
-  return {
-    fallback: [l.texts['choose.hint1'] ?? '', l.texts['choose.hint2'] ?? '', l.texts['choose.hint3'] ?? ''] as const,
-    viFromTry: Number(l.params.viFromTry ?? 2),
-  };
+interface Audio {
+  segments: { label: string; start: number; end: number; script?: string }[];
 }
 
-/** Kết thúc lượt Chọn: ghi kết quả, trả card kết thúc (lúc này mới có đáp án và script). */
-async function finishChooseAttempt(c: Context<AppEnv>, l: Loaded, state: ChooseState) {
-  const body = l.doc.body as ChooseBody & { audio?: { segments: { label: string; start: number; end: number; script?: string }[] } };
-  const core = finishChoose(body, state);
-  const script = body.audio?.segments.map((s) => ({ label: s.label, start: s.start, end: s.end, text: s.script ?? '' }));
+/** Kết thúc lượt: ghi kết quả, trả card kết thúc (lúc này mới có đáp án và script). */
+async function finishWith(c: Context<AppEnv>, l: Loaded, { core, units }: { core: FinishCore; units: UnitRecord[] }) {
+  const audio = (l.doc.body as { audio?: Audio }).audio;
+  const script = audio?.segments.map((s) => ({ label: s.label, start: s.start, end: s.end, text: s.script ?? '' }));
   const next = await nextCode(c.get('db'), l.task);
-  const finish = ChooseApi.Finish.parse({ ...core, ...(script ? { script } : {}), next, unitDone: next === null });
-  await finishAttempt(
-    c.get('db'),
-    l.attempt.id,
-    { kind: core.kind, firstCount: core.firstCount, total: core.total },
-    core.items.map((it, i) => ({
-      index: i,
-      answers: { first: state.first?.[i] ?? null, final: it.answer },
-      tries: it.tries,
-      label: it.label,
-      hintsUsed: it.tries - 1,
-    })),
-  );
+  const finish = AttemptApi.Finish.parse({ ...core, ...(script ? { script } : {}), next, unitDone: next === null });
+  const result = core.kind === 'saved' ? { kind: core.kind, choice: core.choice } : { kind: core.kind, firstCount: core.firstCount, total: core.total };
+  await finishAttempt(c.get('db'), l.attempt.id, result, units);
   return finish;
 }
 
-async function loadOr404(c: Context<AppEnv>) {
-  return loadAttempt(c.get('db'), c.req.param('id') as string, c.get('user')?.id as string);
+/** Tải lượt đang mở của chính học sinh, chỉ khi dạng bài đúng khuôn của route; chấm sai thể thức trả 400. */
+async function withGrader<F extends Grader['flow']>(
+  c: Context<AppEnv>,
+  flow: F,
+  run: (l: Loaded, g: Extract<Grader, { flow: F }>) => Promise<Response>,
+): Promise<Response> {
+  const l = await loadAttempt(c.get('db'), c.req.param('id') as string, c.get('user')?.id as string);
+  const g = l && graderFor(l.doc.form);
+  if (!l || g?.flow !== flow) return apiError(c, 404, 'not_found');
+  try {
+    return await run(l, g as Extract<Grader, { flow: F }>);
+  } catch (e) {
+    if (e instanceof GradingError) return apiError(c, 400, 'invalid');
+    throw e;
+  }
 }
 
 export function learningRoutes(app: Hono<AppEnv>): void {
@@ -95,7 +80,7 @@ export function learningRoutes(app: Hono<AppEnv>): void {
     body: z.object({ code: z.string().regex(/^\d{5}$/) }),
     handler: async (c, body) => {
       const id = await startAttempt(c.get('db'), c.get('user')?.id as string, body.code, (doc) =>
-        isChoose(doc) ? initChoose(doc.body as ChooseBody) : null,
+        graderFor(doc.form)?.init(doc.body) ?? null,
       );
       if (!id) return apiError(c, 404, 'not_found');
       return c.json(SessionApi.StartAttempt.parse({ attemptId: id }));
@@ -106,67 +91,54 @@ export function learningRoutes(app: Hono<AppEnv>): void {
     method: 'post',
     path: '/api/attempts/:id/first',
     policy: learnerPolicy,
-    body: ChooseApi.FirstRequest,
-    handler: async (c, body) => {
-      const l = await loadOr404(c);
-      if (!l || !isChoose(l.doc)) return apiError(c, 404, 'not_found');
-      const b = l.doc.body as ChooseBody;
-      try {
-        const { state, results } = firstTry(b, l.attempt.state as ChooseState, body.answers);
-        const step = currentStep(b, state, stepTexts(l));
-        const finish = step ? null : await finishChooseAttempt(c, l, state);
+    body: AttemptApi.FirstRequest,
+    handler: (c, body) =>
+      withGrader(c, 'batch', async (l, g) => {
+        const { state, results } = g.first(l.doc.body, l.attempt.state, body.answers);
+        const step = g.step(l.doc.body, state, l);
+        const finish = step ? null : await finishWith(c, l, g.finish(l.doc.body, state));
         if (step) await saveState(c.get('db'), l.attempt.id, state);
-        return c.json(ChooseApi.FirstResponse.parse({ results, step, finish }));
-      } catch (e) {
-        if (e instanceof GradingError) return apiError(c, 400, 'invalid');
-        throw e;
-      }
-    },
+        return c.json(AttemptApi.FirstResponse.parse({ results, step, finish }));
+      }),
   });
 
   defineRoute(app, {
     method: 'post',
     path: '/api/attempts/:id/repair',
     policy: learnerPolicy,
-    body: ChooseApi.RepairRequest,
-    handler: async (c, body) => {
-      const l = await loadOr404(c);
-      if (!l || !isChoose(l.doc)) return apiError(c, 404, 'not_found');
-      const b = l.doc.body as ChooseBody;
-      try {
-        const { state, ok } = repair(b, l.attempt.state as ChooseState, body.item, body.answer);
-        const step = currentStep(b, state, stepTexts(l));
-        const finish = step ? null : await finishChooseAttempt(c, l, state);
+    body: AttemptApi.RepairRequest,
+    handler: (c, body) =>
+      withGrader(c, 'batch', async (l, g) => {
+        const { state, ok } = g.repair(l.doc.body, l.attempt.state, body.item, body.answer);
+        const step = g.step(l.doc.body, state, l);
+        const finish = step ? null : await finishWith(c, l, g.finish(l.doc.body, state));
         if (step) await saveState(c.get('db'), l.attempt.id, state);
-        return c.json(ChooseApi.RepairResponse.parse({ ok, item: body.item, step, finish }));
-      } catch (e) {
-        if (e instanceof GradingError) return apiError(c, 400, 'invalid');
-        throw e;
-      }
-    },
+        return c.json(AttemptApi.RepairResponse.parse({ ok, item: body.item, step, finish }));
+      }),
+  });
+
+  defineRoute(app, {
+    method: 'post',
+    path: '/api/attempts/:id/unit',
+    policy: learnerPolicy,
+    body: AttemptApi.UnitRequest,
+    handler: (c, body) =>
+      withGrader(c, 'sequence', async (l, g) => {
+        const { state, ok, done, label } = g.unit(l.doc.body, l.attempt.state, body.item, body.answer, body.mode);
+        const step = ok ? null : g.step(l.doc.body, state, l);
+        const finish = done ? await finishWith(c, l, g.finish(l.doc.body, state)) : null;
+        if (!done) await saveState(c.get('db'), l.attempt.id, state);
+        return c.json(AttemptApi.UnitResponse.parse({ ok, item: body.item, label, step, finish }));
+      }),
   });
 
   defineRoute(app, {
     method: 'post',
     path: '/api/attempts/:id/save',
     policy: learnerPolicy,
-    body: ChooseApi.SaveRequest,
-    handler: async (c, body) => {
-      const l = await loadOr404(c);
-      if (!l || l.doc.form !== 'choose.noKey') return apiError(c, 404, 'not_found');
-      try {
-        const choice = saveChoice(l.doc.body, body.choice, body.other);
-        const next = await nextCode(c.get('db'), l.task);
-        const finish = ChooseApi.Finish.parse({ ...finishNoKey(choice), next, unitDone: next === null });
-        await finishAttempt(c.get('db'), l.attempt.id, { kind: 'saved', choice }, [
-          { index: 0, answers: { choice }, tries: 1, label: null, hintsUsed: 0 },
-        ]);
-        return c.json(finish);
-      } catch (e) {
-        if (e instanceof GradingError) return apiError(c, 400, 'invalid');
-        throw e;
-      }
-    },
+    body: AttemptApi.SaveRequest,
+    handler: (c, body) =>
+      withGrader(c, 'save', async (l, g) => c.json(await finishWith(c, l, g.save(l.doc.body, body.choice, body.other)))),
   });
 
   defineRoute(app, {

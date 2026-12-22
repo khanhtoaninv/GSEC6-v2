@@ -1,13 +1,14 @@
 // Nghiệp vụ học: danh sách mã, mở mã, lượt làm (ghim phiên bản), mã kế tiếp (Spec 3.1, 4.3, 10.1, 14.3).
 import { formDef, resolveFormTexts, resolveParams, type FormId } from '@gsec/content';
 import { toPublic, type TaskDoc } from '@gsec/content/private';
+import { GRADERS, type UnitRecord } from '@gsec/grading';
 import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import * as schema from '../db/schema';
 import type { Db } from './db';
 import { fromStored, type StoredContent } from './links';
 
-/** Task Form đã có module chạy ở bản App hiện tại; dạng khác trả "later" (chat.later). */
-export const SUPPORTED_FORMS: readonly FormId[] = ['choose.matrix', 'choose.bank', 'choose.noKey'];
+/** Task Form đã có bộ chấm; dạng khác trả "later" (chat.later). */
+export const SUPPORTED_FORMS = Object.keys(GRADERS) as readonly FormId[];
 
 type TaskRow = typeof schema.task.$inferSelect;
 
@@ -177,14 +178,6 @@ export async function nextCode(db: Db, t: TaskRow) {
   return next ? { code: next.code, title: next.title } : null;
 }
 
-export interface UnitRecord {
-  index: number;
-  answers: unknown;
-  tries: number;
-  label: string | null;
-  hintsUsed: number;
-}
-
 /** Kết thúc lượt: ghi kết quả tổng và dữ liệu thô từng đơn vị (Spec 10.1). */
 export async function finishAttempt(db: Db, attemptId: string, result: unknown, units: UnitRecord[]) {
   const now = Date.now();
@@ -199,7 +192,7 @@ export async function finishAttempt(db: Db, attemptId: string, result: unknown, 
         tries: u.tries,
         label: u.label,
         hintsUsed: u.hintsUsed,
-        inputMode: 'tap',
+        inputMode: u.inputMode,
       }),
     ),
   ]);
