@@ -38,7 +38,7 @@ test('Admin: tạo học sinh, học sinh đăng nhập bị buộc đổi mật
   await ctx.close();
 
   await page.getByRole('button', { name: 'Kho Task' }).click();
-  await expect(page.getByText(/Kho Task \(34 bài, 31 đã xuất bản\)/)).toBeVisible();
+  await expect(page.getByText(/Kho Task \(37 bài, 34 đã xuất bản\)/)).toBeVisible();
   page.on('dialog', (d) => void d.accept());
   const row = page.getByRole('row').filter({ hasText: '60113' });
   await row.getByRole('button', { name: 'Gỡ xuất bản', exact: true }).click();

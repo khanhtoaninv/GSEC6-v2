@@ -1,22 +1,7 @@
 // Luồng học sinh trên khổ 375×812 (Kế hoạch v2 12.1.3 mục 1, 3, 4).
-import { expect, test, type Page, type Response } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { E2E } from './accounts';
-import { CHOOSE, STUDENT, firstAnswers, lastTask, listenThrough, login, pick, repair, secretsOf, send } from './helpers';
-
-/** Gom thân JSON của mọi phản hồi /api/ để dò đáp án. */
-function sniff(page: Page) {
-  const bodies: { url: string; text: string }[] = [];
-  const onResponse = async (r: Response) => {
-    if (!r.url().includes('/api/')) return;
-    try {
-      bodies.push({ url: r.url(), text: await r.text() });
-    } catch {
-      /* phản hồi không có thân */
-    }
-  };
-  page.on('response', (r) => void onResponse(r));
-  return bodies;
-}
+import { CHOOSE, STUDENT, firstAnswers, lastTask, listenThrough, login, pick, repair, secretsOf, send, sniff } from './helpers';
 
 test('đủ 23 mã Chọn chạy trọn: mở mã, nộp, sửa theo bậc thang, card kết thúc; không phản hồi nào trước card kết thúc chứa đáp án', async ({ page }) => {
   test.setTimeout(600_000);

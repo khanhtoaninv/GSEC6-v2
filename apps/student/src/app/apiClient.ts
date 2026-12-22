@@ -1,5 +1,5 @@
 // Nơi duy nhất của app gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint).
-import type { Finish, FirstResponse, Me, OpenTask, RepairResponse, TaskList } from '@gsec/content';
+import type { Answer, Finish, FirstResponse, Me, OpenTask, RepairResponse, TaskList } from '@gsec/content';
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -37,8 +37,8 @@ export const api = {
   tasks: () => call<TaskList>('GET', '/api/tasks'),
   open: (code: string) => call<OpenTask>('GET', `/api/tasks/${encodeURIComponent(code)}`),
   start: (code: string) => call<{ attemptId: string }>('POST', '/api/attempts', { code }),
-  first: (id: string, answers: string[]) => call<FirstResponse>('POST', `/api/attempts/${id}/first`, { answers }),
-  repair: (id: string, item: number, answer: string) => call<RepairResponse>('POST', `/api/attempts/${id}/repair`, { item, answer }),
+  first: (id: string, answers: Answer[]) => call<FirstResponse>('POST', `/api/attempts/${id}/first`, { answers }),
+  repair: (id: string, item: number, answer: Answer) => call<RepairResponse>('POST', `/api/attempts/${id}/repair`, { item, answer }),
   save: (id: string, choice: string, other?: string) =>
     call<Finish>('POST', `/api/attempts/${id}/save`, other === undefined ? { choice } : { choice, other }),
   abandon: (id: string) => call<{ ok: true }>('POST', `/api/attempts/${id}/abandon`),

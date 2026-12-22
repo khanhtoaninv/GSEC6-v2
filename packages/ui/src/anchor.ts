@@ -37,6 +37,16 @@ export function nextScroll(
 }
 
 /**
+ * Độ dịch để ô chữ đang gõ không bị đẩy ra ngoài khung sau khi dính đáy (card cao, bàn phím ảo vừa mở).
+ * Số âm = cuộn lên; 0 = ô đã nằm trong khung.
+ */
+export function revealOffset(box: { top: number; bottom: number }, field: { top: number; bottom: number }, margin = 12): number {
+  if (field.top < box.top + margin) return field.top - box.top - margin;
+  if (field.bottom > box.bottom - margin) return field.bottom - box.bottom + margin;
+  return 0;
+}
+
+/**
  * Gắn bộ neo vào vùng cuộn `scroller` (position: relative) và vùng nội dung `content`
  * (ResizeObserver, cuộn tức thì, không cuộn mượt khi bù).
  * Trả về `pinToBottom()` để gọi khi học sinh tự thêm tin (luôn kéo về đáy).
@@ -57,6 +67,10 @@ export function useChatAnchor(scroller: RefObject<HTMLElement | null>, content: 
       if (!r) return;
       state.current.pinned = r.pinned;
       sc.scrollTo({ top: r.top, behavior: 'instant' });
+      const field = document.activeElement;
+      if (!(field instanceof HTMLInputElement) || !ct.contains(field)) return;
+      const by = revealOffset(sc.getBoundingClientRect(), field.getBoundingClientRect());
+      if (by) sc.scrollBy({ top: by, behavior: 'instant' });
     };
     const onScroll = () => {
       state.current.pinned = atBottom(sc);

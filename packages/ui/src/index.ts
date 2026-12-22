@@ -9,6 +9,8 @@ export { Card, Disclosure, Divider, Guide, HintBox, StatusLine } from './Card';
 export type { CardProps, CardTone, HintBoxProps, StatusKind } from './Card';
 export { MatrixTable, OptionGrid, ResultStrip } from './Cells';
 export type { Mark, MatrixRow, OptionCell, RowState, StripCell } from './Cells';
+export { ModeSwitch, RecordButton, ReviewPanel, SaidBox, TextField } from './Input';
+export type { EntryMode, TextFieldProps } from './Input';
 export { Avatar, Bubble, ChipRow, DoneLine } from './Chat';
 export type { Chip } from './Chat';
 export { SubmitButton, useNudge } from './Submit';

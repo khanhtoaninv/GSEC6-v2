@@ -3,6 +3,8 @@ import type { FormId } from '@gsec/content';
 import type { ComponentType } from 'react';
 import { ChooseBatch } from './choose/ChooseBatch';
 import { ChooseNoKey } from './choose/NoKey';
+import { BlanksBatch } from './blanks/BlanksBatch';
+import { OrderBatch } from './order/OrderBatch';
 import type { TaskProps } from './types';
 
 // Mỗi module nhận đúng biến thể bài của dạng mình; danh mục giữ kiểu chung.
@@ -12,6 +14,8 @@ export const MODULES: Partial<Record<FormId, AnyModule>> = {
   'choose.matrix': ChooseBatch,
   'choose.bank': ChooseBatch,
   'choose.noKey': ChooseNoKey,
+  'order.label': OrderBatch,
+  'short.blanks': BlanksBatch,
 };
 
 export function moduleFor(form: FormId): ComponentType<TaskProps> | null {

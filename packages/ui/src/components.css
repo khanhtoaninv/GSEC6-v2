@@ -34,6 +34,7 @@
 .g-cell { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 44px; padding: 0 6px; border: 1px solid var(--g-border); border-radius: 10px; background: var(--g-surface); color: var(--g-text-muted); font: inherit; font-size: 13px; }
 .g-strip--small .g-cell { height: 34px; }
 button.g-cell { cursor: pointer; }
+button.g-cell:disabled { cursor: default; }
 .g-cell__n { font-size: 11px; color: var(--g-text-muted); }
 .g-cell__text { font-weight: 600; color: var(--g-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-cell--ok { color: var(--g-ok-text); border-color: var(--g-ok-border); background: var(--g-ok-bg); }
@@ -47,9 +48,12 @@ button.g-cell { cursor: pointer; }
 .g-cell--missing { border-color: var(--g-warn-text); }
 .g-cell--done { color: var(--g-text-muted); border-color: var(--g-divider); background: var(--g-hint-bg); }
 
+.g-cell--given { color: var(--g-text-muted); border-color: var(--g-divider); background: var(--g-hint-bg); }
+
 .g-options { display: grid; gap: 8px; margin-top: 10px; }
 .g-option { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--g-brand); border-radius: 10px; background: var(--g-surface); color: var(--g-text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .g-option--on { background: var(--g-brand-tint); color: var(--g-brand); border-width: 2px; }
+.g-option--used { border-color: var(--g-divider); background: var(--g-hint-bg); }
 .g-option--locked { border-color: var(--g-divider); background: var(--g-locked-bg); color: var(--g-locked-text); text-decoration: line-through; cursor: not-allowed; }
 .g-option--ok { border-color: var(--g-ok-border); background: var(--g-ok-bg); color: var(--g-ok-text); text-decoration: none; }
 .g-option__sub { font-size: 11px; font-weight: 400; color: var(--g-text-muted); }
@@ -73,6 +77,26 @@ button.g-cell { cursor: pointer; }
 .g-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .g-submit { min-width: 120px; }
 .g-submit--nudge { background: var(--g-warn-bg); border-color: var(--g-warn-border); color: var(--g-warn-text); }
+
+/* Nhập chữ và lời nói (Spec 5.2, 6.2) */
+.g-field { box-sizing: border-box; display: block; width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--g-border); border-radius: 10px; background: var(--g-surface); color: var(--g-text); font: inherit; font-size: 16px; }
+.g-field::placeholder { color: var(--g-text-muted); }
+.g-field:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
+.g-field--missing { border-color: var(--g-warn-text); }
+.g-modes { display: flex; gap: 4px; padding: 0; border-radius: 10px; background: var(--g-hint-bg); }
+.g-mode { flex: 1; height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--g-text-muted); font: inherit; font-size: 14px; cursor: pointer; }
+.g-mode--on { background: var(--g-surface); border-color: var(--g-border); color: var(--g-text); font-weight: 600; }
+.g-mode:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
+.g-record { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 12px 0 0; }
+.g-record__text { min-height: 20px; margin: 0; font-size: 13px; color: var(--g-text-muted); }
+.g-record--on .g-btn { border-color: var(--g-brand); color: var(--g-brand); background: var(--g-brand-tint); }
+.g-said { margin-top: 12px; }
+.g-said__label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--g-text-muted); }
+.g-said__actions { display: flex; gap: 8px; margin-top: 8px; }
+.g-said__actions .g-btn:last-child { flex: 1; }
+.g-review { margin: 12px 0 0; padding: 0; font-size: 14px; }
+.g-review dt { color: var(--g-text-muted); font-size: 13px; }
+.g-review dd { margin: 2px 0 8px; color: var(--g-text); }
 
 /* Chat */
 .g-msg { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 12px; }

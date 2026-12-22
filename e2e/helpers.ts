@@ -1,5 +1,6 @@
 // Thao tác dùng chung của e2e. Đáp án đọc từ tệp nội dung ở PHÍA TEST (App không bao giờ có).
-import { expect, type Locator, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Locator, type Page, type Response } from '@playwright/test';
 import { loadContent } from '../tools/lib/content';
 import { PORTS } from './accounts';
 
@@ -104,4 +105,38 @@ export async function gapToComposer(page: Page, el: Locator): Promise<number> {
   const comp = await page.locator('.composer').boundingBox();
   if (!box || !comp) throw new Error('không đo được');
   return comp.y - (box.y + box.height);
+}
+
+/** Mọi nút đang hiện phải đúng một bậc: 44 chính, 32 phụ, 34 chip chat, 30 chip Lesson, 64 ghi âm. */
+export async function buttonHeights(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('button, [role=button], input:not([type=hidden]):not([type=range])')]
+      .filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && !b.closest('.g-word, .g-mark') && !b.classList.contains('g-word') && !b.classList.contains('g-mark');
+      })
+      .map((b) => ({ h: Math.round(b.getBoundingClientRect().height), what: `${b.tagName}.${b.className} "${(b.textContent ?? '').trim().slice(0, 20)}"` })),
+  );
+}
+
+export const ALLOWED = new Set([44, 32, 34, 30, 64]);
+
+export async function axe(page: Page) {
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join(" | ")}`)).toEqual([]);
+}
+
+/** Gom thân JSON của mọi phản hồi /api/ để dò đáp án. */
+export function sniff(page: Page) {
+  const bodies: { url: string; text: string }[] = [];
+  const onResponse = async (r: Response) => {
+    if (!r.url().includes('/api/')) return;
+    try {
+      bodies.push({ url: r.url(), text: await r.text() });
+    } catch {
+      /* phản hồi không có thân */
+    }
+  };
+  page.on('response', (r) => void onResponse(r));
+  return bodies;
 }

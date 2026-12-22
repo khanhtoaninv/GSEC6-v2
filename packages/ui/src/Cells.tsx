@@ -2,12 +2,14 @@
 import type { ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 
-export type Mark = 'ok' | 'fixed' | 'late' | 'kept' | 'err' | 'current' | 'pending' | 'filled' | 'missing' | 'done' | 'none';
+export type Mark = 'ok' | 'fixed' | 'late' | 'kept' | 'err' | 'current' | 'pending' | 'filled' | 'missing' | 'done' | 'given' | 'none';
 
 export interface StripCell {
   n: number;
   text?: string | null;
   mark: Mark;
+  /** Ô không bấm được trong dải bấm được (câu chưa tới lượt, câu cố định). */
+  locked?: boolean;
 }
 
 function markIcon(mark: Mark): ReactNode {
@@ -28,6 +30,7 @@ const MARK_LABEL: Record<Mark, string> = {
   filled: 'answered',
   missing: 'not answered',
   done: 'done',
+  given: 'given in your book',
   none: '',
 };
 
@@ -49,13 +52,13 @@ export function ResultStrip({
         const label = `${c.n}${c.text ? ` ${c.text}` : ''}${MARK_LABEL[c.mark] ? `, ${MARK_LABEL[c.mark]}` : ''}`;
         const inner = (
           <>
-            <span className="g-cell__n">{c.n}</span>
+            <span className="g-cell__n">{c.n}</span>{' '}
             {c.text && <span className="g-cell__text">{c.text}</span>}
             {markIcon(c.mark)}
           </>
         );
         return onPick ? (
-          <button key={i} type="button" className={`g-cell g-cell--${c.mark}`} aria-label={label} aria-current={c.mark === 'current' || undefined} onClick={() => onPick(i)}>
+          <button key={i} type="button" disabled={c.locked} className={`g-cell g-cell--${c.mark}`} aria-label={label} aria-current={c.mark === 'current' || undefined} onClick={() => onPick(i)}>
             {inner}
           </button>
         ) : (
@@ -75,6 +78,8 @@ export interface OptionCell {
   sub?: string | undefined;
   selected?: boolean;
   locked?: boolean;
+  /** Đang dùng ở chỗ khác: nền xám nhưng vẫn bấm được để chuyển chỗ (bài sắp xếp). */
+  used?: boolean;
   /** Đánh dấu đúng (ô đã xong ở bước sửa). */
   ok?: boolean;
 }
@@ -97,7 +102,7 @@ export function OptionGrid({
         <button
           key={o.value}
           type="button"
-          className={['g-option', o.selected ? 'g-option--on' : '', o.locked ? 'g-option--locked' : '', o.ok ? 'g-option--ok' : ''].filter(Boolean).join(' ')}
+          className={['g-option', o.selected ? 'g-option--on' : '', o.used ? 'g-option--used' : '', o.locked ? 'g-option--locked' : '', o.ok ? 'g-option--ok' : ''].filter(Boolean).join(' ')}
           disabled={o.locked}
           aria-pressed={o.selected ?? false}
           onClick={() => onPick(o.value)}

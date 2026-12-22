@@ -5,7 +5,7 @@ Tệp sinh tự động bằng `pnpm texts:doc` từ `packages/content/src/publi
 Chữ mặc định lấy từ danh mục của v1, rà theo Spec v2 ngày 2026-12-21. Admin sửa ở Task Form (lớp 2) hoặc ghi đè
 theo bài (lớp 3); câu Coach chung sửa ở Cấu hình (lớp 1). Chữ sửa phải giữ đủ biến `{…}` và chỉ dùng thẻ `<b>`.
 
-Tổng: 219 khóa chữ dạng bài, 43 câu Coach chung.
+Tổng: 221 khóa chữ dạng bài, 43 câu Coach chung.
 
 ## Task Form dùng nhóm chữ nào
 
@@ -14,9 +14,9 @@ Tổng: 219 khóa chữ dạng bài, 43 câu Coach chung.
 | Chọn · ma trận | `choose.matrix` | batch · key | common, finish, tag, listen, script, choose | 58 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = table |
 | Chọn · ngân hàng | `choose.bank` | batch · key | common, finish, tag, listen, script, choose | 58 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = box |
 | Chọn không khóa | `choose.noKey` | batch · none | common, finish, tag, noKey | 46 | — |
-| Sắp xếp · theo nhãn | `order.label` | batch · key | common, finish, tag, order | 51 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Sắp xếp · theo nhãn | `order.label` | batch · key | common, finish, tag, order | 52 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
 | Sắp xếp · mảnh từ | `order.pieces` | sequence · key | common, finish, tag, rec, input, seq | 64 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Trả lời ngắn · điền chỗ trống | `short.blanks` | batch · key | common, finish, tag, blanks | 47 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Trả lời ngắn · điền chỗ trống | `short.blanks` | batch · key | common, finish, tag, blanks | 48 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
 | Trả lời ngắn · viết câu | `short.sentence` | sequence · key | common, finish, tag, rec, input, seq | 64 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
 | Nói theo mẫu | `repeat` | sequence · scale | common, finish, tag, listen, rec, repeat | 73 | stepMs = 900; viFromTry = 2; pass = {"Word":70,"Sentence":70,"Line":65,"default":70} |
 | Viết theo khung | `open.write` | sequence · rubric | common, finish, tag, rec, input, open, write | 80 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
@@ -162,6 +162,7 @@ Tổng: 219 khóa chữ dạng bài, 43 câu Coach chung.
 | `order.title` | Your order | — | Tiêu đề card sắp xếp. |
 | `order.parts` | {n} parts | `{n}` | Dòng phụ đếm số phần ({n}). |
 | `order.nudge` | Fill all places first | — | Nhắc trên nút Submit khi còn vị trí trống. |
+| `order.score` | {ok}/{total} correct | `{ok}`, `{total}` | Kết quả số vị trí đúng ở card First try. |
 | `order.coachFix` | Almost! Let's fix the order. | — | Lời Coach khi thứ tự còn sai. |
 | `order.place` | Place {place} | `{place}` | Nhãn vị trí ({place}). |
 | `order.cue` | Look at the sentences in your book around <b>place {place}</b>. | `{place}` | Lời nhắc ở card sửa: xem các câu quanh vị trí {place}. |
@@ -187,6 +188,7 @@ Tổng: 219 khóa chữ dạng bài, 43 câu Coach chung.
 | Khóa | Chữ mặc định | Biến | Hiện ở đâu |
 |---|---|---|---|
 | `blanks.nudge` | Fill in every blank first | — | Nhắc trên nút Submit khi còn chỗ trống. |
+| `blanks.score` | {ok}/{total} correct | `{ok}`, `{total}` | Kết quả số câu đúng ở card First try. |
 | `blanks.blank` | blank {k} | `{k}` | Nhãn từng chỗ trống ({k}). |
 | `blanks.answer` | answer | — | Chữ mờ trong ô điền. |
 | `blanks.cue` | Look at <b>item {n}</b> in your book. | `{n}` | Lời nhắc ở card sửa: xem câu {n} trong sách. |

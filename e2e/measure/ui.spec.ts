@@ -1,27 +1,7 @@
 // Phép đo giao diện trên khổ 375×812 (Kế hoạch v2 12.1.3 mục 2; Spec 4.2, 5.2, 5.3) và axe (WCAG 2.1 AA).
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { E2E } from '../accounts';
-import { CHOOSE, STUDENT, firstAnswers, gapToComposer, lastTask, listenThrough, login, pick, send } from '../helpers';
-
-/** Mọi nút đang hiện phải đúng một bậc: 44 chính, 32 phụ, 34 chip chat, 30 chip Lesson, 64 ghi âm. */
-async function buttonHeights(page: Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll('button, [role=button], input:not([type=hidden]):not([type=range])')]
-      .filter((b) => {
-        const r = b.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && !b.closest('.g-word, .g-mark') && !b.classList.contains('g-word') && !b.classList.contains('g-mark');
-      })
-      .map((b) => ({ h: Math.round(b.getBoundingClientRect().height), what: `${b.tagName}.${b.className} "${(b.textContent ?? '').trim().slice(0, 20)}"` })),
-  );
-}
-
-const ALLOWED = new Set([44, 32, 34, 30, 64]);
-
-async function axe(page: Page) {
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join(" | ")}`)).toEqual([]);
-}
+import { ALLOWED, CHOOSE, STUDENT, axe, buttonHeights, firstAnswers, gapToComposer, lastTask, listenThrough, login, pick, send } from '../helpers';
 
 test('màn đăng nhập: cỡ nút, ô nhập 44px, axe', async ({ page }) => {
   await page.goto(STUDENT);

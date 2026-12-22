@@ -1,11 +1,11 @@
 // Hợp đồng giữa App và module dạng bài (Kế hoạch v2 bước 1.6): mount(task, ctx) → onDone(kết thúc).
 // task-ui không gọi mạng (luật 6): mọi lần gửi đi qua ctx.api do App cung cấp.
-import type { Finish, FirstResponse, PublicTask, RepairResponse } from '@gsec/content';
+import type { Answer, Finish, FirstResponse, PublicTask, RepairResponse } from '@gsec/content';
 import type { Clock } from '@gsec/ui';
 
 export interface TaskApi {
-  first(answers: string[]): Promise<FirstResponse>;
-  repair(item: number, answer: string): Promise<RepairResponse>;
+  first(answers: Answer[]): Promise<FirstResponse>;
+  repair(item: number, answer: Answer): Promise<RepairResponse>;
   save(choice: string, other?: string): Promise<Finish>;
 }
 

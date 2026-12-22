@@ -139,6 +139,10 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/grading/src/order.ts` | Chấm Sắp xếp · theo nhãn (Spec 8.2): mỗi vị trí là một câu của bậc thang, tính phẳng qua mọi dãy. |
 | `packages/grading/src/sequence.ts` | Chấm khuôn Từng đơn vị kiểu Khóa (Spec 6.2, 8.2 mảnh từ, 8.3 viết câu): từng câu một, máy chủ giữ thứ tự. |
 | `packages/task-ui/src/TaskView.tsx` | mount(task, ctx): hiện module của dạng bài. App chỉ gọi thành phần này, không biết chi tiết dạng. |
+| `packages/task-ui/src/batch/Frames.tsx` | Khung chung của hai card First try và Try again trong khuôn Cả bài (Spec 6.1, 7.2). |
+| `packages/task-ui/src/batch/cells.ts` | Ô của các dải trong khuôn Cả bài (Spec 6.1), dùng chung cho Chọn, Sắp xếp và Điền chỗ trống. Không có đáp án. |
+| `packages/task-ui/src/batch/useBatch.ts` | Luồng chung của khuôn Cả bài (Spec 6.1, 7.2): nộp lượt đầu → sửa từng chỗ → card kết thúc. |
+| `packages/task-ui/src/blanks/BlanksBatch.tsx` | Trả lời ngắn · điền chỗ trống (Spec 8.3; 60131): ô gõ ngắn 1–2 chỗ mỗi câu; sửa bằng gõ + Submit. |
 | `packages/task-ui/src/choose/Cards.tsx` | Ba card của khuôn Cả bài cho dạng Chọn (Spec 6.1): làm bài, First try, Try again. |
 | `packages/task-ui/src/choose/ChooseBatch.tsx` | Khuôn Cả bài cho Chọn ma trận và ngân hàng (Spec 6.1, 7.2): làm bài → First try → Try again → kết thúc. |
 | `packages/task-ui/src/choose/NoKey.tsx` | Chọn không khóa (Think & Act, 60186; Spec 8.1): chọn một ý hoặc viết ý khác, Save → Saved!. |
@@ -147,12 +151,15 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `packages/task-ui/src/common/ListenCard.tsx` | Card Listen của bài nghe tổng (Spec 5.4): lượt 1 nghe hết mới hiện bảng đáp án; lượt 2 kéo được, có mốc. |
 | `packages/task-ui/src/common/text.ts` | Đọc chữ Task Form: lấy theo khóa, điền biến {tên}. |
 | `packages/task-ui/src/index.ts` | Gói module dạng bài cho App học sinh (và xem trước của Admin sau này). Không gọi mạng, không có đáp án. |
+| `packages/task-ui/src/order/OrderBatch.tsx` | Sắp xếp · theo nhãn (Spec 8.2; 60144, 60164): hàng ô vị trí + hàng nhãn đứng yên, nhiều dãy chung một Submit. |
+| `packages/task-ui/src/order/model.ts` | Logic thuần của Sắp xếp · theo nhãn ở phía App (không có đáp án). Vị trí tính phẳng qua mọi dãy (placesOf). |
 | `packages/task-ui/src/registry.ts` | Danh mục module dạng bài (Kế hoạch v2 bước 1.6): Task Form → module. Dạng chưa có trả null (App báo chat.later). |
 | `packages/task-ui/src/types.ts` | Hợp đồng giữa App và module dạng bài (Kế hoạch v2 bước 1.6): mount(task, ctx) → onDone(kết thúc). |
 | `packages/ui/src/Button.tsx` | Nút dùng chung theo bậc (Spec 5.2). |
 | `packages/ui/src/Card.tsx` | Card và các mảnh dùng trong card (Bộ tiêu chuẩn A3): tiêu đề 40px, dòng trạng thái giữ chỗ, ô gợi ý. |
 | `packages/ui/src/Cells.tsx` | Ô đáp án và dải kết quả (Bộ tiêu chuẩn A3, A7, D1): ô 44px, khóa dần lựa chọn sai. |
 | `packages/ui/src/Chat.tsx` | Mảnh khung chat (Bộ tiêu chuẩn A2): bong bóng Coach và học sinh, chip 34px. |
+| `packages/ui/src/Input.tsx` | Vùng nhập dùng chung (Spec 5.2, 6.2): ô chữ 44px, bộ chuyển Speak/Type 32px, nút ghi âm 64px, ô You said. |
 | `packages/ui/src/Keypad.tsx` | Keypad (Spec 4.1; Bộ tiêu chuẩn A2): 5 ô số + bàn phím là chính, hàng chip Lesson là phụ. |
 | `packages/ui/src/Listen.tsx` | Thanh phát bài nghe tổng (Spec 5.4; Bộ tiêu chuẩn A3b) và mục Script ở card kết thúc. |
 | `packages/ui/src/Rich.tsx` | Hiện chữ chỉ cho phép <b>, không dùng innerHTML. |

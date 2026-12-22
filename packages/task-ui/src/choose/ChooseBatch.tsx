@@ -1,10 +1,10 @@
 // Khuôn Cả bài cho Chọn ma trận và ngân hàng (Spec 6.1, 7.2): làm bài → First try → Try again → kết thúc.
-import type { Finish, ItemResult, RepairStep } from '@gsec/content';
-import { Bubble, simulatedPlayer, useNudge, type StatusKind } from '@gsec/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Bubble, simulatedPlayer } from '@gsec/ui';
+import { useEffect, useMemo, useState } from 'react';
+import { useBatch } from '../batch/useBatch';
 import { FinishCard } from '../common/FinishCard';
 import { ListenCard } from '../common/ListenCard';
-import { numParam, tx } from '../common/text';
+import { tx } from '../common/text';
 import type { TaskProps } from '../types';
 import { WorkCard, FirstTryCard, TryAgainCard } from './Cards';
 import { missingOf, nextEmpty, viewOf } from './model';
@@ -25,27 +25,8 @@ export function ChooseBatch({ task, ctx }: TaskProps<ChooseTask>) {
   const [answers, setAnswers] = useState<(string | null)[]>(() => Array(view.n).fill(null));
   const [current, setCurrent] = useState(0);
   const [missing, setMissing] = useState<number[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [results, setResults] = useState<ItemResult[] | null>(null);
-  const [step, setStep] = useState<RepairStep | null>(null);
-  const [fixed, setFixed] = useState<Record<number, string>>({});
-  const [status, setStatus] = useState<{ kind: StatusKind; text?: string }>({ kind: 'none' });
-  const [finish, setFinish] = useState<Finish | null>(null);
-  /** Lời Coach sau First try có câu sai (A6), đặt ngay dưới card First try. */
-  const [coach, setCoach] = useState<string | null>(null);
-  const { text: nudge, nudge: showNudge, clear: clearNudge } = useNudge(numParam(params, 'nudgeMs', 2600));
-  const wait = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (wait.current) clearTimeout(wait.current);
-  }, []);
-
-  const done = (f: Finish) => {
-    player?.stop();
-    setStep(null);
-    setFinish(f);
-    ctx.onDone(f);
-  };
+  const b = useBatch(ctx, { coachFix: tx(texts, 'common.coachFix'), beforeFinish: () => player?.stop() });
+  const { results, step, finish } = b;
 
   const pick = (row: number, value: string) => {
     ctx.onActivity?.();
@@ -55,57 +36,14 @@ export function ChooseBatch({ task, ctx }: TaskProps<ChooseTask>) {
       return next;
     });
     setMissing((m) => m.filter((i) => i !== row));
-    clearNudge();
+    b.clearNudge();
   };
 
-  const submit = async () => {
-    ctx.onActivity?.();
+  const submit = () => {
     const miss = missingOf(answers);
-    if (miss.length) {
-      setMissing(miss);
-      showNudge(tx(texts, 'choose.nudge', { n: view.n }));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await ctx.api.first(answers as string[]);
-      setResults(r.results);
-      if (r.finish) done(r.finish);
-      else {
-        setStep(r.step);
-        setCoach(tx(texts, 'common.coachFix'));
-      }
-    } catch {
-      setError(tx(texts, 'common.sendAnswersFail'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const repair = async (value: string) => {
-    if (!step || busy) return;
-    ctx.onActivity?.();
-    setBusy(true);
-    try {
-      const r = await ctx.api.repair(step.item, value);
-      if (r.ok) {
-        setStatus({ kind: 'ok', text: tx(texts, 'common.correct') });
-        setFixed((f) => ({ ...f, [step.item]: value }));
-        wait.current = setTimeout(() => {
-          setStatus({ kind: 'none' });
-          setBusy(false);
-          if (r.finish) done(r.finish);
-          else setStep(r.step);
-        }, numParam(params, 'stepMs', 650));
-        return;
-      }
-      setStatus({ kind: 'no', text: tx(texts, 'common.notYet') });
-      setStep(r.step);
-    } catch {
-      setStatus({ kind: 'no', text: tx(texts, 'common.sendFailConn') });
-    }
-    setBusy(false);
+    setMissing(miss);
+    if (miss.length) b.remind(tx(texts, 'choose.nudge', { n: view.n }));
+    else void b.submit(answers as string[]);
   };
 
   const listen =
@@ -122,32 +60,32 @@ export function ChooseBatch({ task, ctx }: TaskProps<ChooseTask>) {
           answers={answers}
           current={current}
           missing={missing}
-          nudge={nudge}
-          busy={busy}
-          status={error}
+          nudge={b.nudge}
+          busy={b.busy}
+          status={b.error}
           texts={texts}
           onCell={(i) => {
             ctx.onActivity?.();
             setCurrent(i);
           }}
           onPick={pick}
-          onSubmit={() => void submit()}
+          onSubmit={submit}
         />
       )}
       {results && <FirstTryCard view={view} results={results} texts={texts} />}
-      {coach && <Bubble who="coach" text={coach} />}
+      {b.coach && <Bubble who="coach" text={b.coach} />}
       {results && step && listen}
       {results && step && (
         <TryAgainCard
           view={view}
           results={results}
-          fixed={fixed}
+          fixed={b.fixed}
           step={step}
-          status={status}
-          busy={busy}
+          status={b.status}
+          busy={b.busy}
           hasAudio={Boolean(audio)}
           texts={texts}
-          onPick={(v) => void repair(v)}
+          onPick={(v) => void b.repair(v, v)}
         />
       )}
       {finish && <FinishCard code={task.code} finish={finish} texts={texts} onReset={ctx.onReset} clock={ctx.clock} audioRate={ctx.audioRate} />}

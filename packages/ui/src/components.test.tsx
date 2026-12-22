@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { atBottom, nextScroll } from './anchor';
+import { atBottom, nextScroll, revealOffset } from './anchor';
 import { formatTime, simulatedPlayer } from './audio';
 import { Card, Disclosure, Guide, HintBox, StatusLine } from './Card';
 import { MatrixTable, OptionGrid, ResultStrip } from './Cells';
 import { Bubble, ChipRow, DoneLine } from './Chat';
+import { ModeSwitch, RecordButton, ReviewPanel, SaidBox, TextField } from './Input';
 import { Keypad } from './Keypad';
 import { ListenBar, ScriptView, scriptWords } from './Listen';
 import { SubmitButton, useNudge } from './Submit';
@@ -276,5 +277,82 @@ describe('thanh nghe và Script', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
     expect(p.playing()).toBe(true);
+  });
+});
+
+describe('vùng nhập', () => {
+  it('ô chữ tắt trợ giúp của bàn phím; Enter gọi onEnter, trừ khi đang ghép dấu tiếng Việt', () => {
+    const onChange = vi.fn();
+    const onEnter = vi.fn();
+    render(<TextField label="Item 1" value="go" onChange={onChange} onEnter={onEnter} missing />);
+    const input = screen.getByRole('textbox', { name: 'Item 1' });
+    expect(input.getAttribute('spellcheck')).toBe('false');
+    expect(input.getAttribute('autocapitalize')).toBe('none');
+    expect(input.className).toContain('g-field--missing');
+    fireEvent.change(input, { target: { value: 'goes' } });
+    expect(onChange).toHaveBeenCalledWith('goes');
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(input, { key: 'a' });
+    expect(onEnter).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onEnter).toHaveBeenCalledTimes(1);
+  });
+
+  it('bộ chuyển Speak/Type báo cách đang chọn', () => {
+    const onChange = vi.fn();
+    render(<ModeSwitch mode="speak" labels={{ speak: 'Speak', type: 'Type' }} onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Speak' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Type' }));
+    expect(onChange).toHaveBeenCalledWith('type');
+  });
+
+  it('nút ghi âm bậc 64px, có chữ trạng thái', () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<RecordButton recording={false} label="Record" text="Tap to record" onClick={onClick} />);
+    const b = screen.getByRole('button', { name: 'Record' });
+    expect(b.className).toContain('g-btn--phone-record');
+    fireEvent.click(b);
+    expect(onClick).toHaveBeenCalled();
+    rerender(<RecordButton recording label="Stop" text="3 sec" onClick={onClick} />);
+    expect(screen.getByRole('button', { name: 'Stop' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('3 sec')).toBeTruthy();
+  });
+
+  it('You said: trống thì chưa xác nhận được; Again thu lại', () => {
+    const onConfirm = vi.fn();
+    const onAgain = vi.fn();
+    const labels = { said: 'You said', hint: 'fix it', again: 'Again', confirm: "That's right" };
+    const p = { labels, onChange: vi.fn(), onAgain, onConfirm };
+    const { rerender } = render(<SaidBox {...p} value=" " />);
+    expect((screen.getByRole('button', { name: "That's right" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+    expect(onConfirm).not.toHaveBeenCalled();
+    rerender(<SaidBox {...p} value="I study" />);
+    fireEvent.click(screen.getByRole('button', { name: "That's right" }));
+    fireEvent.click(screen.getByRole('button', { name: 'Again' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('bảng xem lại; ô khóa trong dải bấm được', () => {
+    const onPick = vi.fn();
+    render(
+      <>
+        <ReviewPanel rows={[{ label: 'You', value: 'I study' }]} />
+        <ResultStrip cells={[{ n: 1, text: '4', mark: 'given', locked: true }, { n: 2, mark: 'current' }]} columns={2} onPick={onPick} />
+      </>,
+    );
+    expect(screen.getByText('I study')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '1 4, given in your book' }));
+    expect(onPick).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '2, now' }));
+    expect(onPick).toHaveBeenCalledWith(1);
+  });
+
+  it('bộ neo: ô đang gõ bị đẩy khỏi khung thì cuộn vừa đủ để thấy lại', () => {
+    const box = { top: 50, bottom: 350 };
+    expect(revealOffset(box, { top: 100, bottom: 144 })).toBe(0);
+    expect(revealOffset(box, { top: -60, bottom: -16 })).toBe(-122);
+    expect(revealOffset(box, { top: 330, bottom: 374 })).toBe(36);
   });
 });
