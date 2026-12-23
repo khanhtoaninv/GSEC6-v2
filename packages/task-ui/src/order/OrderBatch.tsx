@@ -53,7 +53,7 @@ export function OrderBatch({ task, ctx }: TaskProps<OrderTask>) {
   return (
     <div className="t-stack" data-form={task.form}>
       {!results && (
-        <Card title={tx(texts, 'order.title')} aside={tx(texts, 'order.parts', { n: groups.reduce((n, g) => n + g.labels.length, 0) })} data-testid="work-card">
+        <Card title={tx(texts, 'order.title')} aside={tx(texts, 'common.answered', { done: answers.filter((a) => a !== null).length, n: places.length })} data-testid="work-card">
           {groups.map((group, g) => {
             const range = ranges[g] ?? [];
             const at = current[g] as number;

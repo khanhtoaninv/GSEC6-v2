@@ -47,7 +47,7 @@ export function ListenBar({ player, pass, segments, onFirstDone, labels }: Liste
   const pct = player.duration > 0 ? (t / player.duration) * 100 : 0;
   return (
     <div className="g-listen">
-      <button type="button" className="g-btn g-btn--phone-main g-btn--round g-listen__play" aria-label={playing ? labels.stop : labels.play} onClick={toggle}>
+      <button type="button" className="g-btn g-btn--phone-main g-btn--soft g-btn--round g-listen__play" aria-label={playing ? labels.stop : labels.play} onClick={toggle}>
         {playing ? <Square size={18} aria-hidden="true" /> : <Play size={18} fill="currentColor" aria-hidden="true" />}
       </button>
       <div className="g-listen__track">

@@ -37,7 +37,7 @@ const me: Me = { id: 'u1', username: 'an', role: 'student', displayName: 'An', m
 const ready = (code: string): OpenTask => ({
   status: 'ready',
   task: { code, title: 'School things', intro: { heading: 'h', body: 'Tap your answer.' }, introVi: 'Chọn đáp án.', form: 'choose.matrix', body: { labels: ['a', 'b'], items: [{}] } },
-  texts: { 'common.submit': 'Submit', 'common.yourAnswers': 'Your answers', 'common.items': '{n} items', 'finish.title': '{code} complete ✓' },
+  texts: { 'common.submit': 'Submit', 'common.yourAnswers': 'Your answers', 'common.answered': '{done}/{n} answered', 'finish.title': '{code} complete ✓' },
   params: {},
 });
 
@@ -168,7 +168,7 @@ describe('chat', () => {
   it('chào theo tên; gõ chữ thì Coach nhắc mã; dạng chưa có thì chat.later', async () => {
     const api = fakeApi({ open: vi.fn().mockResolvedValue({ status: 'later', code: '60116', title: 'Talk' }) });
     render(<Chat api={api} me={me} onSignOut={vi.fn()} onExpired={vi.fn()} />);
-    expect(screen.getByText("Hi An! I'm your Coach.")).toBeTruthy();
+    expect(screen.getByText(/^Hi An! I'm your Coach\. Do the task in your book/)).toBeTruthy();
     send('hello?');
     expect(await screen.findByText(/Right now I can open tasks by their code/)).toBeTruthy();
     send('60116');
@@ -187,6 +187,7 @@ describe('chat', () => {
     await screen.findByTestId('work-card');
     // Đang làm bài thì đầu trang nói đang ở bài nào.
     expect(document.querySelector('.top')?.textContent).toContain('60113 · School things');
+    expect(screen.getByText('Unit 1 · Lesson 1')).toBeTruthy();
     expect(screen.getByText('Tap your answer.')).toBeTruthy();
     // Trình đọc màn hình đọc tin mới của Coach, không đọc lại từng thay đổi trong card bài.
     const log = screen.getByRole('log', { name: 'Chat with your Coach' });
@@ -235,6 +236,7 @@ describe('chat', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByText('60116')).toBeTruthy();
     expect(document.querySelector('.top')?.textContent).toContain('Ready · enter a code');
+    expect(screen.queryByText('Unit 1 · Lesson 1')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     await waitFor(() => expect(api.start).toHaveBeenCalledTimes(2));
     await screen.findByTestId('work-card');
@@ -323,7 +325,7 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'moi-12345' } });
     fireEvent.change(screen.getByLabelText('New password again'), { target: { value: 'moi-12345' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
-    await screen.findByText("Hi An! I'm your Coach.");
+    await screen.findByText(/Hi An! I'm your Coach\./);
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     await screen.findByRole('heading', { name: 'Sign in' });

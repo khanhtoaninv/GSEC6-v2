@@ -76,7 +76,7 @@ export function RecordButton({
     <div className={recording ? 'g-record g-record--on' : 'g-record'}>
       <div className="g-record__row">
         <div className="g-record__side">{left}</div>
-        <IconButton surface="phone" tier="record" label={label} aria-pressed={recording} disabled={disabled} onClick={onClick}>
+        <IconButton surface="phone" tier="record" variant={recording ? 'normal' : 'pri'} label={label} aria-pressed={recording} disabled={disabled} onClick={onClick}>
           {recording ? <Square size={24} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
         </IconButton>
         <div className="g-record__side">{right}</div>

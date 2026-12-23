@@ -2,21 +2,42 @@
 import { Fragment, type ReactNode } from 'react';
 import { Rich } from './Rich';
 
-/** Hình tự vẽ: Coach tóc dài, đeo kính; học sinh tóc ngắn, đeo cặp. Màu lấy từ token. */
-export function Avatar({ who }: { who: 'coach' | 'me' }) {
+/**
+ * Hình tự vẽ, ít nét và nét dày để còn rõ ở 32px: Coach tóc dài, đeo kính; học sinh tóc ngắn, đeo cặp.
+ * `happy`: mắt cười, miệng mở (card kết thúc). Màu lấy từ token.
+ */
+export function Avatar({ who, mood = 'calm' }: { who: 'coach' | 'me'; mood?: 'calm' | 'happy' }) {
+  const coach = who === 'coach';
   return (
     <div className={`g-avatar g-avatar--${who}`} aria-hidden="true">
       <svg viewBox="0 0 40 40" focusable="false">
-        {who === 'coach' ? <path className="g-avatar__hair" d="M10 17a10 10 0 0 1 20 0v11H10z" /> : <circle className="g-avatar__hair" cx="20" cy="15" r="8.6" />}
-        <path className="g-avatar__shirt" d="M5 40c0-8 6-11 15-11s15 3 15 11z" />
-        {who === 'me' && <path className="g-avatar__strap" d="M12.5 30.5V40M27.5 30.5V40" />}
-        <path className="g-avatar__skin" d="M17 24h6v5a3 3 0 0 1-6 0z" />
-        <circle className="g-avatar__skin" cx="20" cy="18.5" r="7.2" />
-        <path className="g-avatar__hair" d="M12.6 17.5c.2-9 14.6-9 14.8 0-3.6-.4-6.4-1.6-8-3.8-1.4 2-3.6 3.3-6.8 3.8z" />
-        <circle className="g-avatar__eye" cx="17" cy="19.2" r="1" />
-        <circle className="g-avatar__eye" cx="23" cy="19.2" r="1" />
-        {who === 'coach' && <path className="g-avatar__line" d="M14.6 19.2a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0M20.6 19.2a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0M19.4 19.2h1.2" />}
-        <path className="g-avatar__line" d="M17.8 22.8c1.3 1.1 3.1 1.1 4.4 0" />
+        {coach ? <path className="g-avatar__hair" d="M7 20a13 13 0 0 1 26 0v13H7z" /> : <circle className="g-avatar__hair" cx="20" cy="16.5" r="11.5" />}
+        <path className="g-avatar__shirt" d="M5 41c0-7 6-9.5 15-9.5S35 34 35 41z" />
+        {!coach && <path className="g-avatar__strap" d="M11.5 32.5V41M28.5 32.5V41" />}
+        <path className="g-avatar__skin" d="M16.5 27h7v5a3.5 3.5 0 0 1-7 0z" />
+        <circle className="g-avatar__skin" cx="20" cy="20.5" r="9.8" />
+        <path className="g-avatar__hair" d="M10 19C10 7.5 30 7.5 30 19c-4.8-.6-8.4-2.3-10.4-5.2C17.8 16.5 14.6 18.4 10 19z" />
+        <circle className="g-avatar__cheek" cx="13.2" cy="25" r="1.7" />
+        <circle className="g-avatar__cheek" cx="26.8" cy="25" r="1.7" />
+        {coach && (
+          <>
+            <circle className="g-avatar__lens" cx="15.8" cy="21.3" r="3.3" />
+            <circle className="g-avatar__lens" cx="24.2" cy="21.3" r="3.3" />
+            <path className="g-avatar__line" d="M19.1 21.3h1.8" />
+          </>
+        )}
+        {mood === 'happy' ? (
+          <>
+            <path className="g-avatar__line" d="M14.3 22c.8-1.5 2.2-1.5 3 0M22.7 22c.8-1.5 2.2-1.5 3 0" />
+            <path className="g-avatar__mouth" d="M16.5 25.7h7c-.4 3.2-6.6 3.2-7 0z" />
+          </>
+        ) : (
+          <>
+            <circle className="g-avatar__eye" cx="15.8" cy="21.4" r="1.4" />
+            <circle className="g-avatar__eye" cx="24.2" cy="21.4" r="1.4" />
+            <path className="g-avatar__line" d="M17.2 26.3c1.5 1.3 4.1 1.3 5.6 0" />
+          </>
+        )}
       </svg>
     </div>
   );

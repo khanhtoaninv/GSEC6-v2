@@ -1,12 +1,19 @@
 /* Module dạng bài. Màu chỉ dùng biến token của packages/ui. */
 .t-stack { display: flex; flex-direction: column; gap: 12px; }
 .t-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.t-big { margin: 4px 0 0; font-size: 22px; font-weight: 700; color: var(--g-text); }
-/* Hiệu ứng nhỏ khi xong mã (Spec 12): chỉ phóng chữ, không đổi bố cục, tắt khi máy đặt giảm chuyển động. */
+.t-finish { display: flex; align-items: center; gap: 12px; }
+.t-finish__badge { position: relative; flex: none; }
+.t-finish__badge .g-avatar { width: 52px; height: 52px; }
+.t-finish__tick { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--g-surface); border-radius: 50%; background: var(--g-ok-text); color: var(--g-surface); }
+.t-finish__text { flex: 1; min-width: 0; }
+.t-big { margin: 0; font-size: 20px; font-weight: 700; color: var(--g-text); }
+/* Hiệu ứng nhỏ khi xong mã (Spec 12): chữ và dấu ✓ phóng một lần, không đổi bố cục, tắt khi máy đặt giảm chuyển động. */
 @media (prefers-reduced-motion: no-preference) {
   .g-card--done .t-big { transform-origin: left center; animation: t-pop .45s ease-out; }
+  .t-finish__tick { animation: t-stamp .5s ease-out .15s backwards; }
 }
 @keyframes t-pop { 0% { transform: scale(.85); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes t-stamp { 0% { transform: scale(0); } 65% { transform: scale(1.25); } 100% { transform: scale(1); } }
 .t-line { margin: 4px 0 0; color: var(--g-text-muted); font-size: 14px; }
 .t-muted { color: var(--g-text-muted); }
 .t-details { list-style: none; margin: 0; padding: 0; }

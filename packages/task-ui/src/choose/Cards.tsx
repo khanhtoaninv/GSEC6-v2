@@ -41,7 +41,7 @@ export function WorkCard({
   onSubmit: () => void;
 }) {
   return (
-    <Card title={tx(texts, 'common.yourAnswers')} aside={view.n === 1 ? tx(texts, 'common.oneItem') : tx(texts, 'common.items', { n: view.n })} data-testid="work-card">
+    <Card title={tx(texts, 'common.yourAnswers')} aside={view.n === 1 ? tx(texts, 'common.oneItem') : tx(texts, 'common.answered', { done: answers.filter((a) => a !== null).length, n: view.n })} data-testid="work-card">
       {view.display === 'table' ? (
         <MatrixTable
           labels={view.choices}

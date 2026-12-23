@@ -43,6 +43,8 @@ export const UI = {
     reload: 'Load again',
   },
   chatLog: 'Chat with your Coach',
+  /** Cạnh chữ Coach ở đầu trang khi đang làm bài. */
+  place: 'Unit {unit} · Lesson {lesson}',
   back: 'Về Coach',
   error: 'Something went wrong. Try again.',
   offline: 'Could not connect. Check your internet and try again.',

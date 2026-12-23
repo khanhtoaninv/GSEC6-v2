@@ -37,6 +37,8 @@ Danh sách duy nhất để nghiệm thu bằng tay, viết lại ngày 2026-12-
 | A15 | 2 | Mở một bài mà chưa nộp gì rồi tải lại; có bài dở nhưng gõ mã khác | Không hỏi; mở mã khác luôn, lần tải lại sau không hỏi bài cũ nữa |
 | A16 | 1 | Mở App trên máy tính, phóng to và thu nhỏ cửa sổ; mở Lớp học, Báo lỗi, keypad | App nằm trong khung bo góc, giữa màn hình; mọi màn phủ nằm gọn trong khung; trang không có thanh cuộn thừa |
 | A17 | 1 | Mở 60111, làm xong, mở mã khác | Đầu trang hiện "60111 · A special day" lúc làm, xong thì về "Ready · enter a code"; Submit nền tím, bấm khi thiếu câu thì chuyển cam |
+| A18 | 1 | Trên điện thoại nhỏ: mở 60113, trả lời sai vài câu | Góc card đếm "3/6 answered"; bấm chỗ nào trong ô cũng chọn được; bước sửa thấy cả gợi ý và hàng đang sửa |
+| A19 | 1 | Làm xong một bài; bật "giảm chuyển động" trên máy rồi làm lại | Coach vui, dấu ✓ phóng nhẹ một lần; bật giảm chuyển động thì đứng yên |
 
 ## B. Làm bài: khóa đáp án
 

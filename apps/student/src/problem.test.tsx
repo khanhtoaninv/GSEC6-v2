@@ -75,7 +75,7 @@ describe('báo lỗi', () => {
 describe('câu Coach theo Cấu hình', () => {
   it('đăng nhập xong thì dùng câu Admin đã sửa, câu khác giữ mặc định', async () => {
     render(<App api={chatApi({ me: vi.fn().mockResolvedValue({ ...me, chatTexts: { 'chat.hello': 'Welcome, {name}!' } }) })} />);
-    expect(await screen.findByText('Welcome, An!')).toBeTruthy();
+    expect(await screen.findByText(/^Welcome, An!/)).toBeTruthy();
     expect(screen.getByText(/Do the task in your book/)).toBeTruthy();
   });
 });

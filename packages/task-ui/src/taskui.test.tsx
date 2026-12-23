@@ -111,6 +111,7 @@ describe('khuôn Cả bài · ma trận', () => {
     const c = ctx({});
     render(<TaskView task={matrix} ctx={c} />);
     fireEvent.click(screen.getByRole('button', { name: '1 a' }));
+    expect(screen.getByText('1/3 answered')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(screen.getByRole('button', { name: 'Answer all 3 items first' })).toBeTruthy();
     expect(c.api.first).not.toHaveBeenCalled();

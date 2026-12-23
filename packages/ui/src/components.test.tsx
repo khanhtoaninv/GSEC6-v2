@@ -6,7 +6,7 @@ import { atBottom, nextScroll, revealOffset, useChatAnchor } from './anchor';
 import { formatTime, simulatedPlayer } from './audio';
 import { Card, Disclosure, Guide, HintBox, StatusLine } from './Card';
 import { MatrixTable, OptionGrid, ResultStrip } from './Cells';
-import { Bubble, ChipRow, DoneLine } from './Chat';
+import { Avatar, Bubble, ChipRow, DoneLine } from './Chat';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ModeSwitch, RecordButton, ReviewPanel, SaidBox, TextField } from './Input';
 import { Keypad } from './Keypad';
@@ -122,6 +122,13 @@ describe('chat', () => {
     expect(container.querySelector('.g-doneline--ok')).toBeTruthy();
     // Avatar là hình trang trí, trình đọc màn hình bỏ qua.
     expect(container.querySelectorAll('.g-avatar[aria-hidden="true"] svg')).toHaveLength(2);
+  });
+
+  it('avatar vui có miệng mở, dùng ở card kết thúc', () => {
+    const { container, rerender } = render(<Avatar who="coach" />);
+    expect(container.querySelector('.g-avatar__mouth')).toBeNull();
+    rerender(<Avatar who="coach" mood="happy" />);
+    expect(container.querySelector('.g-avatar__mouth')).toBeTruthy();
   });
 
   it('hàng chip: đã chọn thì cả hàng khóa', () => {
@@ -341,6 +348,7 @@ describe('vùng nhập', () => {
     const { rerender } = render(<RecordButton recording={false} label="Record" text="Tap to record" onClick={onClick} />);
     const b = screen.getByRole('button', { name: 'Record' });
     expect(b.className).toContain('g-btn--phone-record');
+    expect(b.className).toContain('g-btn--pri');
     fireEvent.click(b);
     expect(onClick).toHaveBeenCalled();
     rerender(<RecordButton recording label="Stop" text="3 sec" onClick={onClick} />);

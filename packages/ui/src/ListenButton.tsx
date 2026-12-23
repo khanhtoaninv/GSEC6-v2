@@ -18,6 +18,7 @@ export function ListenButton({ voice, text, paused = false }: { voice: Voice; te
     <IconButton
       surface="phone"
       tier="secondary"
+      variant="soft"
       label={on ? 'Stop' : 'Listen'}
       onClick={() => {
         if (on) return voice.stop();

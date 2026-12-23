@@ -11,20 +11,20 @@ Tổng: 238 khóa chữ dạng bài, 66 câu Coach chung.
 
 | Task Form | Mã dạng | Khuôn · chấm | Nhóm chữ | Số khóa | Tham số |
 |---|---|---|---|---|---|
-| Chọn · ma trận | `choose.matrix` | batch · key | common, finish, tag, listen, script, choose | 62 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = table |
-| Chọn · ngân hàng | `choose.bank` | batch · key | common, finish, tag, listen, script, choose | 62 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = box |
-| Chọn không khóa | `choose.noKey` | batch · none | common, finish, tag, noKey | 49 | — |
+| Chọn · ma trận | `choose.matrix` | batch · key | common, finish, tag, listen, script, choose | 63 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = table |
+| Chọn · ngân hàng | `choose.bank` | batch · key | common, finish, tag, listen, script, choose | 63 | stepMs = 650; nudgeMs = 2600; viFromTry = 2; display = box |
+| Chọn không khóa | `choose.noKey` | batch · none | common, finish, tag, noKey | 50 | — |
 | Sắp xếp · theo nhãn | `order.label` | batch · key | common, finish, tag, order | 55 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Sắp xếp · mảnh từ | `order.pieces` | sequence · key | common, finish, tag, rec, input, seq | 69 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Trả lời ngắn · điền chỗ trống | `short.blanks` | batch · key | common, finish, tag, blanks | 51 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Trả lời ngắn · viết câu | `short.sentence` | sequence · key | common, finish, tag, rec, input, seq | 69 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Nói theo mẫu | `repeat` | sequence · scale | common, finish, tag, listen, rec, repeat | 78 | stepMs = 900; viFromTry = 2; pass = {"Word":70,"Sentence":70,"Line":65,"default":70} |
-| Viết theo khung | `open.write` | sequence · rubric | common, finish, tag, rec, input, open, write | 85 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Nói với AI | `open.talk` | sequence · rubric | common, finish, tag, rec, input, open, talk | 98 | stepMs = 800; viFromTry = 2; q2Sec = [5,15] |
-| Biểu mẫu thẻ | `open.form` | batch · rubric | common, finish, tag, rec, input, open, form | 102 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
-| Đoạn văn có checklist | `open.para` | sequence · rubric | common, finish, tag, rec, input, open, para | 83 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
-| Hỏi–đáp theo thẻ | `open.dialog` | sequence · softKey | common, finish, tag, rec, input, open, soft, dialog | 81 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
-| Học sinh hỏi AI | `open.ask` | sequence · softKey | common, finish, tag, rec, input, open, soft, ask | 85 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
+| Sắp xếp · mảnh từ | `order.pieces` | sequence · key | common, finish, tag, rec, input, seq | 70 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Trả lời ngắn · điền chỗ trống | `short.blanks` | batch · key | common, finish, tag, blanks | 52 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Trả lời ngắn · viết câu | `short.sentence` | sequence · key | common, finish, tag, rec, input, seq | 70 | stepMs = 700; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Nói theo mẫu | `repeat` | sequence · scale | common, finish, tag, listen, rec, repeat | 79 | stepMs = 900; viFromTry = 2; pass = {"Word":70,"Sentence":70,"Line":65,"default":70} |
+| Viết theo khung | `open.write` | sequence · rubric | common, finish, tag, rec, input, open, write | 86 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Nói với AI | `open.talk` | sequence · rubric | common, finish, tag, rec, input, open, talk | 99 | stepMs = 800; viFromTry = 2; q2Sec = [5,15] |
+| Biểu mẫu thẻ | `open.form` | batch · rubric | common, finish, tag, rec, input, open, form | 103 | stepMs = 650; nudgeMs = 2600; viFromTry = 2 |
+| Đoạn văn có checklist | `open.para` | sequence · rubric | common, finish, tag, rec, input, open, para | 84 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak |
+| Hỏi–đáp theo thẻ | `open.dialog` | sequence · softKey | common, finish, tag, rec, input, open, soft, dialog | 82 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
+| Học sinh hỏi AI | `open.ask` | sequence · softKey | common, finish, tag, rec, input, open, soft, ask | 86 | stepMs = 800; viFromTry = 2; modes = ["speak","type"]; defaultMode = speak; minWords = 4 |
 
 ## Chữ dạng bài (lớp 2, Task Form)
 
@@ -41,6 +41,7 @@ Tổng: 238 khóa chữ dạng bài, 66 câu Coach chung.
 | `common.needsRepair` | Needs repair | — | Nhãn nhỏ cạnh câu cần sửa trong card sửa. |
 | `common.yourAnswers` | Your answers | — | Tiêu đề card xem lại câu trả lời. |
 | `common.items` | {n} items | `{n}` | Dòng phụ đếm số câu của bài ({n} = số câu). |
+| `common.answered` | {done}/{n} answered | `{done}`, `{n}` | Góc phải card làm bài: số câu đã trả lời trên tổng số câu ({done}/{n}). |
 | `common.oneItem` | 1 item | — | Dòng phụ khi bài chỉ có một câu. |
 | `common.item` | Item {n} | `{n}` | Nhãn từng câu ({n} = số câu). |
 | `common.of` | {index} of {total} | `{index}`, `{total}` | Bộ đếm tiến độ trong khuôn Từng đơn vị ({index}/{total}). |
@@ -166,7 +167,6 @@ Tổng: 238 khóa chữ dạng bài, 66 câu Coach chung.
 | Khóa | Chữ mặc định | Biến | Hiện ở đâu |
 |---|---|---|---|
 | `order.title` | Your order | — | Tiêu đề card sắp xếp. |
-| `order.parts` | {n} parts | `{n}` | Dòng phụ đếm số phần ({n}). |
 | `order.nudge` | Fill all places first | — | Nhắc trên nút Submit khi còn vị trí trống. |
 | `order.score` | {ok}/{total} correct | `{ok}`, `{total}` | Kết quả số vị trí đúng ở card First try. |
 | `order.coachFix` | Almost! Let's fix the order. | — | Lời Coach khi thứ tự còn sai. |
@@ -378,7 +378,7 @@ Tổng: 238 khóa chữ dạng bài, 66 câu Coach chung.
 | `chat.ready` | Ready · enter a code | — | Dòng dưới tên Coach ở đầu màn chat khi không có bài đang làm (đang làm thì hiện mã và tên bài). |
 | `chat.hello` | Hi {name}! I'm your Coach. | `{name}` | Lời chào khi mở App ({name} = tên học sinh). |
 | `chat.helloNoName` | Hi! I'm your Coach. | — | Lời chào khi hồ sơ chưa có tên. |
-| `chat.intro` | Do the task in your book. Then enter its 5-digit code. | — | Lời hướng dẫn ngay sau lời chào. |
+| `chat.intro` | Do the task in your book. Then enter its 5-digit code. | — | Lời hướng dẫn, cùng bong bóng với lời chào. |
 | `chat.introVi` | Làm bài trong sách, rồi nhập mã 5 số của bài. | — | Dòng tiếng Việt của lời hướng dẫn. |
 | `chat.enterCode` | Enter code | — | Nút và chip mở keypad. |
 | `chat.offline` | I can't reach the server right now. Try again in a moment. | — | Báo không kết nối được máy chủ. |
@@ -426,7 +426,7 @@ Tổng: 238 khóa chữ dạng bài, 66 câu Coach chung.
 | `chat.invitedVi` | Giáo viên đã mời em vào lớp {class}. | `{class}` | Dòng tiếng Việt của báo lời mời ({class} = tên lớp). |
 | `chat.seeInvite` | Xem lời mời | — | Chip mở màn Lớp học khi có lời mời. |
 | `chat.classNudge` | Got a class code from your teacher? Open ☰ → Lớp học. | — | Lời nhắc nhập mã lớp khi chưa ở lớp nào. |
-| `chat.classNudgeVi` | Nếu giáo viên đã gửi mã lớp, em mở ☰ → Lớp học để vào lớp. Không có mã thì em vẫn học bình thường. | — | Dòng tiếng Việt của lời nhắc nhập mã lớp. |
+| `chat.classNudgeVi` | Có mã lớp thì mở ☰ → Lớp học. Chưa có, em cứ học bình thường. | — | Dòng tiếng Việt của lời nhắc nhập mã lớp. |
 | `chat.which` | {n} tasks end in <b>{digits}</b>. Which one? | `{digits}`, `{n}` | Hỏi khi 3 số cuối khớp nhiều mã ({n}, {digits}). |
 | `chat.whichChip` | {code} · Unit {unit} | `{code}`, `{unit}` | Chip chọn một trong các mã khớp ({code}, {unit}). |
 | `chat.noEnd` | No task ends in <b>{digits}</b>. | `{digits}` | Báo không có mã nào có 3 số cuối này ({digits}). |

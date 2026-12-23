@@ -1,6 +1,6 @@
 // Card kết thúc (Spec 4.3; Bộ tiêu chuẩn A5): "xxxxx complete ✓", Congratulations!/Saved!, See details, Script, Reset.
 import type { Finish } from '@gsec/content';
-import { Card, Disclosure, Icons, Rich, ScriptView } from '@gsec/ui';
+import { Avatar, Card, Disclosure, Icons, Rich, ScriptView } from '@gsec/ui';
 import { useEffect, useMemo } from 'react';
 import { playerOf, type PlayerCtx } from './player';
 import { Tag } from './Tag';
@@ -127,11 +127,21 @@ export function FinishCard({
       }
       data-testid="finish-card"
     >
-      <p className="t-big">{tx(texts, finish.kind === 'saved' ? 'finish.saved' : 'finish.congrats')}</p>
-      <p className="t-line">
-        {finishLine(finish, texts)}
-        {finish.simulated && <span className="t-small"> · {tx(texts, 'finish.simulated')}</span>}
-      </p>
+      <div className="t-finish">
+        <div className="t-finish__badge" aria-hidden="true">
+          <Avatar who="coach" mood="happy" />
+          <span className="t-finish__tick">
+            <Icons.Check size={18} strokeWidth={3} />
+          </span>
+        </div>
+        <div className="t-finish__text">
+          <p className="t-big">{tx(texts, finish.kind === 'saved' ? 'finish.saved' : 'finish.congrats')}</p>
+          <p className="t-line">
+            {finishLine(finish, texts)}
+            {finish.simulated && <span className="t-small"> · {tx(texts, 'finish.simulated')}</span>}
+          </p>
+        </div>
+      </div>
       <Disclosure label={tx(texts, 'finish.details')}>
         {finish.kind === 'saved' ? (
           <p>

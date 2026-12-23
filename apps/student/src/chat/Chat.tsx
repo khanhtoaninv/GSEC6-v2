@@ -43,8 +43,7 @@ export interface ChatProps {
 
 export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
   const [items, setItems] = useState<Item[]>(() => [
-    { id: newId(), kind: 'coach', text: me.displayName ? t('chat.hello', { name: me.displayName }) : t('chat.helloNoName') },
-    { id: newId(), kind: 'coach', text: t('chat.intro'), vi: t('chat.introVi') },
+    { id: newId(), kind: 'coach', text: `${me.displayName ? t('chat.hello', { name: me.displayName }) : t('chat.helloNoName')} ${t('chat.intro')}`, vi: t('chat.introVi') },
   ]);
   const [list, setList] = useState<TaskList | null>(null);
   const [mine, setMine] = useState<MyClasses | null>(null);

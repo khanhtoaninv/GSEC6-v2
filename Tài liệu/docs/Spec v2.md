@@ -161,7 +161,7 @@ Quy tắc: mã nhận dùng bản **đã lưu gần nhất** của học sinh đ
 
 ### 4.1. Khung màn hình
 
-- **Một màn hình duy nhất dạng chat.** Header (avatar Coach, tên, dòng trạng thái: đang làm bài thì hiện mã và tên bài, ví dụ "60111 · A special day" [Chốt 2026-12-23], nút mở keypad ở góc phải và **nút ☰ mở menu** cạnh đó [Chốt 2026-12-16]) · vùng chat cuộn · ô nhập "Ask your Coach…" với nút gửi. Coach bên trái, học sinh bên phải, cùng cỡ avatar.
+- **Một màn hình duy nhất dạng chat.** Header (avatar Coach, tên, dòng trạng thái: đang làm bài thì hiện Unit, Lesson, mã và tên bài (tối đa hai dòng), ví dụ "Unit 1 · Lesson 1", "60111 · A special day" [Chốt 2026-12-23], nút mở keypad ở góc phải và **nút ☰ mở menu** cạnh đó [Chốt 2026-12-16]) · vùng chat cuộn · ô nhập "Ask your Coach…" với nút gửi. Coach bên trái, học sinh bên phải, cùng cỡ avatar.
 - **Keypad:** 5 ô số và bàn phím là chính; hàng chip Lesson nhỏ (mã + dấu ✓ khi xong) là phụ; Open bật khi đủ 5 số hợp lệ (hiện tên bài). Chỉ mở trong chat khi học sinh bấm nút ở góc phải.
 - **Bài tập hiện thành card** trong luồng chat (như phác thảo). Card là nơi làm bài; không có trang riêng.
 - **Coach** nói tiếng Anh ngắn, một ý một lượt; sinh bằng Gen AI theo tình huống (mục 11.5) nhưng các câu cố định ở mốc chuẩn (mở bài, sau First try có câu sai, xong bài, đổi mã) dùng **mẫu có sẵn** để nhất quán và tiết kiệm lượt AI.
@@ -210,7 +210,7 @@ Mỗi thành phần chỉ có **một** cách hiển thị. Chi tiết từng tr
 ### 5.1. Phong cách
 
 - Mobile-first, khung tối đa ~480px; trên máy tính và máy tính bảng (từ 600×600px) App nằm trong khung bo góc nổi trên nền hồng nhạt, cao tối đa 900px **[Chốt 2026-12-23]**; nền sáng; card bo góc ~18px; font dễ đọc; trạng thái luôn có chữ hoặc icon ngoài màu.
-- **Màu tím** (thương hiệu #8B0450) dùng cho viền ô số, ô đang làm, tiêu đề và **nút chính của mỗi vùng** (Submit, Open, Sign in, That's right, Next): nền tím, chữ trắng. Các nút khác (Keep it, Move on, Reset, nghe, ghi âm) vẫn màu xám. Bong bóng học sinh và nút mở keypad nền hồng nhạt **[Chốt 2026-12-23, thay "nút hành động màu xám"]**. Xanh = đúng/hoàn thành; đỏ = lỗi; cam = cần chú ý.
+- **Màu tím** (thương hiệu #8B0450) dùng cho viền ô số, ô đang làm, tiêu đề và **nút chính của mỗi vùng** (Submit, Open, Sign in, That's right, Next, nút ghi âm 64px): nền tím, chữ trắng. Nút nghe nền hồng nhạt, viền hồng, icon tím; thanh phát phụ ở Script vẫn xám. Các nút khác (Keep it, Move on, Reset, nghe lại bản thu, mic nhỏ 32px) vẫn màu xám. Nền khung chat trắng ngả hồng `#FDF7FA`. Bong bóng học sinh và nút mở keypad nền hồng nhạt **[Chốt 2026-12-23, thay "nút hành động màu xám"]**. Xanh = đúng/hoàn thành; đỏ = lỗi; cam = cần chú ý.
 - **Icon:** bộ Lucide (giấy phép ISC), nét 2px; không dùng emoji hay ký tự giả icon. Bảng icon ở Bộ tiêu chuẩn A2b.
 
 ### 5.2. Quy chuẩn nút (3 bậc) **[Chốt 2026-12-16]**
@@ -550,6 +550,7 @@ Thu giọng người thật, **tải lên** qua Admin (mục 13) kèm script chi
 Mức nhẹ, không làm phân tâm và không dùng điểm số so sánh:
 
 - Card kết thúc đã có **Congratulations!**; thêm hiệu ứng nhỏ (không confetti cho mỗi câu đúng) khi **xong mã** và khi **hoàn thành Lesson**.
+- Card kết thúc có hình Coach vui kèm dấu ✓ xanh phóng nhẹ một lần; máy đặt giảm chuyển động thì đứng yên; không pháo giấy **[Chốt 2026-12-23]**.
 - **Huy hiệu** theo Lesson hoàn thành và theo mốc (làm xong 1/5/10 mã) — hiện trong báo cáo Lesson.
 - **Chuỗi ngày học** (ngày liên tiếp có làm ít nhất một mã), hiện trong báo cáo; không phạt khi đứt chuỗi.
 - **Điểm thưởng:** [Mở] — chỉ làm khi có chính sách đổi thưởng; bản đầu ghi sự kiện nhưng chưa hiển thị.
@@ -854,3 +855,4 @@ Dùng danh sách `Danh sách kiểm thử tay.md` làm gốc, bổ sung:
 | 2026-12-23 | **Đổi 3 màu để đạt tương phản WCAG AA, bản 0.5.6 [Chốt 2026-12-23: chủ dự án duyệt màu] (đã qua Mức 3, chủ dự án duyệt ảnh 2026-12-23).** (1) Chữ phụ màu xám `#6b7280` thành `#646B78`. (2) Viền ô nhập chữ `#D5D9E0` thành `#858B96`; viền card, nút, chip và ô chọn giữ nguyên. (3) Chữ Script chưa đọc tới `#c4c9d2` thành `#6b7280`; lựa chọn đã khóa và ô chưa tới lượt giữ màu cũ. |
 | 2026-12-23 | **Giao diện học sinh theo hình thức bài mẫu 60111, bản 0.5.7 [Chốt 2026-12-23: chủ dự án duyệt cả 5 mục và yêu cầu có khung trên máy tính] (đã qua Mức 3, chủ dự án duyệt ảnh 2026-12-23, chưa thử tay).** (1) Đầu trang hiện mã và tên bài đang làm. (2) Nút chính nền tím, chữ trắng. (3) Avatar Coach và học sinh là hình vẽ. (4) Bong bóng học sinh, nút mở keypad nền hồng nhạt `#F9E8F0`. (5) Dòng báo lỗi của card làm bài nằm cùng hàng với Submit; lề quanh dòng trạng thái cuối card ngắn lại, vẫn giữ chỗ. (6) Trên máy tính App có khung (5.1). Không lấy lại Back to book, thanh phần trăm, keypad 4 số, pháo giấy của bài mẫu. |
 | 2026-12-23 | **Card thẳng cột với bóng thoại Coach, bản 0.5.8 [Chốt 2026-12-23: chủ dự án yêu cầu] (chủ dự án duyệt ảnh, chưa chạy test).** Trong khung chat của học sinh, mép trái mọi card trùng mép trái bóng thoại Coach (chừa cột avatar 40px); mép phải giữ nguyên. |
+| 2026-12-23 | **UI/UX học sinh đợt C1 và C2, bản 0.5.10 [Chốt 2026-12-23: chủ dự án duyệt Kế hoạch C mục 12.6, đợt C1 và C2] (đã viết, chưa kiểm tra).** C1: đầu trang thêm Unit, Lesson; lời chào và hướng dẫn chung một bong bóng, lời nhắc mã lớp ngắn lại; card làm bài ghi "3/5 answered" thay "5 items", "5 parts"; cả ô bảng bấm được; dòng trạng thái cuối card nằm trong lề đáy; ở bước sửa, hàng không bấm được cao 32px. C2: nút ghi âm nền tím; nút nghe nền hồng nhạt; card kết thúc có Coach vui và dấu ✓; avatar vẽ lại; nền chat trắng ngả hồng. |

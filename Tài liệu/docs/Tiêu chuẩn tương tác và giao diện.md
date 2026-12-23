@@ -73,7 +73,7 @@ Cấu trúc:
 | **Đường kẻ ngăn** | 1px #E2E5EA, ngăn phần thông tin với phần làm bài | Bước sửa |
 | **Bộ chuyển Speak / Type / Tap** | Thanh xám, ô đang chọn nền trắng viền xám. Đổi tại chỗ: chỉ thay vùng nhập, card không dựng lại; lựa chọn được nhớ theo dạng bài | Mọi bài có nhiều cách nhập |
 | **Ghi âm + xác nhận "You said"** | Nút mic tròn lớn 64px, chữ trạng thái nhỏ bên dưới ("Tap to record" → giây → "Converting…"); sau đó ô **You said** sửa được với Again (icon replay) / That's right (Spec 6, mục Lời nói). *Sửa 2026-12-21: thay "nút Record" và khung "I heard…" cũ.* | Mọi bài nói (trừ Nói theo mẫu: chấm phát âm, không cần xác nhận chữ) |
-| **Nút Listen** | Nút xám "🔊 Listen…" | Audio sách, câu mẫu, câu hỏi Coach |
+| **Nút Listen** | Nút hồng nhạt, icon loa tím *(sửa 2026-12-23, trước là xám)* | Audio sách, câu mẫu, câu hỏi Coach |
 | **Card kết thúc** | Xem A5 | Mọi bài |
 
 ## A3b. Thanh phát audio (bài nghe tổng) **[Chốt]**
@@ -132,8 +132,10 @@ Cấu trúc:
 
 | Thành phần | Chữ | Viền | Nền |
 |---|---|---|---|
-| Nút chính (Submit, Open, Sign in, That's right, Next) **[Chốt 2026-12-23]** | trắng | #8B0450 | #8B0450; nhắc "chưa điền đủ" vẫn nền cam |
-| Nút khác (Demo, Record, Again, Keep, Move on…) | xám #646B78 | #D5D9E0 | trắng |
+| Nút chính (Submit, Open, Sign in, That's right, Next, ghi âm 64px) **[Chốt 2026-12-23]** | trắng | #8B0450 | #8B0450; nhắc "chưa điền đủ" vẫn nền cam |
+| Nút nghe (bài nghe tổng, nghe ngắn) **[Chốt 2026-12-23]** | tím | #C982A7 | #F9E8F0 |
+| Nền khung chat **[Chốt 2026-12-23]** | — | — | #FDF7FA |
+| Nút khác (Demo, mic nhỏ, nghe lại bản thu, Again, Keep, Move on…) | xám #646B78 | #D5D9E0 | trắng |
 | Bong bóng học sinh, avatar, nút mở keypad **[Chốt 2026-12-23]** | #1f2937; nút keypad: tím | nút keypad: #C982A7 | #F9E8F0 |
 | Chip trong chat | xám | #D5D9E0 | trắng; chọn: #EEF0F3 |
 | Ô số chọn | xám | tím | trắng; khóa: #FAFAFA, chữ #c4c9d2 |

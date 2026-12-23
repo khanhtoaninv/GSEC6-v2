@@ -149,7 +149,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/student/src/app/ui.ts` | Chữ giao diện cố định của app học sinh ngoài chữ Coach và chữ Task Form (đăng nhập, đổi mật khẩu, menu, lớp học, báo lỗi). |
 | `apps/student/src/chat/Chat.tsx` | Màn chat học sinh (Spec 4): header, luồng tin và card bài, keypad, ô Ask your Coach. |
 | `apps/student/src/chat/Composer.tsx` | Ô nhập "Ask your Coach…" (A2): nút gửi icon máy bay giấy xám; ô chỉ có số thì nút gửi tím. |
-| `apps/student/src/chat/Header.tsx` | Header (Spec 4.1): avatar Coach, tên, dòng trạng thái (đang làm bài thì là mã và tên bài), nút keypad và nút ☰ cùng cỡ 44px ở góc phải. |
+| `apps/student/src/chat/Header.tsx` | Header (Spec 4.1): avatar Coach, tên, dòng trạng thái (đang làm bài thì là Unit, Lesson, mã và tên bài), nút keypad và nút ☰ cùng cỡ 44px ở góc phải. |
 | `apps/student/src/chat/KeypadPanel.tsx` | Keypad nối với danh sách mã (Spec 4.1): 5 số hoặc 3 số cuối; chip Lesson của Lesson đang gõ. |
 | `apps/student/src/chat/MenuPanel.tsx` | Menu ☰ (Spec 10.4a mục 7): Lớp học, Báo lỗi, Đăng xuất. |
 | `apps/student/src/chat/model.ts` | Mô hình luồng chat (Spec 4): tin Coach, tin học sinh, hàng chip, card bài, dòng thu gọn. |

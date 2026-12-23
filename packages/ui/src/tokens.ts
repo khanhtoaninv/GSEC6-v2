@@ -9,6 +9,8 @@ export const COLORS = {
   brandTint: '#FBF1F6',
   /** Nền hồng của bong bóng học sinh, avatar và nút mở keypad. */
   brandWash: '#F9E8F0',
+  /** Nền khung chat của học sinh: trắng ngả hồng. */
+  chatBg: '#FDF7FA',
   text: '#1f2937',
   textMuted: '#646B78',
   hintText: '#4b5563',

@@ -70,6 +70,31 @@ test('card làm bài, nhắc Submit 2,6 giây, First try, Try again, card kết 
   expect(await page.getByText(/show answer/i).count()).toBe(0);
 });
 
+test('màn nhỏ 375×667: bước sửa thấy cả gợi ý và hàng đang sửa; lề đáy card gọn; đầu trang có Unit, Lesson', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await login(page, E2E.student.username, E2E.student.password);
+  const d = CHOOSE.find((x) => x.code === '60113');
+  if (!d) throw new Error('thiếu 60113');
+  await send(page, d.code);
+  const work = lastTask(page).getByTestId('work-card');
+  await expect(page.locator('.top')).toContainText('Unit 1 · Lesson 1');
+  const { answers } = firstAnswers(d);
+  for (const [i, a] of answers.entries()) await pick(work, d, i, a);
+  await expect(work).toContainText('6/6 answered');
+  await work.getByRole('button', { name: 'Submit' }).click();
+  const card = lastTask(page).getByTestId('try-again-card');
+  await expect(card).toBeVisible();
+  await expect.poll(async () => Math.abs((await gapToComposer(page, card)) - 26)).toBeLessThanOrEqual(1);
+  await expect(card.locator('.g-hint')).toBeInViewport({ ratio: 1 });
+  await expect(card.locator('.g-matrix__row--active')).toBeInViewport({ ratio: 1 });
+  const top = await page.locator('.top').boundingBox();
+  const hint = await card.locator('.g-hint').boundingBox();
+  expect(hint?.y ?? 0).toBeGreaterThanOrEqual((top?.y ?? 0) + (top?.height ?? 0));
+  const table = await card.locator('.g-matrix').boundingBox();
+  const box = await card.boundingBox();
+  expect((box?.y ?? 0) + (box?.height ?? 0) - ((table?.y ?? 0) + (table?.height ?? 0))).toBeLessThanOrEqual(26);
+});
+
 test('bài nghe tổng: bảng đáp án chỉ hiện sau lượt nghe 1; keypad: cỡ nút và axe', async ({ page }) => {
   await login(page, E2E.student.username, E2E.student.password);
   await send(page, '60123');

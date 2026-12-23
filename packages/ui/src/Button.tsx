@@ -5,9 +5,10 @@ import type { Surface, Tier } from './tokens';
 /**
  * Nút dùng chung (Spec 5.2). Chỉ có các bậc đã chốt:
  * điện thoại `main` 44 · `secondary` 32 · `record` 64; máy tính `main` 36 · `sm` 28.
- * Vai trò: `normal` (viền xám), `pri` (tím thương hiệu, một nút mỗi vùng), `ghost`, `danger` (chữ đỏ).
+ * Vai trò: `normal` (viền xám), `pri` (tím thương hiệu, một nút mỗi vùng), `soft` (nền hồng nhạt: nghe, mở keypad),
+ * `ghost`, `danger` (chữ đỏ).
  */
-export type Variant = 'normal' | 'pri' | 'ghost' | 'danger';
+export type Variant = 'normal' | 'pri' | 'soft' | 'ghost' | 'danger';
 
 export type ButtonProps<S extends Surface> = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> & {
   surface: S;

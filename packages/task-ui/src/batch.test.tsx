@@ -64,8 +64,9 @@ describe('order.label', () => {
         }),
     });
     render(<TaskView task={two} ctx={c} />);
-    expect(screen.getByText('5 parts')).toBeTruthy();
+    expect(screen.getByText('0/5 answered')).toBeTruthy();
     click(labelOf('Conversation A', 'b'));
+    expect(screen.getByText('1/5 answered')).toBeTruthy();
     click(screen.getByRole('button', { name: 'Submit' }));
     expect(screen.getByRole('button', { name: 'Fill all places first' })).toBeTruthy();
     expect(c.api.first).not.toHaveBeenCalled();

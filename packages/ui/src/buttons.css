@@ -34,5 +34,6 @@
 .g-btn--phone-main.g-btn--round { --g-btn-size: var(--g-h-phone-main); }
 .g-btn--phone-record.g-btn--round { --g-btn-size: var(--g-h-phone-record); }
 .g-btn--pri { background: var(--g-brand); border-color: var(--g-brand); color: var(--g-surface); }
+.g-btn--soft { background: var(--g-brand-wash); border-color: var(--g-brand-soft); color: var(--g-brand); }
 .g-btn--ghost { border-color: transparent; background: transparent; }
 .g-btn--danger { color: var(--g-err-text); }
