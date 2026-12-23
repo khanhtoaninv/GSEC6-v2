@@ -909,9 +909,13 @@ Mô hình đe dọa thêm: đoán mã lớp; công thức trong tệp CSV; nghe 
 | Q7 | Hàng đợi gửi tin dùng gì? | Bảng `notification` + việc chạy theo giờ; chuyển sang Cloudflare Queues khi nhiều lớp. Khác Spec 14.1 (đang là đề xuất) |
 | Q8 | Nút "Sinh lời sửa" khi chưa có khóa Claude? | Bản Giả lập điền chữ mẫu có dấu "…", bị chặn xuất bản cho tới khi người soạn sửa |
 
-### 12.5. Nhóm B — Dữ liệu học sinh và vận hành **[Đề xuất 2026-12-23, chờ duyệt]**
+### 12.5. Kế hoạch B — An toàn dữ liệu và vận hành **[Để sau, chốt 2026-12-23]**
 
-**Căn cứ:** Spec 14.3, 15 (T5); mục 8.3, 8.4 của kế hoạch này; ADR 0004, 0006; phần "Rủi ro dư" của mô hình đe dọa; đợt tự rà soát 2026-12-22. Mốc phiên bản: **0.5.7–0.5.9**. Cỡ: M. Đây là phần cần có trước khi thử với lớp thật; không đổi gì ở App học sinh.
+**Trạng thái:** chủ dự án quyết định lưu lại và **chỉ triển khai sau khi App đã đi vào hoạt động**. Chưa viết mã. Q1–Q6 ở 12.5.8 vẫn là đề xuất, hỏi lại khi kích hoạt. Kích hoạt bằng lệnh "Triển khai Kế hoạch B"; lúc đó rà lại 12.5.2 với mã hiện hành và lấy số phiên bản, số migration kế tiếp thay cho các số ghi dưới đây.
+
+**Trong lúc chưa triển khai:** Admin chưa xóa hay xuất được dữ liệu học sinh trên giao diện; sao lưu dựa vào Time Travel của D1 và lệnh xuất tay (`docs/runbooks/khoi-phuc-d1.md`); nhật ký không tự dọn; sự cố chỉ thấy khi mở màn Giám sát. Mục 8.3 (diễn tập khôi phục và xoay khóa trước pilot) không đổi.
+
+**Căn cứ:** Spec 14.3, 15 (T5); mục 8.3, 8.4 của kế hoạch này; ADR 0004, 0006; phần "Rủi ro dư" của mô hình đe dọa; đợt tự rà soát 2026-12-22. Mốc phiên bản: **0.5.7–0.5.9**. Cỡ: M. Không đổi gì ở App học sinh.
 
 #### 12.5.1. Mục tiêu
 
@@ -920,7 +924,7 @@ Mô hình đe dọa thêm: đoán mã lớp; công thức trong tệp CSV; nghe 
 3. Mất cơ sở dữ liệu thì dựng lại được từ bản sao lưu, đã diễn tập.
 4. Việc nền dừng hoặc sao lưu hỏng thì có người biết mà không phải mở màn Giám sát.
 
-**Không làm ở nhóm B:** xóa tài khoản giáo viên (vẫn chỉ khóa); tự xóa học sinh nghỉ lâu; trang phụ huynh; biểu đồ theo dõi; cảnh báo chi phí AI (chờ 3B, hiện chi phí bằng 0); phần giao diện của nhóm C (đường dẫn từng trang Console, tách gói tải, phân trang tài khoản, biểu tượng cài App, e2e Safari, danh sách mật khẩu phổ biến dài hơn).
+**Không làm ở Kế hoạch B:** xóa tài khoản giáo viên (vẫn chỉ khóa); tự xóa học sinh nghỉ lâu; trang phụ huynh; biểu đồ theo dõi; cảnh báo chi phí AI (chờ 3B, hiện chi phí bằng 0); phần giao diện của nhóm C (đường dẫn từng trang Console, tách gói tải, phân trang tài khoản, biểu tượng cài App, e2e Safari, danh sách mật khẩu phổ biến dài hơn).
 
 #### 12.5.2. Phát hiện khi chuẩn bị
 
