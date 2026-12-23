@@ -148,6 +148,9 @@ test('60145: Coach hỏi, học sinh trả lời; sai thì You said và gợi ý
   const bodies = sniff(page);
   const { task, card } = await open(page, '60145');
   await card.getByRole('button', { name: 'Type' }).click();
+  // Ô gõ làm card cao thêm và khung chat cuộn theo. Bấm khi nút còn đang chạy thì Playwright thử lại bằng cách
+  // tự cuộn nút về đáy khung, App coi đó là học sinh cuộn lên đọc nên thôi dính đáy.
+  await settled(page, card);
   await card.getByRole('button', { name: 'Listen' }).click();
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual([questions[0]?.q]);
   const submit = async (text: string) => {
