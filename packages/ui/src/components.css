@@ -81,7 +81,7 @@ button.g-cell[aria-pressed='true'] { border-width: 2px; border-color: currentCol
 .g-submit--nudge { background: var(--g-warn-bg); border-color: var(--g-warn-border); color: var(--g-warn-text); }
 
 /* Nhập chữ và lời nói (Spec 5.2, 6.2) */
-.g-field { box-sizing: border-box; display: block; width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--g-border); border-radius: 10px; background: var(--g-surface); color: var(--g-text); font: inherit; font-size: 16px; }
+.g-field { box-sizing: border-box; display: block; width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--g-field-border); border-radius: 10px; background: var(--g-surface); color: var(--g-text); font: inherit; font-size: 16px; }
 .g-field::placeholder { color: var(--g-text-muted); }
 .g-field:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
 .g-field--missing { border-color: var(--g-warn-text); }
@@ -182,6 +182,6 @@ p.g-source, .g-source--cards { padding: 0; }
 .g-listen__time { font-size: 12px; color: var(--g-text-muted); min-width: 32px; text-align: right; }
 .g-script__seg { margin: 6px 0; line-height: 1.8; }
 .g-script__label { display: inline-block; min-width: 20px; margin-right: 4px; font-size: 12px; color: var(--g-text-muted); }
-.g-word { border: 0; background: none; padding: 0 2px; margin: 0; font: inherit; color: var(--g-locked-text); cursor: pointer; border-radius: 4px; }
+.g-word { border: 0; background: none; padding: 0 2px; margin: 0; font: inherit; color: var(--g-word-unread); cursor: pointer; border-radius: 4px; }
 .g-word--read { color: var(--g-text); }
 .g-word--now { background: var(--g-brand-tint); color: var(--g-brand); font-weight: 700; }

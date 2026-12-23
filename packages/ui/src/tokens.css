@@ -4,15 +4,17 @@
   --g-brand-soft: #C982A7;
   --g-brand-tint: #FBF1F6;
   --g-text: #1f2937;
-  --g-text-muted: #6b7280;
+  --g-text-muted: #646B78;
   --g-hint-text: #4b5563;
   --g-hint-bg: #F4F5F7;
   --g-border: #D5D9E0;
+  --g-field-border: #858B96;
   --g-divider: #E2E5EA;
   --g-surface: #FFFFFF;
   --g-chip-selected: #EEF0F3;
   --g-locked-bg: #FAFAFA;
   --g-locked-text: #c4c9d2;
+  --g-word-unread: #6b7280;
   --g-ok-text: #15803d;
   --g-ok-border: #cfe9d7;
   --g-ok-bg: #f0fbf4;

@@ -132,9 +132,11 @@ Cấu trúc:
 
 | Thành phần | Chữ | Viền | Nền |
 |---|---|---|---|
-| Nút hành động (Submit, Demo, Record, That's right, Keep…) | xám #6b7280 | #D5D9E0 | trắng |
+| Nút hành động (Submit, Demo, Record, That's right, Keep…) | xám #646B78 | #D5D9E0 | trắng |
 | Chip trong chat | xám | #D5D9E0 | trắng; chọn: #EEF0F3 |
 | Ô số chọn | xám | tím | trắng; khóa: #FAFAFA, chữ #c4c9d2 |
+| Ô nhập chữ (card, ô chat, đăng nhập, Báo lỗi, trang Admin và Giáo viên) **[Chốt 2026-12-23]** | #1f2937; chữ gợi ý trong ô #646B78 | #858B96 | trắng |
+| Chữ Script chưa đọc tới **[Chốt 2026-12-23]** | #6b7280; đã đọc: #1f2937 | — | — |
 | Ô gợi ý | #4b5563 | — | #F4F5F7 |
 | Đường kẻ ngăn | — | #E2E5EA | — |
 | Ô đúng ✓ | xanh #15803d | #cfe9d7 | #f0fbf4 |

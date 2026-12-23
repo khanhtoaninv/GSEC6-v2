@@ -36,7 +36,7 @@
 .t-tag--fixed { color: var(--g-warn-text); border-color: var(--g-warn-border); background: var(--g-warn-bg); }
 .t-tag--late { color: var(--g-err-text); border-color: var(--g-err-border); background: var(--g-err-bg); }
 .t-tag--kept { color: var(--g-hint-text); border-color: var(--g-divider); background: var(--g-hint-bg); }
-.t-input { box-sizing: border-box; width: 100%; height: 44px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--g-border); border-radius: 10px; font: inherit; font-size: 16px; }
+.t-input { box-sizing: border-box; width: 100%; height: 44px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--g-field-border); border-radius: 10px; font: inherit; font-size: 16px; }
 .t-input:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
 .t-exit { display: flex; margin-top: 12px; }
 .t-exit .g-btn { flex: 1; }

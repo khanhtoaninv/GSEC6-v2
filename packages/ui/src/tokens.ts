@@ -8,15 +8,19 @@ export const COLORS = {
   /** Nền hồng nhạt của ô đang làm (A7: dải sửa). */
   brandTint: '#FBF1F6',
   text: '#1f2937',
-  textMuted: '#6b7280',
+  textMuted: '#646B78',
   hintText: '#4b5563',
   hintBg: '#F4F5F7',
   border: '#D5D9E0',
+  /** Viền ô nhập chữ: đậm hơn viền card để đạt 3:1 (WCAG 1.4.11). */
+  fieldBorder: '#858B96',
   divider: '#E2E5EA',
   surface: '#FFFFFF',
   chipSelected: '#EEF0F3',
   lockedBg: '#FAFAFA',
   lockedText: '#c4c9d2',
+  /** Chữ Script chưa đọc tới: vẫn phải đọc được (WCAG 1.4.3). */
+  wordUnread: '#6b7280',
   okText: '#15803d',
   okBorder: '#cfe9d7',
   okBg: '#f0fbf4',

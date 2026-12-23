@@ -11,7 +11,7 @@
 .field input[type='number'] { min-width: 0; width: 120px; }
 .field input[type='file'] { padding: 4px; }
 .field small, .chips small, .group small { font-weight: 400; color: var(--g-hint-text); }
-.field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--g-border); border-radius: 8px; font: inherit; font-weight: 400; color: var(--g-text); background: var(--g-surface); resize: vertical; }
+.field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--g-field-border); border-radius: 8px; font: inherit; font-weight: 400; color: var(--g-text); background: var(--g-surface); resize: vertical; }
 .field textarea:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
 .group { margin: 12px 0; padding: 8px 12px 12px; border: 1px solid var(--g-divider); border-radius: 10px; min-width: 0; }
 .group legend, .group > summary { padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--g-text); }
@@ -31,7 +31,7 @@
 .tagline--warn { background: var(--g-warn-bg); color: var(--g-warn-text); }
 .chips { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .chips__label { font-weight: 600; color: var(--g-hint-text); }
-.chips__row { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border: 1px solid var(--g-border); border-radius: 8px; background: var(--g-surface); }
+.chips__row { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border: 1px solid var(--g-field-border); border-radius: 8px; background: var(--g-surface); }
 .chips__row:focus-within { outline: 2px solid var(--g-focus); outline-offset: 1px; }
 .chip { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid var(--g-border); border-radius: 999px; background: var(--g-chip-selected); }
 .chip__text, .chip__x { min-height: 24px; border: 0; background: none; color: var(--g-text); font: inherit; cursor: pointer; }
