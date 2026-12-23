@@ -908,3 +908,128 @@ Mô hình đe dọa thêm: đoán mã lớp; công thức trong tệp CSV; nghe 
 | Q6 | "Báo lỗi" trong menu làm gì? | Một ô gõ tối đa 500 ký tự, kèm mã bài đang mở; Admin đọc ở Giám sát; 5 lần mỗi ngày. Thêm một bảng mới |
 | Q7 | Hàng đợi gửi tin dùng gì? | Bảng `notification` + việc chạy theo giờ; chuyển sang Cloudflare Queues khi nhiều lớp. Khác Spec 14.1 (đang là đề xuất) |
 | Q8 | Nút "Sinh lời sửa" khi chưa có khóa Claude? | Bản Giả lập điền chữ mẫu có dấu "…", bị chặn xuất bản cho tới khi người soạn sửa |
+
+### 12.5. Nhóm B — Dữ liệu học sinh và vận hành **[Đề xuất 2026-12-23, chờ duyệt]**
+
+**Căn cứ:** Spec 14.3, 15 (T5); mục 8.3, 8.4 của kế hoạch này; ADR 0004, 0006; phần "Rủi ro dư" của mô hình đe dọa; đợt tự rà soát 2026-12-22. Mốc phiên bản: **0.5.7–0.5.9**. Cỡ: M. Đây là phần cần có trước khi thử với lớp thật; không đổi gì ở App học sinh.
+
+#### 12.5.1. Mục tiêu
+
+1. Phụ huynh yêu cầu thì Admin xuất được, xóa được dữ liệu của một học sinh, và xóa là hết thật.
+2. Nhật ký có thời hạn, tự dọn.
+3. Mất cơ sở dữ liệu thì dựng lại được từ bản sao lưu, đã diễn tập.
+4. Việc nền dừng hoặc sao lưu hỏng thì có người biết mà không phải mở màn Giám sát.
+
+**Không làm ở nhóm B:** xóa tài khoản giáo viên (vẫn chỉ khóa); tự xóa học sinh nghỉ lâu; trang phụ huynh; biểu đồ theo dõi; cảnh báo chi phí AI (chờ 3B, hiện chi phí bằng 0); phần giao diện của nhóm C (đường dẫn từng trang Console, tách gói tải, phân trang tài khoản, biểu tượng cài App, e2e Safari, danh sách mật khẩu phổ biến dài hơn).
+
+#### 12.5.2. Phát hiện khi chuẩn bị
+
+| # | Phát hiện | Hệ quả | Xử lý |
+|---|---|---|---|
+| F1 | Xóa dòng `user` kéo theo mọi bảng của học sinh, gồm cả `recording`; tệp ghi âm trên R2 thì không | Tệp giọng nói còn lại mà không dòng nào trỏ tới, việc xóa quá hạn không tìm ra | Xóa tệp trước, xóa dòng sau |
+| F2 | `ai_log` không có khóa ngoại; `anon_id` là băm của id lượt làm | Xóa lượt làm rồi thì không tìm được nhật ký AI của em đó nữa | Tính `anon_id` từ các lượt làm và xóa `ai_log` trước |
+| F3 | Khôi phục bản cũ làm học sinh đã xóa **sống lại**; sổ ghi việc xóa nằm trong D1 cũng bị lùi theo | Trái với yêu cầu xóa | Ghi id đã xóa ra R2, ngoài D1; việc chạy theo giờ đọc và xóa lại |
+| F4 | `session` hết hạn chỉ bị xóa khi chính cookie đó quay lại | Bảng tăng mãi | Dọn mỗi giờ |
+| F5 | `notification.dedupe_key` là thứ chặn gửi trùng | Dọn dòng cũ có thể làm phụ huynh nhận lại tin | **Không dọn** `notification`; dòng này không có tên hay số, xóa theo học sinh |
+| F6 | Lệnh xuất D1 của Cloudflare chặn mọi yêu cầu khác khi đang chạy, và cần một token có quyền **ghi** D1 | Thêm một khóa rất mạnh; không thử được trên máy | Tự đọc bảng qua binding, xem 12.5.3 |
+| F7 | Việc nền dừng thì chính nó không báo được | Cảnh báo gửi từ việc nền là chưa đủ | Thêm địa chỉ kiểm tra cho dịch vụ theo dõi bên ngoài |
+| F8 | Runbook triển khai nhắc ba biến không có trong mã (`ENV`, `ALLOW_PROVISIONAL`, `REQUIRE_ADMIN_TOTP`); mô hình đe dọa trỏ năm tệp test không tồn tại (`security`, `task-lifecycle`, `kho-task`, `publishing`, `content`) | Người làm theo sẽ sai hoặc tin nhầm là đã có test | Sửa ở bước B.12 |
+
+#### 12.5.3. Thiết kế chính
+
+**Xóa dữ liệu một học sinh**
+- Console → Tài khoản → "Xóa dữ liệu": hộp hỏi nêu số lượt làm, số bản ghi âm sẽ mất; phải gõ đúng tên đăng nhập.
+- Xác nhận xong thì khóa tài khoản và đăng xuất ngay, đặt lịch xóa sau **7 ngày** (Q1). Trong thời gian đó bấm "Hủy xóa" được. Mỗi thao tác một dòng `audit_log`, chỉ có id.
+- Tới hạn, việc chạy theo giờ làm theo thứ tự: ghi id ra R2 → xóa tệp ghi âm → xóa `ai_log` → xóa `user` (kéo theo hồ sơ, lớp, lượt làm, tin, báo lỗi). Hỏng giữa chừng thì giờ sau làm tiếp.
+- Bản sao lưu vẫn còn dữ liệu em đó tối đa 30 ngày rồi tự hết; ghi rõ điều này trong hộp hỏi và biểu mẫu đồng ý.
+
+**Xuất dữ liệu một học sinh:** `GET /api/admin/accounts/:id/export` trả một tệp HTML đọc được ngay, gồm hồ sơ, đồng ý và thời điểm, lớp, từng bài với câu trả lời và nhãn, tin đã gửi, báo lỗi. Không có đáp án; bài Mở không có điểm; số điện thoại chỉ 3 số cuối. Ghi âm tải từng tệp ở cùng màn. Mỗi lần xuất ghi nhật ký.
+
+**Thời hạn giữ (Q2):** hằng số trong mã, dọn mỗi giờ theo lô như `purgeRecordings`.
+
+| Dữ liệu | Giữ |
+|---|---|
+| Ghi âm | 365 ngày (T5, không đổi) |
+| `ai_log` | 90 ngày |
+| `problem_report` đã xử lý | 180 ngày sau khi xử lý; chưa xử lý thì giữ |
+| `audit_log` | 365 ngày |
+| `session` | Xóa khi hết hạn |
+| Bản sao lưu | 30 ngày |
+| Kết quả học, hồ sơ | Tới khi có yêu cầu xóa |
+
+**Sao lưu hằng đêm**
+- `Jobs.nightly()` chạy 2:37 giờ Việt Nam: đọc từng bảng theo trang, nén, mã hóa AES-256-GCM, ghi vào bucket riêng `gsec-backup-<môi trường>`. Tệp kê (số dòng, mã băm từng tệp, phiên bản migration) ghi **cuối cùng**: thiếu tệp kê là bản hỏng.
+- Bỏ bảng `session`. Khóa riêng `BACKUP_KEY`, để xoay `DATA_KEY` không làm hỏng bản cũ. Chủ dự án giữ một bản của hai khóa ngoài Cloudflare.
+- Tệp ghi âm không sao lưu (ít bản sao giọng trẻ em hơn). Audio bài nghe thì chủ dự án giữ tệp gốc.
+- Xóa bản cũ hơn 30 ngày bằng quy tắc vòng đời của bucket.
+- Hạn chế: đọc nhiều trang nên không phải ảnh chụp một thời điểm. Chạy lúc không ai học; khi khôi phục có bước kiểm khóa ngoại. Time Travel 30 ngày của D1 vẫn là cách khôi phục đầu tiên; bản này dành cho lúc mất hẳn cơ sở dữ liệu. **Cả hai cùng nằm ở Cloudflare**, nên mỗi tháng tải một bản về cất nơi khác (đưa vào runbook).
+- Lệnh `pnpm backup:restore` giải mã, kiểm mã băm và số dòng, sinh tệp SQL nạp vào D1 **trống**; từ chối ghi vào D1 đã có dữ liệu.
+
+**Cảnh báo**
+- Bảng mới `job_run`: mỗi việc nền một dòng (lần chạy tốt gần nhất, lần lỗi gần nhất, lần báo gần nhất). Màn Giám sát hiện thêm "Sao lưu gần nhất" và "Việc nền gần nhất".
+- `GET /api/health/jobs`: 200 khi ổn, 503 khi việc theo giờ quá 3 giờ hoặc sao lưu quá 26 giờ chưa chạy tốt. Chỉ trả đúng hoặc sai. Dịch vụ theo dõi bên ngoài gọi địa chỉ này (F7).
+- Email cho Admin qua Cloudflare Email, có bản Giả lập chỉ ghi nhật ký. Mỗi loại tối đa một thư trong 24 giờ, chỉ có loại cảnh báo và số đếm, không tên hay mã học sinh. Địa chỉ nhận đặt bằng secret, không nằm trong kho mã.
+
+| Cảnh báo | Ngưỡng đề xuất |
+|---|---|
+| Việc nền hoặc sao lưu lỗi | Lần chạy gần nhất hỏng |
+| Dịch vụ AI, giọng nói lỗi | Từ 10 lần gọi lỗi và quá 20% trong 1 giờ |
+| Tin Zalo hỏng | Từ 5 tin hỏng trong 24 giờ |
+| Đăng nhập sai bất thường | Từ 50 lần trong 1 giờ |
+
+Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bật `observability`), chưa tự báo.
+
+**Lược đồ (migration 0007):** cột `user.delete_at`; bảng `job_run`; chỉ mục `session.expires_at`. **ADR 0007:** cách sao lưu và sổ xóa ngoài D1. Quyền: mọi route mới chỉ Admin, trừ `health/jobs`.
+
+#### 12.5.4. Các bước
+
+| Bước | Việc | Xong khi |
+|---|---|---|
+| **B1 — Dữ liệu học sinh (0.5.7)** | | |
+| B.1 | Migration 0007; đặt lịch, hủy, thực hiện xóa (F1, F2); ghi sổ xóa ra R2 | Sau khi xóa, không bảng nào và không tệp R2 nào còn của em đó |
+| B.2 | Màn Console: Xóa dữ liệu, Hủy xóa, nhãn "Sẽ xóa ngày …" | Gõ sai tên đăng nhập thì không xóa; nút 36/28 |
+| B.3 | Xuất dữ liệu ra HTML, tải ghi âm | Chữ của học sinh không chạy thành mã; không lộ đáp án |
+| B.4 | Dọn `ai_log`, `audit_log`, `problem_report`, `session` | Đúng thời hạn; dọn theo lô, hỏng một việc không chặn việc khác |
+| **B2 — Sao lưu và khôi phục (0.5.8)** | | |
+| B.5 | ADR 0007; `nightly()`, bucket và khóa riêng, tệp kê | Thiếu `BACKUP_KEY` ngoài dev thì báo lỗi, không ghi bản không mã hóa |
+| B.6 | `pnpm backup:restore`; đọc sổ xóa sau khôi phục (F3) | Khôi phục xong số dòng khớp tệp kê; em đã xóa không sống lại |
+| B.7 | `pnpm datakey:rotate` thay cho "script tạm" trong runbook xoay khóa | Đọc lại được SĐT và TOTP bằng khóa mới |
+| B.8 | Diễn tập trên máy: sao lưu, khôi phục vào D1 trống, xoay khóa; ghi kết quả vào runbook | Cần lệnh test |
+| **B3 — Cảnh báo và tài liệu (0.5.9)** | | |
+| B.9 | `job_run`, `health/jobs`, hai dòng mới ở Giám sát | Dừng việc nền thì chuyển 503 |
+| B.10 | Email cảnh báo (Giả lập và Cloudflare), ngưỡng, chống báo dồn | Một sự cố kéo dài chỉ một thư mỗi 24 giờ |
+| B.11 | `.github/dependabot.yml` (Q6) | |
+| B.12 | Sửa F8; runbook mới "Yêu cầu xóa, xuất dữ liệu"; mô hình đe dọa thêm xóa nhầm, lộ bản sao lưu, sống lại sau khôi phục; dòng chú thích cũ trong `.gitignore`; danh sách kiểm thử tay | Mọi tệp test được nhắc tên đều có thật |
+
+#### 12.5.5. Điều kiện
+
+1. Chủ dự án duyệt và trả lời Q1–Q6; ra lệnh viết mã.
+2. **Chờ C3 (tài khoản Cloudflare, tên miền):** bucket thật và vòng đời 30 ngày, email thật, dịch vụ theo dõi bên ngoài, diễn tập trên staging. Mã và diễn tập trên máy không phải chờ.
+3. **Chờ tư vấn pháp lý:** theo các bài tóm tắt Nghị định 356/2025 (chưa đối chiếu văn bản gốc), yêu cầu xóa phải được phản hồi trong 2 ngày làm việc và làm xong trong 20 ngày; lịch 7 ngày nằm trong hạn đó. Cần hỏi thêm: việc bản sao lưu còn giữ tới 30 ngày sau khi xóa có được chấp nhận không, và chữ trong biểu mẫu đồng ý.
+
+#### 12.5.6. Kiểm thử (viết cùng mã, chạy khi có lệnh)
+
+- **API:** xóa rồi quét mọi bảng và R2; hủy trong hạn; hỏng giữa chừng rồi chạy lại; giáo viên và học sinh gọi thì 403; dọn đúng mốc ngày; bản sao lưu thiếu tệp hoặc sai mã băm bị từ chối; khôi phục khứ hồi giống hệt.
+- **Kiểm sót bảng:** một test liệt kê mọi bảng trong lược đồ; thêm bảng mới mà chưa khai báo cách xóa và sao lưu thì test hỏng.
+- **E2E:** Admin đặt lịch xóa, học sinh bị đăng xuất, hủy, đăng nhập lại được; axe.
+
+#### 12.5.7. Rủi ro (cao xuống thấp)
+
+| # | Rủi ro | Giải pháp |
+|---|---|---|
+| R1 | Xóa nhầm học sinh | Gõ tên đăng nhập, chờ 7 ngày, hủy được |
+| R2 | Mất `BACKUP_KEY` hoặc `DATA_KEY` thì bản sao lưu vô dụng | Giữ bản sao ngoài Cloudflare; diễn tập hằng quý dùng chính bản sao đó |
+| R3 | Bản sao lưu lộ | Mã hóa, bucket riêng không công khai, chỉ Worker API ghi |
+| R4 | Xóa còn sót | Test kiểm sót bảng |
+| R5 | Dữ liệu lớn làm việc đêm quá giờ | Đọc theo trang, ghi số dòng và thời gian chạy vào `job_run`; đo với 40 học sinh × 47 mã |
+
+#### 12.5.8. Câu hỏi trước khi viết mã
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| Q1 | Xóa ngay hay chờ? | **Khóa ngay, xóa hẳn sau 7 ngày,** hủy được trong thời gian đó |
+| Q2 | Thời hạn giữ nhật ký? | Như bảng ở 12.5.3: AI 90 ngày, báo lỗi đã xử lý 180 ngày, thao tác 365 ngày |
+| Q3 | Spec 14.3 ghi "giữ số liệu ẩn danh" khi xóa. Giữ gì? | **Không giữ gì của em đó,** chỉ một dòng nhật ký có id. Bài viết và câu trả lời có thể chứa tên, khó chắc là ẩn danh. Cần sửa câu này trong Spec |
+| Q4 | Tệp xuất dạng nào? | **HTML,** phụ huynh mở được ngay; ghi âm tải riêng từng tệp |
+| Q5 | Cảnh báo gửi về đâu? | **Email của Admin qua Cloudflare.** Địa chỉ này nằm ở Cloudflare nên cần bạn đồng ý; chưa có tên miền thì dùng bản Giả lập và màn Giám sát |
+| Q6 | Bật Dependabot? | **Có, mỗi tháng một lần,** chỉ mở pull request, không tự gộp. Tệp chỉ có tác dụng khi nằm ở nhánh `main`, nên cần bạn cho gộp khi tới lúc |
