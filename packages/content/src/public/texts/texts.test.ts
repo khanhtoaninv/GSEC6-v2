@@ -33,20 +33,20 @@ describe('danh mục chữ', () => {
   it('số khóa chữ của mỗi Task Form khớp danh mục', () => {
     const counts = Object.fromEntries(FORM_DEFS.map((d) => [d.id, formTextKeys(d.textGroups).length]));
     expect(counts).toEqual({
-      'choose.matrix': 62,
-      'choose.bank': 62,
-      'choose.noKey': 49,
+      'choose.matrix': 63,
+      'choose.bank': 63,
+      'choose.noKey': 50,
       'order.label': 55,
-      'order.pieces': 69,
-      'short.blanks': 51,
-      'short.sentence': 69,
-      repeat: 78,
-      'open.write': 85,
-      'open.talk': 98,
-      'open.form': 102,
-      'open.para': 83,
-      'open.dialog': 81,
-      'open.ask': 85,
+      'order.pieces': 70,
+      'short.blanks': 52,
+      'short.sentence': 70,
+      repeat: 79,
+      'open.write': 86,
+      'open.talk': 99,
+      'open.form': 103,
+      'open.para': 84,
+      'open.dialog': 82,
+      'open.ask': 86,
     });
   });
   it('không còn chữ trái Spec v2 (Show answer, Tap, điểm bài mở)', () => {
@@ -103,7 +103,7 @@ describe('ghép 3 lớp', () => {
   it('bỏ khóa không thuộc nhóm của form', () => {
     const t = resolveFormTexts(def, { texts: { 'talk.good': 'x' } });
     expect(t).not.toHaveProperty('talk.good');
-    expect(Object.keys(t)).toHaveLength(62);
+    expect(Object.keys(t)).toHaveLength(63);
   });
   it('tham số ghép theo lớp, chỉ tham số form có', () => {
     expect(resolveParams(def, { params: { nudgeMs: 3000 } }, { params: { stepMs: 500, minWords: 9 } })).toEqual({

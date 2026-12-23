@@ -83,6 +83,7 @@ section { background: var(--g-surface); border: 1px solid var(--g-divider); bord
 .empty { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
 .empty p { margin: 0; }
 /* Menu mở từ nút. */
+.actions > * { vertical-align: middle; }
 .menu { position: relative; display: inline-block; text-align: left; white-space: nowrap; }
 .menu__pop { position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; min-width: 180px; padding: 4px; border: 1px solid var(--g-border); border-radius: 10px; background: var(--g-surface); box-shadow: 0 4px 16px var(--g-shadow); }
 .menu__info { padding: 8px 12px; border-bottom: 1px solid var(--g-divider); }
@@ -121,7 +122,7 @@ input.secret:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 
   .field, .toolbar h2 { flex: 1 1 100%; }
   .toolbar .field { flex: 1 1 40%; }
   .field input, .field select, .toolbar .field input { width: 100%; min-width: 0; }
-  .sub { overflow-x: auto; }
+  .sub { flex-wrap: wrap; }
   .sub .tab { flex: none; }
   .toasts { left: 12px; right: 12px; bottom: 12px; }
   .grid:not(.grid--main) { display: block; overflow-x: auto; }

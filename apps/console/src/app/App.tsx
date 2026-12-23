@@ -96,7 +96,7 @@ function Shell({ api, me, onSignOut }: { api: Api; me: Me; onSignOut: () => void
                 </button>
               ))}
             </nav>
-            <Menu className="tabs-menu" tier="main" label={UI.menu.pages} items={PAGES.map((p) => ({ text: UI.nav[p], onSelect: () => void leaveFor(p) }))}>
+            <Menu className="tabs-menu" tier="main" label={fill(UI.menu.pages, { page: UI.nav[page] })} items={PAGES.map((p) => ({ text: UI.nav[p], onSelect: () => void leaveFor(p) }))}>
               <Icons.Menu size={16} aria-hidden="true" />
               {UI.nav[page]}
             </Menu>

@@ -26,8 +26,8 @@ export function Toc({ doc, issues, saved }: { doc: TaskDoc; issues: readonly Iss
   return (
     <nav className="toc" aria-label="Mục lục của bài">
       {partsOf(doc, saved).map((id) => (
-        <button key={id} type="button" className="toc__item" aria-label={count[id] ? `${PART_NAMES[id]}, ${count[id]} việc cần sửa` : PART_NAMES[id]} onClick={() => jumpToPart(id)}>
-          {PART_NAMES[id]}
+        <button key={id} type="button" className="toc__item" aria-label={count[id] ? `${PART_NAMES[id]} ${count[id]} việc cần sửa` : PART_NAMES[id]} onClick={() => jumpToPart(id)}>
+          {PART_NAMES[id]}{' '}
           {count[id] && <span className="toc__bad">{count[id]}</span>}
         </button>
       ))}

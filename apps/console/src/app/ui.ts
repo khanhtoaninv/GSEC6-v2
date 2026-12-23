@@ -6,7 +6,7 @@ export const UI = {
   loading: 'Đang tải…',
   signOut: 'Đăng xuất',
   nav: { accounts: 'Tài khoản', classes: 'Lớp học', tasks: 'Kho Task', forms: 'Task Form', extras: 'Nội dung phụ', settings: 'Cấu hình', monitor: 'Giám sát' },
-  menu: { pages: 'Mở menu công cụ', me: 'Người dùng: {name}' },
+  menu: { pages: '{page} · mở menu công cụ', me: 'Người dùng: {name}' },
   role: { admin: 'Admin', teacher: 'Giáo viên', student: 'Học sinh' },
   /** Câu giải thích đầu trang hoặc đầu phần: mỗi nơi một câu, tối đa 90 ký tự (Kế hoạch v2 12.7, D2.5; có ca kiểm độ dài). */
   lead: {

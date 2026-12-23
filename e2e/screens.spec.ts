@@ -150,7 +150,7 @@ test('chụp các màn GĐ2', async ({ page }) => {
 });
 
 /** Gõ câu trả lời vào card đang làm rồi gửi. */
-async function answer(card: Locator, text: string) {
+async function typeAnswer(card: Locator, text: string) {
   await card.locator('.t-entry').getByRole('textbox').fill(text);
   await card.getByRole('button', { name: 'Submit' }).click();
 }
@@ -166,13 +166,13 @@ test('chụp các màn GĐ3', async ({ page }) => {
   const write = (await open(page, '60115')).getByTestId('unit-card');
   await write.getByRole('button', { name: 'Type' }).click();
   await shot(page, '12-viet-theo-khung');
-  await answer(write, 'Big school');
+  await typeAnswer(write, 'Big school');
   await expect(write.getByText('One thing to check.')).toBeVisible();
   await shot(page, '13-gop-y-va-giu-cau');
   const lines = ['My school is big.', 'In my school bag, I have a pen.', 'I also have a ruler.', 'I feel happy at school.'];
   for (const [i, text] of lines.entries()) {
     await expect(write.locator('.g-card__title')).toHaveText(`Sentence ${i + 1}`);
-    await answer(write, text);
+    await typeAnswer(write, text);
   }
   await finish().getByRole('button', { name: 'See details' }).click();
   await finish().scrollIntoViewIfNeeded();
@@ -189,7 +189,7 @@ test('chụp các màn GĐ3', async ({ page }) => {
   // Đoạn văn: dải tiêu chí.
   const para = (await open(page, '60165')).getByTestId('unit-card');
   await para.getByRole('button', { name: 'Type' }).click();
-  await answer(para, 'I like my school.');
+  await typeAnswer(para, 'I like my school.');
   await expect(para.locator('.g-criteria .g-cell--fixed')).toHaveCount(2);
   await shot(page, '17-doan-van-tieu-chi');
 
