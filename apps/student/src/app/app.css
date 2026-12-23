@@ -4,12 +4,14 @@ html, body { margin: 0; background: var(--g-hint-bg); color: var(--g-text); font
 body { overscroll-behavior: none; }
 .frame { position: relative; max-width: var(--g-frame-max); height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; background: var(--g-hint-bg); }
 .top { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; background: var(--g-surface); border-bottom: 1px solid var(--g-divider); }
-.top .g-avatar { width: 40px; height: 40px; font-size: 16px; }
+.top .g-avatar { width: 40px; height: 40px; }
+.top__keypad { background: var(--g-brand-wash); border-color: var(--g-brand-soft); color: var(--g-brand); }
 .top__menu { position: relative; }
 .top__dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border: 2px solid var(--g-surface); border-radius: 50%; background: var(--g-brand); }
 .meta { flex: 1; min-width: 0; }
 .meta h1 { margin: 0; font-size: 16px; color: var(--g-brand); }
 .meta p { margin: 2px 0 0; font-size: 13px; color: var(--g-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta .meta__task { font-weight: 600; color: var(--g-text); }
 .chat { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .chat__inner { padding: 16px 12px var(--g-card-gap); }
 /* Đã mở bài thì tin mới nhất luôn sát đáy, kể cả khi nội dung còn ngắn hơn khung (Spec 4.2). */
@@ -27,7 +29,7 @@ body { overscroll-behavior: none; }
 /* Đăng nhập, đổi mật khẩu */
 .auth { max-width: var(--g-frame-max); min-height: 100dvh; margin: 0 auto; padding: 32px 24px calc(24px + env(safe-area-inset-bottom)); background: var(--g-surface); }
 .auth__brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--g-brand); }
-.auth__brand .g-avatar { width: 40px; height: 40px; font-size: 16px; }
+.auth__brand .g-avatar { width: 40px; height: 40px; }
 .auth__title { margin: 32px 0 0; font-size: 26px; color: var(--g-text); }
 .auth__lead { margin: 8px 0 0; font-size: 15px; color: var(--g-text); }
 .auth__vi { margin-top: 4px; }
@@ -109,3 +111,17 @@ body { overscroll-behavior: none; }
   .lessondone__icon { animation: lessondone-pop .6s ease-out; }
 }
 @keyframes lessondone-pop { 0% { transform: scale(.4) rotate(-20deg); } 60% { transform: scale(1.2) rotate(6deg); } 100% { transform: none; } }
+
+/* Máy tính và máy tính bảng (Spec 5.1): App nằm trong một khung nổi trên nền hồng nhạt.
+   Điện thoại xoay ngang thấp hơn 600px nên vẫn dùng cả màn hình. */
+@media (min-width: 600px) and (min-height: 600px) {
+  :root { --frame-gap: max(24px, (100dvh - 900px) / 2); }
+  /* Nền đặt ở html: lề của khung không làm trang dài hơn cửa sổ. */
+  html { background: linear-gradient(160deg, var(--g-brand-wash), var(--g-divider)) fixed; }
+  body { background: none; }
+  .frame, .auth, .sheet { border: 1px solid var(--g-border); border-radius: 24px; box-shadow: 0 16px 48px var(--g-shadow), 0 2px 8px var(--g-shadow); }
+  .frame, .sheet { overflow: hidden; }
+  .frame { height: calc(100dvh - 2 * var(--frame-gap)); margin: var(--frame-gap) auto; }
+  .auth { min-height: calc(100dvh - 2 * var(--frame-gap)); margin: var(--frame-gap) auto; padding: 40px 40px 32px; }
+  .sheet { inset: var(--frame-gap) 0; }
+}

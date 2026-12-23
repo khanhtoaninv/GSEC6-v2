@@ -391,3 +391,32 @@ test('chụp các màn GĐ4D', async ({ page, browser }) => {
   await shot(ad, '11-giam-sat-nhat-ky');
   await ad.context().close();
 });
+
+test('chụp giao diện 0.5.7: 60111 trên điện thoại và khung trên máy tính', async ({ page }) => {
+  const shot = album('Ảnh 0.5.7');
+  const desktop = { width: 1440, height: 900 };
+  const phone = { width: 375, height: 812 };
+  await page.setViewportSize(desktop);
+  await page.goto(STUDENT);
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await shot(page, '01-pc-dang-nhap');
+  await login(page, E2E.student.username, E2E.student.password);
+  await send(page, '60111');
+  const switchTo = page.getByRole('button', { name: 'Switch' });
+  if (await switchTo.isVisible().catch(() => false)) await switchTo.click();
+  await expect(lastTask(page).getByTestId('listen-card')).toBeVisible();
+  await lastTask(page).getByTestId('listen-card').getByRole('button', { name: 'Play' }).click();
+  await expect(lastTask(page).getByTestId('work-card')).toBeVisible({ timeout: 20_000 });
+  await shot(page, '02-pc-lam-bai');
+  await page.setViewportSize(phone);
+  await shot(page, '03-dien-thoai-lam-bai');
+  const d = CHOOSE.find((x) => x.code === '60111');
+  if (!d) throw new Error('thiếu 60111');
+  const { answers } = firstAnswers(d);
+  for (const [i, a] of answers.entries()) await pick(lastTask(page).getByTestId('work-card'), d, i, a);
+  await lastTask(page).getByRole('button', { name: 'Submit' }).click();
+  await expect(lastTask(page).getByTestId('try-again-card')).toBeVisible();
+  await shot(page, '04-dien-thoai-try-again');
+  await page.setViewportSize(desktop);
+  await shot(page, '05-pc-try-again');
+});

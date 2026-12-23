@@ -77,7 +77,7 @@ export function ChangePassword({ api, onDone }: { api: Pick<Api, 'changePassword
         </p>
         <Field label={UI.change.again} value={again} onChange={setAgain} type="password" autoComplete="new-password" />
         <FormError text={err} />
-        <button type="submit" className="g-btn g-btn--phone-main auth__submit" disabled={busy || !current || !next || !again}>
+        <button type="submit" className="g-btn g-btn--phone-main g-btn--pri auth__submit" disabled={busy || !current || !next || !again}>
           {busy ? UI.change.busy : UI.change.submit}
         </button>
       </form>

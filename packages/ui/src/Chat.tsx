@@ -2,10 +2,22 @@
 import { Fragment, type ReactNode } from 'react';
 import { Rich } from './Rich';
 
+/** Hình tự vẽ: Coach tóc dài, đeo kính; học sinh tóc ngắn, đeo cặp. Màu lấy từ token. */
 export function Avatar({ who }: { who: 'coach' | 'me' }) {
   return (
     <div className={`g-avatar g-avatar--${who}`} aria-hidden="true">
-      {who === 'coach' ? 'C' : ''}
+      <svg viewBox="0 0 40 40" focusable="false">
+        {who === 'coach' ? <path className="g-avatar__hair" d="M10 17a10 10 0 0 1 20 0v11H10z" /> : <circle className="g-avatar__hair" cx="20" cy="15" r="8.6" />}
+        <path className="g-avatar__shirt" d="M5 40c0-8 6-11 15-11s15 3 15 11z" />
+        {who === 'me' && <path className="g-avatar__strap" d="M12.5 30.5V40M27.5 30.5V40" />}
+        <path className="g-avatar__skin" d="M17 24h6v5a3 3 0 0 1-6 0z" />
+        <circle className="g-avatar__skin" cx="20" cy="18.5" r="7.2" />
+        <path className="g-avatar__hair" d="M12.6 17.5c.2-9 14.6-9 14.8 0-3.6-.4-6.4-1.6-8-3.8-1.4 2-3.6 3.3-6.8 3.8z" />
+        <circle className="g-avatar__eye" cx="17" cy="19.2" r="1" />
+        <circle className="g-avatar__eye" cx="23" cy="19.2" r="1" />
+        {who === 'coach' && <path className="g-avatar__line" d="M14.6 19.2a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0M20.6 19.2a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0M19.4 19.2h1.2" />}
+        <path className="g-avatar__line" d="M17.8 22.8c1.3 1.1 3.1 1.1 4.4 0" />
+      </svg>
     </div>
   );
 }

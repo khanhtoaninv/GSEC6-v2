@@ -24,14 +24,14 @@ Cấu trúc:
 4. **Mở lại App thì làm tiếp được bài dở.** Coach hỏi Keep going / Start again; phần đã nộp được giữ, chữ chưa nộp thì mất (Spec v2 B2, 4.5). **[Chốt 2026-12-22]**
 5. **Không lộ đáp án khi chưa làm xong.** **Không có nút Show answer ở bất kỳ bài nào.** Đáp án hoàn chỉnh chỉ có ở card kết thúc. Với bài chọn, lựa chọn đã sai bị khóa dần để loại trừ. **[Chốt]**
 6. **Học sinh tự xác nhận.** App không tự điền, không tự nộp (kể cả ô cuối). Lời nói được chuyển thành chữ thì học sinh xác nhận "That's right" rồi mới chấm. **[Chốt]**
-7. **Hạn chế màu tím.** Tím chỉ để nhấn (viền ô số, ô đang làm, tiêu đề). Nút hành động màu xám. **[Chốt]**
+7. **Màu tím có chừng mực.** Tím để nhấn (viền ô số, ô đang làm, tiêu đề) và cho nút chính, mỗi vùng một nút. Nút khác màu xám. **[Chốt 2026-12-23, thay "nút hành động màu xám"]**
 
 ## A2. Khung màn hình, keypad, chat
 
-- **Header:** avatar Coach, tên, dòng trạng thái, nút keypad góc phải. **[Chốt]** (nút keypad màu xám: viền #D5D9E0, nền trắng, sáu chấm xám)
+- **Header:** avatar Coach, tên, dòng trạng thái, nút keypad góc phải. **[Chốt]** (nút keypad viền #C982A7, nền hồng nhạt #F9E8F0, chấm tím; dòng trạng thái hiện mã và tên bài khi đang làm; avatar là hình vẽ — *sửa 2026-12-23*)
 - **Ô nhập dưới cùng:** "Ask your Coach…", nút gửi là icon máy bay giấy xám. **[Chốt]**
 - **Keypad:** 5 ô số và bàn phím là chính; một hàng chip Lesson nhỏ (≈30px, mã + dấu ✓) là phụ; đường kẻ xám mờ ngăn hai vùng; nút × không viền. Đủ 5 số hợp lệ thì hiện tên bài và bật Open. **[Chốt]**
-- **Bong bóng:** Coach bên trái, học sinh bên phải, avatar cùng cỡ; bong bóng học sinh nền xám nhạt. Bong bóng một dòng cao 40px. **[Chốt]**
+- **Bong bóng:** Coach bên trái, học sinh bên phải, avatar cùng cỡ; bong bóng học sinh nền hồng nhạt #F9E8F0 (*sửa 2026-12-23*). Bong bóng một dòng cao 40px. **[Chốt]**
 - **Khoảng cách đáy:** tin mới nhất luôn cách ô nhập 26px (trừ lời chào đầu). **[Chốt]**
 - **Chip trong chat:** chữ xám, viền xám, cao 34px; chip được chọn nổi lên, chip còn lại mờ và khóa; lựa chọn hiện thành bong bóng học sinh. **[Chốt]**
 - **Đổi mã khi đang làm:** Coach hỏi, hai chip **Keep going / Switch**. Switch thì dừng audio, micro, hẹn giờ của bài cũ. **[Chốt]**
@@ -132,7 +132,9 @@ Cấu trúc:
 
 | Thành phần | Chữ | Viền | Nền |
 |---|---|---|---|
-| Nút hành động (Submit, Demo, Record, That's right, Keep…) | xám #646B78 | #D5D9E0 | trắng |
+| Nút chính (Submit, Open, Sign in, That's right, Next) **[Chốt 2026-12-23]** | trắng | #8B0450 | #8B0450; nhắc "chưa điền đủ" vẫn nền cam |
+| Nút khác (Demo, Record, Again, Keep, Move on…) | xám #646B78 | #D5D9E0 | trắng |
+| Bong bóng học sinh, avatar, nút mở keypad **[Chốt 2026-12-23]** | #1f2937; nút keypad: tím | nút keypad: #C982A7 | #F9E8F0 |
 | Chip trong chat | xám | #D5D9E0 | trắng; chọn: #EEF0F3 |
 | Ô số chọn | xám | tím | trắng; khóa: #FAFAFA, chữ #c4c9d2 |
 | Ô nhập chữ (card, ô chat, đăng nhập, Báo lỗi, trang Admin và Giáo viên) **[Chốt 2026-12-23]** | #1f2937; chữ gợi ý trong ô #646B78 | #858B96 | trắng |

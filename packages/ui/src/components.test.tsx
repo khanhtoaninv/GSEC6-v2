@@ -120,6 +120,8 @@ describe('chat', () => {
     expect(container.querySelector('.g-msg--me')?.textContent).toContain('113');
     expect(screen.getByText('Chào').lang).toBe('vi');
     expect(container.querySelector('.g-doneline--ok')).toBeTruthy();
+    // Avatar là hình trang trí, trình đọc màn hình bỏ qua.
+    expect(container.querySelectorAll('.g-avatar[aria-hidden="true"] svg')).toHaveLength(2);
   });
 
   it('hàng chip: đã chọn thì cả hàng khóa', () => {
@@ -197,6 +199,7 @@ describe('nhắc trên Submit', () => {
   it('hiện chữ nhắc trên chính nút 2,6 giây rồi trở lại', () => {
     vi.useFakeTimers();
     render(<Probe />);
+    expect(screen.getByRole('button', { name: 'Submit' }).className).toContain('g-btn--pri');
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(screen.getByRole('button', { name: 'Answer all 6 items first' }).className).toContain('g-submit--nudge');
     act(() => vi.advanceTimersByTime(2599));

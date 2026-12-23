@@ -58,7 +58,7 @@ export function Login({ api, onIn }: { api: Pick<Api, 'login'>; onIn: (me: Me) =
         <Field label={UI.login.user} value={login} onChange={setLogin} autoComplete="username" autoFocus invalid={Boolean(err)} />
         <Field label={UI.login.password} value={password} onChange={setPassword} type="password" autoComplete="current-password" invalid={Boolean(err)} />
         <FormError text={err?.text ?? null} vi={err?.vi ?? null} />
-        <button type="submit" className="g-btn g-btn--phone-main auth__submit" disabled={busy || !login.trim() || !password}>
+        <button type="submit" className="g-btn g-btn--phone-main g-btn--pri auth__submit" disabled={busy || !login.trim() || !password}>
           {busy ? UI.login.busy : UI.login.submit}
         </button>
       </form>

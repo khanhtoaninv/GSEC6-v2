@@ -64,7 +64,7 @@ export function Keypad({ value, onChange, title, canOpen, onOpen, onClose, chips
           ),
         )}
       </div>
-      <button type="button" className="g-btn g-btn--phone-main g-keypad__open" disabled={!canOpen} onClick={onOpen}>
+      <button type="button" className="g-btn g-btn--phone-main g-btn--pri g-keypad__open" disabled={!canOpen} onClick={onOpen}>
         {labels.open}
       </button>
       {chips.length > 0 && (

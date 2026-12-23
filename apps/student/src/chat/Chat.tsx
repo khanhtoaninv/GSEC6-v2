@@ -302,6 +302,7 @@ export function Chat({ api, me, onSignOut, onExpired, audioRate }: ChatProps) {
       <div className="frame" inert={sheet !== null}>
         <Header
           status={t('chat.ready')}
+          task={activeTask(items)}
           keypadLabel={t('chat.enterCode')}
           onKeypad={() => setKeypad((k) => !k)}
           menuOpen={menu}

@@ -73,8 +73,9 @@ export function OrderBatch({ task, ctx }: TaskProps<OrderTask>) {
               </section>
             );
           })}
-          <StatusLine kind={b.error ? 'no' : 'none'} text={b.error ?? undefined} />
-          <SubmitButton label={tx(texts, 'common.submit')} nudge={b.nudge} busy={b.busy} onClick={submit} />
+          <SubmitButton label={tx(texts, 'common.submit')} nudge={b.nudge} busy={b.busy} onClick={submit}>
+            <StatusLine kind={b.error ? 'no' : 'none'} text={b.error ?? undefined} />
+          </SubmitButton>
         </Card>
       )}
       {results && (

@@ -3,6 +3,7 @@
   --g-brand: #8B0450;
   --g-brand-soft: #C982A7;
   --g-brand-tint: #FBF1F6;
+  --g-brand-wash: #F9E8F0;
   --g-text: #1f2937;
   --g-text-muted: #646B78;
   --g-hint-text: #4b5563;
@@ -30,6 +31,8 @@
   --g-link: #1d4ed8;
   --g-focus: #8B0450;
   --g-shadow: #0000001a;
+  --g-avatar-skin: #F7D5BF;
+  --g-avatar-hair: #3A2B40;
   --g-h-phone-main: 44px;
   --g-h-phone-secondary: 32px;
   --g-h-phone-record: 64px;

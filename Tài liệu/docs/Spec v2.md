@@ -161,7 +161,7 @@ Quy tắc: mã nhận dùng bản **đã lưu gần nhất** của học sinh đ
 
 ### 4.1. Khung màn hình
 
-- **Một màn hình duy nhất dạng chat.** Header (avatar Coach, tên, dòng trạng thái, nút mở keypad ở góc phải và **nút ☰ mở menu** cạnh đó [Chốt 2026-12-16]) · vùng chat cuộn · ô nhập "Ask your Coach…" với nút gửi. Coach bên trái, học sinh bên phải, cùng cỡ avatar.
+- **Một màn hình duy nhất dạng chat.** Header (avatar Coach, tên, dòng trạng thái: đang làm bài thì hiện mã và tên bài, ví dụ "60111 · A special day" [Chốt 2026-12-23], nút mở keypad ở góc phải và **nút ☰ mở menu** cạnh đó [Chốt 2026-12-16]) · vùng chat cuộn · ô nhập "Ask your Coach…" với nút gửi. Coach bên trái, học sinh bên phải, cùng cỡ avatar.
 - **Keypad:** 5 ô số và bàn phím là chính; hàng chip Lesson nhỏ (mã + dấu ✓ khi xong) là phụ; Open bật khi đủ 5 số hợp lệ (hiện tên bài). Chỉ mở trong chat khi học sinh bấm nút ở góc phải.
 - **Bài tập hiện thành card** trong luồng chat (như phác thảo). Card là nơi làm bài; không có trang riêng.
 - **Coach** nói tiếng Anh ngắn, một ý một lượt; sinh bằng Gen AI theo tình huống (mục 11.5) nhưng các câu cố định ở mốc chuẩn (mở bài, sau First try có câu sai, xong bài, đổi mã) dùng **mẫu có sẵn** để nhất quán và tiết kiệm lượt AI.
@@ -209,8 +209,8 @@ Mỗi thành phần chỉ có **một** cách hiển thị. Chi tiết từng tr
 
 ### 5.1. Phong cách
 
-- Mobile-first, khung tối đa ~480px; nền sáng; card bo góc ~18px; font dễ đọc; trạng thái luôn có chữ hoặc icon ngoài màu.
-- **Hạn chế màu tím** (màu thương hiệu #8B0450 chỉ để nhấn: viền ô số, ô đang làm, tiêu đề). Nút hành động màu xám. Xanh = đúng/hoàn thành; đỏ = lỗi; cam = cần chú ý.
+- Mobile-first, khung tối đa ~480px; trên máy tính và máy tính bảng (từ 600×600px) App nằm trong khung bo góc nổi trên nền hồng nhạt, cao tối đa 900px **[Chốt 2026-12-23]**; nền sáng; card bo góc ~18px; font dễ đọc; trạng thái luôn có chữ hoặc icon ngoài màu.
+- **Màu tím** (thương hiệu #8B0450) dùng cho viền ô số, ô đang làm, tiêu đề và **nút chính của mỗi vùng** (Submit, Open, Sign in, That's right, Next): nền tím, chữ trắng. Các nút khác (Keep it, Move on, Reset, nghe, ghi âm) vẫn màu xám. Bong bóng học sinh và nút mở keypad nền hồng nhạt **[Chốt 2026-12-23, thay "nút hành động màu xám"]**. Xanh = đúng/hoàn thành; đỏ = lỗi; cam = cần chú ý.
 - **Icon:** bộ Lucide (giấy phép ISC), nét 2px; không dùng emoji hay ký tự giả icon. Bảng icon ở Bộ tiêu chuẩn A2b.
 
 ### 5.2. Quy chuẩn nút (3 bậc) **[Chốt 2026-12-16]**
@@ -852,3 +852,4 @@ Dùng danh sách `Danh sách kiểm thử tay.md` làm gốc, bổ sung:
 | 2026-12-22 | **Sửa theo đợt tự rà soát, bản 0.5.4 [Chốt 2026-12-22: chủ dự án ra lệnh viết mã nhóm A] (đã qua Mức 3 2026-12-23).** (1) App hoặc Console hỏng lúc đang vẽ thì hiện màn báo lỗi có nút tải lại. (2) Lần thử đăng nhập và mã lớp được đếm trước khi kiểm; kiểm đúng, hoặc chỉ thiếu mã xác thực, thì trả lại. (3) Đổi mật khẩu: sai mật khẩu hiện tại 5 lần trong 15 phút thì khóa việc đổi 15 phút, đăng nhập không bị khóa theo. (4) Tin mới của Coach được trình đọc màn hình đọc. Mở lại bài làm dở: xem dòng 0.5.5 ngay dưới. **Chưa làm, chờ quyết:** đổi màu để đạt tương phản WCAG AA. |
 | 2026-12-22 | **Làm tiếp bài dở, bản 0.5.5 [Chốt 2026-12-22: chủ dự án đổi B2, cho làm tiếp] (đã qua Mức 3 2026-12-23).** Mở lại App mà còn bài đã nộp dở thì Coach hỏi Keep going / Start again (4.5). Thay cho "Bài làm dở không lưu". |
 | 2026-12-23 | **Đổi 3 màu để đạt tương phản WCAG AA, bản 0.5.6 [Chốt 2026-12-23: chủ dự án duyệt màu] (đã qua Mức 3, chủ dự án duyệt ảnh 2026-12-23).** (1) Chữ phụ màu xám `#6b7280` thành `#646B78`. (2) Viền ô nhập chữ `#D5D9E0` thành `#858B96`; viền card, nút, chip và ô chọn giữ nguyên. (3) Chữ Script chưa đọc tới `#c4c9d2` thành `#6b7280`; lựa chọn đã khóa và ô chưa tới lượt giữ màu cũ. |
+| 2026-12-23 | **Giao diện học sinh theo hình thức bài mẫu 60111, bản 0.5.7 [Chốt 2026-12-23: chủ dự án duyệt cả 5 mục và yêu cầu có khung trên máy tính] (đã viết, chưa kiểm tra).** (1) Đầu trang hiện mã và tên bài đang làm. (2) Nút chính nền tím, chữ trắng. (3) Avatar Coach và học sinh là hình vẽ. (4) Bong bóng học sinh, nút mở keypad nền hồng nhạt `#F9E8F0`. (5) Dòng báo lỗi của card làm bài nằm cùng hàng với Submit; lề quanh dòng trạng thái cuối card ngắn lại, vẫn giữ chỗ. (6) Trên máy tính App có khung (5.1). Không lấy lại Back to book, thanh phần trăm, keypad 4 số, pháo giấy của bài mẫu. |

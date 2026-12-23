@@ -58,8 +58,9 @@ export function ChooseNoKey({ task, ctx }: TaskProps<NoKeyTask>) {
           onChange={(e) => setOther(e.target.value)}
         />
       )}
-      <StatusLine kind={error ? 'no' : 'none'} text={error ?? undefined} />
-      <SubmitButton label={tx(texts, 'noKey.save')} nudge={null} busy={busy} disabled={!ready} onClick={() => void save()} />
+      <SubmitButton label={tx(texts, 'noKey.save')} nudge={null} busy={busy} disabled={!ready} onClick={() => void save()}>
+        <StatusLine kind={error ? 'no' : 'none'} text={error ?? undefined} />
+      </SubmitButton>
     </Card>
   );
 }

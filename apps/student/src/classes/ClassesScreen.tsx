@@ -146,7 +146,7 @@ export function ClassesScreen({ api, data, onChanged, onClose, onExpired }: Clas
           />
           <p className="sheet__help">{T.enterHelp}</p>
           {!preview && (
-            <Button surface="phone" tier="main" type="submit" disabled={busy || code.length < 6}>
+            <Button surface="phone" tier="main" variant="pri" type="submit" disabled={busy || code.length < 6}>
               {busy ? T.finding : T.find}
             </Button>
           )}

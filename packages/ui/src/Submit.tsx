@@ -28,7 +28,7 @@ export function useNudge(ms: number = TIMING.nudgeMs): { text: string | null; nu
   return { text, nudge, clear };
 }
 
-/** Nút chính 44px của card làm bài; khi có `nudge` thì hiện chữ nhắc trên chính nút. */
+/** Nút chính 44px của card làm bài; khi có `nudge` thì hiện chữ nhắc trên chính nút. `children` đứng bên trái nút, ví dụ dòng báo lỗi. */
 export function SubmitButton({
   label,
   nudge,
@@ -49,7 +49,7 @@ export function SubmitButton({
       {children}
       <button
         type="button"
-        className={['g-btn', 'g-btn--phone-main', 'g-submit', nudge ? 'g-submit--nudge' : ''].filter(Boolean).join(' ')}
+        className={['g-btn', 'g-btn--phone-main', 'g-btn--pri', 'g-submit', nudge ? 'g-submit--nudge' : ''].filter(Boolean).join(' ')}
         aria-busy={busy}
         disabled={busy || disabled}
         onClick={onClick}

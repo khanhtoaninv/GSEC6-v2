@@ -14,6 +14,8 @@
 .g-card__aside { font-size: 13px; color: var(--g-text-muted); display: flex; align-items: center; gap: 4px; }
 .g-card__body { padding: 12px 14px 14px; }
 .g-status { margin: 10px 0 0; min-height: 20px; line-height: 20px; text-align: center; font-size: 14px; font-weight: 600; }
+/* Dòng cuối card: vẫn giữ chỗ một dòng (Spec 4.2), chỉ bớt lề trên và dưới. */
+.g-card__body > .g-status:last-child, .t-unit > .g-status:last-child { margin: 6px 0 -6px; }
 .g-status--ok { color: var(--g-ok-text); }
 .g-status--no { color: var(--g-text-muted); }
 .g-guide p { margin: 0; color: var(--g-text-muted); font-size: 14px; line-height: 1.45; }
@@ -78,7 +80,9 @@ button.g-cell[aria-pressed='true'] { border-width: 2px; border-color: currentCol
 
 .g-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .g-submit { min-width: 120px; }
-.g-submit--nudge { background: var(--g-warn-bg); border-color: var(--g-warn-border); color: var(--g-warn-text); }
+/* Dòng báo lỗi nằm cùng hàng với nút nên không cần một hàng trống giữ chỗ. */
+.g-actions .g-status { flex: 1; min-width: 0; margin: 0; align-self: center; text-align: left; }
+.g-btn.g-submit--nudge { background: var(--g-warn-bg); border-color: var(--g-warn-border); color: var(--g-warn-text); }
 
 /* Nhập chữ và lời nói (Spec 5.2, 6.2) */
 .g-field { box-sizing: border-box; display: block; width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--g-field-border); border-radius: 10px; background: var(--g-surface); color: var(--g-text); font: inherit; font-size: 16px; }
@@ -129,13 +133,18 @@ p.g-source, .g-source--cards { padding: 0; }
 /* Chat */
 .g-msg { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 12px; }
 .g-msg--me { justify-content: flex-end; }
-.g-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
-.g-avatar--coach { background: var(--g-brand-soft); color: var(--g-surface); }
-.g-avatar--me { background: var(--g-divider); }
+.g-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: var(--g-brand-wash); }
+.g-avatar svg { display: block; width: 100%; height: 100%; }
+.g-avatar__hair, .g-avatar__eye { fill: var(--g-avatar-hair); }
+.g-avatar__skin { fill: var(--g-avatar-skin); }
+.g-avatar__shirt { fill: var(--g-brand); }
+.g-avatar--me .g-avatar__shirt { fill: var(--g-brand-soft); }
+.g-avatar__strap { fill: none; stroke: var(--g-brand); stroke-width: 2.5; }
+.g-avatar__line { fill: none; stroke: var(--g-avatar-hair); stroke-width: .9; stroke-linecap: round; }
 .g-bubble { max-width: 80%; min-height: 40px; box-sizing: border-box; padding: 10px 14px; border-radius: 18px; line-height: 1.4; font-size: 15px; }
 .g-bubble p { margin: 0; }
 .g-bubble--coach { background: var(--g-surface); border: 1px solid var(--g-divider); border-bottom-left-radius: 6px; }
-.g-bubble--me { background: var(--g-chip-selected); border-bottom-right-radius: 6px; }
+.g-bubble--me { background: var(--g-brand-wash); border-bottom-right-radius: 6px; }
 .g-bubble--example { background: var(--g-example-bg); border: 1px solid var(--g-example-border); border-bottom-right-radius: 6px; color: var(--g-example-text); }
 .g-bubble__tag { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; }
 .g-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px 40px; }

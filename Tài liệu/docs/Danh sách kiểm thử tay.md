@@ -35,6 +35,8 @@ Danh sách duy nhất để nghiệm thu bằng tay, viết lại ngày 2026-12-
 | A13 | 1 | 60113: nộp lượt đầu có câu sai, tải lại trang; bấm Keep going | Coach hỏi có dòng tiếng Việt; vào lại đúng câu đang sửa, First try và lựa chọn đã khóa còn nguyên |
 | A14 | 1 | Lặp lại A13 với 60133 (đang ở câu 2), 60145, 60154, 60116; và bấm Start again ở một bài | Các câu đã xong còn xem lại được, "You said" là câu gần nhất; Start again thì làm từ đầu |
 | A15 | 2 | Mở một bài mà chưa nộp gì rồi tải lại; có bài dở nhưng gõ mã khác | Không hỏi; mở mã khác luôn, lần tải lại sau không hỏi bài cũ nữa |
+| A16 | 1 | Mở App trên máy tính, phóng to và thu nhỏ cửa sổ; mở Lớp học, Báo lỗi, keypad | App nằm trong khung bo góc, giữa màn hình; mọi màn phủ nằm gọn trong khung; trang không có thanh cuộn thừa |
+| A17 | 1 | Mở 60111, làm xong, mở mã khác | Đầu trang hiện "60111 · A special day" lúc làm, xong thì về "Ready · enter a code"; Submit nền tím, bấm khi thiếu câu thì chuyển cam |
 
 ## B. Làm bài: khóa đáp án
 

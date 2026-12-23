@@ -27,7 +27,7 @@ export function AskSequence({ task, ctx }: TaskProps<AskTask>) {
             <>
               <Guide text={tx(texts, 'open.writeIt', { btn: `<b>${btn}</b>` })} />
               <div className="g-actions">
-                <Button surface="phone" tier="main" onClick={next}>
+                <Button surface="phone" tier="main" variant="pri" onClick={next}>
                   {btn}
                 </Button>
               </div>

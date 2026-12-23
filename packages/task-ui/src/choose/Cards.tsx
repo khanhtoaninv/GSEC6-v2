@@ -61,8 +61,9 @@ export function WorkCard({
           />
         </>
       )}
-      <StatusLine kind={status ? 'no' : 'none'} text={status ?? undefined} />
-      <SubmitButton label={tx(texts, 'common.submit')} nudge={nudge} busy={busy} onClick={onSubmit} />
+      <SubmitButton label={tx(texts, 'common.submit')} nudge={nudge} busy={busy} onClick={onSubmit}>
+        <StatusLine kind={status ? 'no' : 'none'} text={status ?? undefined} />
+      </SubmitButton>
     </Card>
   );
 }

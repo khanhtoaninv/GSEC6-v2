@@ -10,3 +10,19 @@ test('khung app học sinh giữ tối đa 480px trên máy tính và mở đư�
   const w = (await page.locator('.frame').boundingBox())?.width ?? 0;
   expect(w).toBeLessThanOrEqual(480);
 });
+
+test('trên máy tính App nằm trong khung nổi; màn phủ khớp khung; trang không cuộn', async ({ page }) => {
+  await login(page, E2E.student.username, E2E.student.password);
+  const frame = page.locator('.frame');
+  await expect(page.getByRole('textbox', { name: 'Ask your Coach…' })).toBeVisible();
+  const box = await frame.boundingBox();
+  const view = page.viewportSize();
+  if (!box || !view) throw new Error('không đo được');
+  expect(box.y).toBeGreaterThanOrEqual(24);
+  expect(view.height - (box.y + box.height)).toBeGreaterThanOrEqual(23.5);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  await page.getByRole('button', { name: /^Menu/ }).click();
+  await page.getByRole('button', { name: 'Báo lỗi' }).click();
+  const sheet = await page.locator('.sheet').boundingBox();
+  for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs((sheet?.[k] ?? 0) - box[k])).toBeLessThanOrEqual(1);
+});

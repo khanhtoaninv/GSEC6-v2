@@ -1,10 +1,12 @@
-// Header (Spec 4.1): avatar Coach, tên, dòng trạng thái, nút keypad và nút ☰ cùng cỡ 44px ở góc phải.
+// Header (Spec 4.1): avatar Coach, tên, dòng trạng thái (đang làm bài thì là mã và tên bài), nút keypad và nút ☰ cùng cỡ 44px ở góc phải.
 import { Avatar, Icons } from '@gsec/ui';
 import type { Ref } from 'react';
 import { UI } from '../app/ui';
 
 export interface HeaderProps {
   status: string;
+  /** Bài đang làm; không có thì hiện `status`. */
+  task: { code: string; title: string } | null;
   keypadLabel: string;
   onKeypad: () => void;
   menuOpen: boolean;
@@ -15,16 +17,17 @@ export interface HeaderProps {
   menuRef: Ref<HTMLButtonElement>;
 }
 
-export function Header({ status, keypadLabel, onKeypad, menuOpen, invited, onMenu, menuRef }: HeaderProps) {
+export function Header({ status, task, keypadLabel, onKeypad, menuOpen, invited, onMenu, menuRef }: HeaderProps) {
   const menuLabel = invited ? UI.menu.withInvite : UI.menu.title;
   return (
     <header className="top">
       <Avatar who="coach" />
       <div className="meta">
         <h1>Coach</h1>
-        <p role="status">{status}</p>
+        {/* Không đặt role="status": khung chat đã đọc mã và tên bài lúc mở. */}
+        <p className={task ? 'meta__task' : undefined}>{task ? `${task.code} · ${task.title}` : status}</p>
       </div>
-      <button type="button" className="g-btn g-btn--phone-main g-btn--round" aria-label={keypadLabel} title={keypadLabel} onClick={onKeypad}>
+      <button type="button" className="g-btn g-btn--phone-main g-btn--round top__keypad" aria-label={keypadLabel} title={keypadLabel} onClick={onKeypad}>
         <Icons.Keypad size={20} aria-hidden="true" />
       </button>
       <button ref={menuRef} type="button" className="g-btn g-btn--phone-main g-btn--round top__menu" aria-label={menuLabel} title={UI.menu.title} aria-expanded={menuOpen} onClick={onMenu}>

@@ -129,7 +129,7 @@ export function SaidBox({
           <Reset size={18} aria-hidden="true" />
         </IconButton>
         {replay}
-        <button type="button" className="g-btn g-btn--phone-main" disabled={!ready || busy} aria-busy={busy} onClick={onConfirm}>
+        <button type="button" className="g-btn g-btn--phone-main g-btn--pri" disabled={!ready || busy} aria-busy={busy} onClick={onConfirm}>
           {labels.confirm}
         </button>
       </div>

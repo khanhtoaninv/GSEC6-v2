@@ -375,7 +375,7 @@ Tổng: 238 khóa chữ dạng bài, 66 câu Coach chung.
 
 | Khóa | Chữ mặc định | Biến | Hiện ở đâu |
 |---|---|---|---|
-| `chat.ready` | Ready · enter a code | — | Dòng trạng thái dưới tên Coach ở đầu màn chat. |
+| `chat.ready` | Ready · enter a code | — | Dòng dưới tên Coach ở đầu màn chat khi không có bài đang làm (đang làm thì hiện mã và tên bài). |
 | `chat.hello` | Hi {name}! I'm your Coach. | `{name}` | Lời chào khi mở App ({name} = tên học sinh). |
 | `chat.helloNoName` | Hi! I'm your Coach. | — | Lời chào khi hồ sơ chưa có tên. |
 | `chat.intro` | Do the task in your book. Then enter its 5-digit code. | — | Lời hướng dẫn ngay sau lời chào. |
