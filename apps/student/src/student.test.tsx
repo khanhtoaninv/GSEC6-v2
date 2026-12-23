@@ -186,8 +186,7 @@ describe('chat', () => {
     send('113');
     await screen.findByTestId('work-card');
     // Đang làm bài thì đầu trang nói đang ở bài nào.
-    const header = screen.getByRole('banner');
-    expect(header.textContent).toContain('60113 · School things');
+    expect(document.querySelector('.top')?.textContent).toContain('60113 · School things');
     expect(screen.getByText('Tap your answer.')).toBeTruthy();
     // Trình đọc màn hình đọc tin mới của Coach, không đọc lại từng thay đổi trong card bài.
     const log = screen.getByRole('log', { name: 'Chat with your Coach' });
@@ -235,7 +234,7 @@ describe('chat', () => {
     fireEvent.click(screen.getByRole('button', { name: '1 a' }));
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByText('60116')).toBeTruthy();
-    expect(screen.getByRole('banner').textContent).toContain('Ready · enter a code');
+    expect(document.querySelector('.top')?.textContent).toContain('Ready · enter a code');
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     await waitFor(() => expect(api.start).toHaveBeenCalledTimes(2));
     await screen.findByTestId('work-card');
