@@ -1037,3 +1037,60 @@ Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bậ
 | Q4 | Tệp xuất dạng nào? | **HTML,** phụ huynh mở được ngay; ghi âm tải riêng từng tệp |
 | Q5 | Cảnh báo gửi về đâu? | **Email của Admin qua Cloudflare.** Địa chỉ này nằm ở Cloudflare nên cần bạn đồng ý; chưa có tên miền thì dùng bản Giả lập và màn Giám sát |
 | Q6 | Bật Dependabot? | **Có, mỗi tháng một lần,** chỉ mở pull request, không tự gộp. Tệp chỉ có tác dụng khi nằm ở nhánh `main`, nên cần bạn cho gộp khi tới lúc |
+
+### 12.6. Kế hoạch C — UI/UX học sinh đạt 9/10 **[Đề xuất 2026-12-23, chờ duyệt]**
+
+**Mốc hiện tại:** 8,2/10 (tự chấm trên ảnh 0.5.7–0.5.8, chưa thử máy thật; bài mẫu 60111 7,7). **Đích:** trung bình 11 tiêu chí từ 9,0 và không tiêu chí nào dưới 8,5. Điểm tự chấm là chủ quan, nên mỗi việc có điều kiện "đạt" đo được, và điểm chỉ được công nhận sau đợt C3.
+
+| Tiêu chí | Nay | Đích | Việc |
+|---|---|---|---|
+| 1 Nhận diện | 8 | 9 | C2.3 |
+| 2 Đầu trang | 7,5 | 9 | 0.5.9 (tên bài hai dòng), C1.1 |
+| 3 Bố cục | 7,5 | 9 | C1.2, C1.3, C3.1 |
+| 4 Nút chính | 8 | 9 | C2.1 |
+| 5 Màu sắc | 8 | 9 | C2.4 |
+| 6 Ô nhập, bảng chọn | 8 | 9 | C1.4 |
+| 7 Nhập mã | 9 | 9 | Giữ |
+| 8 Đúng/sai, gợi ý | 8,5 | 9 | C1.5 |
+| 9 Hoàn thành | 8 | 9 | C2.2 |
+| 10 Cỡ chữ, vùng chạm | 9 | 9 | Giữ, kiểm lại ở C3.1 |
+| 11 Nhất quán | 8,5 | 9 | C2.1, C3.1 |
+
+**Đợt C1 — không đổi quy chuẩn**
+
+| # | Việc | Đạt khi |
+|---|---|---|
+| C1.1 | Đầu trang thêm "Unit · Lesson" bằng chữ nhỏ cạnh mã (dữ liệu đã có trong danh sách bài) | Ở 320px thấy đủ mã, Unit, Lesson, tên bài |
+| C1.2 | Bỏ dải trống cuối card Try again: dòng trạng thái nằm trong lề đáy card | Lề đáy không quá 16px; chiều cao card không đổi khi hiện ✓/✗ |
+| C1.3 | Màn chào: gộp hai bong bóng hướng dẫn đầu thành ngắn hơn (chữ sửa được ở Cấu hình) | Màn đầu 375×667 thấy đủ lời chào không phải cuộn |
+| C1.4 | Card làm bài ghi "3/5" đã chọn; cả ô trong bảng bấm được | Người dùng biết còn thiếu câu nào trước khi Submit |
+| C1.5 | Sai thì đưa dòng cần sửa vào tầm nhìn cùng gợi ý | Ở 375×667 thấy gợi ý và dòng đang sửa cùng lúc |
+
+**Đợt C2 — đổi quy chuẩn, cần duyệt từng mục**
+
+| # | Việc | Đổi gì |
+|---|---|---|
+| C2.1 | Nút ghi âm nền tím khi là việc chính; nút nghe nền hồng nhạt | Spec 5.1–5.2, Bộ tiêu chuẩn A7 (ghi âm đang là nút xám) |
+| C2.2 | Card hoàn thành: huy hiệu ✓ lớn chuyển động nhẹ một lần, tắt khi máy bật giảm chuyển động. Không pháo giấy | Thêm hiệu ứng vào Spec |
+| C2.3 | Avatar vẽ lại rõ ở 32px; Coach có thêm nét mặt vui ở card hoàn thành | Hình mới; tốt nhất do người vẽ cung cấp SVG |
+| C2.4 | Nền khung chat từ xám sang trắng ngả hồng | Token màu mới, kiểm tương phản AA |
+
+**Đợt C3 — kiểm chứng**
+
+| # | Việc | Đạt khi |
+|---|---|---|
+| C3.1 | Chụp mọi dạng bài ở 320px và 375px, soát card đã thụt 40px | Không tràn ngang, không chữ bị cắt, nút đúng bậc |
+| C3.2 | Chủ dự án thử tay trên điện thoại thật | Hết lỗi đã ghi |
+| C3.3 | 3–5 học sinh lớp 6 làm 3 bài, không được chỉ dẫn | Ít nhất 4/5 em tự mở được bài và nộp; ghi lại chỗ lúng túng |
+
+**Câu cần chốt**
+
+| Q | Câu hỏi | Đề xuất |
+|---|---|---|
+| Q1 | Nút ghi âm nền tím? | Có |
+| Q2 | Hiệu ứng ở card hoàn thành? | Có, nhẹ, không pháo giấy |
+| Q3 | Nền chat ngả hồng? | Có |
+| Q4 | Avatar: tôi vẽ tiếp hay bạn đưa hình? | Bạn đưa hình nếu có; không thì tôi vẽ |
+| Q5 | Card vẫn thụt 40px trên màn 320px? | Giữ; nếu C3.1 thấy chật thì bỏ thụt dưới 360px |
+| Q6 | Có tổ chức được C3.3 không? | Nếu không, điểm 9 chỉ là tự chấm |
+
