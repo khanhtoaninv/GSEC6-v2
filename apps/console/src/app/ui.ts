@@ -3,10 +3,23 @@ import { ApiError } from './apiClient';
 
 export const UI = {
   title: 'GSEC Console',
-  subtitle: 'Giáo viên và Admin',
   loading: 'Đang tải…',
   signOut: 'Đăng xuất',
   nav: { accounts: 'Tài khoản', classes: 'Lớp học', tasks: 'Kho Task', forms: 'Task Form', extras: 'Nội dung phụ', settings: 'Cấu hình', monitor: 'Giám sát' },
+  menu: { pages: 'Mở menu công cụ', me: 'Người dùng: {name}' },
+  role: { admin: 'Admin', teacher: 'Giáo viên', student: 'Học sinh' },
+  /** Câu giải thích đầu trang hoặc đầu phần: mỗi nơi một câu, tối đa 90 ký tự (Kế hoạch v2 12.7, D2.5; có ca kiểm độ dài). */
+  lead: {
+    forms: 'Chữ và tham số của từng dạng bài. Chưa sửa thì học sinh thấy chữ mặc định.',
+    formTexts: 'Giữ nguyên các chỗ trong ngoặc nhọn như {n}: App điền giá trị vào đó.',
+    formStructure: 'Chỉ để xem: cấu trúc gắn với cách chấm nên muốn đổi phải sửa mã.',
+    extras: 'Chỉ để xem và tìm. Muốn sửa thì bấm Soạn để mở bài đó.',
+    services: 'Áp dụng cho toàn App, có hiệu lực ngay khi lưu.',
+    chat: 'Giữ nguyên các chỗ trong ngoặc nhọn. Học sinh thấy câu mới ở lần mở App kế tiếp.',
+    parent: 'Zalo duyệt khung tin; ở đây chỉ sửa chữ điền vào ô, tối đa 100 ký tự mỗi ô.',
+    zalo: 'Tin lỗi tự gửi lại tối đa 5 lần. Nguồn Giả lập không gửi tin nào tới phụ huynh.',
+    recordings: 'Bản ghi âm tự xóa sau 1 năm. Muốn nghe thì mở học sinh đó trong lớp.',
+  },
   login: {
     title: 'Đăng nhập',
     user: 'Tên đăng nhập hoặc email',
@@ -34,7 +47,7 @@ export const UI = {
   },
   totp: {
     title: 'Bật xác thực hai bước',
-    lead: 'Admin ở môi trường staging và production phải bật xác thực hai bước (TOTP) trước khi dùng công cụ quản trị.',
+    lead: 'Admin ở môi trường staging và production phải bật xác thực hai bước trước khi dùng công cụ quản trị.',
     step1: '1. Trong ứng dụng xác thực (Google Authenticator, Microsoft Authenticator…), chọn thêm tài khoản bằng khóa thiết lập.',
     secret: 'Khóa thiết lập',
     uri: 'Liên kết otpauth (cho ứng dụng hỗ trợ dán liên kết)',
@@ -73,6 +86,16 @@ export function errorText(e: unknown): string {
     if (e.code === 'forbidden') return 'Không có quyền.';
   }
   return UI.error;
+}
+
+/** Chép vào bộ nhớ tạm; false khi trình duyệt không cho. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Mật khẩu tạm ngẫu nhiên, bỏ chữ dễ nhầm (0/O, 1/l/I). */

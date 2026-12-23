@@ -1095,7 +1095,7 @@ Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bậ
 | Q6 | Có tổ chức được C3.3 không? | Nếu không, điểm 9 chỉ là tự chấm |
 
 
-### 12.7. Kế hoạch D — UI/UX trang Admin đạt 9/10 **[Đề xuất 2026-12-23, chờ duyệt]**
+### 12.7. Kế hoạch D — UI/UX trang Admin đạt 9/10 **[Chốt 2026-12-23: chủ dự án duyệt kế hoạch và các đề xuất Q1–Q5; D1–D3 viết chung trong bản 0.5.11, D4 chờ lệnh test]**
 
 **Mốc hiện tại:** 6,6/10, riêng tính ngắn gọn 5,5 (tự chấm theo 10 nguyên tắc Nielsen và WCAG 2.2, dựa trên mã 0.5.10 và ảnh chụp 0.5.6; chưa có người dùng thử). **Đích:** trung bình từ 9,0 và không tiêu chí nào dưới 8,5. Điểm chỉ được công nhận sau đợt D4.
 
@@ -1119,12 +1119,12 @@ Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bậ
 | # | Việc | Đạt khi |
 |---|---|---|
 | D1.1 | Mật khẩu tạm hiện trong hộp riêng, có nút **Chép**, chỉ đóng khi Admin bấm "Đã chép, đóng" | Câu báo khác không làm mất mật khẩu; đóng rồi thì không xem lại được |
-| D1.2 | "Sửa hồ sơ" và "Sửa tên" mở hộp giữa màn hình (`Dialog` có sẵn trong `packages/ui`) | Bấm ở dòng cuối vẫn thấy ngay; đóng thì tiêu điểm về đúng nút vừa bấm |
+| D1.2 | "Sửa hồ sơ" và "Sửa tên" mở hộp giữa màn hình (`Modal` của console; `Dialog` trong `packages/ui` là cặp câu hội thoại, không phải hộp) | Bấm ở dòng cuối vẫn thấy ngay; đóng thì tiêu điểm về đúng nút vừa bấm |
 | D1.3 | Câu báo kết quả nổi ở góc dưới, luôn trong tầm nhìn. Báo thành công tự ẩn sau 6 giây; báo lỗi ở lại tới khi đóng | Làm việc ở dòng cuối của 47 bài vẫn thấy kết quả không phải cuộn |
 | D1.4 | Trình soạn: danh sách lỗi mở sẵn, bấm một lỗi thì cuộn tới ô và đặt con trỏ vào đó; khối đang gấp thì tự mở | Mọi lỗi gắn với một ô đều nhảy đúng ô |
 | D1.5 | Trạng thái xuất bản gộp một dòng và nêu lý do nút mờ: "Học sinh đang làm v1 · Chưa có thay đổi" | Không còn "Đủ điều kiện xuất bản" cạnh nút Xuất bản bị mờ |
 | D1.6 | Đang tải thì hiện "Đang tải…", không hiện số 0; tìm không ra thì có câu báo và nút **Xóa bộ lọc** | Tài khoản và Kho Task đủ ba trạng thái: đang tải, trống, không khớp |
-| D1.7 | Giám sát: báo lỗi có nút **Mở bài**; nút "Đã xử lý" thành "Đánh dấu đã xử lý"; chi tiết nhật ký viết bằng tiếng Việt, ẩn mã nội bộ | Từ báo lỗi tới trình soạn đúng bài trong một lần bấm; không còn "via: code" hay chuỗi UUID |
+| D1.7 | Giám sát: bấm mã bài trong báo lỗi là mở bài đó; nút "Đã xử lý" thành "Đánh dấu đã xử lý"; chi tiết nhật ký viết bằng tiếng Việt, ẩn mã nội bộ | Từ báo lỗi tới trình soạn đúng bài trong một lần bấm; không còn "via: code" hay chuỗi UUID |
 
 **Đợt D2 — làm gọn (mục có dấu * đổi quy chuẩn)**
 
@@ -1136,7 +1136,7 @@ Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bậ
 | D2.4 | Đầu trang gọn một hàng cao 56px; tên người dùng và số bản chuyển vào menu tài khoản cùng Đăng xuất. Tiêu đề, bộ lọc và nút chính của trang nằm chung một hàng khi đủ chỗ | Ở 1280×900 Kho Task thấy ít nhất 16 bài (nay 12) |
 | D2.5 | Rà toàn bộ câu giải thích: mỗi trang tối đa một câu, không quá 90 ký tự; phần còn lại về cạnh ô liên quan hoặc bỏ. Đổi từ kỹ thuật: "TOTP" → "Xác thực hai bước", "Khuôn · chấm" → "Cách làm · cách chấm", "Bài ghi đè" → "Bài có chữ riêng" | Có ca kiểm độ dài câu giải thích đầu trang; các từ cũ không còn trên giao diện |
 | D2.6 | Nội dung phụ và mọi khối gấp: dòng cao 36px, bỏ khoảng trống dưới; hiện số mục, ví dụ "60146 · Ask about a friend · 5 mục"; nút Soạn nằm ngay trên dòng. Task Form chỉ hiện số khi khác 0 | Ở 1280×900 Nội dung phụ thấy ít nhất 15 bài |
-| D2.7 | Cấu hình: 66 câu Coach chia nhóm gấp theo màn (Chào, Nhập mã, Làm bài, Hoàn thành, Lớp học, Báo lỗi), mỗi nhóm ghi số câu đã sửa | Mở trang chỉ thấy tên nhóm; tìm kiếm tự mở nhóm có kết quả |
+| D2.7 | Cấu hình: 66 câu Coach chia nhóm gấp theo màn (Chào, Nhập mã, Làm bài, Hoàn thành, Báo cáo, Lớp học, Báo lỗi), mỗi nhóm ghi số câu đã sửa | Mở trang chỉ thấy tên nhóm; tìm kiếm tự mở nhóm có kết quả |
 
 **Đợt D3 — nhanh và tiện (mục có dấu * đổi quy chuẩn)**
 
@@ -1162,7 +1162,7 @@ Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bậ
 **Ước lượng điểm:** sau D1 khoảng 7,3; D2 khoảng 8,2; D3 khoảng 8,8; phần còn lại tới 9 phụ thuộc các chỗ sửa từ D4.
 
 **Thứ tự và rủi ro**
-- Làm D1 → D2 → D3 → D4, mỗi đợt một bản riêng, viết xong dừng chờ lệnh test. D1.2 và D1.3 dựng hộp và câu báo dùng chung nên phải làm trước D2.
+- Làm D1 → D2 → D3 → D4. Chủ dự án yêu cầu viết liền D1–D3, nên ba đợt chung một bản; viết xong dừng chờ lệnh test. D1.2 và D1.3 dựng hộp và câu báo dùng chung nên phải làm trước D2.
 - D3.6 thay hộp của trình duyệt nên phải viết lại các ca e2e đang bắt hộp đó; D2 đổi tên cột và vị trí nút nên các ca Tài khoản, Kho Task cũng đổi theo.
 - D3.1 chạm cách chuyển trang và chặn mất phần chưa lưu: viết ca kiểm cho Back, Forward và tải lại trước khi đổi.
 - Tệp gần ngưỡng 450 dòng thì tách; hiện tệp dài nhất của console là `TaskList.tsx`, 222 dòng.

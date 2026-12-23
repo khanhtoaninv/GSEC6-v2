@@ -4,6 +4,7 @@ import { Authoring } from '@gsec/content/private';
 import { Button } from '@gsec/ui';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../../app/apiClient';
+import { useAsk } from '../../../app/ask';
 import { errorText } from '../../../app/ui';
 import { NumberBox, SelectBox, TextBox } from './basic';
 import { RowButtons, move } from './tables';
@@ -52,6 +53,7 @@ function useFile(env: Env, file: string | undefined) {
 
 export function AudioBox({ value, env, onChange }: { value: unknown; env: Env; onChange: (v: Audio | undefined) => void }) {
   const audio = value as Audio | undefined;
+  const ask = useAsk();
   const player = useRef<HTMLAudioElement>(null);
   const [source, setSource] = useState<Source>(audio?.file ? 'file' : 'sim');
   const [busy, setBusy] = useState(false);
@@ -63,9 +65,9 @@ export function AudioBox({ value, env, onChange }: { value: unknown; env: Env; o
   const save = useRef(onChange);
   save.current = onChange;
 
-  const setKind = (v: string | undefined) => {
+  const setKind = async (v: string | undefined) => {
     if (v === undefined) {
-      if (!audio || window.confirm('Bỏ audio và toàn bộ script của bài này?')) onChange(undefined);
+      if (!audio || (await ask({ title: 'Bỏ audio của bài này?', text: 'Toàn bộ script và các đoạn đã chia cũng mất.', yes: 'Bỏ audio', danger: true }))) save.current(undefined);
       return;
     }
     setSource(v as Source);
@@ -101,9 +103,9 @@ export function AudioBox({ value, env, onChange }: { value: unknown; env: Env; o
   const last = segments.at(-1);
 
   return (
-    <fieldset className="group">
+    <fieldset id="part-audio" className="group" tabIndex={-1}>
       <legend>Audio và script</legend>
-      <SelectBox label="Nguồn audio" value={audio ? source : ''} none="Không có audio" options={SOURCES} help="Gen AI có sau khi nối dịch vụ thật (3B)." onChange={setKind} />
+      <SelectBox label="Nguồn audio" value={audio ? source : ''} none="Không có audio" options={SOURCES} help="Gen AI có sau khi nối dịch vụ thật (3B)." onChange={(v) => void setKind(v)} />
       {audio && source === 'file' && (
         <>
           <label className="field field--wide">
@@ -130,7 +132,7 @@ export function AudioBox({ value, env, onChange }: { value: unknown; env: Env; o
         </p>
       )}
       {segments.map((s, i) => (
-        <div key={i} className="group__item">
+        <div key={i} className="group__item" data-path={`body.audio.segments.${i}`}>
           <div className="group__row">
             <TextBox label={`Đoạn ${i + 1} · nhãn`} value={s.label} onChange={(v) => edit(i, { label: v ?? '' })} />
             <NumberBox label="Bắt đầu (giây)" value={s.start} min={0} max={3600} step={0.1} onChange={(v) => edit(i, { start: v ?? 0 })} />

@@ -7,9 +7,12 @@ import { Button } from '@gsec/ui';
 import { useMemo, useState } from 'react';
 import { ApiError, type Api } from '../../app/apiClient';
 import { Message, type Msg } from '../../app/Message';
+import { useAsk } from '../../app/ask';
 import { errorText } from '../../app/ui';
+import { useSaveKey } from '../../app/useSaveKey';
 import { useUnsaved, type LeaveGuard } from '../../app/useUnsaved';
 import { NumberBox, SelectBox } from './fields/basic';
+import { EditorBar, Toc } from './EditorBar';
 import { EditorForm, IssueList } from './EditorForm';
 import { Preview } from './Preview';
 
@@ -34,6 +37,7 @@ export interface NewTaskProps {
 }
 
 export function NewTask({ api, rows, guard, start, onBack, onCreated }: NewTaskProps) {
+  const ask = useAsk();
   const [at, setAt] = useState<TaskAddress>(() => ({ ...start, lesson: 1, taskNo: freeTaskNo(rows, { ...start, lesson: 1 }) }));
   const [doc, setDoc] = useState<TaskDoc>(() => newTask(DEFAULT_FORM, formatCode(at)));
   const [touched, setTouched] = useState(false);
@@ -54,8 +58,9 @@ export function NewTask({ api, rows, guard, start, onBack, onCreated }: NewTaskP
     setAt(next);
     if (isValidAddress(next)) setDoc((d) => ({ ...d, code: formatCode(next) }));
   };
-  const setForm = (form: FormId) => {
-    if (form === doc.form || (touched && !window.confirm('Đổi Task Form sẽ xóa phần nội dung đã nhập. Tên bài và lời dẫn vẫn giữ. Đổi?'))) return;
+  const setForm = async (form: FormId) => {
+    if (form === doc.form) return;
+    if (touched && !(await ask({ title: 'Đổi Task Form?', text: 'Phần nội dung đã nhập sẽ bị xóa. Tên bài và lời dẫn vẫn giữ.', yes: 'Đổi Task Form', danger: true }))) return;
     const { title, intro, introVi, tag, optional, provisional } = doc;
     setDoc({ ...newTask(form, doc.code), title, intro, introVi, tag, ...(optional ? { optional } : {}), provisional });
   };
@@ -82,31 +87,29 @@ export function NewTask({ api, rows, guard, start, onBack, onCreated }: NewTaskP
     onCreated(id, done);
   };
   const blocked = busy || !valid || clash || !check.valid;
+  useSaveKey(blocked ? null : () => void save(false));
+  const leave = async () => {
+    if (await canLeave()) onBack();
+  };
+  const where = !valid ? 'Ngoài giới hạn: Unit 1–99, Lesson 1–9, Task 1–9.' : clash ? `Đã có bài mang mã ${doc.code}.` : `Task ID: ${doc.code}. ${check.publishable ? 'Đủ điều kiện xuất bản.' : `Còn ${check.issues.length} việc cần sửa trước khi xuất bản.`}`;
   return (
     <section>
-      <div className="head">
-        <Button surface="desktop" tier="sm" onClick={() => canLeave() && onBack()}>
-          ← Kho Task
-        </Button>
-        <h2>Tạo Task mới</h2>
-        <Button surface="desktop" tier="main" disabled={blocked} onClick={() => void save(false)}>
+      <EditorBar back="Kho Task" onBack={() => void leave()} title="Tạo Task mới" status={<span className={valid && !clash ? undefined : 'warn'}>{where}</span>} below={<Toc doc={doc} issues={check.issues} saved={false} />}>
+        <Button surface="desktop" tier="main" title="Ctrl/Cmd + S" disabled={blocked} onClick={() => void save(false)}>
           Lưu nháp
         </Button>
         <Button surface="desktop" tier="main" variant="pri" disabled={blocked || !check.publishable} onClick={() => void save(true)}>
           Lưu và xuất bản
         </Button>
-      </div>
-      <Message msg={msg} />
-      <div className="row-form">
+      </EditorBar>
+      <Message msg={msg} onClose={() => setMsg(null)} />
+      <div className="row-form" data-path="code">
         <SelectBox label="Khối" value={String(at.grade)} options={[6, 7, 8, 9].map((g) => [String(g), `Khối ${g}`] as const)} onChange={(v) => place({ grade: Number(v) })} />
         <NumberBox label="Unit" value={at.unit} min={1} max={99} onChange={(v) => place({ unit: v ?? 1 })} />
         <NumberBox label="Lesson" value={at.lesson} min={1} max={9} onChange={(v) => place({ lesson: v ?? 1 })} />
         <NumberBox label="Task" value={at.taskNo} min={1} max={9} onChange={(v) => place({ taskNo: v ?? 1 })} />
-        <SelectBox label="Task Form" value={doc.form} options={forms} onChange={(v) => v && setForm(v as FormId)} />
+        <SelectBox label="Task Form" value={doc.form} options={forms} onChange={(v) => v && void setForm(v as FormId)} />
       </div>
-      <p className={valid && !clash ? 'muted small' : 'error small'} role="status">
-        {!valid ? 'Ngoài giới hạn: Unit 1–99, Lesson 1–9, Task 1–9.' : clash ? `Đã có bài mang mã ${doc.code}.` : `Task ID: ${doc.code}. Audio và xuất bản cả cặp làm sau khi lưu nháp.`}
-      </p>
       <IssueList issues={check.issues} />
       <div className="editor">
         <EditorForm

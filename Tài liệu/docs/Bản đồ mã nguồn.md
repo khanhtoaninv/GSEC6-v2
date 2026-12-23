@@ -81,16 +81,26 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/api/test/helpers/d1.ts` | D1 thật chạy trong workerd (qua wrangler, đọc chính wrangler.toml, môi trường dev), |
 | `apps/api/test/helpers/wav.ts` | WAV 16 kHz mono 16-bit đúng khuôn App tạo, tiếng im lặng, dài `ms` mili giây. |
 | `apps/api/test/helpers/work.ts` | Tạo nhanh lượt đã xong trong D1 thử, không phải làm từng câu qua API. |
-| `apps/console/src/accounts/Accounts.tsx` | Tài khoản (Spec 2.2 U2, 13.1): tạo học sinh/giáo viên/Admin với mật khẩu tạm, sửa hồ sơ, đặt lại, khóa/mở, tìm và lọc. Mọi thao tác ghi audit_log ở API. |
-| `apps/console/src/accounts/EditProfile.tsx` | Sửa hồ sơ một tài khoản: họ tên, SĐT phụ huynh, hai ô đồng ý. SĐT cũ không hiện ra, chỉ có 3 số cuối. |
+| `apps/console/src/accounts/Accounts.tsx` | Tài khoản (Spec 2.2 U2, 13.1): danh sách, tìm, lọc; tạo, sửa hồ sơ, đặt lại mật khẩu, khóa/mở. Mọi thao tác ghi audit_log ở API. |
+| `apps/console/src/accounts/CreateAccount.tsx` | Hộp tạo tài khoản: vai trò, tên đăng nhập, họ tên; học sinh thêm SĐT và đồng ý của phụ huynh. Mật khẩu tạm do trang cha sinh. |
+| `apps/console/src/accounts/EditProfile.tsx` | Hộp sửa hồ sơ một tài khoản: họ tên, SĐT phụ huynh, hai ô đồng ý. SĐT cũ không hiện ra, chỉ có 3 số cuối. |
 | `apps/console/src/accounts/ProfileFields.tsx` | Ô hồ sơ học sinh dùng chung cho tạo tài khoản và sửa hồ sơ (Spec 13.1 mục 1, 10.5, 15). |
-| `apps/console/src/app/App.tsx` | Console: kiểm phiên → đăng nhập (+ TOTP) → đổi mật khẩu (nếu bắt buộc) → bật TOTP (Admin ngoài dev) → công cụ Admin. |
+| `apps/console/src/accounts/TempPassword.tsx` | Hộp mật khẩu tạm: chỉ hiện một lần, chỉ đóng bằng nút trong hộp nên câu báo khác hay phím Esc không làm mất. |
+| `apps/console/src/app/App.tsx` | Console: kiểm phiên → đăng nhập (+ xác thực hai bước) → đổi mật khẩu (nếu bắt buộc) → bật xác thực hai bước (Admin ngoài dev) → công cụ. |
 | `apps/console/src/app/Crash.tsx` | Màn hiện khi Console gặp lỗi không vẽ tiếp được: báo rõ và cho tải lại, thay vì màn hình trắng. |
-| `apps/console/src/app/Message.tsx` | Dòng báo kết quả thao tác, dùng chung cho các trang console. |
+| `apps/console/src/app/Menu.tsx` | Menu mở từ một nút: việc ít dùng của một dòng ("⋯"), tài khoản đang đăng nhập, danh sách trang trên màn hẹp. |
+| `apps/console/src/app/Message.tsx` | Câu báo kết quả thao tác, nổi ở góc dưới nên luôn trong tầm nhìn (Kế hoạch v2 12.7, D1.3). Báo thành công tự ẩn, báo lỗi ở lại tới khi đóng. |
+| `apps/console/src/app/Modal.tsx` | Hộp giữa màn hình, dùng chung cho mọi biểu mẫu ngắn và câu hỏi của console (Kế hoạch v2 12.7). Dựng trên `<dialog>` của trình duyệt: |
 | `apps/console/src/app/apiClient.ts` | Nơi duy nhất của console gọi mạng: chỉ gọi API cùng nguồn `/api/...` (ADR 0001; luật ESLint). |
+| `apps/console/src/app/ask.tsx` | Hộp hỏi trước khi làm việc khó hoàn tác, thay hộp của trình duyệt (Kế hoạch v2 12.7, D3.6). Tiêu đề là việc, một câu nêu hậu quả, |
+| `apps/console/src/app/nav.ts` | Địa chỉ của từng trang, từng bài và từng phần trong console: `#/tasks/<id nội bộ>?unit=1` (Kế hoạch v2 12.7, D3.1). |
+| `apps/console/src/app/sort.tsx` | Sắp xếp bảng bằng cách bấm tiêu đề cột. Thứ tự viết gọn thành chữ để giữ trong địa chỉ: "title" là tăng, "-title" là giảm. |
+| `apps/console/src/app/states.tsx` | Ba trạng thái của một danh sách khi chưa có dòng nào để hiện: đang tải, tải lỗi, không khớp bộ lọc. |
+| `apps/console/src/app/testing.tsx` | Khung cho ca kiểm: hộp hỏi dùng chung và địa chỉ giữ trong bộ nhớ, để dựng riêng từng trang mà không cần cả App. |
 | `apps/console/src/app/ui.ts` | Chữ giao diện console (tiếng Việt, gom theo tính năng — Kế hoạch v2 mục 7.3). |
 | `apps/console/src/app/useLoad.ts` | Tải dữ liệu một trang: bỏ câu trả lời cũ khi đã đổi bộ chọn, giữ dữ liệu đang hiện trong lúc tải lại. |
-| `apps/console/src/app/useUnsaved.ts` | Hỏi trước khi bỏ phần chưa lưu: đóng thẻ trình duyệt, đổi trang trong console, hoặc bấm quay lại. |
+| `apps/console/src/app/useSaveKey.ts` | Ctrl/Cmd + S lưu nháp ở trình soạn. Trình duyệt không mở hộp "Lưu trang" kể cả khi chưa có gì để lưu. |
+| `apps/console/src/app/useUnsaved.ts` | Hỏi trước khi bỏ phần chưa lưu: đóng thẻ trình duyệt (hộp của trình duyệt), đổi trang trong console, Back, Forward, hoặc nút quay lại. |
 | `apps/console/src/classes/AttemptDetail.tsx` | Một lượt làm (Spec 10.4): từng câu với các lần trả lời, nhãn, gợi ý, cách nhập và bản ghi âm nếu có. |
 | `apps/console/src/classes/ClassList.tsx` | Lớp của tôi: tạo lớp theo khối, xem mã lớp (Spec 10.4a mục 1, 6a). |
 | `apps/console/src/classes/ClassPage.tsx` | Một lớp: mã lớp, khối và ba phần Học sinh, Tiến độ, Câu sai nhiều (Spec 10.4, 10.4a). |
@@ -116,16 +126,20 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/console/src/monitor/usePages.ts` | Danh sách tải theo trang của màn Giám sát: đổi bộ lọc thì tải lại từ đầu, "Xem thêm" nối trang sau. |
 | `apps/console/src/session/Auth.tsx` | Đăng nhập, đổi mật khẩu bắt buộc, bật TOTP của console (Spec 2.2; Kế hoạch v2 8.3, 12.1 Q4). |
 | `apps/console/src/settings/SettingsPage.tsx` | Màn Cấu hình (Spec 13.1 mục 5, 13.1c lớp 1): nguồn dịch vụ, hạn mức, câu Coach chung, chữ trong tin Zalo. Mỗi mục lưu riêng, |
+| `apps/console/src/settings/chatGroups.ts` | Câu Coach chung chia theo màn học sinh gặp (Kế hoạch v2 12.7, D2.7). Thêm câu mới ở `CHAT_TEXTS` thì xếp vào một nhóm; có ca kiểm đủ câu. |
+| `apps/console/src/settings/names.ts` | Tên dịch vụ và nguồn dịch vụ, dùng ở Cấu hình và Giám sát. |
 | `apps/console/src/settings/sections.tsx` | Bốn mục của màn Cấu hình; trạng thái nằm ở `SettingsPage`. |
+| `apps/console/src/tasks/BulkBar.tsx` | Làm một việc cho nhiều bài đã chọn (Kế hoạch v2 12.7, D3.5): xuất bản hoặc gỡ xuất bản, lần lượt từng bài qua API đang có. |
 | `apps/console/src/tasks/Names.tsx` | Tên Unit, ghi chú cho AI và tên Lesson (Spec 3.2a): thông tin tùy chọn, để trống thì App hiện "Unit N", "Lesson N". |
-| `apps/console/src/tasks/TaskList.tsx` | Kho Task (Spec 13.1c, 13.3): mọi bài theo Task ID, chia theo Unit và Lesson; lọc, xuất bản, mở trình soạn. |
-| `apps/console/src/tasks/Tasks.tsx` | Trang Kho Task: danh sách, trình soạn một bài, hoặc trang tạo bài mới. |
+| `apps/console/src/tasks/TaskList.tsx` | Kho Task (Spec 13.1c, 13.3): mọi bài theo Task ID, chia theo Unit và Lesson; tìm, lọc, sắp xếp, xuất bản, mở trình soạn. |
+| `apps/console/src/tasks/Tasks.tsx` | Trang Kho Task: danh sách, trình soạn một bài (`#/tasks/<id nội bộ>`), hoặc trang tạo bài mới (`#/tasks/new`). |
 | `apps/console/src/tasks/editor/Authored.tsx` | Lời sửa AI nháp → người duyệt, và ô "Thử câu" cho từ khóa (Spec 13.1a). |
+| `apps/console/src/tasks/editor/EditorBar.tsx` | Thanh dính ở đầu trình soạn: quay lại, tên bài, các nút, dòng trạng thái và mục lục (Kế hoạch v2 12.7, D3.2, D3.3). |
 | `apps/console/src/tasks/editor/EditorForm.tsx` | Biểu mẫu nội dung của một bài: phần chung, các ô theo Task Form, lời sửa, liên kết, chữ riêng, dữ liệu giả định. |
 | `apps/console/src/tasks/editor/Links.tsx` | Dữ liệu liên kết giữa hai mã (Spec 13.1a): khai liên kết, xem trạng thái đầu kia, xuất bản cả cặp, "Đã rà lại". |
 | `apps/console/src/tasks/editor/Manage.tsx` | Quản lý bài: đổi Task ID, gỡ xuất bản, ẩn, khôi phục, xóa hẳn (Spec 13.1c, 13.3). Việc nào cũng hỏi và nêu ảnh hưởng trước. |
 | `apps/console/src/tasks/editor/NewTask.tsx` | "+ Task" (Spec 13.1 mục 2, 13.1c): trang tạo bài riêng. Chọn Khối, Unit, Lesson, Task và Task Form rồi nhập nội dung; |
-| `apps/console/src/tasks/editor/Overrides.tsx` | Chữ và tham số riêng của bài (lớp 3, Spec 13.1c): mặc định theo Task Form, bấm "Ghi đè" mới có ô sửa. |
+| `apps/console/src/tasks/editor/Overrides.tsx` | Chữ và tham số riêng của bài (lớp 3, Spec 13.1c): mặc định theo Task Form, bấm "Sửa riêng" mới có ô sửa. |
 | `apps/console/src/tasks/editor/Preview.tsx` | Panel xem trước: đúng module và khổ điện thoại của học sinh, chạy thử được từ đầu tới card kết thúc. |
 | `apps/console/src/tasks/editor/TaskEditor.tsx` | Trình soạn của một bài đã có (Spec 13.1b, 13.1c): lưu nháp không đổi bản học sinh đang làm; xuất bản tự lưu trước. |
 | `apps/console/src/tasks/editor/fields/AudioBox.tsx` | Audio và script của bài (Spec 13.1b, 11.2): nguồn, tải tệp, chia đoạn. Tệp tải lên gắn vào bản nháp; học sinh chỉ nghe |
@@ -135,7 +149,9 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/console/src/tasks/editor/fields/env.ts` | Thứ mọi ô nhập cần biết ngoài giá trị của mình: thân bài đang soạn, lỗi kiểm, và nơi tải audio. |
 | `apps/console/src/tasks/editor/fields/params.tsx` | Ô nhập từng tham số hành vi (Spec 13.1c), dùng ở trang Task Form và phần ghi đè của từng bài. |
 | `apps/console/src/tasks/editor/fields/tables.tsx` | Ô ghép: bảng từ → chữ, dữ liệu giả lập, dãy câu theo thứ tự đúng, đáp án theo chỗ trống. |
+| `apps/console/src/tasks/editor/parts.ts` | Các phần của trình soạn và cách nhảy tới một phần hay một ô (Kế hoạch v2 12.7, D1.4, D3.3). Ô nào gắn được với lỗi kiểm thì mang |
 | `apps/console/src/tasks/editor/usePreview.ts` | Phiên xem trước (Spec 13.1b, luật 5): chờ 400 ms sau lần sửa cuối rồi mở lại bài qua API; chấm từng bước cũng qua API, |
+| `apps/console/src/tasks/library.ts` | Lọc, sắp xếp và nhãn trạng thái của Kho Task (Spec 13.1c). Bộ lọc đọc từ địa chỉ và ghi lại vào địa chỉ. |
 | `apps/console/src/texts/TextRows.tsx` | Danh sách chữ sửa được, dùng ở trang Task Form và Cấu hình: ô nào khác mặc định thì có dấu và nút "Về mặc định". |
 | `apps/console/vite.config.ts` | Console (Giáo viên + Admin): gọi API cùng nguồn qua /api (ADR 0001); khi dev, Vite chuyển /api sang wrangler dev. |
 | `apps/jobs/src/worker.ts` | Worker hẹn giờ: mỗi giờ nhờ API xóa ghi âm quá hạn và gửi tin phụ huynh (Kế hoạch v2 12.4.3; ADR 0006). |

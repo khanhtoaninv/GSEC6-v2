@@ -5,19 +5,22 @@ import { TaskDoc } from '@gsec/content/private';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CHAT_TEXTS } from '@gsec/content';
 import { ApiError, type Api } from './app/apiClient';
+import { At, answer } from './app/testing';
 import { ExtrasPage, filterExtras } from './extras/ExtrasPage';
 import { FormsPage } from './forms/FormsPage';
 import { MonitorPage } from './monitor/MonitorPage';
 import { actionText, detailText, failureText } from './monitor/labels';
 import { SettingsPage } from './settings/SettingsPage';
+import { CHAT_GROUPS } from './settings/chatGroups';
 import { filterTexts, putText } from './texts/TextRows';
 
 afterEach(cleanup);
 
 const ok = () => vi.fn().mockResolvedValue({ ok: true });
 const asApi = (x: Partial<Record<keyof Api, unknown>>) => x as unknown as Api;
-const guard = () => createRef<(() => boolean) | null>() as unknown as Parameters<typeof FormsPage>[0]['guard'];
+const guard = () => createRef<null>() as unknown as Parameters<typeof FormsPage>[0]['guard'];
 const button = (name: string | RegExp) => screen.getByRole('button', { name }) as HTMLButtonElement;
 const click = (name: string | RegExp) => fireEvent.click(button(name));
 const type = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -37,8 +40,15 @@ describe('hàm nhỏ', () => {
   it('tên thao tác, lỗi và chi tiết; tên lạ thì giữ nguyên', () => {
     expect([actionText('task.publish'), actionText('x.y')]).toEqual(['Xuất bản bài', 'x.y']);
     expect([failureText('timeout'), failureText('zzz')]).toEqual(['Quá giờ', 'zzz']);
-    expect(detailText({ code: '60113', ids: [1] })).toBe('code: 60113 · ids: [1]');
+    expect(detailText({ code: '60113', version: 2, ids: [1] })).toBe('bài 60113 · bản 2');
+    expect(detailText({ from: '60113', to: '60119' })).toBe('từ 60113 · sang 60119');
+    expect(detailText({ form: 'choose.matrix', invite: 'x-1', student: 'x-2', via: 'code' })).toBe('Chọn · ma trận · bằng mã lớp');
+    expect(detailText({ ai: 'off', changed: ['chat.hello', 'chat.next'] })).toMatch(/: .+ · 2 câu$/);
+    expect(detailText({ name: true, phone: true, zaloConsent: false })).toBe('đổi họ tên · đổi số điện thoại');
     expect(detailText(null)).toBe('');
+  });
+  it('mỗi câu Coach nằm trong đúng một nhóm', () => {
+    expect(CHAT_GROUPS.flatMap((g) => g.keys).sort()).toEqual(Object.keys(CHAT_TEXTS).sort());
   });
 });
 
@@ -60,7 +70,7 @@ describe('Task Form', () => {
       ...over,
     });
     const onOpenTask = vi.fn();
-    render(<FormsPage api={api} guard={guard()} onOpenTask={onOpenTask} />);
+    render(<At>{(nav) => <FormsPage api={api} guard={guard()} nav={nav} onOpenTask={onOpenTask} />}</At>);
     return { api, onOpenTask };
   };
   const open = async () => {
@@ -73,7 +83,7 @@ describe('Task Form', () => {
     const { api } = setup();
     await open();
     expect(button('Lưu nháp').disabled).toBe(true);
-    expect(screen.getAllByText(/Bài ghi đè riêng: 60113/)).toHaveLength(1);
+    expect(screen.getAllByText(/Bài có chữ riêng: 60113/)).toHaveLength(1);
     type(/^Dòng phụ đếm số câu của bài/, 'items');
     expect(screen.getByText(/Thiếu \{n\}/)).toBeTruthy();
     expect(button('Lưu nháp').disabled).toBe(true);
@@ -87,14 +97,15 @@ describe('Task Form', () => {
   });
 
   it('xuất bản có hỏi, tự lưu phần chưa lưu; 409 thì báo tải lại', async () => {
-    window.confirm = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
     const { api } = setup();
     await open();
     type(SUBMIT, 'Send');
     click('Xuất bản');
+    await answer('Giữ nguyên');
     expect(api.saveForm).not.toHaveBeenCalled();
     vi.mocked(api.form).mockResolvedValue(detail({ version: 2, rev: 0, draft: true, texts: { 'common.submit': 'Send' } }));
     click('Xuất bản');
+    await answer('Xuất bản');
     await screen.findByText(/^Đã xuất bản/);
     expect(api.publishForm).toHaveBeenCalledWith('choose.matrix', expect.objectContaining({ version: 2 }));
     vi.mocked(api.saveForm).mockRejectedValueOnce(new ApiError(409, 'conflict'));
@@ -162,19 +173,20 @@ describe('Cấu hình', () => {
   };
   const setup = async (over: Partial<Record<keyof Api, unknown>> = {}) => {
     const api = asApi({ settings: vi.fn().mockResolvedValue(view), saveSetting: ok(), ...over });
-    render(<SettingsPage api={api} guard={guard()} />);
+    render(<At>{(nav) => <SettingsPage api={api} guard={guard()} nav={nav} />}</At>);
     await screen.findByText('Nguồn dịch vụ');
     return api;
   };
 
   it('tắt dịch vụ có hỏi; hạn mức sai thì khóa lưu', async () => {
-    window.confirm = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
     const api = await setup();
     expect(button('Lưu nguồn dịch vụ').disabled).toBe(true);
     type('AI xét bài mở', 'off');
     click('Lưu nguồn dịch vụ');
+    await answer('Giữ nguyên');
     expect(api.saveSetting).not.toHaveBeenCalled();
     click('Lưu nguồn dịch vụ');
+    await answer('Tắt dịch vụ');
     await screen.findByText(/Đã lưu nguồn dịch vụ/);
     expect(api.saveSetting).toHaveBeenCalledWith('services', null, { ai: 'off', zalo: 'simulated' });
     type('Lượt AI một mã', '-1');
@@ -236,15 +248,19 @@ describe('Giám sát', () => {
       dueRecordings: vi.fn().mockResolvedValue({ total: 0, rows: [] }),
       auditLog: page([{ id: 'u1', action: 'task.publish', actor: 'quantri', target: null, detail: { code: '60113' }, createdAt: 1000 }]),
     });
-    render(<MonitorPage api={api} />);
-    return api;
+    const onOpenCode = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
+    render(<At>{(nav) => <MonitorPage api={api} nav={nav} onOpenCode={onOpenCode} />}</At>);
+    return Object.assign(api, { onOpenCode });
   };
 
   it('số liệu chung, cảnh báo việc chạy theo giờ; đánh dấu báo lỗi rồi tải lại', async () => {
     const api = setup();
     expect(await screen.findByText(/2 tin Zalo chờ quá 2 giờ/)).toBeTruthy();
     await screen.findByText('Nút hỏng');
-    click(/^Đã xử lý: báo lỗi của an/);
+    click('Mở bài 60113');
+    await screen.findByText(/Không còn bài nào mang mã 60113/);
+    expect(api.onOpenCode).toHaveBeenCalledWith('60113');
+    click(/^Đánh dấu đã xử lý: báo lỗi của an/);
     await screen.findByText('Đã đánh dấu xử lý.');
     expect(api.setProblemDone).toHaveBeenCalledWith('p1', true);
     expect(api.monitor).toHaveBeenCalledTimes(2);

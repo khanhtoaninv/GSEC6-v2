@@ -4,23 +4,24 @@ import { Button } from '@gsec/ui';
 import { useCallback, useState, type ReactNode } from 'react';
 import type { Api } from '../app/apiClient';
 import { Message, type Msg } from '../app/Message';
+import { LoadError, Loading } from '../app/states';
 import { UI, errorText } from '../app/ui';
 import { useLoad } from '../app/useLoad';
 import { dateText } from '../classes/labels';
-import { SERVICE_NAMES, SOURCE_NAMES } from '../settings/sections';
+import { SERVICE_NAMES, SOURCE_NAMES } from '../settings/names';
 import { CheckBox, SelectBox } from '../tasks/editor/fields/basic';
 import { AUDIT_GROUPS, ZALO_STATUS, actionText, detailText, failureText } from './labels';
 import { usePages } from './usePages';
 
 /** Bảng một danh sách: đang tải, trống, lỗi, và nút xem thêm. */
-function List<T extends { id: string }>({ rows, error, more = null, empty, head, cells }: { rows: T[] | null; error: string | null; more?: (() => void) | null; empty: string; head: string[]; cells: (row: T) => ReactNode[] }) {
+function List<T extends { id: string }>({ rows, error, reload, more = null, empty, head, cells }: { rows: T[] | null; error: string | null; reload: () => void; more?: (() => void) | null; empty: string; head: string[]; cells: (row: T) => ReactNode[] }) {
   return (
     <>
-      <Message msg={error ? { kind: 'err', text: error } : null} />
-      {!rows && !error && <p className="muted">{UI.loading}</p>}
+      {error && <LoadError text={error} onRetry={reload} />}
+      {!rows && !error && <Loading />}
       {rows?.length === 0 && <p className="muted">{empty}</p>}
       {rows && rows.length > 0 && (
-        <table className="grid">
+        <table className="grid grid--main">
           <thead>
             <tr>
               {head.map((h) => (
@@ -32,7 +33,9 @@ function List<T extends { id: string }>({ rows, error, more = null, empty, head,
             {rows.map((r) => (
               <tr key={r.id}>
                 {cells(r).map((c, i) => (
-                  <td key={i}>{c}</td>
+                  <td key={i} data-label={c === '' ? undefined : head[i]}>
+                    {c}
+                  </td>
                 ))}
               </tr>
             ))}
@@ -48,16 +51,23 @@ function List<T extends { id: string }>({ rows, error, more = null, empty, head,
   );
 }
 
-export function Problems({ api, onChanged }: { api: Api; onChanged: () => void }) {
+export function Problems({ api, onChanged, onOpenCode }: { api: Api; onChanged: () => void; onOpenCode: (code: string) => Promise<boolean> }) {
   const [all, setAll] = useState(false);
   const [msg, setMsg] = useState<Msg | null>(null);
-  const { reload, ...list } = usePages(useCallback((before: string | null) => api.problems(all, before), [api, all]));
+  const list = usePages(useCallback((before: string | null) => api.problems(all, before), [api, all]));
   const mark = async (p: ProblemRow) => {
     try {
       await api.setProblemDone(p.id, p.doneAt === null);
       setMsg({ kind: 'ok', text: p.doneAt === null ? 'Đã đánh dấu xử lý.' : 'Đã mở lại báo lỗi.' });
-      reload();
+      list.reload();
       onChanged();
+    } catch (e) {
+      setMsg({ kind: 'err', text: errorText(e) });
+    }
+  };
+  const open = async (code: string) => {
+    try {
+      if (!(await onOpenCode(code))) setMsg({ kind: 'err', text: `Không còn bài nào mang mã ${code}. Bài có thể đã đổi mã hoặc bị xóa.` });
     } catch (e) {
       setMsg({ kind: 'err', text: errorText(e) });
     }
@@ -65,7 +75,7 @@ export function Problems({ api, onChanged }: { api: Api; onChanged: () => void }
   return (
     <>
       <CheckBox label="Hiện cả báo lỗi đã xử lý" checked={all} onChange={setAll} />
-      <Message msg={msg} />
+      <Message msg={msg} onClose={() => setMsg(null)} />
       <List
         {...list}
         empty="Không có báo lỗi nào."
@@ -73,13 +83,19 @@ export function Problems({ api, onChanged }: { api: Api; onChanged: () => void }
         cells={(p) => [
           dateText(p.createdAt),
           p.username,
-          p.code ?? '',
+          p.code ? (
+            <button key="c" type="button" className="linkbtn" aria-label={`Mở bài ${p.code}`} onClick={() => void open(p.code ?? '')}>
+              {p.code}
+            </button>
+          ) : (
+            ''
+          ),
           <span key="t" className="pre">
             {p.text}
           </span>,
           p.version,
-          <Button key="b" surface="desktop" tier="sm" aria-label={`${p.doneAt === null ? 'Đã xử lý' : 'Mở lại'}: báo lỗi của ${p.username} lúc ${dateText(p.createdAt)}`} onClick={() => void mark(p)}>
-            {p.doneAt === null ? 'Đã xử lý' : 'Mở lại'}
+          <Button key="b" surface="desktop" tier="sm" aria-label={`${p.doneAt === null ? 'Đánh dấu đã xử lý' : 'Mở lại'}: báo lỗi của ${p.username} lúc ${dateText(p.createdAt)}`} onClick={() => void mark(p)}>
+            {p.doneAt === null ? 'Đánh dấu đã xử lý' : 'Mở lại'}
           </Button>,
         ]}
       />
@@ -89,13 +105,13 @@ export function Problems({ api, onChanged }: { api: Api; onChanged: () => void }
 
 export function ZaloLog({ api }: { api: Api }) {
   const [status, setStatus] = useState<MonitorApi.ZaloStatus | ''>('');
-  const { reload: _, ...list } = usePages(useCallback((before: string | null) => api.zaloLog(status, before), [api, status]));
+  const list = usePages(useCallback((before: string | null) => api.zaloLog(status, before), [api, status]));
   return (
     <>
       <div className="row-form">
         <SelectBox label="Trạng thái" value={status} none="Mọi trạng thái" options={Object.entries(ZALO_STATUS)} onChange={(v) => setStatus((v ?? '') as MonitorApi.ZaloStatus | '')} />
       </div>
-      <p className="muted small">Tin lỗi tự gửi lại tối đa 5 lần. Nguồn Giả lập chỉ ghi nhật ký, không có tin nào tới phụ huynh.</p>
+      <p className="muted small">{UI.lead.zalo}</p>
       <List
         {...list}
         empty="Không có tin nào."
@@ -116,7 +132,7 @@ export function ZaloLog({ api }: { api: Api }) {
 
 export function ServiceLog({ api }: { api: Api }) {
   const [all, setAll] = useState(false);
-  const { reload: _, ...list } = usePages(useCallback((before: string | null) => api.aiLog(all, before), [api, all]));
+  const list = usePages(useCallback((before: string | null) => api.aiLog(all, before), [api, all]));
   return (
     <>
       <CheckBox label="Hiện cả lần gọi thành công" checked={all} onChange={setAll} />
@@ -131,20 +147,19 @@ export function ServiceLog({ api }: { api: Api }) {
 }
 
 export function DueList({ api }: { api: Api }) {
-  const { data, error } = useLoad(useCallback(() => api.dueRecordings(), [api]));
+  const { data, error, reload } = useLoad(useCallback(() => api.dueRecordings(), [api]));
   return (
     <>
-      <p className="muted small">
-        Bản ghi âm tự xóa sau 1 năm. Đây là các bản sẽ bị xóa trong 30 ngày tới{data && data.total > data.rows.length ? ` (${data.rows.length} bản sớm nhất trên ${data.total})` : ''}. Muốn nghe thì mở Chi tiết học sinh trong lớp.
-      </p>
-      <List rows={data?.rows ?? null} error={error} empty="Không có bản ghi âm nào sắp hết hạn." head={['Xóa lúc', 'Học sinh', 'Bài', 'Câu', 'Ghi lúc']} cells={(r) => [dateText(r.expiresAt), r.username, r.code, r.item, dateText(r.createdAt)]} />
+      <p className="muted small">{UI.lead.recordings}</p>
+      <h3>Sẽ bị xóa trong 30 ngày tới{data && data.total > data.rows.length ? ` (${data.rows.length} bản sớm nhất trên ${data.total})` : ''}</h3>
+      <List rows={data?.rows ?? null} error={error} reload={reload} empty="Không có bản ghi âm nào sắp hết hạn." head={['Xóa lúc', 'Học sinh', 'Bài', 'Câu', 'Ghi lúc']} cells={(r) => [dateText(r.expiresAt), r.username, r.code, r.item, dateText(r.createdAt)]} />
     </>
   );
 }
 
 export function AuditLog({ api }: { api: Api }) {
   const [group, setGroup] = useState('');
-  const { reload: _, ...list } = usePages(useCallback((before: string | null) => api.auditLog(group, before), [api, group]));
+  const list = usePages(useCallback((before: string | null) => api.auditLog(group, before), [api, group]));
   return (
     <>
       <div className="row-form">

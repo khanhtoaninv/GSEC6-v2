@@ -123,7 +123,7 @@ Quy tắc chung ở mọi bài: không có nút Show answer; đáp án đầy đ
 
 | # | Đợt | Việc | Cần quan sát |
 |---|---|---|---|
-| G1 | 1 | Tạo giáo viên, hai học sinh (một em có số phụ huynh và hai ô đồng ý); sửa hồ sơ; đặt lại mật khẩu; khóa, mở khóa | Số phụ huynh chỉ hiện 3 số cuối; mật khẩu tạm hiện một lần; khóa có hỏi |
+| G1 | 1 | Tạo giáo viên, hai học sinh (một em có số phụ huynh và hai ô đồng ý); sửa hồ sơ; đặt lại mật khẩu; khóa, mở khóa | Số phụ huynh chỉ hiện 3 số cuối; mật khẩu tạm hiện một lần trong hộp riêng, chép được, Esc không làm mất; khóa có hỏi |
 | G2 | 2 | Tìm "nguyen" khi có em họ Nguyễn; lọc theo vai trò | Tìm không cần dấu |
 | G3 | 1 | Kho Task: lọc, tìm, sửa tên một Lesson | Đúng thứ tự Task ID; tên mới hiện ngay |
 | G4 | 1 | Soạn 60113, 60121, 60186: đọc biểu mẫu, chạy thử ở panel xem trước | Dễ hiểu, đủ ô; xem trước đổi theo sau khoảng nửa giây, chạy được tới card kết thúc |
@@ -133,7 +133,11 @@ Quy tắc chung ở mọi bài: không có nút Show answer; đáp án đầy đ
 | G8 | 2 | 60165: Thử câu, sửa một lời sửa, Duyệt tất cả | Thấy cụm nào khớp; trạng thái lời sửa đúng |
 | G9 | 2 | Xuất bản bản mới của 60115, mở 60116 | 60116 có "Cần rà lại"; bấm "Đã rà lại" thì hết |
 | G10 | 1 | 60111: tải một tệp MP3, lấy mốc cho vài đoạn, xuất bản, nghe trên máy học sinh (cả iPhone) | Tiếng thật; mốc đoạn và Script đúng |
-| G11 | 2 | Đổi Task ID; Ẩn, Khôi phục; Xóa hẳn bài đã có người làm và bài chưa ai làm | Hộp hỏi nêu đủ ảnh hưởng; bài đã có người làm thì không xóa được |
+| G11 | 2 | Đổi Task ID; Ẩn, Khôi phục; Xóa hẳn bài đã có người làm và bài chưa ai làm | Hộp hỏi nêu đủ ảnh hưởng; bài đã có người làm thì không xóa được; Xóa hẳn phải gõ lại mã |
+| G12 | 1 | Trình soạn 60113: xóa một ô bắt buộc, bấm lỗi trong danh sách; cuộn xuống cuối rồi Ctrl/Cmd + S; Bài sau, Bài trước | Tới đúng ô, thanh trên không che ô; lưu được không phải cuộn; đi đúng thứ tự đang lọc |
+| G13 | 1 | Đang sửa dở thì bấm Back của trình duyệt; tải lại trang khi đang mở một bài | Có hỏi, chọn Ở lại thì chữ còn nguyên; tải lại vẫn ở bài đó |
+| G14 | 2 | Kho Task: lọc "Cần xử lý", chọn vài bài, gỡ rồi xuất bản lại cùng lúc | Hỏi một lần, nêu đúng số bài; bài lỗi được báo riêng |
+| G15 | 2 | Mở trang Admin trên điện thoại: tìm và khóa một tài khoản, gỡ một bài | Không tràn ngang; menu và thẻ dễ bấm |
 
 ## H. Admin: Task Form, Cấu hình, Giám sát
 
@@ -144,12 +148,12 @@ Quy tắc chung ở mọi bài: không có nút Show answer; đáp án đầy đ
 | H3 | 1 | Xóa `{n}` trong một câu | Báo ngay dưới ô, không lưu được |
 | H4 | 2 | Tham số: đổi "Lần thử bắt đầu có nút Tiếng Việt" thành 1, xuất bản, làm sai một câu ở 60113 | Nút Tiếng Việt có từ gợi ý đầu. Xong trả về mặc định |
 | H5 | 2 | Cấu trúc; Mã đang dùng → Soạn | Cấu trúc chỉ xem; mở đúng bài trong Kho Task |
-| H6 | 1 | Cấu hình → Câu Coach chung: sửa lời chào, mở lại App học sinh | Học sinh thấy lời chào mới. Xong trả về mặc định |
+| H6 | 1 | Cấu hình → Câu Coach chung: mở nhóm Chào, sửa lời chào, mở lại App học sinh | Học sinh thấy lời chào mới. Xong trả về mặc định |
 | H7 | 2 | Cấu hình → Tin Zalo: sửa một ô, đọc tin mẫu | Tin mẫu đọc trôi chảy; không có điểm |
 | H8 | 1 | Nội dung phụ: tìm một từ, bấm Soạn | Đúng bài; chỉ xem, không sửa ở đây |
-| H9 | 1 | Giám sát → Báo lỗi: đọc báo lỗi ở E9, bấm Đã xử lý | Có tên đăng nhập, mã bài, bản App; xử lý xong thì rời danh sách, xem lại được |
+| H9 | 1 | Giám sát → Báo lỗi: đọc báo lỗi ở E9, bấm mã bài, quay lại, bấm Đánh dấu đã xử lý | Mở đúng bài; có tên đăng nhập, mã bài, bản App; xử lý xong thì rời danh sách, xem lại được |
 | H10 | 1 | Em có số và đồng ý Zalo xong một Lesson, gọi việc chạy theo giờ; Giám sát → Tin Zalo | Một dòng "Đã gửi (Giả lập)"; không có tin thật nào |
-| H11 | 2 | Giám sát → AI và giọng nói sau khi làm D1; Nhật ký thao tác sau khi sửa vài thứ | Thấy lần lỗi; nhật ký ghi ai làm gì, lúc nào |
+| H11 | 2 | Giám sát → AI và giọng nói sau khi làm D1; Nhật ký thao tác sau khi sửa vài thứ | Thấy lần lỗi; nhật ký ghi ai làm gì, lúc nào, bằng tiếng Việt |
 
 ## I. Nội dung và quyết định
 

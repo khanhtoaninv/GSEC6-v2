@@ -8,7 +8,7 @@ Quy tắc `a.x.y`:
 - **x**: mốc tính năng (bảng dưới). Sang mốc mới thì `y` về 0.
 - **y**: tăng 1 sau mỗi đợt code.
 
-Số phiên bản nằm ở `package.json` gốc (nguồn duy nhất), hiện ở menu ☰ của App học sinh và thanh trên của console.
+Số phiên bản nằm ở `package.json` gốc (nguồn duy nhất), hiện ở menu ☰ của App học sinh và menu tài khoản của console.
 Mỗi đợt code ghi một dòng vào bảng "Các đợt" bên dưới, kèm mức test đã chạy (xem quy ước mức 1/2/3).
 
 ## Các mốc (bản v1)
@@ -67,3 +67,4 @@ Ghi chú 2026-12-21: dòng 0.10.3 ghi ngày 2026-12-18 nhưng nằm sau 0.10.2 (
 | 0.5.8 | 2026-12-23 | App học sinh: mép trái card bài tập thẳng với mép trái bóng thoại Coach (thụt 40px), mép phải giữ nguyên. Không có migration | Chủ dự án duyệt ảnh; chưa chạy test |
 | 0.5.9 | 2026-12-23 | App học sinh: tên bài dài ở đầu trang xuống tối đa hai dòng, không bị cắt. Không có migration | Đã viết, chưa kiểm tra |
 | 0.5.10 | 2026-12-23 | Kế hoạch C đợt C1 và C2: đầu trang có Unit, Lesson; chào gọn; đếm câu đã trả lời; cả ô bảng bấm được; card sửa gọn; nút ghi âm tím, nút nghe hồng nhạt; card kết thúc có Coach vui và dấu ✓; avatar vẽ lại; nền chat ngả hồng. Thêm chữ `common.answered`, bỏ `order.parts`; token mới `--g-chat-bg`. Không có migration | Đã viết, chưa kiểm tra |
+| 0.5.11 | 2026-12-23 | Kế hoạch D đợt D1–D3, trang Admin: một nút và menu ⋯ mỗi dòng, nhãn trạng thái, hộp hỏi và câu báo dùng chung, đầu trang một hàng, trình soạn có thanh dính và mục lục, địa chỉ riêng từng trang, làm nhiều bài cùng lúc, câu Coach chia nhóm, màn hẹp dùng menu và thẻ. Không đổi API, không có migration | Đã viết, chưa kiểm tra |

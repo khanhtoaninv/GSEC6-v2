@@ -33,7 +33,7 @@ export function Corrections({ api, doc, onDoc }: { api: Api; doc: TaskDoc; onDoc
     <fieldset className="group">
       <legend>Lời sửa sau lần đầu sai</legend>
       <p className="small muted">
-        {slots.length} ô · {empty.length} ô trống · {drafts} lời AI nháp chưa duyệt. Còn lời chưa duyệt thì không xuất bản được ở staging và production. Khi AI đang là giả lập, lời sinh ra là chữ mẫu có dấu "…" và phải viết lại.
+        {slots.length} ô · {empty.length} ô trống · {drafts} lời AI nháp chưa duyệt (staging và production không nhận lời nháp).
       </p>
       <div className="group__row">
         <Button surface="desktop" tier="sm" disabled={busy || empty.length === 0} onClick={() => void suggest()}>

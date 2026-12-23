@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ROOT, loadContent } from '../tools/lib/content';
 import { E2E } from './accounts';
-import { CHOOSE, CONSOLE, STUDENT, firstAnswers, lastTask, login, pick, repair, send } from './helpers';
+import { CHOOSE, CONSOLE, STUDENT, answer, firstAnswers, lastTask, login, pick, repair, send } from './helpers';
 
 test.skip(!process.env.E2E_SCREENS, 'Chỉ chụp khi E2E_SCREENS=1');
 
@@ -270,7 +270,7 @@ test('chụp các màn GĐ4A', async ({ page, browser }) => {
 
   const ad = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   await login(ad, E2E.admin.username, E2E.admin.password, CONSOLE);
-  await ad.getByRole('row').filter({ hasText: E2E.member.username }).getByRole('button', { name: 'Sửa hồ sơ' }).click();
+  await ad.getByRole('button', { name: `Sửa hồ sơ ${E2E.member.username}`, exact: true }).click();
   await shot(ad, '09-admin-ho-so');
   await ad.context().close();
 });
@@ -372,14 +372,15 @@ test('chụp các màn GĐ4D', async ({ page, browser }) => {
   await shot(ad, '04-task-form-chu');
   await ad.getByRole('button', { name: 'Tham số', exact: true }).click();
   await shot(ad, '05-task-form-tham-so');
-  ad.on('dialog', (d) => void d.accept());
   await ad.getByRole('button', { name: 'Nội dung phụ' }).click();
+  await answer(ad, 'Bỏ thay đổi');
   await ad.getByText(/^60146 ·/).click();
   await shot(ad, '06-noi-dung-phu');
   await ad.getByRole('button', { name: 'Cấu hình' }).click();
   await expect(ad.getByText('Nguồn dịch vụ', { exact: true })).toBeVisible();
   await shot(ad, '07-cau-hinh-dich-vu');
   await ad.getByRole('button', { name: 'Câu Coach chung' }).click();
+  await ad.getByText(/^Chào \(/).click();
   await shot(ad, '08-cau-hinh-cau-coach');
   await ad.getByRole('button', { name: 'Tin Zalo' }).click();
   await shot(ad, '09-cau-hinh-tin-zalo');

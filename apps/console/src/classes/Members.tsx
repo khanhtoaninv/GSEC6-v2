@@ -3,6 +3,7 @@ import type { ClassDetail } from '@gsec/content';
 import { Button } from '@gsec/ui';
 import { useState, type FormEvent } from 'react';
 import type { Api } from '../app/apiClient';
+import { useAsk } from '../app/ask';
 import { dateText } from './labels';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function Members({ api, k, act, onStudent }: Props) {
+  const ask = useAsk();
   const [username, setUsername] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -24,9 +26,9 @@ export function Members({ api, k, act, onStudent }: Props) {
     if (await act(() => api.invite(k.id, name), `Đã ghi lời mời "${name}". Nếu tên đăng nhập đúng, học sinh sẽ thấy lời mời trong App.`)) setUsername('');
     setBusy(false);
   };
-  const remove = (id: string, name: string) => {
-    if (!window.confirm(`Bỏ ${name} khỏi lớp? Kết quả vẫn giữ trên tài khoản học sinh, nhưng bạn không xem được nữa.`)) return;
-    void act(() => api.removeStudent(k.id, id), `Đã bỏ ${name} khỏi lớp.`);
+  const remove = async (id: string, name: string) => {
+    if (!(await ask({ title: `Bỏ ${name} khỏi lớp?`, text: 'Kết quả vẫn giữ trên tài khoản học sinh, nhưng bạn không xem được nữa.', yes: 'Bỏ khỏi lớp', danger: true }))) return;
+    await act(() => api.removeStudent(k.id, id), `Đã bỏ ${name} khỏi lớp.`);
   };
 
   return (
@@ -88,7 +90,7 @@ export function Members({ api, k, act, onStudent }: Props) {
                 </td>
                 <td>{dateText(m.joinedAt)}</td>
                 <td className="actions">
-                  <Button surface="desktop" tier="sm" variant="danger" aria-label={`Bỏ khỏi lớp: ${m.name}`} onClick={() => remove(m.id, m.name)}>
+                  <Button surface="desktop" tier="sm" variant="danger" aria-label={`Bỏ khỏi lớp: ${m.name}`} onClick={() => void remove(m.id, m.name)}>
                     Bỏ khỏi lớp
                   </Button>
                 </td>

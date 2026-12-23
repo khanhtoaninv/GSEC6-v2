@@ -3,6 +3,8 @@ import { FORM_TEXTS, TEXT_GROUPS, formTextKeys, type FormDef, type FormId, type 
 import { COMMON_FIELDS, FORM_EDITORS, trimLayer, type Field, type FormLayer, type FormTask, type Issue } from '@gsec/content/private';
 import { Button } from '@gsec/ui';
 import { useState } from 'react';
+import { NoMatch } from '../app/states';
+import { UI } from '../app/ui';
 import { CheckBox } from '../tasks/editor/fields/basic';
 import { PARAM_NAMES, ParamInput } from '../tasks/editor/fields/params';
 import { OverrideNote, TextRows, filterTexts, type TextItem } from '../texts/TextRows';
@@ -34,8 +36,16 @@ export function TextsTab({ def, layer, issues, tasks, onLayer }: PaneProps) {
         </label>
         <CheckBox label="Chỉ chữ đã sửa" checked={only} onChange={setOnly} />
       </div>
-      <p className="muted small">Giữ nguyên các chỗ trong ngoặc nhọn như {'{n}'}: App điền giá trị vào đó.</p>
-      {groups.every((x) => x.rows.length === 0) && <p className="muted">Không có chữ nào khớp.</p>}
+      <p className="muted small">{UI.lead.formTexts}</p>
+      {groups.every((x) => x.rows.length === 0) && (
+        <NoMatch
+          text="Không có chữ nào khớp."
+          onClear={() => {
+            setFind('');
+            setOnly(false);
+          }}
+        />
+      )}
       {groups.map(({ g, rows, edited }) =>
         rows.length === 0 ? null : (
           <details key={g} className="group" open={narrowed || undefined}>
@@ -131,7 +141,7 @@ function FieldList({ fields }: { fields: readonly Field[] }) {
 export function StructureTab({ id }: { id: FormId }) {
   return (
     <div className="editor__form">
-      <p className="muted small">Chỉ để xem: cấu trúc gắn với cách chấm và giao diện nên muốn đổi phải sửa mã.</p>
+      <p className="muted small">{UI.lead.formStructure}</p>
       <h3>Chung mọi bài</h3>
       <FieldList fields={COMMON_FIELDS} />
       <h3>Riêng dạng này</h3>
@@ -148,8 +158,7 @@ export function TasksTab({ tasks, onOpen }: { tasks: FormTask[]; onOpen: (id: st
         <tr>
           <th>Task ID</th>
           <th>Tên bài</th>
-          <th>Trạng thái</th>
-          <th>Mục ghi đè</th>
+          <th>Mục riêng</th>
           <th />
         </tr>
       </thead>
@@ -159,8 +168,10 @@ export function TasksTab({ tasks, onOpen }: { tasks: FormTask[]; onOpen: (id: st
             <td>
               <code>{t.code}</code>
             </td>
-            <td>{t.title}</td>
-            <td>{t.status === 'published' ? 'Đã xuất bản' : 'Nháp'}</td>
+            <td>
+              {t.title}
+              {t.status !== 'published' && <span className="tagline tagline--warn">Nháp</span>}
+            </td>
             <td>{t.overrides.length || ''}</td>
             <td className="actions">
               <Button surface="desktop" tier="sm" aria-label={`Soạn ${t.code}`} onClick={() => onOpen(t.id)}>

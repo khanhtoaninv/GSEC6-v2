@@ -3,7 +3,8 @@ import { Button } from '@gsec/ui';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Message, type Msg } from '../app/Message';
 import type { Account, Api } from '../app/apiClient';
-import { UI, errorText } from '../app/ui';
+import { LoadError, Loading } from '../app/states';
+import { errorText } from '../app/ui';
 import { useLoad } from '../app/useLoad';
 
 export const GRADES = [6, 7, 8, 9];
@@ -75,9 +76,10 @@ export function ClassList({ api, admin, onOpen }: { api: Api; admin: boolean; on
           Tạo lớp
         </Button>
       </form>
-      <Message msg={error ? { kind: 'err', text: error } : msg} />
+      <Message msg={msg} onClose={() => setMsg(null)} />
+      {error && <LoadError text={error} onRetry={reload} />}
       <h2>{admin ? 'Mọi lớp' : 'Lớp của tôi'}</h2>
-      {!data && !error && <p className="muted">{UI.loading}</p>}
+      {!data && !error && <Loading />}
       {data?.classes.length === 0 && <p className="muted">Chưa có lớp nào.</p>}
       {data && data.classes.length > 0 && (
         <table className="grid">

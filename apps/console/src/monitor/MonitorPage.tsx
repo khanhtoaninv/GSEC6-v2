@@ -3,8 +3,8 @@ import type { MonitorSummary } from '@gsec/content/private';
 import { Button } from '@gsec/ui';
 import { useCallback, useState, type ReactNode } from 'react';
 import type { Api } from '../app/apiClient';
-import { Message } from '../app/Message';
-import { UI } from '../app/ui';
+import type { Nav } from '../app/nav';
+import { LoadError, Loading } from '../app/states';
 import { useLoad } from '../app/useLoad';
 import { AuditLog, DueList, Problems, ServiceLog, ZaloLog } from './lists';
 
@@ -50,9 +50,10 @@ function Summary({ s }: { s: MonitorSummary }) {
   );
 }
 
-export function MonitorPage({ api }: { api: Api }) {
+/** `onOpenCode` mở bài mang mã này trong Kho Task; false khi không còn bài nào mang mã đó. */
+export function MonitorPage({ api, nav, onOpenCode }: { api: Api; nav: Nav; onOpenCode: (code: string) => Promise<boolean> }) {
   const { data, error, reload } = useLoad(useCallback(() => api.monitor(), [api]));
-  const [tab, setTab] = useState<Tab>('problems');
+  const tab = (Object.keys(TABS) as Tab[]).find((t) => t === nav.path[0]) ?? 'problems';
   /** Đổi thì danh sách đang mở tải lại. */
   const [round, setRound] = useState(0);
   return (
@@ -70,16 +71,16 @@ export function MonitorPage({ api }: { api: Api }) {
           Tải lại
         </Button>
       </div>
-      <Message msg={error ? { kind: 'err', text: error } : null} />
-      {data ? <Summary s={data} /> : !error && <p className="muted">{UI.loading}</p>}
+      {error && <LoadError text={error} onRetry={reload} />}
+      {data ? <Summary s={data} /> : !error && <Loading />}
       <nav className="sub" aria-label="Phần của Giám sát">
         {(Object.keys(TABS) as Tab[]).map((t) => (
-          <button key={t} type="button" className={tab === t ? 'tab tab--on' : 'tab'} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
+          <button key={t} type="button" className={tab === t ? 'tab tab--on' : 'tab'} aria-current={tab === t ? 'page' : undefined} onClick={() => nav.go([t], undefined, true)}>
             {TABS[t]}
           </button>
         ))}
       </nav>
-      {tab === 'problems' && <Problems key={round} api={api} onChanged={reload} />}
+      {tab === 'problems' && <Problems key={round} api={api} onChanged={reload} onOpenCode={onOpenCode} />}
       {tab === 'zalo' && <ZaloLog key={round} api={api} />}
       {tab === 'services' && <ServiceLog key={round} api={api} />}
       {tab === 'recordings' && <DueList key={round} api={api} />}

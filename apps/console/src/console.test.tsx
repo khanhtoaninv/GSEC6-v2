@@ -2,16 +2,20 @@
 import type { Me } from '@gsec/content';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { matches } from './accounts/Accounts';
+import { accountTags, matches } from './accounts/Accounts';
 import { phoneOk } from './accounts/ProfileFields';
 import type { TaskRow } from '@gsec/content/private';
 import { ApiError, type Account, type Api } from './app/apiClient';
 import { App } from './app/App';
 import { Crash } from './app/Crash';
-import { errorText, fill, tempPassword } from './app/ui';
+import { answer, choose } from './app/testing';
+import { UI, errorText, fill, tempPassword } from './app/ui';
 import { changeErrorText, loginErrorText } from './session/Auth';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  history.replaceState(null, '', '/');
+});
 
 const admin: Me = { id: 'a1', username: 'quantri', role: 'admin', displayName: null, mustChangePassword: false, totpRequired: false };
 const acc = (over: Partial<Account>): Account => ({
@@ -85,6 +89,9 @@ describe('chữ và lỗi', () => {
     expect(tempPassword(16)).toMatch(/^[a-hj-km-np-z2-9]{16}$/);
     expect(fill('{x}', {})).toBe('{x}');
   });
+  it('câu giải thích đầu trang ngắn, không quá 90 ký tự', () => {
+    for (const [k, text] of Object.entries(UI.lead)) expect(text.length, k).toBeLessThanOrEqual(90);
+  });
 });
 
 describe('màn báo lỗi', () => {
@@ -119,7 +126,7 @@ describe('đăng nhập Admin', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
     await screen.findByText(/app học sinh/);
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-    await screen.findByRole('heading', { name: 'Tạo tài khoản' });
+    await screen.findByRole('heading', { name: 'Tài khoản (2)' });
   });
 
   it('mật khẩu tạm → đổi mật khẩu → bật TOTP → công cụ', async () => {
@@ -149,7 +156,7 @@ describe('đăng nhập Admin', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bật xác thực' }));
     await screen.findByText(/Kiểm tra giờ/);
     fireEvent.click(screen.getByRole('button', { name: 'Bật xác thực' }));
-    await screen.findByRole('heading', { name: 'Tạo tài khoản' });
+    await screen.findByRole('heading', { name: 'Tài khoản (2)' });
   });
 
   it('giáo viên vào thẳng Lớp của tôi, không có công cụ Admin; đăng xuất', async () => {
@@ -158,7 +165,7 @@ describe('đăng nhập Admin', () => {
     await screen.findByRole('heading', { name: 'Lớp của tôi' });
     expect(screen.queryByRole('button', { name: 'Kho Task' })).toBeNull();
     expect(api.accounts).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+    choose(/^Người dùng/, 'Đăng xuất');
     await screen.findByRole('heading', { name: 'Đăng nhập' });
   });
 
@@ -170,23 +177,36 @@ describe('đăng nhập Admin', () => {
 
 describe('tài khoản', () => {
   it('tạo học sinh hiện mật khẩu tạm một lần; đặt lại; khóa có xác nhận; không tự khóa mình', async () => {
-    window.confirm = vi.fn().mockReturnValue(true);
     const api = fakeApi({ createAccount: vi.fn().mockRejectedValueOnce(new ApiError(409, 'conflict')).mockResolvedValue({ id: 'n1' }) });
     render(<App api={api} />);
     await screen.findByText('Nguyễn An');
+    fireEvent.click(screen.getByRole('button', { name: '+ Tài khoản' }));
     fireEvent.change(screen.getByLabelText('Tên đăng nhập'), { target: { value: 'binh' } });
     fireEvent.change(screen.getByLabelText('Họ tên học sinh'), { target: { value: 'Trần Bình' } });
     fireEvent.click(screen.getByRole('button', { name: 'Tạo với mật khẩu tạm' }));
     await screen.findByText(/trùng/);
     fireEvent.click(screen.getByRole('button', { name: 'Tạo với mật khẩu tạm' }));
-    await screen.findByText(/Đã tạo "binh"/);
+    await screen.findByRole('dialog', { name: 'Đã tạo "binh"' });
+    expect((screen.getByLabelText('Mật khẩu tạm') as HTMLInputElement).value).toMatch(/^[a-z2-9]{10}$/);
     expect(api.createAccount).toHaveBeenLastCalledWith(expect.objectContaining({ role: 'student', username: 'binh', fullName: 'Trần Bình' }));
+    await answer('Đã chép, đóng');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '+ Tài khoản' }));
     fireEvent.change(screen.getByLabelText('Vai trò'), { target: { value: 'teacher' } });
     expect(screen.queryByLabelText('Họ tên học sinh')).toBeNull();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Đặt lại mật khẩu' })[0] as HTMLElement);
-    await screen.findByText(/Mật khẩu tạm mới của "an"/);
-    expect(screen.getAllByRole('button', { name: 'Khóa' })).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Khóa' }));
+    await answer('Đóng');
+    choose('Thao tác khác với an', 'Đặt lại mật khẩu');
+    await answer('Đặt lại mật khẩu');
+    await screen.findByRole('dialog', { name: 'Mật khẩu tạm mới của "an"' });
+    await answer('Đã chép, đóng');
+    fireEvent.click(screen.getByRole('button', { name: 'Thao tác khác với quantri' }));
+    expect(screen.getAllByRole('menuitem').map((x) => x.textContent)).toEqual(['Đặt lại mật khẩu']);
+    fireEvent.keyDown(screen.getByRole('menuitem'), { key: 'Escape' });
+    choose('Thao tác khác với an', 'Khóa');
+    await answer('Giữ nguyên');
+    expect(api.setStatus).not.toHaveBeenCalled();
+    choose('Thao tác khác với an', 'Khóa');
+    await answer('Khóa tài khoản');
     await screen.findByText('Đã khóa "an".');
     expect(api.setStatus).toHaveBeenCalledWith('s1', 'disabled');
   });
@@ -202,12 +222,27 @@ describe('hồ sơ và tìm tài khoản', () => {
     expect(['0912345678', '+84 912 345 678', '091-234-5678'].every(phoneOk)).toBe(true);
     expect(phoneOk('12345')).toBe(false);
   });
+  it('chỉ nêu trạng thái khác bình thường', () => {
+    expect(accountTags(acc({ mustChangePassword: false }))).toEqual([]);
+    expect(accountTags(acc({ status: 'disabled' }))).toEqual(['Đã khóa', 'Mật khẩu tạm']);
+    expect(accountTags(acc({ role: 'admin', mustChangePassword: false }))).toEqual(['Chưa bật xác thực hai bước']);
+  });
+  it('không khớp thì cho xóa bộ lọc; tải lỗi thì cho thử lại', async () => {
+    const accounts = vi.fn().mockRejectedValueOnce(new ApiError(0, 'offline')).mockResolvedValue({ accounts: [acc({})] });
+    render(<App api={fakeApi({ accounts })} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
+    await screen.findByText('Nguyễn An');
+    fireEvent.change(screen.getByLabelText('Tìm theo tên'), { target: { value: 'zzz' } });
+    expect(location.hash).not.toContain('zzz');
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }));
+    expect(screen.getByText('Nguyễn An')).toBeTruthy();
+  });
 
   it('sửa hồ sơ: số cũ chỉ hiện 3 số cuối, để trống là giữ, đánh dấu Xóa là xóa', async () => {
     const api = fakeApi({ accounts: vi.fn().mockResolvedValue({ accounts: [acc({ phoneEnd: '678', zaloConsentAt: 5 })] }) });
     render(<App api={api} />);
     await screen.findByText('…678 · Zalo');
-    const edit = () => fireEvent.click(screen.getByRole('button', { name: 'Sửa hồ sơ' }));
+    const edit = () => fireEvent.click(screen.getByRole('button', { name: 'Sửa hồ sơ an' }));
     edit();
     const form = within(await screen.findByRole('form', { name: 'Hồ sơ an' }));
     expect(form.getByPlaceholderText('Đang lưu: …678')).toBeTruthy();
@@ -226,32 +261,35 @@ describe('hồ sơ và tìm tài khoản', () => {
     const api = fakeApi();
     render(<App api={api} />);
     await screen.findByText('Nguyễn An');
+    fireEvent.click(screen.getByRole('button', { name: '+ Tài khoản' }));
     fireEvent.change(screen.getByLabelText('Tên đăng nhập'), { target: { value: 'chi' } });
+    // Chưa có số thì chưa hỏi đồng ý nhận tin Zalo.
+    expect(screen.queryByLabelText('Phụ huynh đồng ý nhận tin Zalo')).toBeNull();
     fireEvent.change(screen.getByLabelText('Số điện thoại phụ huynh'), { target: { value: '123' } });
     const button = screen.getByRole('button', { name: 'Tạo với mật khẩu tạm' }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Số điện thoại phụ huynh'), { target: { value: '0912345678' } });
     fireEvent.click(screen.getByLabelText('Phụ huynh đồng ý nhận tin Zalo'));
     fireEvent.click(button);
-    await screen.findByText(/Đã tạo "chi"/);
+    await screen.findByRole('dialog', { name: 'Đã tạo "chi"' });
     expect(api.createAccount).toHaveBeenLastCalledWith(expect.objectContaining({ parentPhone: '0912345678', zaloConsent: true, recordingConsent: false }));
   });
 });
 
 describe('Kho Task', () => {
   it('xuất bản bài nháp, gỡ xuất bản có xác nhận, xem lỗi kiểm, báo lỗi khi bị chặn', async () => {
-    window.confirm = vi.fn().mockReturnValue(true);
     const api = fakeApi({ publish: vi.fn().mockRejectedValueOnce(new ApiError(409, 'conflict', { issues: ['Thiếu câu mẫu'] })).mockResolvedValue({ ok: true }) });
     render(<App api={api} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Kho Task' }));
     await screen.findByText('Kho Task (2 bài, 1 đã xuất bản)');
     fireEvent.click(screen.getByRole('button', { name: '1 lỗi' }));
     expect(screen.getByText('Thiếu câu mẫu')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Xuất bản' }));
+    choose('Thao tác khác với 60115', 'Xuất bản');
     await screen.findByText('60115: Chưa xuất bản được: Thiếu câu mẫu');
-    fireEvent.click(screen.getByRole('button', { name: 'Xuất bản' }));
+    choose('Thao tác khác với 60115', 'Xuất bản');
     await screen.findByText('60115: đã xuất bản.');
-    fireEvent.click(screen.getByRole('button', { name: 'Gỡ xuất bản' }));
+    choose('Thao tác khác với 60113', 'Gỡ xuất bản');
+    await answer('Gỡ xuất bản');
     await waitFor(() => expect(api.unpublish).toHaveBeenCalledWith('t1'));
   });
 });

@@ -3,15 +3,17 @@ import { Button } from '@gsec/ui';
 import { useCallback, useState } from 'react';
 import { Message, type Msg } from '../app/Message';
 import type { Api } from '../app/apiClient';
-import { UI, errorText } from '../app/ui';
+import { useAsk } from '../app/ask';
+import { LoadError } from '../app/states';
+import { UI, copyText, errorText } from '../app/ui';
 import { useLoad } from '../app/useLoad';
 import { GRADES } from './ClassList';
 import { Members } from './Members';
 import { Mistakes } from './Mistakes';
 import { Progress } from './Progress';
 
-const TABS = { members: 'Học sinh', progress: 'Tiến độ', mistakes: 'Câu sai nhiều' } as const;
-export type Tab = keyof typeof TABS;
+export const CLASS_TABS = { members: 'Học sinh', progress: 'Tiến độ', mistakes: 'Câu sai nhiều' } as const;
+export type Tab = keyof typeof CLASS_TABS;
 
 /** Tin nhắn mẫu gửi học sinh kèm mã lớp. */
 export const inviteMessage = (name: string, code: string) =>
@@ -20,14 +22,15 @@ export const inviteMessage = (name: string, code: string) =>
 interface Props {
   api: Api;
   classId: string;
-  firstTab: Tab;
+  tab: Tab;
+  onTab: (t: Tab) => void;
   onBack: () => void;
   onStudent: (studentId: string, unit: number | null) => void;
 }
 
-export function ClassPage({ api, classId, firstTab, onBack, onStudent }: Props) {
+export function ClassPage({ api, classId, tab, onTab, onBack, onStudent }: Props) {
+  const ask = useAsk();
   const { data: k, error, reload } = useLoad(useCallback(() => api.classDetail(classId), [api, classId]));
-  const [tab, setTab] = useState<Tab>(firstTab);
   const [msg, setMsg] = useState<Msg | null>(null);
 
   const act = async (work: () => Promise<unknown>, done: string) => {
@@ -41,15 +44,13 @@ export function ClassPage({ api, classId, firstTab, onBack, onStudent }: Props) 
       return false;
     }
   };
-  const copy = (text: string, done: string) => {
-    navigator.clipboard.writeText(text).then(
-      () => setMsg({ kind: 'ok', text: done }),
-      () => setMsg({ kind: 'err', text: 'Trình duyệt không cho sao chép. Chọn mã lớp rồi chép tay.' }),
-    );
+  const copy = async (text: string, done: string) => {
+    setMsg((await copyText(text)) ? { kind: 'ok', text: done } : { kind: 'err', text: 'Trình duyệt không cho sao chép. Chọn mã lớp rồi chép tay.' });
   };
-  const changeGrade = (grade: number) => {
-    if (!k || !window.confirm(`Đổi lớp "${k.name}" từ Khối ${k.grade} sang Khối ${grade}? Kết quả cũ vẫn giữ. Trang lớp và App của học sinh chuyển sang bài Khối ${grade}.`)) return;
-    void act(() => api.setGrade(k.id, grade), `Đã đổi sang Khối ${grade}.`);
+  const changeGrade = async (grade: number) => {
+    if (!k) return;
+    const text = `Kết quả cũ vẫn giữ. Trang lớp và App của học sinh chuyển sang bài Khối ${grade}.`;
+    if (await ask({ title: `Đổi lớp "${k.name}" từ Khối ${k.grade} sang Khối ${grade}?`, text, yes: `Đổi sang Khối ${grade}` })) await act(() => api.setGrade(k.id, grade), `Đã đổi sang Khối ${grade}.`);
   };
 
   return (
@@ -60,7 +61,8 @@ export function ClassPage({ api, classId, firstTab, onBack, onStudent }: Props) 
         </Button>
         <h2>{k?.name ?? UI.loading}</h2>
       </div>
-      <Message msg={error ? { kind: 'err', text: error } : msg} />
+      <Message msg={msg} onClose={() => setMsg(null)} />
+      {error && <LoadError text={error} onRetry={reload} />}
       {k && (
         <>
           <div className="row-form">
@@ -68,15 +70,15 @@ export function ClassPage({ api, classId, firstTab, onBack, onStudent }: Props) 
               <span>Mã lớp</span>
               <code className="code">{k.joinCode}</code>
             </div>
-            <Button surface="desktop" tier="main" onClick={() => copy(k.joinCode, 'Đã sao chép mã lớp.')}>
+            <Button surface="desktop" tier="main" onClick={() => void copy(k.joinCode, 'Đã sao chép mã lớp.')}>
               Sao chép mã
             </Button>
-            <Button surface="desktop" tier="main" onClick={() => copy(inviteMessage(k.name, k.joinCode), 'Đã sao chép tin nhắn mẫu.')}>
+            <Button surface="desktop" tier="main" onClick={() => void copy(inviteMessage(k.name, k.joinCode), 'Đã sao chép tin nhắn mẫu.')}>
               Sao chép tin nhắn mẫu
             </Button>
             <label className="field">
               <span>Khối của lớp</span>
-              <select value={k.grade} onChange={(e) => changeGrade(Number(e.target.value))}>
+              <select value={k.grade} onChange={(e) => void changeGrade(Number(e.target.value))}>
                 {GRADES.map((g) => (
                   <option key={g} value={g}>
                     Khối {g}
@@ -86,7 +88,7 @@ export function ClassPage({ api, classId, firstTab, onBack, onStudent }: Props) 
             </label>
           </div>
           <nav className="sub" aria-label="Phần của lớp">
-            {(Object.keys(TABS) as Tab[]).map((id) => (
+            {(Object.keys(CLASS_TABS) as Tab[]).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -95,10 +97,10 @@ export function ClassPage({ api, classId, firstTab, onBack, onStudent }: Props) 
                 onClick={() => {
                   // Dòng báo thuộc thao tác của phần đang xem; sang phần khác thì bỏ.
                   setMsg(null);
-                  setTab(id);
+                  onTab(id);
                 }}
               >
-                {TABS[id]}
+                {CLASS_TABS[id]}
               </button>
             ))}
           </nav>

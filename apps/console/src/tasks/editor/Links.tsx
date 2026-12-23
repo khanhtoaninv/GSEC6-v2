@@ -39,10 +39,16 @@ export function Links({ doc, detail, rows, env, onDoc, actions }: { doc: TaskDoc
   const options = rows.filter((r) => r.code !== doc.code && !r.archived).map((r) => [r.code, `${r.code} · ${r.title}`] as const);
   const issues = issuesAt(env, 'link');
   return (
-    <fieldset className="group">
+    <fieldset className="group" data-path="link">
       <legend>Dữ liệu liên kết</legend>
-      <SelectBox label="Lưu bài làm cho mã" value={doc.link?.saveFor ?? ''} none="Không" options={options} onChange={(v) => onDoc(setPath(doc, 'link.saveFor', v))} />
-      {(doc.form === 'open.talk' || doc.link?.from) && <SelectBox label="Lấy bài làm từ mã" value={doc.link?.from ?? ''} none="Chưa chọn" options={options} onChange={(v) => onDoc(setPath(doc, 'link.from', v))} />}
+      <div data-path="link.saveFor">
+        <SelectBox label="Lưu bài làm cho mã" value={doc.link?.saveFor ?? ''} none="Không" options={options} onChange={(v) => onDoc(setPath(doc, 'link.saveFor', v))} />
+      </div>
+      {(doc.form === 'open.talk' || doc.link?.from) && (
+        <div data-path="link.from">
+          <SelectBox label="Lấy bài làm từ mã" value={doc.link?.from ?? ''} none="Chưa chọn" options={options} onChange={(v) => onDoc(setPath(doc, 'link.from', v))} />
+        </div>
+      )}
       {issues.map((i, k) => (
         <p key={k} className="warn small">
           {i.message}

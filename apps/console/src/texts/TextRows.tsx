@@ -9,7 +9,7 @@ export interface TextItem {
   /** Nơi câu này hiện. */
   label: string;
   usual: string;
-  /** Các bài ghi đè riêng câu này. */
+  /** Các bài có chữ riêng cho câu này. */
   overriddenBy?: string[] | undefined;
 }
 
@@ -25,7 +25,7 @@ export function filterTexts(items: readonly TextItem[], value: Record<string, st
 }
 
 export function OverrideNote({ codes }: { codes: string[] | undefined }) {
-  return codes?.length ? <p className="muted small">Bài ghi đè riêng: {codes.join(', ')}</p> : null;
+  return codes?.length ? <p className="muted small">Bài có chữ riêng: {codes.join(', ')}</p> : null;
 }
 
 export function TextRows({ items, value, issues, onChange }: { items: readonly TextItem[]; value: Record<string, string>; issues: readonly Issue[]; onChange: (v: Record<string, string>) => void }) {

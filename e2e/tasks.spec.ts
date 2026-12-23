@@ -5,7 +5,7 @@ import { FORM_DEFS } from '@gsec/content';
 import { loadContent } from '../tools/lib/content';
 import { wavOf } from '../apps/api/test/helpers/wav';
 import { E2E } from './accounts';
-import { CONSOLE, STUDENT, axe, lastTask, login, send } from './helpers';
+import { CONSOLE, STUDENT, answer, axe, lastTask, login, send } from './helpers';
 
 async function openLibrary(page: Page) {
   await login(page, E2E.admin.username, E2E.admin.password, CONSOLE);
@@ -28,7 +28,6 @@ const heights = (page: Page) =>
 
 test('tạo bài mới, chạy thử, xuất bản, học sinh làm; sửa nháp không đổi bản đang chạy; audio thật', async ({ page, browser }) => {
   test.slow();
-  page.on('dialog', (d) => void d.accept());
   await openLibrary(page);
   await page.getByRole('button', { name: '+ Task' }).click();
   await page.getByRole('combobox', { name: 'Khối' }).selectOption('9');
@@ -94,8 +93,10 @@ test('tạo bài mới, chạy thử, xuất bản, học sinh làm; sửa nháp
   // Đã có lượt làm: không xóa được, ẩn thì được.
   await page.getByText('Quản lý bài: đổi Task ID, ẩn, xóa').click();
   await page.getByRole('button', { name: 'Xóa hẳn' }).click();
+  await answer(page, 'Xóa hẳn', '99811');
   await expect(page.getByText(/chỉ ẩn được/)).toBeVisible();
   await page.getByRole('button', { name: 'Ẩn bài' }).click();
+  await answer(page, 'Ẩn bài');
   await expect(page.getByText('Đã ẩn bài.')).toBeVisible();
 });
 

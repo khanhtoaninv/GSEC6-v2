@@ -31,8 +31,9 @@ export function FieldView({ field, ...p }: Props & { field: Field }) {
   const at = joinPath(p.path, field.path);
   // Bảng để từng dòng tự hiện lỗi; ô ghép không có đường dẫn riêng nên lấy lỗi của các trường nó giữ.
   const own = 'covers' in field ? field.covers.flatMap((c) => issuesAt(p.env, joinPath(at, c))) : issuesAt(p.env, at, field.kind !== 'list');
+  const paths = 'covers' in field ? field.covers.map((c) => joinPath(at, c)).join(' ') : at;
   return (
-    <div className={own.length ? 'fieldrow fieldrow--bad' : 'fieldrow'}>
+    <div className={own.length ? 'fieldrow fieldrow--bad' : 'fieldrow'} data-path={paths || undefined}>
       <Control field={field} {...p} />
       {own.map((i, k) => (
         <p key={k} className={i.level === 'error' ? 'error small' : 'warn small'}>
@@ -107,7 +108,7 @@ function ListBox({ field: f, owner, path, env, onChange }: Props & { field: List
       {rows.map((row, i) => {
         const what = `${f.item} ${i + 1}`;
         return (
-          <div key={i} className="group__item" role="group" aria-label={what}>
+          <div key={i} className="group__item" role="group" aria-label={what} data-path={joinPath(at, String(i))}>
             <div className="group__head">
               <b>{what}</b>
               <RowButtons
@@ -123,7 +124,11 @@ function ListBox({ field: f, owner, path, env, onChange }: Props & { field: List
             ) : (
               <Fields fields={f.fields} owner={row as Obj} path={joinPath(at, String(i))} env={env} onChange={(v) => edit(i, v)} />
             )}
-            {f.mirror && beside && <TextBox label={f.mirror.label} value={beside[i]} onChange={(v) => put(rows, beside.map((x, j) => (j === i ? (v ?? PLACEHOLDER) : x)))} />}
+            {f.mirror && beside && (
+              <div data-path={joinPath(joinPath(path, f.mirror.path), String(i))}>
+                <TextBox label={f.mirror.label} value={beside[i]} onChange={(v) => put(rows, beside.map((x, j) => (j === i ? (v ?? PLACEHOLDER) : x)))} />
+              </div>
+            )}
           </div>
         );
       })}

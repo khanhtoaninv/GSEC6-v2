@@ -5,6 +5,9 @@ import { PARENT_TEXTS, PARENT_TEXT_MAX, checkTexts, type Issue, type SettingKey,
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, type Api } from '../app/apiClient';
 import { Message, type Msg } from '../app/Message';
+import { useAsk } from '../app/ask';
+import type { Nav } from '../app/nav';
+import { LoadError, Loading } from '../app/states';
 import { UI, errorText } from '../app/ui';
 import { useUnsaved, type LeaveGuard } from '../app/useUnsaved';
 import { LimitsBox, ParentBox, ServicesBox, TextsBox } from './sections';
@@ -18,12 +21,14 @@ const same = (a: Record<string, unknown>, b: Record<string, unknown>) => {
   return [...keys].every((k) => a[k] === b[k]);
 };
 
-export function SettingsPage({ api, guard }: { api: Api; guard: LeaveGuard }) {
+export function SettingsPage({ api, guard, nav }: { api: Api; guard: LeaveGuard; nav: Nav }) {
+  const ask = useAsk();
   const [view, setView] = useState<SettingsView | null>(null);
   /** Phần đang sửa, chưa lưu. */
   const [draft, setDraft] = useState<Partial<Values>>({});
-  const [tab, setTab] = useState<Tab>('services');
+  const tab = (Object.keys(TABS) as Tab[]).find((t) => t === nav.path[0]) ?? 'services';
   const [msg, setMsg] = useState<Msg | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const changed = (key: SettingKey) => {
     const mine = draft[key];
@@ -32,11 +37,14 @@ export function SettingsPage({ api, guard }: { api: Api; guard: LeaveGuard }) {
   useUnsaved((['services', 'limits', 'chat', 'parent'] as const).some(changed), guard);
 
   const load = useCallback(async () => setView(await api.settings()), [api]);
-  useEffect(() => {
-    load().catch((e: unknown) => setMsg({ kind: 'err', text: errorText(e) }));
+  const refresh = useCallback(() => {
+    load()
+      .then(() => setLoadError(null))
+      .catch((e: unknown) => setLoadError(errorText(e)));
   }, [load]);
+  useEffect(refresh, [refresh]);
 
-  if (!view) return <section>{msg ? <Message msg={msg} /> : <p className="muted">{UI.loading}</p>}</section>;
+  if (!view) return <section>{loadError ? <LoadError text={loadError} onRetry={refresh} /> : <Loading />}</section>;
 
   const drop = (key: SettingKey) =>
     setDraft((d) => {
@@ -73,17 +81,16 @@ export function SettingsPage({ api, guard }: { api: Api; guard: LeaveGuard }) {
   });
   const chat = draft.chat ?? view.chat.value;
   const parent = draft.parent ?? view.parent.value;
-  const saveServices = () => {
+  const saveServices = async () => {
     const off = Object.entries(draft.services ?? {}).some(([k, v]) => v === 'off' && view.services.value[k] !== 'off');
-    if (off && !window.confirm('Tắt dịch vụ này? App báo cho học sinh là dịch vụ đang tạm dừng, cho tới khi bật lại.')) return;
-    void save('services', 'Đã lưu nguồn dịch vụ. Có hiệu lực ngay.');
+    if (off && !(await ask({ title: 'Tắt dịch vụ này?', text: 'App báo cho học sinh là dịch vụ đang tạm dừng, cho tới khi bật lại.', yes: 'Tắt dịch vụ', danger: true }))) return;
+    await save('services', 'Đã lưu nguồn dịch vụ. Có hiệu lực ngay.');
   };
   return (
     <section>
       <div className="head">
         <h2>Cấu hình</h2>
       </div>
-      <p className="muted small">Áp dụng cho toàn App, có hiệu lực ngay khi lưu. Điểm đạt và chữ của từng dạng bài nằm ở trang Task Form.</p>
       <nav className="sub" aria-label="Phần của Cấu hình">
         {(Object.keys(TABS) as Tab[]).map((t) => (
           <button
@@ -93,17 +100,18 @@ export function SettingsPage({ api, guard }: { api: Api; guard: LeaveGuard }) {
             aria-current={tab === t ? 'page' : undefined}
             onClick={() => {
               setMsg(null);
-              setTab(t);
+              nav.go([t], undefined, true);
             }}
           >
             {TABS[t]}
           </button>
         ))}
       </nav>
-      <Message msg={msg} />
+      <p className="muted small">{UI.lead[tab]}</p>
+      <Message msg={msg} onClose={() => setMsg(null)} />
       {tab === 'services' && (
         <>
-          <ServicesBox {...section('services')} sources={view.sources} onSave={saveServices} />
+          <ServicesBox {...section('services')} sources={view.sources} onSave={() => void saveServices()} />
           <LimitsBox {...section('limits')} onSave={() => void save('limits', 'Đã lưu hạn mức. Có hiệu lực ngay.')} />
         </>
       )}

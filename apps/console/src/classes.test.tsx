@@ -4,6 +4,7 @@ import type { AttemptWork, ClassDetail, ClassMistakes, ClassProgress, ClassSumma
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, type Api } from './app/apiClient';
+import { At, answer } from './app/testing';
 import { ClassesPage } from './classes/ClassesPage';
 import { inviteMessage } from './classes/ClassPage';
 import { csvCell, progressCsv } from './classes/csv';
@@ -76,7 +77,7 @@ function fakeApi(over: Partial<Api> = {}): Api {
 }
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 async function openClass(api: Api) {
-  render(<ClassesPage api={api} admin={false} />);
+  render(<At>{(nav) => <ClassesPage api={api} admin={false} nav={nav} />}</At>);
   fireEvent.click(await screen.findByRole('button', { name: 'Mở lớp 6A' }));
   await screen.findByRole('heading', { name: '6A' });
 }
@@ -84,7 +85,7 @@ async function openClass(api: Api) {
 describe('danh sách lớp', () => {
   it('giáo viên tạo lớp theo khối; Admin phải chọn giáo viên', async () => {
     const api = fakeApi();
-    render(<ClassesPage api={api} admin={false} />);
+    render(<At>{(nav) => <ClassesPage api={api} admin={false} nav={nav} />}</At>);
     await screen.findByText('ABCD23');
     fireEvent.change(screen.getByLabelText('Tên lớp'), { target: { value: ' 7B ' } });
     fireEvent.change(screen.getByLabelText('Khối'), { target: { value: '7' } });
@@ -93,7 +94,7 @@ describe('danh sách lớp', () => {
     expect(api.createClass).toHaveBeenCalledWith({ name: '7B', grade: 7 });
     expect(api.classes).toHaveBeenCalledTimes(2);
     cleanup();
-    render(<ClassesPage api={api} admin />);
+    render(<At>{(nav) => <ClassesPage api={api} admin nav={nav} />}</At>);
     await screen.findByRole('option', { name: 'Cô Lan (co-lan)' });
     // Ô chọn chỉ có dòng nhắc và giáo viên, không có học sinh.
     expect(within(screen.getByLabelText('Giáo viên')).getAllByRole('option')).toHaveLength(2);
@@ -105,18 +106,16 @@ describe('danh sách lớp', () => {
   });
 
   it('chưa có lớp nào; tải lỗi thì báo', async () => {
-    render(<ClassesPage api={fakeApi({ classes: vi.fn().mockResolvedValue({ classes: [] }) })} admin={false} />);
+    render(<At>{(nav) => <ClassesPage api={fakeApi({ classes: vi.fn().mockResolvedValue({ classes: [] }) })} admin={false} nav={nav} />}</At>);
     await screen.findByText('Chưa có lớp nào.');
     cleanup();
-    render(<ClassesPage api={fakeApi({ classes: vi.fn().mockRejectedValue(new ApiError(0, 'offline')) })} admin={false} />);
+    render(<At>{(nav) => <ClassesPage api={fakeApi({ classes: vi.fn().mockRejectedValue(new ApiError(0, 'offline')) })} admin={false} nav={nav} />}</At>);
     await screen.findByText(/Chưa kết nối/);
   });
 });
 
 describe('một lớp', () => {
   it('mời, hủy lời mời, bỏ học sinh có xác nhận, đổi khối có xác nhận', async () => {
-    const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
-    window.confirm = confirm;
     const api = fakeApi({ invite: vi.fn().mockRejectedValueOnce(new ApiError(429, 'rate_limited', { retryAfterMs: 120_000 })).mockResolvedValue({ ok: true }) });
     await openClass(api);
     fireEvent.change(screen.getByLabelText('Mời theo tên đăng nhập'), { target: { value: 'chi' } });
@@ -128,10 +127,13 @@ describe('một lớp', () => {
     press('Hủy lời mời binh');
     await screen.findByText('Đã hủy lời mời "binh".');
     press('Bỏ khỏi lớp: Nguyễn An');
+    await answer('Giữ nguyên');
     expect(api.removeStudent).not.toHaveBeenCalled();
     press('Bỏ khỏi lớp: Nguyễn An');
+    await answer('Bỏ khỏi lớp');
     await screen.findByText('Đã bỏ Nguyễn An khỏi lớp.');
     fireEvent.change(screen.getByLabelText('Khối của lớp'), { target: { value: '7' } });
+    await answer('Đổi sang Khối 7');
     await screen.findByText('Đã đổi sang Khối 7.');
     expect(api.setGrade).toHaveBeenCalledWith('c1', 7);
   });

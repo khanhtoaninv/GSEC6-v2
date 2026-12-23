@@ -2,6 +2,7 @@
 import type { Library } from '@gsec/content/private';
 import { Button } from '@gsec/ui';
 import { useState, type FormEvent } from 'react';
+import { Modal } from '../app/Modal';
 import type { Api } from '../app/apiClient';
 import { errorText } from '../app/ui';
 
@@ -32,33 +33,34 @@ export function Names({ api, lib, at, onDone, onClose }: { api: Api; lib: Librar
     }
   };
   return (
-    <form className="panel" aria-label={`Tên Unit ${at.unit}, Lesson ${at.lesson}`} onSubmit={(e) => void save(e)}>
-      <h3>
-        Khối {at.grade} · Unit {at.unit} · Lesson {at.lesson}
-      </h3>
-      <div className="row-form">
+    <Modal title={`Khối ${at.grade} · Unit ${at.unit} · Lesson ${at.lesson}`} onClose={onClose}>
+      <form className="form" aria-label={`Tên Unit ${at.unit}, Lesson ${at.lesson}`} onSubmit={(e) => void save(e)}>
         <label className="field">
           <span>Tên Unit</span>
-          <input value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)} />
+          <input data-first value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="field">
           <span>Tên Lesson</span>
           <input value={title} maxLength={120} autoComplete="off" onChange={(e) => setTitle(e.target.value)} />
         </label>
-      </div>
-      <label className="field field--wide">
-        <span>Ghi chú cho AI: từ vựng và ngữ pháp của Unit</span>
-        <textarea rows={3} value={aiNotes} maxLength={4000} onChange={(e) => setNotes(e.target.value)} />
-      </label>
-      {error && <p className="error small">{error}</p>}
-      <div className="group__row">
-        <Button surface="desktop" tier="main" variant="pri" type="submit" disabled={busy}>
-          Lưu tên
-        </Button>
-        <Button surface="desktop" tier="main" onClick={onClose}>
-          Đóng
-        </Button>
-      </div>
-    </form>
+        <label className="field">
+          <span>Ghi chú cho AI: từ vựng và ngữ pháp của Unit</span>
+          <textarea rows={3} value={aiNotes} maxLength={4000} onChange={(e) => setNotes(e.target.value)} />
+        </label>
+        {error && (
+          <p className="error small" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="modal__foot">
+          <Button surface="desktop" tier="main" onClick={onClose}>
+            Đóng
+          </Button>
+          <Button surface="desktop" tier="main" variant="pri" type="submit" disabled={busy}>
+            Lưu tên
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

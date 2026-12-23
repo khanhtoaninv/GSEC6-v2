@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FORM_DEFS } from '@gsec/content';
 import { E2E } from './accounts';
-import { ALLOWED, CONSOLE, STUDENT, axe, buttonHeights, lastTask, login, send } from './helpers';
+import { ALLOWED, CONSOLE, STUDENT, answer, axe, buttonHeights, lastTask, login, send } from './helpers';
 
 const heights = (page: Page) =>
   page.evaluate(() =>
@@ -20,7 +20,6 @@ async function openForm(page: Page, name: string) {
 
 test('Task Form: nháp chưa tới học sinh, xuất bản thì thấy, về mặc định', async ({ page, browser }) => {
   test.slow();
-  page.on('dialog', (d) => void d.accept());
   await login(page, E2E.admin.username, E2E.admin.password, CONSOLE);
   const hs = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
   await login(hs, E2E.student.username, E2E.student.password);
@@ -38,6 +37,7 @@ test('Task Form: nháp chưa tới học sinh, xuất bản thì thấy, về m�
   await expect(page.getByText(/Đã lưu nháp/)).toBeVisible();
   expect(await submitText()).toBe('Submit');
   await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
+  await answer(page, 'Xuất bản');
   await expect(page.getByText(/^Đã xuất bản/)).toBeVisible();
   expect(await submitText()).toBe('Send my answers');
   await send(hs, '60113');
@@ -45,6 +45,7 @@ test('Task Form: nháp chưa tới học sinh, xuất bản thì thấy, về m�
 
   await page.getByRole('button', { name: /^Về mặc định: Nút gửi bài/ }).click();
   await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
+  await answer(page, 'Xuất bản');
   await expect.poll(submitText).toBe('Submit');
   await hs.context().close();
 });
@@ -75,6 +76,7 @@ test('Cấu hình: câu Coach tới học sinh khi mở lại App; các phần �
   await page.getByRole('button', { name: 'Tin Zalo' }).click();
   await axe(page);
   await page.getByRole('button', { name: 'Câu Coach chung' }).click();
+  await page.getByText(/^Chào \(/).click();
   await page.getByLabel(HELLO).fill('Welcome back, {name}!');
   await page.getByRole('button', { name: 'Lưu câu Coach' }).click();
   await expect(page.getByText(/^Đã lưu\. Học sinh/)).toBeVisible();
@@ -114,7 +116,7 @@ test('học sinh báo lỗi kèm mã đang mở; Admin đọc và đánh dấu x
   const row = page.getByRole('row').filter({ hasText: 'E2E: chữ bị che' });
   await expect(row).toContainText('60121');
   await axe(page);
-  await row.getByRole('button', { name: /^Đã xử lý/ }).click();
+  await row.getByRole('button', { name: /^Đánh dấu đã xử lý/ }).click();
   await expect(page.getByText('Đã đánh dấu xử lý.')).toBeVisible();
   await expect(row).toHaveCount(0);
   for (const tab of ['Tin Zalo', 'AI và giọng nói', 'Ghi âm', 'Nhật ký thao tác']) {

@@ -4,7 +4,10 @@ import { PARENT_TEXTS, resolveParentTexts, type Issue } from '@gsec/content/priv
 import { Button } from '@gsec/ui';
 import { useState } from 'react';
 import { CheckBox, NumberBox, SelectBox } from '../tasks/editor/fields/basic';
+import { NoMatch } from '../app/states';
 import { TextRows, filterTexts, type TextItem } from '../texts/TextRows';
+import { CHAT_GROUPS } from './chatGroups';
+import { SERVICE_NAMES, SOURCE_NAMES } from './names';
 
 interface SectionProps<T> {
   value: T;
@@ -16,9 +19,9 @@ interface SectionProps<T> {
   onReset: () => void;
 }
 
-function SaveRow({ label, canSave, canReset, onSave, onReset }: Pick<SectionProps<unknown>, 'canSave' | 'canReset' | 'onSave' | 'onReset'> & { label: string }) {
+function SaveRow({ label, stick = false, canSave, canReset, onSave, onReset }: Pick<SectionProps<unknown>, 'canSave' | 'canReset' | 'onSave' | 'onReset'> & { label: string; /** Dính ở đầu khi cuộn, cho phần dài. */ stick?: boolean }) {
   return (
-    <div className="group__row">
+    <div className={stick ? 'group__row stickbar' : 'group__row'}>
       <Button surface="desktop" tier="main" variant="pri" disabled={!canSave} onClick={onSave}>
         {label}
       </Button>
@@ -29,19 +32,11 @@ function SaveRow({ label, canSave, canReset, onSave, onReset }: Pick<SectionProp
   );
 }
 
-export const SERVICE_NAMES: Record<string, string> = {
-  ai: 'AI xét bài mở',
-  stt: 'Chuyển giọng nói thành chữ',
-  pronunciation: 'Chấm phát âm',
-  zalo: 'Tin Zalo cho phụ huynh',
-};
-export const SOURCE_NAMES: Record<string, string> = { simulated: 'Giả lập', off: 'Tắt' };
-
 export function ServicesBox({ value, onChange, sources, ...save }: SectionProps<Record<string, string>> & { sources: readonly string[] }) {
   return (
     <fieldset className="group">
       <legend>Nguồn dịch vụ</legend>
-      <small>Giả lập: chạy thử, không gửi gì ra ngoài. Tắt: App báo dịch vụ đang tạm dừng, học sinh vẫn làm tiếp được bằng cách khác.</small>
+      <small>Giả lập: không gửi gì ra ngoài. Tắt: học sinh thấy dịch vụ đang tạm dừng.</small>
       <div className="group__row">
         {Object.entries(value).map(([k, v]) => (
           <SelectBox key={k} label={SERVICE_NAMES[k] ?? k} value={v} options={sources.map((s) => [s, SOURCE_NAMES[s] ?? s] as const)} onChange={(next) => next && onChange({ ...value, [k]: next })} />
@@ -82,10 +77,11 @@ const PARENT_ITEMS = itemsOf(PARENT_TEXTS);
 export function TextsBox({ value, onChange, issues, ...save }: SectionProps<Record<string, string>>) {
   const [find, setFind] = useState('');
   const [only, setOnly] = useState(false);
-  const rows = filterTexts(CHAT_ITEMS, value, find, only);
+  const narrowed = only || find.trim() !== '';
+  const rows = new Map(filterTexts(CHAT_ITEMS, value, find, only).map((x) => [x.key, x]));
   return (
     <>
-      <p className="muted small">Câu Coach nói trong màn chat, dùng chung cho mọi bài. Giữ nguyên các chỗ trong ngoặc nhọn. Chữ đậm {'<b>…</b>'} chỉ dùng ở lời Coach, không dùng ở nút, chip và báo cáo.</p>
+      <SaveRow label="Lưu câu Coach" stick {...save} />
       <div className="row-form">
         <label className="field">
           <span>Tìm câu</span>
@@ -93,9 +89,28 @@ export function TextsBox({ value, onChange, issues, ...save }: SectionProps<Reco
         </label>
         <CheckBox label="Chỉ câu đã sửa" checked={only} onChange={setOnly} />
       </div>
-      <SaveRow label="Lưu câu Coach" {...save} />
-      {rows.length === 0 && <p className="muted">Không có câu nào khớp.</p>}
-      <TextRows items={rows} value={value} issues={issues} onChange={onChange} />
+      {rows.size === 0 && (
+        <NoMatch
+          text="Không có câu nào khớp."
+          onClear={() => {
+            setFind('');
+            setOnly(false);
+          }}
+        />
+      )}
+      {CHAT_GROUPS.map((g) => {
+        const mine = g.keys.flatMap((k) => rows.get(k) ?? []);
+        const edited = g.keys.filter((k) => k in value).length;
+        const bad = issues.filter((i) => g.keys.some((k) => i.path === `texts.${k}`)).length;
+        return mine.length === 0 ? null : (
+          <details key={g.id} className="group" open={narrowed || undefined}>
+            <summary>
+              {g.name} ({g.keys.length} câu{edited > 0 ? `, ${edited} đã sửa` : ''}){bad > 0 && <span className="tagline tagline--err">{bad} lỗi</span>}
+            </summary>
+            <TextRows items={mine} value={value} issues={issues} onChange={onChange} />
+          </details>
+        );
+      })}
     </>
   );
 }
@@ -104,7 +119,7 @@ export function ParentBox({ value, onChange, issues, ...save }: SectionProps<Rec
   const texts = resolveParentTexts(value);
   return (
     <>
-      <p className="muted small">Khung tin do Zalo duyệt; ở đây chỉ sửa chữ App điền vào từng ô. Tin không ghi điểm. Mỗi ô tối đa 100 ký tự.</p>
+      <SaveRow label="Lưu chữ tin Zalo" stick {...save} />
       <TextRows items={PARENT_ITEMS} value={value} issues={issues} onChange={onChange} />
       <div className="sample" aria-label="Tin mẫu" role="group">
         <b>Tin mẫu</b>
@@ -113,7 +128,6 @@ export function ParentBox({ value, onChange, issues, ...save }: SectionProps<Rec
         <p>{fillText(texts['parent.progress'], { done: 1, total: 8, unit: 1 })}</p>
         <p>{fillText(texts['parent.good'], { skills: 'chọn đáp án đúng' })}</p>
       </div>
-      <SaveRow label="Lưu chữ tin Zalo" {...save} />
     </>
   );
 }

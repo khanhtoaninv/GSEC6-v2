@@ -1,13 +1,18 @@
-// Tài khoản (Spec 2.2 U2, 13.1): tạo học sinh/giáo viên/Admin với mật khẩu tạm, sửa hồ sơ, đặt lại, khóa/mở, tìm và lọc. Mọi thao tác ghi audit_log ở API.
+// Tài khoản (Spec 2.2 U2, 13.1): danh sách, tìm, lọc; tạo, sửa hồ sơ, đặt lại mật khẩu, khóa/mở. Mọi thao tác ghi audit_log ở API.
 import { Button } from '@gsec/ui';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useState } from 'react';
+import { Menu } from '../app/Menu';
 import { Message, type Msg } from '../app/Message';
 import type { Account, Api, Profile, Role } from '../app/apiClient';
-import { errorText, tempPassword } from '../app/ui';
+import { useAsk } from '../app/ask';
+import type { Nav } from '../app/nav';
+import { SortTh, readSort, sortBy, writeSort, type Sort } from '../app/sort';
+import { LoadError, Loading, NoMatch } from '../app/states';
+import { UI, errorText, tempPassword } from '../app/ui';
+import { useLoad } from '../app/useLoad';
+import { CreateAccount, ROLES, type NewAccount } from './CreateAccount';
 import { EditProfile } from './EditProfile';
-import { NO_EXTRA, ProfileFields, phoneOk, type Extra } from './ProfileFields';
-
-const ROLE: Record<Role, string> = { student: 'Học sinh', teacher: 'Giáo viên', admin: 'Admin' };
+import { TempPassword } from './TempPassword';
 
 /** Bỏ dấu tiếng Việt để tìm "nguyen" ra "Nguyễn". */
 const plain = (s: string) =>
@@ -27,179 +32,169 @@ function parentText(a: Account): string {
   return parts.filter(Boolean).join(' · ') || 'Chưa có';
 }
 
-export function Accounts({ api, meId }: { api: Api; meId: string }) {
-  const [rows, setRows] = useState<Account[] | null>(null);
+/** Chỉ nêu trạng thái khác bình thường (Spec 5.2). */
+export function accountTags(a: Account): string[] {
+  return [a.status === 'disabled' ? 'Đã khóa' : '', a.mustChangePassword ? 'Mật khẩu tạm' : '', a.role === 'admin' && !a.totpEnabled ? 'Chưa bật xác thực hai bước' : ''].filter(Boolean);
+}
+
+const SORTS = ['username', 'name', 'role'] as const;
+type SortKey = (typeof SORTS)[number];
+const sortText = (a: Account, by: SortKey) => (by === 'username' ? a.username : by === 'name' ? (a.fullName ?? '') : UI.role[a.role]);
+const newPassword = (role: Role) => tempPassword(role === 'student' ? 10 : 16);
+
+export function Accounts({ api, meId, nav }: { api: Api; meId: string; nav: Nav }) {
+  const ask = useAsk();
+  const { data, error, reload } = useLoad(useCallback(() => api.accounts(), [api]));
   const [msg, setMsg] = useState<Msg | null>(null);
-  const [role, setRole] = useState<Role>('student');
-  const [username, setUsername] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [extra, setExtra] = useState<Extra>(NO_EXTRA);
+  // Từ khóa tìm là tên người dùng nên không đưa vào địa chỉ.
   const [query, setQuery] = useState('');
-  const [only, setOnly] = useState<Role | ''>('');
+  const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [temp, setTemp] = useState<{ title: string; password: string } | null>(null);
+  const only = ROLES.find((r) => r === nav.query.role) ?? '';
+  const sort = readSort<SortKey>(nav.query.sort, SORTS, 'username');
+  const setOnly = (role: string) => nav.go(nav.path, { ...nav.query, role }, true);
+  const setSort = (s: Sort<SortKey>) => nav.go(nav.path, { ...nav.query, sort: writeSort(s) }, true);
 
-  const load = useCallback(() => {
-    api
-      .accounts()
-      .then((r) => setRows(r.accounts))
-      .catch((e: unknown) => setMsg({ kind: 'err', text: errorText(e) }));
-  }, [api]);
-  useEffect(load, [load]);
-
-  const create = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    const pw = tempPassword(role === 'student' ? 10 : 16);
-    const phone = extra.phone.trim();
-    const more = role === 'student' ? { ...(phone ? { parentPhone: phone } : {}), zaloConsent: extra.zalo, recordingConsent: extra.recording } : {};
+  const create = async (a: NewAccount) => {
+    const password = newPassword(a.role);
     try {
-      await api.createAccount({ role, username: username.trim(), tempPassword: pw, ...(role !== 'admin' && fullName.trim() ? { fullName: fullName.trim() } : {}), ...more });
-      setMsg({ kind: 'ok', text: `Đã tạo "${username.trim().toLowerCase()}". Mật khẩu tạm (chỉ hiện một lần, gửi riêng cho người dùng): ${pw}` });
-      setUsername('');
-      setFullName('');
-      setExtra(NO_EXTRA);
-      load();
+      await api.createAccount({ ...a, tempPassword: password });
     } catch (x) {
-      setMsg({ kind: 'err', text: errorText(x) });
-    } finally {
-      setBusy(false);
+      return errorText(x);
     }
+    setCreating(false);
+    setTemp({ title: `Đã tạo "${a.username.toLowerCase()}"`, password });
+    reload();
+    return null;
   };
-
-  const reset = async (a: Account) => {
-    if (!window.confirm(`Đặt lại mật khẩu của "${a.username}"? Người dùng bị đăng xuất khỏi mọi thiết bị.`)) return;
-    const pw = tempPassword(a.role === 'student' ? 10 : 16);
-    try {
-      await api.resetPassword(a.id, pw);
-      setMsg({ kind: 'ok', text: `Mật khẩu tạm mới của "${a.username}" (chỉ hiện một lần): ${pw}` });
-      load();
-    } catch (x) {
-      setMsg({ kind: 'err', text: errorText(x) });
-    }
-  };
-
-  const toggle = async (a: Account) => {
-    const next = a.status === 'active' ? 'disabled' : 'active';
-    if (next === 'disabled' && !window.confirm(`Khóa tài khoản "${a.username}"? Người dùng bị đăng xuất và không đăng nhập được cho tới khi mở lại.`)) return;
-    try {
-      await api.setStatus(a.id, next);
-      setMsg({ kind: 'ok', text: `Đã ${next === 'disabled' ? 'khóa' : 'mở'} "${a.username}".` });
-      load();
-    } catch (x) {
-      setMsg({ kind: 'err', text: errorText(x) });
-    }
-  };
-
   const saveProfile = async (a: Account, p: Profile) => {
     try {
       await api.updateProfile(a.id, p);
-      setMsg({ kind: 'ok', text: `Đã lưu hồ sơ "${a.username}".` });
-      setEditing(null);
-      load();
+    } catch (x) {
+      return errorText(x);
+    }
+    setEditing(null);
+    setMsg({ kind: 'ok', text: `Đã lưu hồ sơ "${a.username}".` });
+    reload();
+    return null;
+  };
+  const reset = async (a: Account) => {
+    if (!(await ask({ title: `Đặt lại mật khẩu của "${a.username}"?`, text: 'Người dùng bị đăng xuất khỏi mọi thiết bị.', yes: 'Đặt lại mật khẩu', danger: true }))) return;
+    const password = newPassword(a.role);
+    try {
+      await api.resetPassword(a.id, password);
+      setTemp({ title: `Mật khẩu tạm mới của "${a.username}"`, password });
+      reload();
+    } catch (x) {
+      setMsg({ kind: 'err', text: errorText(x) });
+    }
+  };
+  const toggle = async (a: Account) => {
+    const lock = a.status === 'active';
+    if (lock && !(await ask({ title: `Khóa tài khoản "${a.username}"?`, text: 'Người dùng bị đăng xuất và không đăng nhập được cho tới khi mở lại.', yes: 'Khóa tài khoản', danger: true }))) return;
+    try {
+      await api.setStatus(a.id, lock ? 'disabled' : 'active');
+      setMsg({ kind: 'ok', text: `Đã ${lock ? 'khóa' : 'mở'} "${a.username}".` });
+      reload();
     } catch (x) {
       setMsg({ kind: 'err', text: errorText(x) });
     }
   };
 
-  const shown = rows?.filter((a) => matches(a, query, only)) ?? [];
-  const edited = rows?.find((a) => a.id === editing);
-  const badPhone = role === 'student' && extra.phone.trim() !== '' && !phoneOk(extra.phone);
-
+  const rows = data?.accounts ?? [];
+  const shown = sortBy(
+    rows.filter((a) => matches(a, query, only)),
+    sort,
+    sortText,
+  );
+  const edited = rows.find((a) => a.id === editing);
   return (
     <section>
-      <h2>Tạo tài khoản</h2>
-      <form className="row-form" onSubmit={(e) => void create(e)}>
-        <label className="field">
-          <span>Vai trò</span>
-          <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            {(Object.keys(ROLE) as Role[]).map((r) => (
-              <option key={r} value={r}>
-                {ROLE[r]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>Tên đăng nhập</span>
-          <input value={username} maxLength={40} autoComplete="off" onChange={(e) => setUsername(e.target.value)} />
-        </label>
-        {role !== 'admin' && (
-          <label className="field">
-            <span>{role === 'student' ? 'Họ tên học sinh' : 'Họ tên giáo viên'}</span>
-            <input value={fullName} maxLength={80} autoComplete="off" onChange={(e) => setFullName(e.target.value)} />
-          </label>
-        )}
-        {role === 'student' && <ProfileFields value={extra} onChange={setExtra} />}
-        <Button surface="desktop" tier="main" variant="pri" type="submit" disabled={busy || badPhone || username.trim().length < 3}>
-          Tạo với mật khẩu tạm
-        </Button>
-      </form>
-      <p className="muted small">Tên đăng nhập 3–40 ký tự: chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang. Mật khẩu tạm sinh ngẫu nhiên; người dùng phải đổi ở lần đăng nhập đầu. Số điện thoại gồm 10 số, được mã hóa khi lưu; chỉ đánh dấu đồng ý khi đã có xác nhận của phụ huynh.</p>
-      <Message msg={msg} />
-      <h2>
-        Danh sách ({shown.length === (rows?.length ?? 0) ? shown.length : `${shown.length}/${rows?.length ?? 0}`})
-      </h2>
-      <div className="row-form">
+      <div className="head toolbar">
+        <h2>
+          {UI.nav.accounts}
+          {data && ` (${shown.length === rows.length ? rows.length : `${shown.length}/${rows.length}`})`}
+        </h2>
         <label className="field">
           <span>Tìm theo tên</span>
-          <input value={query} maxLength={80} type="search" autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
+          <input value={query} maxLength={80} type="search" autoComplete="off" placeholder="Tìm theo tên" onChange={(e) => setQuery(e.target.value)} />
         </label>
         <label className="field">
           <span>Lọc theo vai trò</span>
-          <select value={only} onChange={(e) => setOnly(e.target.value as Role | '')}>
-            <option value="">Tất cả</option>
-            {(Object.keys(ROLE) as Role[]).map((r) => (
+          <select value={only} onChange={(e) => setOnly(e.target.value)}>
+            <option value="">Mọi vai trò</option>
+            {ROLES.map((r) => (
               <option key={r} value={r}>
-                {ROLE[r]}
+                {UI.role[r]}
               </option>
             ))}
           </select>
         </label>
+        <Button surface="desktop" tier="main" variant="pri" onClick={() => setCreating(true)}>
+          + Tài khoản
+        </Button>
       </div>
-      {edited && <EditProfile key={edited.id} account={edited} onSave={(p) => saveProfile(edited, p)} onClose={() => setEditing(null)} />}
-      <table className="grid">
-        <thead>
-          <tr>
-            <th>Tên đăng nhập</th>
-            <th>Họ tên</th>
-            <th>Vai trò</th>
-            <th>Trạng thái</th>
-            <th>Mật khẩu</th>
-            <th>Phụ huynh</th>
-            <th>TOTP</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((a) => (
-            <tr key={a.id} className={a.status === 'disabled' ? 'dim' : ''}>
-              <td>
-                <code>{a.username}</code>
-              </td>
-              <td>{a.fullName ?? ''}</td>
-              <td>{ROLE[a.role]}</td>
-              <td>{a.status === 'active' ? 'Đang dùng' : 'Đã khóa'}</td>
-              <td>{a.mustChangePassword ? 'Tạm, chờ đổi' : 'Đã đặt'}</td>
-              <td>{a.role === 'student' ? parentText(a) : ''}</td>
-              <td>{a.role === 'admin' ? (a.totpEnabled ? 'Đã bật' : 'Chưa bật') : ''}</td>
-              <td className="actions">
-                <Button surface="desktop" tier="sm" onClick={() => setEditing(a.id)}>
-                  Sửa hồ sơ
-                </Button>
-                <Button surface="desktop" tier="sm" onClick={() => void reset(a)}>
-                  Đặt lại mật khẩu
-                </Button>
-                {a.id !== meId && (
-                  <Button surface="desktop" tier="sm" variant={a.status === 'active' ? 'danger' : 'normal'} onClick={() => void toggle(a)}>
-                    {a.status === 'active' ? 'Khóa' : 'Mở khóa'}
-                  </Button>
-                )}
-              </td>
+      <Message msg={msg} onClose={() => setMsg(null)} />
+      {error && <LoadError text={error} onRetry={reload} />}
+      {!data && !error && <Loading />}
+      {data && rows.length === 0 && <p className="muted">Chưa có tài khoản nào.</p>}
+      {rows.length > 0 && shown.length === 0 && (
+        <NoMatch
+          text="Không có tài khoản nào khớp."
+          onClear={() => {
+            setQuery('');
+            setOnly('');
+          }}
+        />
+      )}
+      {shown.length > 0 && (
+        <table className="grid grid--main">
+          <thead>
+            <tr>
+              <SortTh label="Tên đăng nhập" by="username" sort={sort} onSort={setSort} />
+              <SortTh label="Họ tên" by="name" sort={sort} onSort={setSort} />
+              <SortTh label="Vai trò" by="role" sort={sort} onSort={setSort} />
+              <th>Phụ huynh</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {shown.map((a) => (
+              <tr key={a.id} className={a.status === 'disabled' ? 'dim' : undefined}>
+                <td>
+                  <code>{a.username}</code>
+                </td>
+                <td>
+                  {a.fullName}
+                  {accountTags(a).map((t) => (
+                    <span key={t} className="tagline tagline--warn">
+                      {t}
+                    </span>
+                  ))}
+                </td>
+                <td>{UI.role[a.role]}</td>
+                <td data-label="Phụ huynh">{a.role === 'student' ? parentText(a) : ''}</td>
+                <td className="actions">
+                  <Button surface="desktop" tier="sm" aria-label={`Sửa hồ sơ ${a.username}`} onClick={() => setEditing(a.id)}>
+                    Sửa
+                  </Button>
+                  <Menu
+                    label={`Thao tác khác với ${a.username}`}
+                    items={[
+                      { text: 'Đặt lại mật khẩu', onSelect: () => void reset(a) },
+                      ...(a.id === meId ? [] : [{ text: a.status === 'active' ? 'Khóa' : 'Mở khóa', danger: a.status === 'active', onSelect: () => void toggle(a) }]),
+                    ]}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {creating && <CreateAccount onCreate={create} onClose={() => setCreating(false)} />}
+      {edited && <EditProfile key={edited.id} account={edited} onSave={(p) => saveProfile(edited, p)} onClose={() => setEditing(null)} />}
+      {temp && <TempPassword {...temp} onClose={() => setTemp(null)} />}
     </section>
   );
 }

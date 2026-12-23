@@ -1,4 +1,4 @@
-// Chữ và tham số riêng của bài (lớp 3, Spec 13.1c): mặc định theo Task Form, bấm "Ghi đè" mới có ô sửa.
+// Chữ và tham số riêng của bài (lớp 3, Spec 13.1c): mặc định theo Task Form, bấm "Sửa riêng" mới có ô sửa.
 import { TEXT_GROUPS, FORM_TEXTS, formDef, formTextKeys, type FormTextKey, type ParamName } from '@gsec/content';
 import { setPath, type TaskDoc } from '@gsec/content/private';
 import { Button } from '@gsec/ui';
@@ -24,7 +24,7 @@ export function Overrides({ doc, base, env, onDoc }: { doc: TaskDoc; base: { tex
   const q = find.trim().toLowerCase();
   const hit = (k: FormTextKey) => !q || `${k} ${base.texts[k] ?? ''} ${FORM_TEXTS[k][1]}`.toLowerCase().includes(q);
   const row = (path: string, on: boolean, label: string, now: string, input: ReactNode, toggle: () => void) => (
-    <div key={path} className="override">
+    <div key={path} className="override" data-path={path}>
       {on ? input : (
         <p className="override__now">
           <span className="small muted">{label}</span>
@@ -32,8 +32,8 @@ export function Overrides({ doc, base, env, onDoc }: { doc: TaskDoc; base: { tex
           {now}
         </p>
       )}
-      <Button surface="desktop" tier="sm" aria-label={`${on ? 'Về theo Task Form' : 'Ghi đè'}: ${label}`} onClick={toggle}>
-        {on ? 'Về theo Task Form' : 'Ghi đè'}
+      <Button surface="desktop" tier="sm" aria-label={`${on ? 'Về theo Task Form' : 'Sửa riêng'}: ${label}`} onClick={toggle}>
+        {on ? 'Về theo Task Form' : 'Sửa riêng'}
       </Button>
       {issuesAt(env, path).map((i, k) => (
         <p key={k} className="error small">
@@ -43,8 +43,8 @@ export function Overrides({ doc, base, env, onDoc }: { doc: TaskDoc; base: { tex
     </div>
   );
   return (
-    <details className="group">
-      <summary>Chữ và tham số riêng của bài{count ? ` (${count} mục ghi đè)` : ''}</summary>
+    <details className="group" data-path="overrides">
+      <summary>Chữ và tham số riêng của bài{count ? ` (${count} mục)` : ''}</summary>
       <h4>Tham số</h4>
       {(Object.keys(def.params) as ParamName[]).map((name) => {
         const on = name in params;

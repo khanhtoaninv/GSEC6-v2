@@ -69,7 +69,7 @@ function checkOverrides(task: TaskDoc, r: Report): void {
       continue;
     }
     for (const p of validateText(key, value)) {
-      r.error(`overrides.texts.${key}`, `Chữ ghi đè không hợp lệ (${p.kind}).`);
+      r.error(`overrides.texts.${key}`, `Chữ riêng không hợp lệ (${p.kind}).`);
     }
   }
   const params = paramsSchemaOf(def).safeParse(task.overrides.params ?? {});

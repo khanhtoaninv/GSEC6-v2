@@ -160,3 +160,17 @@ export const noOverflow = async (card: Locator) => {
   await card.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
   expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 };
+
+/** Bấm một nút trong hộp hỏi của console; `code`: gõ lại mã trước khi bấm. */
+export async function answer(page: Page, name: string, code?: string) {
+  const box = page.getByRole('dialog');
+  if (code !== undefined) await box.getByLabel(/^Gõ lại/).fill(code);
+  await box.getByRole('button', { name, exact: true }).click();
+  await expect(box).toHaveCount(0);
+}
+
+/** Chọn một mục trong menu "⋯" của một dòng ở console. */
+export async function rowMenu(page: Page, who: string, item: string) {
+  await page.getByRole('button', { name: `Thao tác khác với ${who}`, exact: true }).click();
+  await page.getByRole('menuitem', { name: item, exact: true }).click();
+}

@@ -100,7 +100,7 @@ describe('ghi đè Task Form theo bài', () => {
   });
   it('chữ mất biến là lỗi', () => {
     const { errors } = run('choose.matrix', (d) => (d.overrides = { texts: { 'choose.nudge': 'Answer all' } }));
-    expect(errors).toEqual(['Chữ ghi đè không hợp lệ (missingVar).']);
+    expect(errors).toEqual(['Chữ riêng không hợp lệ (missingVar).']);
   });
   it('tham số ngoài giới hạn hoặc không có ở form là lỗi', () => {
     expect(run('choose.matrix', (d) => (d.overrides = { params: { nudgeMs: 1 } })).errors).toHaveLength(1);
