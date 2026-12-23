@@ -1094,3 +1094,87 @@ Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bậ
 | Q5 | Card vẫn thụt 40px trên màn 320px? | Giữ; nếu C3.1 thấy chật thì bỏ thụt dưới 360px |
 | Q6 | Có tổ chức được C3.3 không? | Nếu không, điểm 9 chỉ là tự chấm |
 
+
+### 12.7. Kế hoạch D — UI/UX trang Admin đạt 9/10 **[Đề xuất 2026-12-23, chờ duyệt]**
+
+**Mốc hiện tại:** 6,6/10, riêng tính ngắn gọn 5,5 (tự chấm theo 10 nguyên tắc Nielsen và WCAG 2.2, dựa trên mã 0.5.10 và ảnh chụp 0.5.6; chưa có người dùng thử). **Đích:** trung bình từ 9,0 và không tiêu chí nào dưới 8,5. Điểm chỉ được công nhận sau đợt D4.
+
+**Phạm vi:** 6 trang Tài khoản, Kho Task, Task Form, Nội dung phụ, Cấu hình, Giám sát và khung chung. Khung, bảng và câu báo dùng chung với Lớp học và trang Giáo viên, nên hai nơi này đổi theo phần chung, không sửa nội dung riêng. **Không làm:** nhập hàng loạt, lịch sử phiên bản, biểu đồ, chế độ tối, thay đổi cách chấm hay quyền. Không có migration.
+
+| Tiêu chí | Nay | Đích | Việc |
+|---|---|---|---|
+| 1 Ngắn gọn | 5,5 | 9 | D2.1–D2.7 |
+| 2 Điều hướng | 6 | 9 | D3.1, D3.3 |
+| 3 Nhất quán | 8 | 9 | D2.2, D2.6, D3.6 |
+| 4 Phân cấp thị giác | 6,5 | 9 | D2.1–D2.3 |
+| 5 Tốc độ thao tác | 5,5 | 9 | D3.2–D3.5 |
+| 6 Phản hồi | 6 | 9 | D1.1–D1.3, D1.6 |
+| 7 Ngăn lỗi | 8,5 | 9 | D1.4, D3.6 |
+| 8 Ngôn ngữ | 7 | 9 | D1.7, D2.5 |
+| 9 Trợ năng | 7,5 | 9 | D3.6, D4.2 |
+| 10 Màn hẹp | 5 | 8,5 | D3.7 |
+
+**Đợt D1 — sửa chỗ gây hiểu nhầm (không đổi quy chuẩn)**
+
+| # | Việc | Đạt khi |
+|---|---|---|
+| D1.1 | Mật khẩu tạm hiện trong hộp riêng, có nút **Chép**, chỉ đóng khi Admin bấm "Đã chép, đóng" | Câu báo khác không làm mất mật khẩu; đóng rồi thì không xem lại được |
+| D1.2 | "Sửa hồ sơ" và "Sửa tên" mở hộp giữa màn hình (`Dialog` có sẵn trong `packages/ui`) | Bấm ở dòng cuối vẫn thấy ngay; đóng thì tiêu điểm về đúng nút vừa bấm |
+| D1.3 | Câu báo kết quả nổi ở góc dưới, luôn trong tầm nhìn. Báo thành công tự ẩn sau 6 giây; báo lỗi ở lại tới khi đóng | Làm việc ở dòng cuối của 47 bài vẫn thấy kết quả không phải cuộn |
+| D1.4 | Trình soạn: danh sách lỗi mở sẵn, bấm một lỗi thì cuộn tới ô và đặt con trỏ vào đó; khối đang gấp thì tự mở | Mọi lỗi gắn với một ô đều nhảy đúng ô |
+| D1.5 | Trạng thái xuất bản gộp một dòng và nêu lý do nút mờ: "Học sinh đang làm v1 · Chưa có thay đổi" | Không còn "Đủ điều kiện xuất bản" cạnh nút Xuất bản bị mờ |
+| D1.6 | Đang tải thì hiện "Đang tải…", không hiện số 0; tìm không ra thì có câu báo và nút **Xóa bộ lọc** | Tài khoản và Kho Task đủ ba trạng thái: đang tải, trống, không khớp |
+| D1.7 | Giám sát: báo lỗi có nút **Mở bài**; nút "Đã xử lý" thành "Đánh dấu đã xử lý"; chi tiết nhật ký viết bằng tiếng Việt, ẩn mã nội bộ | Từ báo lỗi tới trình soạn đúng bài trong một lần bấm; không còn "via: code" hay chuỗi UUID |
+
+**Đợt D2 — làm gọn (mục có dấu * đổi quy chuẩn)**
+
+| # | Việc | Đạt khi |
+|---|---|---|
+| D2.1 | Tài khoản: danh sách là chính; nút **+ Tài khoản** mở hộp tạo. Gợi ý nằm dưới đúng ô, chỉ một câu ngắn. Ô đồng ý chỉ hiện sau khi nhập số điện thoại (trừ đồng ý lưu ghi âm) | Ở 1280×800 thấy ít nhất 14 tài khoản |
+| D2.2* | Mỗi dòng bảng còn **một nút** (Sửa hoặc Soạn); việc ít dùng vào menu **⋯** (Đặt lại mật khẩu, Khóa; Xuất bản, Gỡ xuất bản, Khôi phục). Việc nguy hiểm vẫn chữ đỏ và vẫn hỏi lại | Không còn cột nút đỏ; menu dùng được bằng bàn phím |
+| D2.3* | Chỉ nêu trạng thái **khác bình thường** bằng nhãn cạnh tên: Nháp, Có bản nháp, Đang ẩn, Cần rà lại, giả định, 2 lỗi; Đã khóa, Mật khẩu tạm, Chưa bật xác thực hai bước. Bỏ các cột toàn giá trị giống nhau | Kho Task còn 3 cột (mã, tên kèm nhãn, dạng bài), Tài khoản còn 4 (tên đăng nhập, họ tên, vai trò, phụ huynh). Phiên bản xem trong trình soạn |
+| D2.4 | Đầu trang gọn một hàng cao 56px; tên người dùng và số bản chuyển vào menu tài khoản cùng Đăng xuất. Tiêu đề, bộ lọc và nút chính của trang nằm chung một hàng khi đủ chỗ | Ở 1280×900 Kho Task thấy ít nhất 16 bài (nay 12) |
+| D2.5 | Rà toàn bộ câu giải thích: mỗi trang tối đa một câu, không quá 90 ký tự; phần còn lại về cạnh ô liên quan hoặc bỏ. Đổi từ kỹ thuật: "TOTP" → "Xác thực hai bước", "Khuôn · chấm" → "Cách làm · cách chấm", "Bài ghi đè" → "Bài có chữ riêng" | Có ca kiểm độ dài câu giải thích đầu trang; các từ cũ không còn trên giao diện |
+| D2.6 | Nội dung phụ và mọi khối gấp: dòng cao 36px, bỏ khoảng trống dưới; hiện số mục, ví dụ "60146 · Ask about a friend · 5 mục"; nút Soạn nằm ngay trên dòng. Task Form chỉ hiện số khi khác 0 | Ở 1280×900 Nội dung phụ thấy ít nhất 15 bài |
+| D2.7 | Cấu hình: 66 câu Coach chia nhóm gấp theo màn (Chào, Nhập mã, Làm bài, Hoàn thành, Lớp học, Báo lỗi), mỗi nhóm ghi số câu đã sửa | Mở trang chỉ thấy tên nhóm; tìm kiếm tự mở nhóm có kết quả |
+
+**Đợt D3 — nhanh và tiện (mục có dấu * đổi quy chuẩn)**
+
+| # | Việc | Đạt khi |
+|---|---|---|
+| D3.1 | Mỗi trang, mỗi bài và mỗi tab có địa chỉ riêng (`#/tasks/<id nội bộ>`), bộ lọc giữ trong địa chỉ. Tự viết, không thêm thư viện; không đưa tên hay từ khóa tìm người dùng vào địa chỉ | Tải lại vẫn ở đúng chỗ; Back và Forward chạy đúng và vẫn hỏi khi còn phần chưa lưu |
+| D3.2 | Thanh tên bài, trạng thái, Lưu nháp, Xuất bản dính ở đầu khi cuộn (trình soạn, Task Form, Cấu hình); **Ctrl/Cmd + S** lưu nháp | Ở cuối biểu mẫu vẫn lưu được không phải cuộn; thanh không che ô đang nhập |
+| D3.3 | Trình soạn có mục lục dính (Thông tin chung, Nội dung, Audio, Lời sửa, Liên kết, Chữ riêng, Quản lý), có dấu ở phần còn lỗi; nút **Bài trước / Bài sau** theo bộ lọc | Tới bất kỳ phần nào trong một lần bấm; đi 47 bài không phải về danh sách |
+| D3.4 | Bấm tiêu đề cột để sắp xếp; tiêu đề bảng dính khi cuộn; Kho Task gấp được theo Lesson và lọc được "Cần xử lý" (nháp, có lỗi, cần rà lại) | Có `aria-sort`; lọc "Cần xử lý" ra đúng các bài có nhãn |
+| D3.5* | Chọn nhiều bài để **xuất bản hoặc gỡ xuất bản cùng lúc**; hỏi một lần, nêu số bài; bài nào lỗi thì báo riêng bài đó | 10 bài làm trong 3 bước; dùng API từng bài đang có, không thêm quyền |
+| D3.6 | Hộp hỏi dùng chung thay hộp của trình duyệt: tiêu đề là việc, một câu hậu quả, nút mang tên việc ("Gỡ xuất bản", "Giữ nguyên"). Riêng câu hỏi khi đóng thẻ vẫn của trình duyệt. Xóa hẳn phải gõ lại mã bài | Esc là không làm; tiêu điểm đầu ở nút an toàn |
+| D3.7 | Dưới 768px: 7 mục thành menu, bảng thành danh sách thẻ, xem trước mở bằng nút | Ở 375px và 768px không tràn ngang; xem, tìm, khóa tài khoản và gỡ bài làm được. Soạn bài vẫn khuyên dùng máy tính |
+
+**Đợt D4 — kiểm chứng (cần lệnh test riêng)**
+
+| # | Việc | Đạt khi |
+|---|---|---|
+| D4.1 | Chụp 6 trang ở 1280, 768 và 375px, đối chiếu từng điều kiện "đạt" ở trên | Đủ điều kiện; nút đúng bậc 36/28 |
+| D4.2 | axe trên mọi trang và hộp; đi hết bằng bàn phím; thử một lượt bằng trình đọc màn hình | Không lỗi axe; không kẹt tiêu điểm |
+| D4.3 | Chủ dự án và một người chưa từng dùng làm 6 việc: tạo học sinh và gửi mật khẩu; đặt lại mật khẩu; tìm và sửa một bài rồi xuất bản; xử lý một báo lỗi; sửa một câu Coach; gỡ một bài | Mỗi người tự xong ít nhất 5/6 việc, không cần hướng dẫn; ghi lại chỗ lúng túng |
+| D4.4 | Chấm lại 10 tiêu chí theo ảnh mới và kết quả D4.3 | Trung bình từ 9,0; tiêu chí nào dưới 8,5 thì sửa tiếp |
+
+**Ước lượng điểm:** sau D1 khoảng 7,3; D2 khoảng 8,2; D3 khoảng 8,8; phần còn lại tới 9 phụ thuộc các chỗ sửa từ D4.
+
+**Thứ tự và rủi ro**
+- Làm D1 → D2 → D3 → D4, mỗi đợt một bản riêng, viết xong dừng chờ lệnh test. D1.2 và D1.3 dựng hộp và câu báo dùng chung nên phải làm trước D2.
+- D3.6 thay hộp của trình duyệt nên phải viết lại các ca e2e đang bắt hộp đó; D2 đổi tên cột và vị trí nút nên các ca Tài khoản, Kho Task cũng đổi theo.
+- D3.1 chạm cách chuyển trang và chặn mất phần chưa lưu: viết ca kiểm cho Back, Forward và tải lại trước khi đổi.
+- Tệp gần ngưỡng 450 dòng thì tách; hiện tệp dài nhất của console là `TaskList.tsx`, 222 dòng.
+- Khi duyệt: ghi mục có dấu * vào Spec 5.2, 13.1, 13.1c và Bộ tiêu chuẩn với nhãn **[Chốt ngày]**.
+
+**Câu cần chốt**
+
+| Q | Câu hỏi | Đề xuất |
+|---|---|---|
+| Q1 | Mỗi dòng một nút, việc ít dùng vào menu ⋯? (D2.2) | Có; đổi lại Khóa và Gỡ xuất bản thêm một lần bấm |
+| Q2 | Ẩn trạng thái bình thường, bỏ cột lặp? (D2.3) | Có |
+| Q3 | Xuất bản, gỡ nhiều bài cùng lúc? (D3.5) | Có; đây là tính năng mới ngoài Spec nên cần bạn đồng ý riêng |
+| Q4 | Xóa hẳn phải gõ lại mã bài? (D3.6) | Có |
+| Q5 | Hỗ trợ điện thoại tới đâu? (D3.7) | Xem và xử lý nhanh; soạn bài vẫn ở máy tính |
+| Q6 | Có tìm được một người chưa dùng để thử D4.3 không? | Nếu không, điểm 9 chỉ là tự chấm |
