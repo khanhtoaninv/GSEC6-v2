@@ -24,7 +24,7 @@ describe('làm tiếp bài dở', () => {
     const task = { ...base, code: '60133', form: 'short.sentence', body: { unit: 'Sentence', items: [{}, {}, {}] } } as PublicTask;
     const unit = vi.fn().mockResolvedValue(next);
     setup(task, { flow: 'sequence', done: [{ answer: 'I go.', label: 'first' }], step, last: { answer: 'We plays' } }, { unit });
-    expect(screen.getByText('2/3')).toBeTruthy();
+    expect(screen.getByText('Sentence 2')).toBeTruthy();
     expect(screen.getByText('Look again.')).toBeTruthy();
     fireEvent.change(screen.getByRole('textbox', { name: /^Sentence/ }), { target: { value: 'We play.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
