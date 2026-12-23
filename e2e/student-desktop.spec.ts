@@ -11,7 +11,8 @@ test('khung app học sinh giữ tối đa 480px trên máy tính và mở đư�
   expect(w).toBeLessThanOrEqual(480);
 });
 
-test('trên máy tính App nằm trong khung nổi; màn phủ khớp khung; trang không cuộn', async ({ page }) => {
+test('trên máy tính App nằm trong khung nổi; màn phủ khớp khung; trang không cuộn', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Điện thoại dùng cả màn hình, không có khung.');
   await login(page, E2E.student.username, E2E.student.password);
   const frame = page.locator('.frame');
   await expect(page.getByRole('textbox', { name: 'Ask your Coach…' })).toBeVisible();
