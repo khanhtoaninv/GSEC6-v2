@@ -163,6 +163,23 @@ Quy tắc chung ở mọi bài: không có nút Show answer; đáp án đầy đ
 | I2 | 1 | Các mục **[Đề xuất, chờ duyệt]** ở Spec v2 mục 18.3 (GĐ3, 4A, 4B, 4C, 4D) và ADR 0006: ghi duyệt hay đổi từng mục |
 | I3 | 1 | Hai câu phải chốt trước khi nối Zalo thật: tin có tên học sinh hay không; giờ được phép gửi |
 
+## Kết quả máy thử 2026-12-23 (bản 0.5.12)
+
+Máy bấm thật trên bản build với Chromium và dịch vụ giả lập. Đây **không thay** cho người thử: máy chỉ xác nhận App chạy đúng, không đánh giá được dễ hiểu, dễ dùng hay cảm giác trên điện thoại thật.
+
+| Kết quả | Mục |
+|---|---|
+| Đạt, đi riêng trong lần này | A11, A16, A19 (chỉ phần giảm chuyển động); B11; C8, C14; D1–D3; D4 (chỉ hạn mức AI); E4, E10; F2 (chỉ phần mời), F7, F9; G1 (tạo, khóa, mở khóa), G2, G3, G7, G9, G11 (trừ xóa bài chưa ai làm), G12, G15; H3, H4, H7–H11 |
+| Đã có ca e2e chạy qua, chưa ai xem bằng mắt theo danh sách | A1, A2, A4–A7, A9, A13; B1–B10, B12; C1–C7, C9, C10, C12, C15; E1–E3, E5–E7, E9; F1, F3–F6; G4, G5, G8, G10 (trừ nghe trên iPhone), G13, G14; H1, H2, H5, H6 |
+| Chưa thử theo danh sách | A3, A10, A14 (các mã ngoài 60113), A15, A17, A18; D4 (giây ghi âm); G1 (đặt lại mật khẩu đã có ca bàn phím); G11 (xóa bài chưa ai làm) |
+| Còn cần người | A8 (iPhone, Android thật), A12 (trình đọc màn hình), C11, E8, F8 bằng Excel, G6, G10 trên iPhone, toàn bộ mục I; và mọi mục ở trên khi xét "có dễ hiểu không" |
+
+Ghi chú khi thử:
+
+- Lúc hết hạn mức của riêng một mã (D4), App báo "all your AI checks for today", nghe như hết cho mọi mã.
+- Tắt dịch vụ trong Cấu hình thì Giám sát ghi "Không kết nối được", chưa phân biệt với dịch vụ hỏng thật.
+- Hai App chưa có biểu tượng trên tab trình duyệt.
+
 ## Số cũ còn được nhắc tới
 
 | Số cũ | Nay là |

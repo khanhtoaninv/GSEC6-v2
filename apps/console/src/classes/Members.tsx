@@ -45,7 +45,7 @@ export function Members({ api, k, act, onStudent }: Props) {
       {k.invites.length > 0 && (
         <>
           <h2>Lời mời đang chờ ({k.invites.length})</h2>
-          <table className="grid">
+          <table className="grid grid--main">
             <tbody>
               {k.invites.map((i) => (
                 <tr key={i.id}>
@@ -68,7 +68,7 @@ export function Members({ api, k, act, onStudent }: Props) {
       {k.members.length === 0 ? (
         <p className="muted">Chưa có học sinh nào. Gửi mã lớp hoặc lời mời; học sinh chấp nhận thì tên hiện ở đây.</p>
       ) : (
-        <table className="grid">
+        <table className="grid grid--main">
           <thead>
             <tr>
               <th>Họ tên</th>
@@ -88,7 +88,7 @@ export function Members({ api, k, act, onStudent }: Props) {
                 <td>
                   <code>{m.username}</code>
                 </td>
-                <td>{dateText(m.joinedAt)}</td>
+                <td data-label="Vào lớp">{dateText(m.joinedAt)}</td>
                 <td className="actions">
                   <Button surface="desktop" tier="sm" variant="danger" aria-label={`Bỏ khỏi lớp: ${m.name}`} onClick={() => void remove(m.id, m.name)}>
                     Bỏ khỏi lớp

@@ -11,7 +11,7 @@ import { CHOOSE, CONSOLE, answer, firstAnswers, lastTask, login, pick, repair, r
 
 test.skip(!process.env.E2E_SCREENS, 'Chỉ chụp khi E2E_SCREENS=1');
 
-const OUT = join(ROOT, 'Tài liệu', 'docs', 'Ảnh 0.5.11');
+const OUT = join(ROOT, 'Tài liệu', 'docs', 'Ảnh 0.5.12');
 
 async function shot(page: Page, file: string) {
   await expect(page.getByText('Đang tải…')).toHaveCount(0);
@@ -37,7 +37,7 @@ async function narrowNav(page: Page, name: string) {
   await page.getByRole('menuitem', { name, exact: true }).click();
 }
 
-test('chụp các trang Admin 0.5.11', async ({ browser }) => {
+test('chụp các trang Admin', async ({ browser }) => {
   test.setTimeout(420_000);
   mkdirSync(OUT, { recursive: true });
   const fresh = async (width: number, height: number) => (await browser.newContext({ viewport: { width, height } })).newPage();
@@ -157,6 +157,13 @@ test('chụp các trang Admin 0.5.11', async ({ browser }) => {
   await shot(page, '25-768-tai-khoan');
   await narrowNav(page, 'Kho Task');
   await shot(page, '26-768-kho-task');
+  await page.getByRole('button', { name: 'Soạn 60113' }).click();
+  await expect(page.locator('.editor__form')).toBeVisible();
+  await shot(page, '27-768-soan-bai');
+  for (const [name, file] of [['Lớp học', '28a-768-lop-hoc'], ['Task Form', '28b-768-task-form'], ['Nội dung phụ', '28c-768-noi-dung-phu'], ['Cấu hình', '28d-768-cau-hinh'], ['Giám sát', '28e-768-giam-sat']] as const) {
+    await narrowNav(page, name);
+    await shot(page, file);
+  }
 
   // Màn hẹp.
   await page.setViewportSize({ width: 375, height: 812 });
@@ -167,6 +174,8 @@ test('chụp các trang Admin 0.5.11', async ({ browser }) => {
   await page.keyboard.press('Escape');
   await narrowNav(page, 'Lớp học');
   await shot(page, '32-hep-lop-hoc');
+  await page.getByRole('button', { name: 'Mở lớp 6A ảnh' }).click();
+  await shot(page, '32b-hep-mot-lop');
   await narrowNav(page, 'Kho Task');
   await shot(page, '33-hep-kho-task');
   await page.getByRole('button', { name: 'Soạn 60113' }).click();

@@ -44,7 +44,7 @@ describe('hàm nhỏ', () => {
     expect(detailText({ from: '60113', to: '60119' })).toBe('từ 60113 · sang 60119');
     expect(detailText({ form: 'choose.matrix', invite: 'x-1', student: 'x-2', via: 'code' })).toBe('Chọn · ma trận · bằng mã lớp');
     expect(detailText({ ai: 'off', changed: ['chat.hello', 'chat.next'] })).toMatch(/: .+ · 2 câu$/);
-    expect(detailText({ name: true, phone: true, zaloConsent: false })).toBe('đổi họ tên · đổi số điện thoại');
+    expect(detailText({ name: true, phone: true, zaloConsent: false, recordingConsent: true })).toBe('đổi họ tên · đổi số điện thoại · nhận tin Zalo: không đồng ý · lưu ghi âm: đồng ý');
     expect(detailText(null)).toBe('');
   });
   it('mỗi câu Coach nằm trong đúng một nhóm', () => {

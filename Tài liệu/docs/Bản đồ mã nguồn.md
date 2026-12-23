@@ -98,6 +98,7 @@ Tệp sinh tự động bằng `pnpm codemap` từ chú thích đầu mỗi tệ
 | `apps/console/src/app/states.tsx` | Ba trạng thái của một danh sách khi chưa có dòng nào để hiện: đang tải, tải lỗi, không khớp bộ lọc. |
 | `apps/console/src/app/testing.tsx` | Khung cho ca kiểm: hộp hỏi dùng chung và địa chỉ giữ trong bộ nhớ, để dựng riêng từng trang mà không cần cả App. |
 | `apps/console/src/app/ui.ts` | Chữ giao diện console (tiếng Việt, gom theo tính năng — Kế hoạch v2 mục 7.3). |
+| `apps/console/src/app/useFocusKeep.ts` | Giữ chỗ cho bàn phím và trình đọc màn hình (Kế hoạch v2 12.7, D4.2): nút vừa bấm bị gỡ khỏi trang (mở một bài, xử lý xong một dòng) |
 | `apps/console/src/app/useLoad.ts` | Tải dữ liệu một trang: bỏ câu trả lời cũ khi đã đổi bộ chọn, giữ dữ liệu đang hiện trong lúc tải lại. |
 | `apps/console/src/app/useSaveKey.ts` | Ctrl/Cmd + S lưu nháp ở trình soạn. Trình duyệt không mở hộp "Lưu trang" kể cả khi chưa có gì để lưu. |
 | `apps/console/src/app/useUnsaved.ts` | Hỏi trước khi bỏ phần chưa lưu: đóng thẻ trình duyệt (hộp của trình duyệt), đổi trang trong console, Back, Forward, hoặc nút quay lại. |

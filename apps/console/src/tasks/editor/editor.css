@@ -90,4 +90,7 @@ html:has(.stickbar) { scroll-padding: 124px 0 80px; }
   .stickbar { margin: 0 -12px; padding: 8px 12px; }
   .stickbar .head { flex-wrap: wrap; }
   .stickbar h2 { flex: 1 1 60%; order: -1; }
+  /* Mục lục xuống dòng để thấy đủ các mục; thanh cao hơn nên chừa thêm chỗ khi cuộn tới một ô. */
+  .toc { flex-wrap: wrap; }
+  html:has(.toc) { scroll-padding-top: 210px; }
 }

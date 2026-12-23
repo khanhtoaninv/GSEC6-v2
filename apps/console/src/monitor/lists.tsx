@@ -21,7 +21,7 @@ function List<T extends { id: string }>({ rows, error, reload, more = null, empt
       {!rows && !error && <Loading />}
       {rows?.length === 0 && <p className="muted">{empty}</p>}
       {rows && rows.length > 0 && (
-        <table className="grid grid--main">
+        <table className="grid grid--main grid--log">
           <thead>
             <tr>
               {head.map((h) => (

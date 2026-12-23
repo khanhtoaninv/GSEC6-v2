@@ -7,6 +7,7 @@ import { HIDE_MS, Message } from './Message';
 import { AskProvider, useAsk, type Question } from './ask';
 import { SortTh, readSort, sortBy, writeSort } from './sort';
 import { answer } from './testing';
+import { useFocusKeep } from './useFocusKeep';
 
 afterEach(() => {
   cleanup();
@@ -120,5 +121,38 @@ describe('sắp xếp', () => {
     expect(onSort).toHaveBeenLastCalledWith({ by: 'code', desc: true });
     fireEvent.click(screen.getByRole('button', { name: 'Tên' }));
     expect(onSort).toHaveBeenLastCalledWith({ by: 'title', desc: false });
+  });
+});
+
+describe('giữ tiêu điểm', () => {
+  function Page({ stage }: { stage: 'list' | 'busy' | 'open' }) {
+    useFocusKeep();
+    return (
+      <div className="page">
+        <button type="button">Ngoài</button>
+        <section>
+          <h2>{stage === 'open' ? 'Bài 60113' : 'Kho Task'}</h2>
+          {stage !== 'open' && (
+            <button type="button" disabled={stage === 'busy'}>
+              Soạn
+            </button>
+          )}
+        </section>
+      </div>
+    );
+  }
+  it('nút đang có tiêu điểm bị gỡ hoặc bị mờ thì về tiêu đề; tiêu điểm ở chỗ khác thì giữ nguyên', async () => {
+    for (const stage of ['open', 'busy'] as const) {
+      const view = render(<Page stage="list" />);
+      act(() => screen.getByRole('button', { name: 'Soạn' }).focus());
+      view.rerender(<Page stage={stage} />);
+      await waitFor(() => expect(document.activeElement?.tagName).toBe('H2'));
+      view.unmount();
+    }
+    const view = render(<Page stage="list" />);
+    act(() => screen.getByRole('button', { name: 'Ngoài' }).focus());
+    view.rerender(<Page stage="open" />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement?.textContent).toBe('Ngoài');
   });
 });

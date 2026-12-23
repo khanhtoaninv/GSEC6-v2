@@ -82,7 +82,7 @@ export function ClassList({ api, admin, onOpen }: { api: Api; admin: boolean; on
       {!data && !error && <Loading />}
       {data?.classes.length === 0 && <p className="muted">Chưa có lớp nào.</p>}
       {data && data.classes.length > 0 && (
-        <table className="grid">
+        <table className="grid grid--main">
           <thead>
             <tr>
               <th>Lớp</th>
@@ -98,13 +98,13 @@ export function ClassList({ api, admin, onOpen }: { api: Api; admin: boolean; on
             {data.classes.map((k) => (
               <tr key={k.id}>
                 <td>{k.name}</td>
-                <td>{k.grade}</td>
-                {admin && <td>{k.teacher ?? 'Chưa ghi tên'}</td>}
-                <td>
+                <td data-label="Khối">{k.grade}</td>
+                {admin && <td data-label="Giáo viên">{k.teacher ?? 'Chưa ghi tên'}</td>}
+                <td data-label="Mã lớp">
                   <code>{k.joinCode}</code>
                 </td>
-                <td>{k.students}</td>
-                <td>{k.pending}</td>
+                <td data-label="Học sinh">{k.students}</td>
+                <td data-label="Lời mời chờ">{k.pending}</td>
                 <td className="actions">
                   <Button surface="desktop" tier="sm" aria-label={`Mở lớp ${k.name}`} onClick={() => onOpen(k.id)}>
                     Mở lớp

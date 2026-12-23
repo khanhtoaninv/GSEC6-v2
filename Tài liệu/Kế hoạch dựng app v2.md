@@ -1095,7 +1095,7 @@ Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bậ
 | Q6 | Có tổ chức được C3.3 không? | Nếu không, điểm 9 chỉ là tự chấm |
 
 
-### 12.7. Kế hoạch D — UI/UX trang Admin đạt 9/10 **[Chốt 2026-12-23: chủ dự án duyệt kế hoạch và các đề xuất Q1–Q5; D1–D3 viết chung trong bản 0.5.11, D4 chờ lệnh test]**
+### 12.7. Kế hoạch D — UI/UX trang Admin đạt 9/10 **[Chốt 2026-12-23: chủ dự án duyệt kế hoạch và các đề xuất Q1–Q5; D1–D3 viết chung trong bản 0.5.11; D4.1, D4.2 làm ở bản 0.5.12, D4.3 chờ người thử]**
 
 **Mốc hiện tại:** 6,6/10, riêng tính ngắn gọn 5,5 (tự chấm theo 10 nguyên tắc Nielsen và WCAG 2.2, dựa trên mã 0.5.10 và ảnh chụp 0.5.6; chưa có người dùng thử). **Đích:** trung bình từ 9,0 và không tiêu chí nào dưới 8,5. Điểm chỉ được công nhận sau đợt D4.
 
@@ -1158,6 +1158,15 @@ Tỉ lệ lỗi API và độ trễ xem bằng nhật ký của Cloudflare (bậ
 | D4.2 | axe trên mọi trang và hộp; đi hết bằng bàn phím; thử một lượt bằng trình đọc màn hình | Không lỗi axe; không kẹt tiêu điểm |
 | D4.3 | Chủ dự án và một người chưa từng dùng làm 6 việc: tạo học sinh và gửi mật khẩu; đặt lại mật khẩu; tìm và sửa một bài rồi xuất bản; xử lý một báo lỗi; sửa một câu Coach; gỡ một bài | Mỗi người tự xong ít nhất 5/6 việc, không cần hướng dẫn; ghi lại chỗ lúng túng |
 | D4.4 | Chấm lại 10 tiêu chí theo ảnh mới và kết quả D4.3 | Trung bình từ 9,0; tiêu chí nào dưới 8,5 thì sửa tiếp |
+
+**Kết quả D4 (2026-12-23, bản 0.5.12)**
+
+- **D4.1 đạt:** 43 màn và hộp ở 1280, 768 và 375px, không tràn ngang, không lỗi axe. Kho Task ở 1280×900 thấy 19 bài (mốc 16). Tài khoản: dòng cao 35px nên ước tính đủ 14 dòng, dữ liệu thử chỉ có 9. Nội dung phụ: mới có 11 bài nên chưa đo được mốc 15, cả 11 hiện đủ.
+- **D4.2 đạt phần bàn phím:** cả 6 việc của D4.3 làm được chỉ bằng bàn phím (`e2e/admin-keyboard.spec.ts`). **Chưa làm:** trình đọc màn hình, cần người và máy thật.
+- **D4.3 chưa làm:** cần chủ dự án và một người chưa từng dùng.
+- **Lỗi tìm ra và đã sửa:** tiêu điểm rơi về đầu trang khi mở bài, khi dòng vừa xử lý biến mất, khi nút vừa bấm bị mờ; mục lục trình soạn bị cắt ở 375px; bảng Lớp học chưa thành thẻ ở màn hẹp; nhật ký bị gãy dòng; nhật ký không ghi khi phụ huynh rút đồng ý.
+- **D4.4, tự chấm:** ngắn gọn 8,5; điều hướng 9; nhất quán 9; phân cấp 8,5; tốc độ 9; phản hồi 9; ngăn lỗi 9; ngôn ngữ 8,5; trợ năng 8,5; màn hẹp 8,5. Trung bình **8,75**, không tiêu chí nào dưới 8,5 nhưng chưa tới 9,0. Kế hoạch D chỉ khép lại sau D4.3.
+- **`pnpm audit`:** thư viện chạy thật không có lỗ hổng. Còn 1 mức vừa ở `drizzle-kit` (kéo theo `esbuild` ≤ 0.24.2, GHSA-67mh-4wv8-2f99), chỉ là công cụ lập trình, không vào bản build.
 
 **Ước lượng điểm:** sau D1 khoảng 7,3; D2 khoảng 8,2; D3 khoảng 8,8; phần còn lại tới 9 phụ thuộc các chỗ sửa từ D4.
 

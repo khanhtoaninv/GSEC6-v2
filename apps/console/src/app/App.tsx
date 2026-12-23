@@ -16,6 +16,7 @@ import { AskProvider } from './ask';
 import { Menu } from './Menu';
 import { usePlace, type Nav } from './nav';
 import { UI, fill } from './ui';
+import { useFocusKeep } from './useFocusKeep';
 import type { MayLeave } from './useUnsaved';
 
 type Session = { kind: 'loading' } | { kind: 'out' } | { kind: 'in'; me: Me };
@@ -56,6 +57,7 @@ export function App({ api = realApi }: { api?: Api }) {
 
 /** Khung sau khi đăng nhập: một hàng đầu trang và trang đang mở theo địa chỉ. */
 function Shell({ api, me, onSignOut }: { api: Api; me: Me; onSignOut: () => void }) {
+  useFocusKeep();
   // Trang đang có phần chưa lưu đặt hàm hỏi vào đây.
   const guard = useRef<MayLeave | null>(null);
   const { place, open } = usePlace(guard);
