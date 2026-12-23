@@ -17,6 +17,8 @@ body { overscroll-behavior: none; }
 /* Đã mở bài thì tin mới nhất luôn sát đáy, kể cả khi nội dung còn ngắn hơn khung (Spec 4.2). */
 .chat__inner--task { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
 .chat__task, .chat__report { margin: 0 0 12px; }
+/* Card thẳng mép trái với bóng thoại Coach (avatar 32px + khe 8px); mép phải giữ nguyên. */
+.chat .g-card, .chat .lessondone { margin-left: 40px; }
 .chat__inner > :last-child { margin-bottom: 0; }
 .composer { flex: none; display: flex; gap: 8px; align-items: center; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--g-surface); border-top: 1px solid var(--g-divider); }
 .ask { flex: 1; min-width: 0; height: var(--g-h-phone-main); padding: 0 16px; border: 1px solid var(--g-field-border); border-radius: 999px; font: inherit; font-size: 16px; background: var(--g-surface); }

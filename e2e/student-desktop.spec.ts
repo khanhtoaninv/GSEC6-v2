@@ -9,6 +9,10 @@ test('khung app học sinh giữ tối đa 480px trên máy tính và mở đư�
   await expect(lastTask(page).getByTestId('work-card')).toBeVisible();
   const w = (await page.locator('.frame').boundingBox())?.width ?? 0;
   expect(w).toBeLessThanOrEqual(480);
+  // Card thẳng mép trái với bóng thoại Coach.
+  const bubble = await page.locator('.g-bubble--coach').last().boundingBox();
+  const card = await lastTask(page).getByTestId('work-card').boundingBox();
+  expect(Math.abs((card?.x ?? 0) - (bubble?.x ?? 99))).toBeLessThanOrEqual(1);
 });
 
 test('trên máy tính App nằm trong khung nổi; màn phủ khớp khung; trang không cuộn', async ({ page }, testInfo) => {

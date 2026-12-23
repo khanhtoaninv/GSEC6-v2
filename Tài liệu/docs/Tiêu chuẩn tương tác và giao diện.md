@@ -64,7 +64,7 @@ Cấu trúc:
 
 | Thành phần | Mô tả chuẩn | Dùng ở |
 |---|---|---|
-| **Card** | Viền, bóng, tiêu đề 40px (tên bên trái; trạng thái/số thứ tự bên phải) | Mọi card |
+| **Card** | Viền, bóng, tiêu đề 40px (tên bên trái; trạng thái/số thứ tự bên phải); mép trái thẳng với bóng thoại Coach (thụt 40px), mép phải giữ nguyên **[Chốt 2026-12-23]** | Mọi card |
 | **Dải kết quả** | Hàng ô cao 30–36px, mỗi ô một câu: số câu nhỏ + dấu. ✓ xanh = đúng ngay; ✓ cam = đúng sau gợi ý; • xám = Practise later / Kept (bỏ qua hoặc giữ bài; *sửa 2026-12-21: không còn "G = Guided" vì không có Show answer*); viền hồng = đang làm; ô nét đứt = chưa làm; ✗ đỏ = sai (chỉ ở First try) | Card First try (Cả bài), đầu card đơn vị (Từng đơn vị), dải sửa của Sắp xếp nhãn |
 | **Dòng trạng thái** | Một dòng chữ căn giữa ngay dưới vùng nhập. Đúng: chữ xanh "✓ Correct" / "✓ Good answer" / "✓ 84/100". Chưa đạt: chữ xám "Not yet." (hoặc "62/100 · Not yet.", "One thing to check."). Không dùng hộp màu | Mọi bước nộp |
 | **Ô gợi ý** | Nền xám nhạt, chữ xám đậm, số lần gợi ý bên phải căn đáy; chữ "Tiếng Việt" gạch chân từ lần 2 | Bậc thang mọi kiểu chấm |
